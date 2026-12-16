@@ -16,6 +16,31 @@
 
 ---
 
+## Rebuild 2.0 (this branch)
+
+The rebuilt app talks to the rebuilt API (backend branch `rebuild/phase-0`): **the ECG reader that knows when it
+can't tell**. Everything below this section describes the old live site on `master`; its numbers are superseded and
+were not reproduced by the rebuild.
+
+| Page | What it does | API |
+| --- | --- | --- |
+| `/read` | Upload a recording (WFDB, CSV, EDF, JSON, NumPy, Apple Watch) or open a demo; each of 71 findings called likely, unlikely or can't tell, with measurements, quality and cautions | `POST /v1/ecg/analyze`, `GET /v1/samples/{name}/analyze` |
+| `/lab/clinical` | Clinical Risk Lab: a points score, with its model card | `/v1/clinical/*` |
+| `/evidence` | Every served model's test results, statement by statement, read live | `GET /v1/models` |
+| `/lab/viewer` | The 12-lead viewer on true paper geometry | none |
+
+Not built yet, and said so where someone tries them: accounts, saved history, the assistant, reading photos of paper
+ECGs. When the API can't be reached, `/read` offers a stored real reading (`public/examples/`), clearly labelled.
+
+```bash
+npm install
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev   # backend: PYTHONPATH=ml uvicorn api.main:app --port 8000
+npm test                                                # vitest
+```
+
+Test fixtures in `src/lib/cardiosense/fixtures/` are real API answers (backend `efbff20`); regenerate them when the
+API changes.
+
 ## What this is
 
 CardioSense AI is a research-grade full-stack application that fuses two independent diagnostic signals — a **1D-CNN ECG branch** trained on PTB-XL and a **Random Forest clinical branch** trained on UCI Heart Disease — into a single confidence-weighted risk assessment. Neither branch alone is the answer; the fusion model decides how much to trust each one depending on signal quality.

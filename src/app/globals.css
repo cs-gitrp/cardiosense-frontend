@@ -16,7 +16,7 @@
   --border-dark:  #e2e4e8;
   --text:         #121316;
   --text-muted:   #606470;
-  --text-subtle:  #949aa8;
+  --text-subtle:  #676c79;   /* 4.8:1 on every light surface (was #949aa8, 2.8:1) */
 
   /* Semantic - Rose/Coral Accents */
   --risk-high:    #f43f5e;   /* Rose 500 */
@@ -36,9 +36,17 @@
   --theme-text:         var(--text);
   --theme-text-muted:   var(--text-muted);
   --theme-text-subtle:  var(--text-subtle);
-  --theme-accent:       #e11d48;   /* Rose 600 */
+  --theme-accent:       #be123c;   /* Rose 700: 5.7:1 even on its own pale tint */
   --theme-accent-soft:  var(--accent-soft);
   --theme-accent-glow:  var(--accent-glow);
+
+  /* Reading calls: none of them means good or bad news ("Normal ECG: likely" is a likely call) */
+  --call-likely:       #9f1239;   /* rose 800: a firm ink */
+  --call-likely-line:  rgba(159, 18, 57, 0.22);
+  --call-unsure:       #f59e0b;   /* amber 500 */
+  --call-unsure-ink:   #92400e;   /* amber 800: text on light surfaces (7:1) */
+  --call-unsure-line:  rgba(245, 158, 11, 0.40);
+  --call-unlikely:     #a1a7b3;
 
   /* Fonts */
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -217,4 +225,40 @@ input::placeholder, textarea::placeholder {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #cdd1d8;
+}
+
+/* ── Rebuild 2.0 shared controls ── */
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    background: var(--theme-text);
+    color: #fff;
+    outline-color: var(--theme-accent);
+  }
+  .btn-primary:not(:disabled):hover { background: #2a2c33; }
+  .btn-primary:not(:disabled):active { transform: translateY(1px); }
+  .btn-secondary {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border-dark);
+    outline-color: var(--theme-accent);
+  }
+  .btn-secondary:not(:disabled):hover { background: var(--theme-surface-2); }
+  .field {
+    @apply w-full rounded-xl border bg-white px-3.5 py-2.5 text-[15px] text-text placeholder:text-text-subtle
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1;
+    border-color: var(--theme-border-dark);
+    --tw-ring-color: var(--theme-accent);
+  }
+  .field[aria-invalid="true"] { border-color: #e11d48; }
+}
+
+@keyframes trace {
+  0%   { stroke-dashoffset: 160; }
+  60%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -160; }
 }

@@ -4,9 +4,15 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   typescript: {
-    // Optionally allow build to complete even with minor TS discrepancies (though we fixed them)
     ignoreBuildErrors: false,
-  }
+  },
+  // pages of the old site that moved: old links and bookmarks still land somewhere useful
+  async redirects() {
+    return [
+      { source: "/assess", destination: "/read", permanent: false },
+      { source: "/insights", destination: "/evidence", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

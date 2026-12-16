@@ -1,189 +1,75 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import { 
-  Heart, LogOut, Activity, BarChart3, Clock, 
-  MessageSquareCode, User, Menu, X
-} from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { NAV_LINKS } from "./links";
+
+
+function Mark() {
+  // a single heartbeat on graph paper: the product in one glyph
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden className="shrink-0">
+      <rect x="0.5" y="0.5" width="25" height="25" rx="7" fill="var(--theme-accent-soft)" stroke="rgba(225,29,72,0.25)" />
+      <path d="M3 15h5l2-6 3 11 2.5-8 1.5 3h6" fill="none" stroke="var(--theme-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Nav() {
-  const { user, logout } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
-
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleLogout = () => {
-    logout();
-    setProfileOpen(false);
-    router.push("/");
-  };
-
-  const links = [
-    { href: "/dashboard", label: "Dashboard", icon: Activity },
-    { href: "/assess",    label: "New Assessment", icon: Heart },
-    { href: "/history",   label: "History",   icon: Clock },
-    { href: "/insights",  label: "Insights",  icon: BarChart3 },
-    { href: "/cardiobot", label: "CardioBot", icon: MessageSquareCode },
-    { href: "/profile",   label: "Profile",   icon: User },
-  ];
-
-  // Close profile context menus on document target click boundaries
-  useEffect(() => {
-    const clickOutside = () => {
-      setProfileOpen(false);
-    };
-    if (typeof window !== "undefined") {
-      window.addEventListener("click", clickOutside);
-    }
-    return () => {
-      if (typeof window !== "undefined") {
-        window.removeEventListener("click", clickOutside);
-      }
-    };
-  }, []);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav className="glass-nav sticky top-0 z-50 w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          
-          {/* Brand/Logo Layout Container */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative">
-              <Heart size={22} className="text-risk-high animate-heart-float" style={{ fill: "rgba(244, 63, 94, 0.1)" }} />
-              <div className="absolute inset-0 bg-risk-high/10 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <span className="font-display text-xl tracking-tight text-text">
-              CardioSense
-            </span>
-            <span className="text-[10px] font-mono font-bold tracking-widest px-1.5 py-0.5 rounded-full bg-accent-soft text-accent border border-accent/15">
-              AI
-            </span>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          {user && (
-            <div className="hidden lg:flex items-center gap-1">
-              {links.map(({ href, label, icon: Icon }) => {
-                const isActive = pathname.startsWith(href);
-                return (
-                  <Link key={href} href={href}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200"
-                    style={{
-                      color: isActive ? "var(--theme-accent)" : "var(--theme-text-muted)",
-                      background: isActive ? "var(--theme-accent-soft)" : "transparent",
-                    }}>
-                    <Icon size={16} className={isActive ? "text-accent" : "text-text-muted"} />
-                    {label}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Right Action Stack */}
-          <div className="flex items-center gap-3">
-            
-            {/* Authenticated User Menu Dropdown */}
-            {user && (
-              <div className="relative" onClick={(e) => e.stopPropagation()}>
-                <button 
-                  onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-1.5 focus:outline-none"
-                >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-400 to-coral-500 text-white font-semibold text-xs flex items-center justify-center border-2 border-white shadow-md">
-                    {user.full_name ? user.full_name.substring(0, 2).toUpperCase() : "MD"}
-                  </div>
-                </button>
-
-                <AnimatePresence>
-                  {profileOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-2 w-56 bg-surface border border-border rounded-2xl shadow-xl z-50 py-1 overflow-hidden"
-                    >
-                      <div className="px-4 py-3 border-b border-border">
-                        <p className="text-xs font-semibold text-text">{user.full_name || "Clinician Account"}</p>
-                        <p className="text-[10px] text-text-muted truncate font-mono">{user.email}</p>
-                      </div>
-                      
-                      <Link href="/profile" onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-xs text-text hover:bg-surface-2 transition-colors">
-                        <User size={14} className="text-text-muted" />
-                        Profile Settings
-                      </Link>
-
-                      <button onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-xs text-risk-high hover:bg-rose-50/50 transition-colors border-t border-border mt-1">
-                        <LogOut size={14} />
-                        Sign Out
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-
-            {/* Unauthenticated State: Restored Sign In Action Link (Fixed) */}
-            {!user && (
-              <Link href="/auth"
-                className="px-4 py-2 rounded-xl bg-accent text-white font-medium text-sm hover:bg-accent/90 shadow-sm transition-all duration-200"
+    <nav className="glass-nav sticky top-0 z-50 w-full" aria-label="Main">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <Mark />
+          <span className="font-display text-lg font-semibold tracking-tight text-text">CardioSense</span>
+        </Link>
+        <ul className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                aria-current={active(l.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-xl px-3.5 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+                  active(l.href) ? "bg-accent-soft text-accent" : "text-text-muted hover:bg-surface-2 hover:text-text",
+                )}
               >
-                Sign In
+                {l.label}
               </Link>
-            )}
-
-            {/* Mobile menu panel hamburger trigger node */}
-            {user && (
-              <button 
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 lg:hidden rounded-xl hover:bg-surface-2 text-text-muted transition-colors"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            )}
-          </div>
-
-        </div>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="rounded-xl p-2 text-text-muted hover:bg-surface-2 md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+        </button>
       </div>
-
-      {/* Mobile Menu Dropdown Panel */}
-      <AnimatePresence>
-        {mobileMenuOpen && user && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="lg:hidden bg-surface border-t border-border overflow-hidden"
-          >
-            <div className="px-4 py-3 space-y-1">
-              {links.map(({ href, label, icon: Icon }) => {
-                const isActive = pathname.startsWith(href);
-                return (
-                  <Link key={href} href={href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all"
-                    style={{
-                      color: isActive ? "var(--theme-accent)" : "var(--theme-text-muted)",
-                      background: isActive ? "var(--theme-accent-soft)" : "transparent",
-                    }}>
-                    <Icon size={18} />
-                    {label}
-                  </Link>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ul id="mobile-nav" hidden={!open} className="border-t border-border bg-surface px-4 py-3 md:hidden">
+        {NAV_LINKS.map((l) => (
+          <li key={l.href}>
+            <Link
+              href={l.href}
+              aria-current={active(l.href) ? "page" : undefined}
+              className={cn("block rounded-xl px-3 py-3 text-base", active(l.href) ? "bg-accent-soft font-medium text-accent" : "text-text")}
+            >
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
