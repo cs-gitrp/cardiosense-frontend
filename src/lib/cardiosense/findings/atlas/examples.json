@@ -1,0 +1,2140 @@
+{
+ "source": "PTB-XL 1.0.3, test fold 10 (cardiologist-validated), 100 Hz records from PhysioNet",
+ "licence": "CC BY 4.0",
+ "rule": "highest likelihood for the statement, then no noted noise or electrode problem, then lowest ecg_id; up to 5 for the 25 most common statements, else 1",
+ "statements": {
+  "1AVB": [
+   {
+    "ecg_id": 218,
+    "likelihood": 100,
+    "file": "records100/00000/00218_lr",
+    "path": "/atlas/1avb/218.json",
+    "labels": [
+     "NORM",
+     "1AVB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 347,
+    "likelihood": 100,
+    "file": "records100/00000/00347_lr",
+    "path": "/atlas/1avb/347.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "1AVB",
+     "NST_",
+     "LPR",
+     "SR",
+     "AFLT"
+    ]
+   },
+   {
+    "ecg_id": 688,
+    "likelihood": 100,
+    "file": "records100/00000/00688_lr",
+    "path": "/atlas/1avb/688.json",
+    "labels": [
+     "ISCIL",
+     "IVCD",
+     "1AVB",
+     "LPR",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1014,
+    "likelihood": 100,
+    "file": "records100/01000/01014_lr",
+    "path": "/atlas/1avb/1014.json",
+    "labels": [
+     "AMI",
+     "1AVB",
+     "NT_",
+     "LPR",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1056,
+    "likelihood": 100,
+    "file": "records100/01000/01056_lr",
+    "path": "/atlas/1avb/1056.json",
+    "labels": [
+     "ILMI",
+     "ASMI",
+     "CLBBB",
+     "1AVB"
+    ]
+   }
+  ],
+  "2AVB": [
+   {
+    "ecg_id": 19164,
+    "likelihood": 100,
+    "file": "records100/19000/19164_lr",
+    "path": "/atlas/2avb/19164.json",
+    "labels": [
+     "ISCIL",
+     "2AVB",
+     "AFIB"
+    ]
+   }
+  ],
+  "3AVB": [
+   {
+    "ecg_id": 959,
+    "likelihood": 100,
+    "file": "records100/00000/00959_lr",
+    "path": "/atlas/3avb/959.json",
+    "labels": [
+     "ASMI",
+     "IRBBB",
+     "3AVB",
+     "SR"
+    ]
+   }
+  ],
+  "ABQRS": [
+   {
+    "ecg_id": 805,
+    "likelihood": 0,
+    "file": "records100/00000/00805_lr",
+    "path": "/atlas/abqrs/805.json",
+    "labels": [
+     "NORM",
+     "ABQRS",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1246,
+    "likelihood": 0,
+    "file": "records100/01000/01246_lr",
+    "path": "/atlas/abqrs/1246.json",
+    "labels": [
+     "NORM",
+     "ABQRS",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1747,
+    "likelihood": 0,
+    "file": "records100/01000/01747_lr",
+    "path": "/atlas/abqrs/1747.json",
+    "labels": [
+     "IMI",
+     "ABQRS",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 1757,
+    "likelihood": 0,
+    "file": "records100/01000/01757_lr",
+    "path": "/atlas/abqrs/1757.json",
+    "labels": [
+     "NORM",
+     "ABQRS",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1901,
+    "likelihood": 0,
+    "file": "records100/01000/01901_lr",
+    "path": "/atlas/abqrs/1901.json",
+    "labels": [
+     "ASMI",
+     "ABQRS",
+     "AFIB"
+    ]
+   }
+  ],
+  "AFIB": [
+   {
+    "ecg_id": 8215,
+    "likelihood": 100,
+    "file": "records100/08000/08215_lr",
+    "path": "/atlas/afib/8215.json",
+    "labels": [
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 15834,
+    "likelihood": 100,
+    "file": "records100/15000/15834_lr",
+    "path": "/atlas/afib/15834.json",
+    "labels": [
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 19956,
+    "likelihood": 100,
+    "file": "records100/19000/19956_lr",
+    "path": "/atlas/afib/19956.json",
+    "labels": [
+     "IMI",
+     "AFIB",
+     "ABQRS"
+    ]
+   },
+   {
+    "ecg_id": 20406,
+    "likelihood": 100,
+    "file": "records100/20000/20406_lr",
+    "path": "/atlas/afib/20406.json",
+    "labels": [
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 7221,
+    "likelihood": 100,
+    "file": "records100/07000/07221_lr",
+    "path": "/atlas/afib/7221.json",
+    "labels": [
+     "AFIB"
+    ]
+   }
+  ],
+  "AFLT": [
+   {
+    "ecg_id": 449,
+    "likelihood": 100,
+    "file": "records100/00000/00449_lr",
+    "path": "/atlas/aflt/449.json",
+    "labels": [
+     "AFLT"
+    ]
+   }
+  ],
+  "ALMI": [
+   {
+    "ecg_id": 3568,
+    "likelihood": 100,
+    "file": "records100/03000/03568_lr",
+    "path": "/atlas/almi/3568.json",
+    "labels": [
+     "ASMI",
+     "ALMI",
+     "IRBBB",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ],
+  "AMI": [
+   {
+    "ecg_id": 1014,
+    "likelihood": 100,
+    "file": "records100/01000/01014_lr",
+    "path": "/atlas/ami/1014.json",
+    "labels": [
+     "AMI",
+     "1AVB",
+     "NT_",
+     "LPR",
+     "SR"
+    ]
+   }
+  ],
+  "ANEUR": [
+   {
+    "ecg_id": 4646,
+    "likelihood": 100,
+    "file": "records100/04000/04646_lr",
+    "path": "/atlas/aneur/4646.json",
+    "labels": [
+     "ASMI",
+     "ANEUR",
+     "LOWT",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "ASMI": [
+   {
+    "ecg_id": 271,
+    "likelihood": 100,
+    "file": "records100/00000/00271_lr",
+    "path": "/atlas/asmi/271.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 274,
+    "likelihood": 100,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/asmi/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 581,
+    "likelihood": 100,
+    "file": "records100/00000/00581_lr",
+    "path": "/atlas/asmi/581.json",
+    "labels": [
+     "ASMI",
+     "IVCD",
+     "NST_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 723,
+    "likelihood": 100,
+    "file": "records100/00000/00723_lr",
+    "path": "/atlas/asmi/723.json",
+    "labels": [
+     "ASMI",
+     "ISCIN",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 854,
+    "likelihood": 100,
+    "file": "records100/00000/00854_lr",
+    "path": "/atlas/asmi/854.json",
+    "labels": [
+     "ASMI",
+     "ISCAL"
+    ]
+   }
+  ],
+  "BIGU": [
+   {
+    "ecg_id": 8872,
+    "likelihood": 100,
+    "file": "records100/08000/08872_lr",
+    "path": "/atlas/bigu/8872.json",
+    "labels": [
+     "PVC",
+     "BIGU"
+    ]
+   }
+  ],
+  "CLBBB": [
+   {
+    "ecg_id": 598,
+    "likelihood": 100,
+    "file": "records100/00000/00598_lr",
+    "path": "/atlas/clbbb/598.json",
+    "labels": [
+     "CLBBB",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 618,
+    "likelihood": 100,
+    "file": "records100/00000/00618_lr",
+    "path": "/atlas/clbbb/618.json",
+    "labels": [
+     "CLBBB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1056,
+    "likelihood": 100,
+    "file": "records100/01000/01056_lr",
+    "path": "/atlas/clbbb/1056.json",
+    "labels": [
+     "ILMI",
+     "ASMI",
+     "CLBBB",
+     "1AVB"
+    ]
+   },
+   {
+    "ecg_id": 1564,
+    "likelihood": 100,
+    "file": "records100/01000/01564_lr",
+    "path": "/atlas/clbbb/1564.json",
+    "labels": [
+     "CLBBB"
+    ]
+   },
+   {
+    "ecg_id": 3484,
+    "likelihood": 100,
+    "file": "records100/03000/03484_lr",
+    "path": "/atlas/clbbb/3484.json",
+    "labels": [
+     "CLBBB",
+     "ISCAL",
+     "SBRAD"
+    ]
+   }
+  ],
+  "CRBBB": [
+   {
+    "ecg_id": 172,
+    "likelihood": 100,
+    "file": "records100/00000/00172_lr",
+    "path": "/atlas/crbbb/172.json",
+    "labels": [
+     "CRBBB",
+     "LAFB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 3582,
+    "likelihood": 100,
+    "file": "records100/03000/03582_lr",
+    "path": "/atlas/crbbb/3582.json",
+    "labels": [
+     "IMI",
+     "ASMI",
+     "CRBBB",
+     "ABQRS",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 3947,
+    "likelihood": 100,
+    "file": "records100/03000/03947_lr",
+    "path": "/atlas/crbbb/3947.json",
+    "labels": [
+     "CRBBB",
+     "LPFB",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 5212,
+    "likelihood": 100,
+    "file": "records100/05000/05212_lr",
+    "path": "/atlas/crbbb/5212.json",
+    "labels": [
+     "CRBBB"
+    ]
+   },
+   {
+    "ecg_id": 5219,
+    "likelihood": 100,
+    "file": "records100/05000/05219_lr",
+    "path": "/atlas/crbbb/5219.json",
+    "labels": [
+     "IMI",
+     "ASMI",
+     "CRBBB",
+     "ABQRS",
+     "SARRH"
+    ]
+   }
+  ],
+  "DIG": [
+   {
+    "ecg_id": 1624,
+    "likelihood": 100,
+    "file": "records100/01000/01624_lr",
+    "path": "/atlas/dig/1624.json",
+    "labels": [
+     "NDT",
+     "DIG",
+     "LOWT",
+     "STD_",
+     "AFIB"
+    ]
+   }
+  ],
+  "EL": [
+   {
+    "ecg_id": 1068,
+    "likelihood": 100,
+    "file": "records100/01000/01068_lr",
+    "path": "/atlas/el/1068.json",
+    "labels": [
+     "NST_",
+     "EL",
+     "SR"
+    ]
+   }
+  ],
+  "HVOLT": [
+   {
+    "ecg_id": 1061,
+    "likelihood": 0,
+    "file": "records100/01000/01061_lr",
+    "path": "/atlas/hvolt/1061.json",
+    "labels": [
+     "NORM",
+     "HVOLT",
+     "SARRH"
+    ]
+   }
+  ],
+  "ILBBB": [
+   {
+    "ecg_id": 8860,
+    "likelihood": 100,
+    "file": "records100/08000/08860_lr",
+    "path": "/atlas/ilbbb/8860.json",
+    "labels": [
+     "ASMI",
+     "LMI",
+     "LVH",
+     "ISC_",
+     "ILBBB",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ],
+  "ILMI": [
+   {
+    "ecg_id": 947,
+    "likelihood": 100,
+    "file": "records100/00000/00947_lr",
+    "path": "/atlas/ilmi/947.json",
+    "labels": [
+     "ILMI",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1056,
+    "likelihood": 100,
+    "file": "records100/01000/01056_lr",
+    "path": "/atlas/ilmi/1056.json",
+    "labels": [
+     "ILMI",
+     "ASMI",
+     "CLBBB",
+     "1AVB"
+    ]
+   },
+   {
+    "ecg_id": 1944,
+    "likelihood": 100,
+    "file": "records100/01000/01944_lr",
+    "path": "/atlas/ilmi/1944.json",
+    "labels": [
+     "ILMI",
+     "ISCAL",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2235,
+    "likelihood": 100,
+    "file": "records100/02000/02235_lr",
+    "path": "/atlas/ilmi/2235.json",
+    "labels": [
+     "ILMI",
+     "ASMI",
+     "LPR",
+     "QWAVE",
+     "LOWT",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2605,
+    "likelihood": 100,
+    "file": "records100/02000/02605_lr",
+    "path": "/atlas/ilmi/2605.json",
+    "labels": [
+     "ILMI",
+     "PVC",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ],
+  "IMI": [
+   {
+    "ecg_id": 1391,
+    "likelihood": 100,
+    "file": "records100/01000/01391_lr",
+    "path": "/atlas/imi/1391.json",
+    "labels": [
+     "IMI",
+     "ASMI",
+     "LAFB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1737,
+    "likelihood": 100,
+    "file": "records100/01000/01737_lr",
+    "path": "/atlas/imi/1737.json",
+    "labels": [
+     "IMI",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1747,
+    "likelihood": 100,
+    "file": "records100/01000/01747_lr",
+    "path": "/atlas/imi/1747.json",
+    "labels": [
+     "IMI",
+     "ABQRS",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 1853,
+    "likelihood": 100,
+    "file": "records100/01000/01853_lr",
+    "path": "/atlas/imi/1853.json",
+    "labels": [
+     "IMI",
+     "AMI",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2422,
+    "likelihood": 100,
+    "file": "records100/02000/02422_lr",
+    "path": "/atlas/imi/2422.json",
+    "labels": [
+     "IMI",
+     "SR"
+    ]
+   }
+  ],
+  "INJAL": [
+   {
+    "ecg_id": 1812,
+    "likelihood": 100,
+    "file": "records100/01000/01812_lr",
+    "path": "/atlas/injal/1812.json",
+    "labels": [
+     "INJAS",
+     "INJAL",
+     "SR"
+    ]
+   }
+  ],
+  "INJAS": [
+   {
+    "ecg_id": 765,
+    "likelihood": 100,
+    "file": "records100/00000/00765_lr",
+    "path": "/atlas/injas/765.json",
+    "labels": [
+     "IMI",
+     "INJAS",
+     "INVT",
+     "SR"
+    ]
+   }
+  ],
+  "INJIL": [
+   {
+    "ecg_id": 968,
+    "likelihood": 100,
+    "file": "records100/00000/00968_lr",
+    "path": "/atlas/injil/968.json",
+    "labels": [
+     "ASMI",
+     "INJIL",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "INJIN": [
+   {
+    "ecg_id": 6817,
+    "likelihood": 100,
+    "file": "records100/06000/06817_lr",
+    "path": "/atlas/injin/6817.json",
+    "labels": [
+     "INJAS",
+     "INJAL",
+     "INJIN",
+     "SR"
+    ]
+   }
+  ],
+  "INJLA": [
+   {
+    "ecg_id": 9144,
+    "likelihood": 100,
+    "file": "records100/09000/09144_lr",
+    "path": "/atlas/injla/9144.json",
+    "labels": [
+     "ASMI",
+     "LMI",
+     "INJLA",
+     "1AVB",
+     "IVCD",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ],
+  "INVT": [
+   {
+    "ecg_id": 274,
+    "likelihood": 0,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/invt/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "IPLMI": [
+   {
+    "ecg_id": 6251,
+    "likelihood": 100,
+    "file": "records100/06000/06251_lr",
+    "path": "/atlas/iplmi/6251.json",
+    "labels": [
+     "IPLMI",
+     "LAFB",
+     "ABQRS",
+     "LVOLT",
+     "STACH"
+    ]
+   }
+  ],
+  "IPMI": [
+   {
+    "ecg_id": 19686,
+    "likelihood": 100,
+    "file": "records100/19000/19686_lr",
+    "path": "/atlas/ipmi/19686.json",
+    "labels": [
+     "IPMI",
+     "AMI",
+     "LPFB",
+     "RVH",
+     "RAO/RAE",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ],
+  "IRBBB": [
+   {
+    "ecg_id": 65,
+    "likelihood": 100,
+    "file": "records100/00000/00065_lr",
+    "path": "/atlas/irbbb/65.json",
+    "labels": [
+     "IRBBB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 478,
+    "likelihood": 100,
+    "file": "records100/00000/00478_lr",
+    "path": "/atlas/irbbb/478.json",
+    "labels": [
+     "NORM",
+     "IRBBB",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 569,
+    "likelihood": 100,
+    "file": "records100/00000/00569_lr",
+    "path": "/atlas/irbbb/569.json",
+    "labels": [
+     "IRBBB",
+     "LAFB",
+     "NST_",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 726,
+    "likelihood": 100,
+    "file": "records100/00000/00726_lr",
+    "path": "/atlas/irbbb/726.json",
+    "labels": [
+     "NORM",
+     "IRBBB",
+     "LAFB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 950,
+    "likelihood": 100,
+    "file": "records100/00000/00950_lr",
+    "path": "/atlas/irbbb/950.json",
+    "labels": [
+     "IRBBB",
+     "SR"
+    ]
+   }
+  ],
+  "ISCAL": [
+   {
+    "ecg_id": 167,
+    "likelihood": 100,
+    "file": "records100/00000/00167_lr",
+    "path": "/atlas/iscal/167.json",
+    "labels": [
+     "ISCAL",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 854,
+    "likelihood": 100,
+    "file": "records100/00000/00854_lr",
+    "path": "/atlas/iscal/854.json",
+    "labels": [
+     "ASMI",
+     "ISCAL"
+    ]
+   },
+   {
+    "ecg_id": 1429,
+    "likelihood": 100,
+    "file": "records100/01000/01429_lr",
+    "path": "/atlas/iscal/1429.json",
+    "labels": [
+     "ISCAL",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1944,
+    "likelihood": 100,
+    "file": "records100/01000/01944_lr",
+    "path": "/atlas/iscal/1944.json",
+    "labels": [
+     "ILMI",
+     "ISCAL",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2050,
+    "likelihood": 100,
+    "file": "records100/02000/02050_lr",
+    "path": "/atlas/iscal/2050.json",
+    "labels": [
+     "INJAS",
+     "ISCAL",
+     "LOWT",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "ISCAN": [
+   {
+    "ecg_id": 17983,
+    "likelihood": 100,
+    "file": "records100/17000/17983_lr",
+    "path": "/atlas/iscan/17983.json",
+    "labels": [
+     "ISCAN",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "ISCAS": [
+   {
+    "ecg_id": 3590,
+    "likelihood": 100,
+    "file": "records100/03000/03590_lr",
+    "path": "/atlas/iscas/3590.json",
+    "labels": [
+     "ISCAS",
+     "SR"
+    ]
+   }
+  ],
+  "ISCIL": [
+   {
+    "ecg_id": 688,
+    "likelihood": 100,
+    "file": "records100/00000/00688_lr",
+    "path": "/atlas/iscil/688.json",
+    "labels": [
+     "ISCIL",
+     "IVCD",
+     "1AVB",
+     "LPR",
+     "SR"
+    ]
+   }
+  ],
+  "ISCIN": [
+   {
+    "ecg_id": 723,
+    "likelihood": 100,
+    "file": "records100/00000/00723_lr",
+    "path": "/atlas/iscin/723.json",
+    "labels": [
+     "ASMI",
+     "ISCIN",
+     "SR"
+    ]
+   }
+  ],
+  "ISCLA": [
+   {
+    "ecg_id": 4072,
+    "likelihood": 100,
+    "file": "records100/04000/04072_lr",
+    "path": "/atlas/iscla/4072.json",
+    "labels": [
+     "ASMI",
+     "ISCLA",
+     "AFIB"
+    ]
+   }
+  ],
+  "ISC_": [
+   {
+    "ecg_id": 162,
+    "likelihood": 100,
+    "file": "records100/00000/00162_lr",
+    "path": "/atlas/isc/162.json",
+    "labels": [
+     "ASMI",
+     "LAFB",
+     "LVH",
+     "ISC_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 271,
+    "likelihood": 100,
+    "file": "records100/00000/00271_lr",
+    "path": "/atlas/isc/271.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 274,
+    "likelihood": 100,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/isc/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 299,
+    "likelihood": 100,
+    "file": "records100/00000/00299_lr",
+    "path": "/atlas/isc/299.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 347,
+    "likelihood": 100,
+    "file": "records100/00000/00347_lr",
+    "path": "/atlas/isc/347.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "1AVB",
+     "NST_",
+     "LPR",
+     "SR",
+     "AFLT"
+    ]
+   }
+  ],
+  "IVCD": [
+   {
+    "ecg_id": 581,
+    "likelihood": 100,
+    "file": "records100/00000/00581_lr",
+    "path": "/atlas/ivcd/581.json",
+    "labels": [
+     "ASMI",
+     "IVCD",
+     "NST_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 658,
+    "likelihood": 100,
+    "file": "records100/00000/00658_lr",
+    "path": "/atlas/ivcd/658.json",
+    "labels": [
+     "IVCD",
+     "SBRAD"
+    ]
+   },
+   {
+    "ecg_id": 688,
+    "likelihood": 100,
+    "file": "records100/00000/00688_lr",
+    "path": "/atlas/ivcd/688.json",
+    "labels": [
+     "ISCIL",
+     "IVCD",
+     "1AVB",
+     "LPR",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 931,
+    "likelihood": 100,
+    "file": "records100/00000/00931_lr",
+    "path": "/atlas/ivcd/931.json",
+    "labels": [
+     "NORM",
+     "IVCD",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1416,
+    "likelihood": 100,
+    "file": "records100/01000/01416_lr",
+    "path": "/atlas/ivcd/1416.json",
+    "labels": [
+     "IVCD",
+     "PVC",
+     "SR"
+    ]
+   }
+  ],
+  "LAFB": [
+   {
+    "ecg_id": 157,
+    "likelihood": 100,
+    "file": "records100/00000/00157_lr",
+    "path": "/atlas/lafb/157.json",
+    "labels": [
+     "LAFB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 162,
+    "likelihood": 100,
+    "file": "records100/00000/00162_lr",
+    "path": "/atlas/lafb/162.json",
+    "labels": [
+     "ASMI",
+     "LAFB",
+     "LVH",
+     "ISC_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 172,
+    "likelihood": 100,
+    "file": "records100/00000/00172_lr",
+    "path": "/atlas/lafb/172.json",
+    "labels": [
+     "CRBBB",
+     "LAFB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 569,
+    "likelihood": 100,
+    "file": "records100/00000/00569_lr",
+    "path": "/atlas/lafb/569.json",
+    "labels": [
+     "IRBBB",
+     "LAFB",
+     "NST_",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 726,
+    "likelihood": 100,
+    "file": "records100/00000/00726_lr",
+    "path": "/atlas/lafb/726.json",
+    "labels": [
+     "NORM",
+     "IRBBB",
+     "LAFB",
+     "SR"
+    ]
+   }
+  ],
+  "LAO/LAE": [
+   {
+    "ecg_id": 573,
+    "likelihood": 100,
+    "file": "records100/00000/00573_lr",
+    "path": "/atlas/lao-lae/573.json",
+    "labels": [
+     "NDT",
+     "LAO/LAE",
+     "PVC",
+     "LOWT",
+     "SR"
+    ]
+   }
+  ],
+  "LMI": [
+   {
+    "ecg_id": 7876,
+    "likelihood": 100,
+    "file": "records100/07000/07876_lr",
+    "path": "/atlas/lmi/7876.json",
+    "labels": [
+     "LMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE"
+    ]
+   }
+  ],
+  "LNGQT": [
+   {
+    "ecg_id": 2221,
+    "likelihood": 100,
+    "file": "records100/02000/02221_lr",
+    "path": "/atlas/lngqt/2221.json",
+    "labels": [
+     "ASMI",
+     "ILMI",
+     "LNGQT",
+     "EL",
+     "INVT",
+     "SR"
+    ]
+   }
+  ],
+  "LOWT": [
+   {
+    "ecg_id": 573,
+    "likelihood": 0,
+    "file": "records100/00000/00573_lr",
+    "path": "/atlas/lowt/573.json",
+    "labels": [
+     "NDT",
+     "LAO/LAE",
+     "PVC",
+     "LOWT",
+     "SR"
+    ]
+   }
+  ],
+  "LPFB": [
+   {
+    "ecg_id": 377,
+    "likelihood": 100,
+    "file": "records100/00000/00377_lr",
+    "path": "/atlas/lpfb/377.json",
+    "labels": [
+     "LPFB",
+     "SR"
+    ]
+   }
+  ],
+  "LPR": [
+   {
+    "ecg_id": 347,
+    "likelihood": 0,
+    "file": "records100/00000/00347_lr",
+    "path": "/atlas/lpr/347.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "1AVB",
+     "NST_",
+     "LPR",
+     "SR",
+     "AFLT"
+    ]
+   }
+  ],
+  "LVH": [
+   {
+    "ecg_id": 271,
+    "likelihood": 100,
+    "file": "records100/00000/00271_lr",
+    "path": "/atlas/lvh/271.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 274,
+    "likelihood": 100,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/lvh/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 299,
+    "likelihood": 100,
+    "file": "records100/00000/00299_lr",
+    "path": "/atlas/lvh/299.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 452,
+    "likelihood": 100,
+    "file": "records100/00000/00452_lr",
+    "path": "/atlas/lvh/452.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "PVC",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 534,
+    "likelihood": 100,
+    "file": "records100/00000/00534_lr",
+    "path": "/atlas/lvh/534.json",
+    "labels": [
+     "ISC_",
+     "LVH"
+    ]
+   }
+  ],
+  "LVOLT": [
+   {
+    "ecg_id": 2158,
+    "likelihood": 0,
+    "file": "records100/02000/02158_lr",
+    "path": "/atlas/lvolt/2158.json",
+    "labels": [
+     "NORM",
+     "LVOLT",
+     "SBRAD"
+    ]
+   }
+  ],
+  "NDT": [
+   {
+    "ecg_id": 318,
+    "likelihood": 100,
+    "file": "records100/00000/00318_lr",
+    "path": "/atlas/ndt/318.json",
+    "labels": [
+     "NDT",
+     "DIG",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 400,
+    "likelihood": 100,
+    "file": "records100/00000/00400_lr",
+    "path": "/atlas/ndt/400.json",
+    "labels": [
+     "NDT",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 427,
+    "likelihood": 100,
+    "file": "records100/00000/00427_lr",
+    "path": "/atlas/ndt/427.json",
+    "labels": [
+     "NDT",
+     "PAC",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 499,
+    "likelihood": 100,
+    "file": "records100/00000/00499_lr",
+    "path": "/atlas/ndt/499.json",
+    "labels": [
+     "NDT",
+     "NT_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 573,
+    "likelihood": 100,
+    "file": "records100/00000/00573_lr",
+    "path": "/atlas/ndt/573.json",
+    "labels": [
+     "NDT",
+     "LAO/LAE",
+     "PVC",
+     "LOWT",
+     "SR"
+    ]
+   }
+  ],
+  "NORM": [
+   {
+    "ecg_id": 57,
+    "likelihood": 100,
+    "file": "records100/00000/00057_lr",
+    "path": "/atlas/norm/57.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 79,
+    "likelihood": 100,
+    "file": "records100/00000/00079_lr",
+    "path": "/atlas/norm/79.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 129,
+    "likelihood": 100,
+    "file": "records100/00000/00129_lr",
+    "path": "/atlas/norm/129.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 201,
+    "likelihood": 100,
+    "file": "records100/00000/00201_lr",
+    "path": "/atlas/norm/201.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 203,
+    "likelihood": 100,
+    "file": "records100/00000/00203_lr",
+    "path": "/atlas/norm/203.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   }
+  ],
+  "NST_": [
+   {
+    "ecg_id": 160,
+    "likelihood": 100,
+    "file": "records100/00000/00160_lr",
+    "path": "/atlas/nst/160.json",
+    "labels": [
+     "NST_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 569,
+    "likelihood": 100,
+    "file": "records100/00000/00569_lr",
+    "path": "/atlas/nst/569.json",
+    "labels": [
+     "IRBBB",
+     "LAFB",
+     "NST_",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 861,
+    "likelihood": 100,
+    "file": "records100/00000/00861_lr",
+    "path": "/atlas/nst/861.json",
+    "labels": [
+     "NST_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1068,
+    "likelihood": 100,
+    "file": "records100/01000/01068_lr",
+    "path": "/atlas/nst/1068.json",
+    "labels": [
+     "NST_",
+     "EL",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1994,
+    "likelihood": 100,
+    "file": "records100/01000/01994_lr",
+    "path": "/atlas/nst/1994.json",
+    "labels": [
+     "NST_",
+     "SR"
+    ]
+   }
+  ],
+  "NT_": [
+   {
+    "ecg_id": 499,
+    "likelihood": 0,
+    "file": "records100/00000/00499_lr",
+    "path": "/atlas/nt/499.json",
+    "labels": [
+     "NDT",
+     "NT_",
+     "SR"
+    ]
+   }
+  ],
+  "PAC": [
+   {
+    "ecg_id": 9458,
+    "likelihood": 100,
+    "file": "records100/09000/09458_lr",
+    "path": "/atlas/pac/9458.json",
+    "labels": [
+     "IRBBB",
+     "PAC",
+     "SR"
+    ]
+   }
+  ],
+  "PACE": [
+   {
+    "ecg_id": 1717,
+    "likelihood": 100,
+    "file": "records100/01000/01717_lr",
+    "path": "/atlas/pace/1717.json",
+    "labels": [
+     "PACE",
+     "SBRAD"
+    ]
+   }
+  ],
+  "PMI": [
+   {
+    "ecg_id": 15059,
+    "likelihood": 100,
+    "file": "records100/15000/15059_lr",
+    "path": "/atlas/pmi/15059.json",
+    "labels": [
+     "PMI",
+     "IMI",
+     "1AVB",
+     "SR"
+    ]
+   }
+  ],
+  "PRC(S)": [
+   {
+    "ecg_id": 17870,
+    "likelihood": 0,
+    "file": "records100/17000/17870_lr",
+    "path": "/atlas/prc-s/17870.json",
+    "labels": [
+     "LAFB",
+     "NDT",
+     "PRC(S)",
+     "NT_",
+     "SR"
+    ]
+   }
+  ],
+  "PSVT": [
+   {
+    "ecg_id": 7889,
+    "likelihood": 100,
+    "file": "records100/07000/07889_lr",
+    "path": "/atlas/psvt/7889.json",
+    "labels": [
+     "PSVT"
+    ]
+   }
+  ],
+  "PVC": [
+   {
+    "ecg_id": 452,
+    "likelihood": 100,
+    "file": "records100/00000/00452_lr",
+    "path": "/atlas/pvc/452.json",
+    "labels": [
+     "LVH",
+     "ISC_",
+     "PVC",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 573,
+    "likelihood": 100,
+    "file": "records100/00000/00573_lr",
+    "path": "/atlas/pvc/573.json",
+    "labels": [
+     "NDT",
+     "LAO/LAE",
+     "PVC",
+     "LOWT",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1416,
+    "likelihood": 100,
+    "file": "records100/01000/01416_lr",
+    "path": "/atlas/pvc/1416.json",
+    "labels": [
+     "IVCD",
+     "PVC",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1426,
+    "likelihood": 100,
+    "file": "records100/01000/01426_lr",
+    "path": "/atlas/pvc/1426.json",
+    "labels": [
+     "LVH",
+     "ISCIN",
+     "PVC"
+    ]
+   },
+   {
+    "ecg_id": 1864,
+    "likelihood": 100,
+    "file": "records100/01000/01864_lr",
+    "path": "/atlas/pvc/1864.json",
+    "labels": [
+     "ISC_",
+     "LVH",
+     "LAO/LAE",
+     "PVC",
+     "PAC",
+     "LPR",
+     "SR"
+    ]
+   }
+  ],
+  "QWAVE": [
+   {
+    "ecg_id": 696,
+    "likelihood": 0,
+    "file": "records100/00000/00696_lr",
+    "path": "/atlas/qwave/696.json",
+    "labels": [
+     "NORM",
+     "QWAVE",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1200,
+    "likelihood": 0,
+    "file": "records100/01000/01200_lr",
+    "path": "/atlas/qwave/1200.json",
+    "labels": [
+     "IMI",
+     "IRBBB",
+     "QWAVE",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 1617,
+    "likelihood": 0,
+    "file": "records100/01000/01617_lr",
+    "path": "/atlas/qwave/1617.json",
+    "labels": [
+     "NORM",
+     "QWAVE",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2019,
+    "likelihood": 0,
+    "file": "records100/02000/02019_lr",
+    "path": "/atlas/qwave/2019.json",
+    "labels": [
+     "ASMI",
+     "IRBBB",
+     "LAFB",
+     "PVC",
+     "QWAVE",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 2235,
+    "likelihood": 0,
+    "file": "records100/02000/02235_lr",
+    "path": "/atlas/qwave/2235.json",
+    "labels": [
+     "ILMI",
+     "ASMI",
+     "LPR",
+     "QWAVE",
+     "LOWT",
+     "SR"
+    ]
+   }
+  ],
+  "RAO/RAE": [
+   {
+    "ecg_id": 943,
+    "likelihood": 100,
+    "file": "records100/00000/00943_lr",
+    "path": "/atlas/rao-rae/943.json",
+    "labels": [
+     "ASMI",
+     "LAO/LAE",
+     "RAO/RAE",
+     "STACH"
+    ]
+   }
+  ],
+  "RVH": [
+   {
+    "ecg_id": 2417,
+    "likelihood": 100,
+    "file": "records100/02000/02417_lr",
+    "path": "/atlas/rvh/2417.json",
+    "labels": [
+     "RVH",
+     "SR"
+    ]
+   }
+  ],
+  "SARRH": [
+   {
+    "ecg_id": 122,
+    "likelihood": 0,
+    "file": "records100/00000/00122_lr",
+    "path": "/atlas/sarrh/122.json",
+    "labels": [
+     "NORM",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 440,
+    "likelihood": 0,
+    "file": "records100/00000/00440_lr",
+    "path": "/atlas/sarrh/440.json",
+    "labels": [
+     "NORM",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 478,
+    "likelihood": 0,
+    "file": "records100/00000/00478_lr",
+    "path": "/atlas/sarrh/478.json",
+    "labels": [
+     "NORM",
+     "IRBBB",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 1061,
+    "likelihood": 0,
+    "file": "records100/01000/01061_lr",
+    "path": "/atlas/sarrh/1061.json",
+    "labels": [
+     "NORM",
+     "HVOLT",
+     "SARRH"
+    ]
+   },
+   {
+    "ecg_id": 1197,
+    "likelihood": 0,
+    "file": "records100/01000/01197_lr",
+    "path": "/atlas/sarrh/1197.json",
+    "labels": [
+     "NORM",
+     "SARRH"
+    ]
+   }
+  ],
+  "SBRAD": [
+   {
+    "ecg_id": 611,
+    "likelihood": 0,
+    "file": "records100/00000/00611_lr",
+    "path": "/atlas/sbrad/611.json",
+    "labels": [
+     "NORM",
+     "SBRAD"
+    ]
+   },
+   {
+    "ecg_id": 658,
+    "likelihood": 0,
+    "file": "records100/00000/00658_lr",
+    "path": "/atlas/sbrad/658.json",
+    "labels": [
+     "IVCD",
+     "SBRAD"
+    ]
+   },
+   {
+    "ecg_id": 1166,
+    "likelihood": 0,
+    "file": "records100/01000/01166_lr",
+    "path": "/atlas/sbrad/1166.json",
+    "labels": [
+     "NORM",
+     "SBRAD"
+    ]
+   },
+   {
+    "ecg_id": 1717,
+    "likelihood": 0,
+    "file": "records100/01000/01717_lr",
+    "path": "/atlas/sbrad/1717.json",
+    "labels": [
+     "PACE",
+     "SBRAD"
+    ]
+   },
+   {
+    "ecg_id": 2158,
+    "likelihood": 0,
+    "file": "records100/02000/02158_lr",
+    "path": "/atlas/sbrad/2158.json",
+    "labels": [
+     "NORM",
+     "LVOLT",
+     "SBRAD"
+    ]
+   }
+  ],
+  "SEHYP": [
+   {
+    "ecg_id": 5830,
+    "likelihood": 100,
+    "file": "records100/05000/05830_lr",
+    "path": "/atlas/sehyp/5830.json",
+    "labels": [
+     "LVH",
+     "SEHYP",
+     "SR"
+    ]
+   }
+  ],
+  "SR": [
+   {
+    "ecg_id": 40,
+    "likelihood": 0,
+    "file": "records100/00000/00040_lr",
+    "path": "/atlas/sr/40.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 57,
+    "likelihood": 0,
+    "file": "records100/00000/00057_lr",
+    "path": "/atlas/sr/57.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 65,
+    "likelihood": 0,
+    "file": "records100/00000/00065_lr",
+    "path": "/atlas/sr/65.json",
+    "labels": [
+     "IRBBB",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 79,
+    "likelihood": 0,
+    "file": "records100/00000/00079_lr",
+    "path": "/atlas/sr/79.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 112,
+    "likelihood": 0,
+    "file": "records100/00000/00112_lr",
+    "path": "/atlas/sr/112.json",
+    "labels": [
+     "NORM",
+     "SR"
+    ]
+   }
+  ],
+  "STACH": [
+   {
+    "ecg_id": 892,
+    "likelihood": 0,
+    "file": "records100/00000/00892_lr",
+    "path": "/atlas/stach/892.json",
+    "labels": [
+     "NORM",
+     "PVC",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 943,
+    "likelihood": 0,
+    "file": "records100/00000/00943_lr",
+    "path": "/atlas/stach/943.json",
+    "labels": [
+     "ASMI",
+     "LAO/LAE",
+     "RAO/RAE",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 1219,
+    "likelihood": 0,
+    "file": "records100/01000/01219_lr",
+    "path": "/atlas/stach/1219.json",
+    "labels": [
+     "LVH",
+     "VCLVH",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 1556,
+    "likelihood": 0,
+    "file": "records100/01000/01556_lr",
+    "path": "/atlas/stach/1556.json",
+    "labels": [
+     "IMI",
+     "LAO/LAE",
+     "STD_",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 2039,
+    "likelihood": 0,
+    "file": "records100/02000/02039_lr",
+    "path": "/atlas/stach/2039.json",
+    "labels": [
+     "NDT",
+     "LOWT",
+     "STACH"
+    ]
+   }
+  ],
+  "STD_": [
+   {
+    "ecg_id": 271,
+    "likelihood": 0,
+    "file": "records100/00000/00271_lr",
+    "path": "/atlas/std/271.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 274,
+    "likelihood": 0,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/std/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 318,
+    "likelihood": 0,
+    "file": "records100/00000/00318_lr",
+    "path": "/atlas/std/318.json",
+    "labels": [
+     "NDT",
+     "DIG",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 569,
+    "likelihood": 0,
+    "file": "records100/00000/00569_lr",
+    "path": "/atlas/std/569.json",
+    "labels": [
+     "IRBBB",
+     "LAFB",
+     "NST_",
+     "STD_",
+     "AFIB"
+    ]
+   },
+   {
+    "ecg_id": 861,
+    "likelihood": 0,
+    "file": "records100/00000/00861_lr",
+    "path": "/atlas/std/861.json",
+    "labels": [
+     "NST_",
+     "PAC",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "STE_": [
+   {
+    "ecg_id": 4059,
+    "likelihood": 0,
+    "file": "records100/04000/04059_lr",
+    "path": "/atlas/ste/4059.json",
+    "labels": [
+     "NORM",
+     "STE_",
+     "SBRAD"
+    ]
+   }
+  ],
+  "SVARR": [
+   {
+    "ecg_id": 5343,
+    "likelihood": 0,
+    "file": "records100/05000/05343_lr",
+    "path": "/atlas/svarr/5343.json",
+    "labels": [
+     "IMI",
+     "ASMI",
+     "1AVB",
+     "LAO/LAE",
+     "ABQRS",
+     "SVARR"
+    ]
+   }
+  ],
+  "SVTAC": [
+   {
+    "ecg_id": 7075,
+    "likelihood": 0,
+    "file": "records100/07000/07075_lr",
+    "path": "/atlas/svtac/7075.json",
+    "labels": [
+     "IRBBB",
+     "SVTAC"
+    ]
+   }
+  ],
+  "TAB_": [
+   {
+    "ecg_id": 1571,
+    "likelihood": 0,
+    "file": "records100/01000/01571_lr",
+    "path": "/atlas/tab/1571.json",
+    "labels": [
+     "IMI",
+     "IVCD",
+     "TAB_",
+     "STD_",
+     "SR"
+    ]
+   }
+  ],
+  "TRIGU": [
+   {
+    "ecg_id": 12285,
+    "likelihood": 0,
+    "file": "records100/12000/12285_lr",
+    "path": "/atlas/trigu/12285.json",
+    "labels": [
+     "ASMI",
+     "NT_",
+     "LPR",
+     "TRIGU"
+    ]
+   }
+  ],
+  "VCLVH": [
+   {
+    "ecg_id": 274,
+    "likelihood": 0,
+    "file": "records100/00000/00274_lr",
+    "path": "/atlas/vclvh/274.json",
+    "labels": [
+     "ASMI",
+     "LVH",
+     "ISC_",
+     "LAO/LAE",
+     "VCLVH",
+     "INVT",
+     "STD_",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1219,
+    "likelihood": 0,
+    "file": "records100/01000/01219_lr",
+    "path": "/atlas/vclvh/1219.json",
+    "labels": [
+     "LVH",
+     "VCLVH",
+     "STACH"
+    ]
+   },
+   {
+    "ecg_id": 1307,
+    "likelihood": 0,
+    "file": "records100/01000/01307_lr",
+    "path": "/atlas/vclvh/1307.json",
+    "labels": [
+     "LVH",
+     "VCLVH",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1522,
+    "likelihood": 0,
+    "file": "records100/01000/01522_lr",
+    "path": "/atlas/vclvh/1522.json",
+    "labels": [
+     "LVH",
+     "VCLVH",
+     "SR"
+    ]
+   },
+   {
+    "ecg_id": 1534,
+    "likelihood": 0,
+    "file": "records100/01000/01534_lr",
+    "path": "/atlas/vclvh/1534.json",
+    "labels": [
+     "LVH",
+     "VCLVH",
+     "SR"
+    ]
+   }
+  ],
+  "WPW": [
+   {
+    "ecg_id": 4825,
+    "likelihood": 100,
+    "file": "records100/04000/04825_lr",
+    "path": "/atlas/wpw/4825.json",
+    "labels": [
+     "WPW",
+     "ABQRS",
+     "SR"
+    ]
+   }
+  ]
+ }
+}

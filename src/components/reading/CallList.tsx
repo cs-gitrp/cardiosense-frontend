@@ -1,8 +1,10 @@
 "use client";
 import { useId, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, Siren } from "lucide-react";
 import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
+import { learnHref } from "@/lib/cardiosense/findings/slug";
 import type { Statement } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
@@ -59,6 +61,7 @@ export function StatementRow({ s, group }: { s: Statement; group: GroupKey }) {
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="text-[15px] leading-snug text-ink">{s.name}</span>
             {lens === "clinician" && <span className="font-mono text-[11px] text-ink-3">{s.code}</span>}
+            {f && <Link href={learnHref(s.code)} className="text-[12.5px] font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">{t("learn.learnAbout")}</Link>}
           </div>
         </div>
         {group === "likely" && f && lens !== "clinician" && <CareChip care={f.care} />}

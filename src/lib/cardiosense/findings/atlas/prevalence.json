@@ -1,0 +1,577 @@
+{
+ "source": "PTB-XL 1.0.3 (ptbxl_database.csv, scp_statements.csv)",
+ "rule": "a record counts when the statement is among its scp_codes, at any likelihood",
+ "records": 21799,
+ "testFold": 10,
+ "testRecords": 2198,
+ "statements": {
+  "1AVB": {
+   "records": 793,
+   "share": 0.03637781549612368,
+   "rank": 16,
+   "testRecords": 79,
+   "description": "first degree AV block",
+   "kind": "diagnostic"
+  },
+  "2AVB": {
+   "records": 14,
+   "share": 0.0006422312950135328,
+   "rank": 70,
+   "testRecords": 1,
+   "description": "second degree AV block",
+   "kind": "diagnostic"
+  },
+  "3AVB": {
+   "records": 16,
+   "share": 0.0007339786228726088,
+   "rank": 68,
+   "testRecords": 2,
+   "description": "third degree AV block",
+   "kind": "diagnostic"
+  },
+  "ABQRS": {
+   "records": 3327,
+   "share": 0.1526216798935731,
+   "rank": 3,
+   "testRecords": 322,
+   "description": "abnormal QRS",
+   "kind": "form"
+  },
+  "AFIB": {
+   "records": 1514,
+   "share": 0.0694527271893206,
+   "rank": 9,
+   "testRecords": 152,
+   "description": "atrial fibrillation",
+   "kind": "rhythm"
+  },
+  "AFLT": {
+   "records": 73,
+   "share": 0.003348777466856278,
+   "rank": 54,
+   "testRecords": 7,
+   "description": "atrial flutter",
+   "kind": "rhythm"
+  },
+  "ALMI": {
+   "records": 288,
+   "share": 0.013211615211706959,
+   "rank": 34,
+   "testRecords": 27,
+   "description": "anterolateral myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "AMI": {
+   "records": 353,
+   "share": 0.01619340336712693,
+   "rank": 30,
+   "testRecords": 35,
+   "description": "anterior myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "ANEUR": {
+   "records": 104,
+   "share": 0.0047708610486719575,
+   "rank": 48,
+   "testRecords": 10,
+   "description": "ST-T changes compatible with ventricular aneurysm",
+   "kind": "diagnostic"
+  },
+  "ASMI": {
+   "records": 2357,
+   "share": 0.1081242258819212,
+   "rank": 5,
+   "testRecords": 234,
+   "description": "anteroseptal myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "BIGU": {
+   "records": 82,
+   "share": 0.00376164044222212,
+   "rank": 51,
+   "testRecords": 8,
+   "description": "bigeminal pattern (unknown origin, SV or Ventricular)",
+   "kind": "rhythm"
+  },
+  "CLBBB": {
+   "records": 536,
+   "share": 0.024588283866232397,
+   "rank": 24,
+   "testRecords": 54,
+   "description": "complete left bundle branch block",
+   "kind": "diagnostic"
+  },
+  "CRBBB": {
+   "records": 541,
+   "share": 0.024817652185880085,
+   "rank": 23,
+   "testRecords": 54,
+   "description": "complete right bundle branch block",
+   "kind": "diagnostic"
+  },
+  "DIG": {
+   "records": 181,
+   "share": 0.008303133171246388,
+   "rank": 39,
+   "testRecords": 18,
+   "description": "digitalis-effect",
+   "kind": "diagnostic"
+  },
+  "EL": {
+   "records": 96,
+   "share": 0.004403871737235653,
+   "rank": 50,
+   "testRecords": 9,
+   "description": "electrolytic disturbance or drug (former EDIS)",
+   "kind": "diagnostic"
+  },
+  "HVOLT": {
+   "records": 62,
+   "share": 0.002844167163631359,
+   "rank": 55,
+   "testRecords": 6,
+   "description": "high QRS voltage",
+   "kind": "form"
+  },
+  "ILBBB": {
+   "records": 77,
+   "share": 0.00353227212257443,
+   "rank": 53,
+   "testRecords": 8,
+   "description": "incomplete left bundle branch block",
+   "kind": "diagnostic"
+  },
+  "ILMI": {
+   "records": 478,
+   "share": 0.02192761135831919,
+   "rank": 25,
+   "testRecords": 48,
+   "description": "inferolateral myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "IMI": {
+   "records": 2676,
+   "share": 0.12275792467544383,
+   "rank": 4,
+   "testRecords": 267,
+   "description": "inferior myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "INJAL": {
+   "records": 145,
+   "share": 0.0066516812697830175,
+   "rank": 44,
+   "testRecords": 14,
+   "description": "subendocardial injury in anterolateral leads",
+   "kind": "diagnostic"
+  },
+  "INJAS": {
+   "records": 214,
+   "share": 0.009816964080921144,
+   "rank": 36,
+   "testRecords": 22,
+   "description": "subendocardial injury in anteroseptal leads",
+   "kind": "diagnostic"
+  },
+  "INJIL": {
+   "records": 15,
+   "share": 0.0006881049589430708,
+   "rank": 69,
+   "testRecords": 2,
+   "description": "subendocardial injury in inferolateral leads",
+   "kind": "diagnostic"
+  },
+  "INJIN": {
+   "records": 18,
+   "share": 0.0008257259507316849,
+   "rank": 65,
+   "testRecords": 2,
+   "description": "subendocardial injury in inferior leads",
+   "kind": "diagnostic"
+  },
+  "INJLA": {
+   "records": 17,
+   "share": 0.0007798522868021469,
+   "rank": 66,
+   "testRecords": 2,
+   "description": "subendocardial injury in lateral leads",
+   "kind": "diagnostic"
+  },
+  "INVT": {
+   "records": 294,
+   "share": 0.013486857195284188,
+   "rank": 32,
+   "testRecords": 29,
+   "description": "inverted T-waves",
+   "kind": "form"
+  },
+  "IPLMI": {
+   "records": 51,
+   "share": 0.0023395568604064406,
+   "rank": 56,
+   "testRecords": 5,
+   "description": "inferoposterolateral myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "IPMI": {
+   "records": 33,
+   "share": 0.0015138309096747557,
+   "rank": 59,
+   "testRecords": 3,
+   "description": "inferoposterior myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "IRBBB": {
+   "records": 1118,
+   "share": 0.051286756273223544,
+   "rank": 12,
+   "testRecords": 112,
+   "description": "incomplete right bundle branch block",
+   "kind": "diagnostic"
+  },
+  "ISCAL": {
+   "records": 659,
+   "share": 0.030230744529565576,
+   "rank": 20,
+   "testRecords": 66,
+   "description": "ischemic in anterolateral leads",
+   "kind": "diagnostic"
+  },
+  "ISCAN": {
+   "records": 44,
+   "share": 0.002018441212899674,
+   "rank": 57,
+   "testRecords": 4,
+   "description": "ischemic in anterior leads",
+   "kind": "diagnostic"
+  },
+  "ISCAS": {
+   "records": 169,
+   "share": 0.007752649204091931,
+   "rank": 42,
+   "testRecords": 17,
+   "description": "ischemic in anteroseptal leads",
+   "kind": "diagnostic"
+  },
+  "ISCIL": {
+   "records": 179,
+   "share": 0.008211385843387311,
+   "rank": 40,
+   "testRecords": 18,
+   "description": "ischemic in inferolateral leads",
+   "kind": "diagnostic"
+  },
+  "ISCIN": {
+   "records": 218,
+   "share": 0.010000458736639295,
+   "rank": 35,
+   "testRecords": 22,
+   "description": "ischemic in inferior leads",
+   "kind": "diagnostic"
+  },
+  "ISCLA": {
+   "records": 140,
+   "share": 0.0064223129501353275,
+   "rank": 45,
+   "testRecords": 13,
+   "description": "ischemic in lateral leads",
+   "kind": "diagnostic"
+  },
+  "ISC_": {
+   "records": 1272,
+   "share": 0.0583513005183724,
+   "rank": 10,
+   "testRecords": 128,
+   "description": "non-specific ischemic",
+   "kind": "diagnostic"
+  },
+  "IVCD": {
+   "records": 787,
+   "share": 0.03610257351254645,
+   "rank": 17,
+   "testRecords": 79,
+   "description": "non-specific intraventricular conduction disturbance (block)",
+   "kind": "diagnostic"
+  },
+  "LAFB": {
+   "records": 1623,
+   "share": 0.07445295655764025,
+   "rank": 8,
+   "testRecords": 162,
+   "description": "left anterior fascicular block",
+   "kind": "diagnostic"
+  },
+  "LAO/LAE": {
+   "records": 426,
+   "share": 0.01954218083398321,
+   "rank": 27,
+   "testRecords": 42,
+   "description": "left atrial overload/enlargement",
+   "kind": "diagnostic"
+  },
+  "LMI": {
+   "records": 201,
+   "share": 0.009220606449837148,
+   "rank": 37,
+   "testRecords": 20,
+   "description": "lateral myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "LNGQT": {
+   "records": 117,
+   "share": 0.005367218679755952,
+   "rank": 47,
+   "testRecords": 11,
+   "description": "long QT-interval",
+   "kind": "diagnostic"
+  },
+  "LOWT": {
+   "records": 438,
+   "share": 0.020092664801137666,
+   "rank": 26,
+   "testRecords": 44,
+   "description": "low amplitude T-waves",
+   "kind": "form"
+  },
+  "LPFB": {
+   "records": 177,
+   "share": 0.008119638515528235,
+   "rank": 41,
+   "testRecords": 18,
+   "description": "left posterior fascicular block",
+   "kind": "diagnostic"
+  },
+  "LPR": {
+   "records": 340,
+   "share": 0.015597045736042937,
+   "rank": 31,
+   "testRecords": 34,
+   "description": "prolonged PR interval",
+   "kind": "form"
+  },
+  "LVH": {
+   "records": 2132,
+   "share": 0.09780265149777513,
+   "rank": 6,
+   "testRecords": 214,
+   "description": "left ventricular hypertrophy",
+   "kind": "diagnostic"
+  },
+  "LVOLT": {
+   "records": 182,
+   "share": 0.008349006835175926,
+   "rank": 38,
+   "testRecords": 18,
+   "description": "low QRS voltages in the frontal and horizontal leads",
+   "kind": "form"
+  },
+  "NDT": {
+   "records": 1825,
+   "share": 0.08371943667140695,
+   "rank": 7,
+   "testRecords": 182,
+   "description": "non-diagnostic T abnormalities",
+   "kind": "diagnostic"
+  },
+  "NORM": {
+   "records": 9514,
+   "share": 0.43644203862562503,
+   "rank": 2,
+   "testRecords": 963,
+   "description": "normal ECG",
+   "kind": "diagnostic"
+  },
+  "NST_": {
+   "records": 767,
+   "share": 0.035185100233955685,
+   "rank": 19,
+   "testRecords": 77,
+   "description": "non-specific ST changes",
+   "kind": "diagnostic"
+  },
+  "NT_": {
+   "records": 423,
+   "share": 0.019404559842194597,
+   "rank": 28,
+   "testRecords": 42,
+   "description": "non-specific T-wave changes",
+   "kind": "form"
+  },
+  "PAC": {
+   "records": 398,
+   "share": 0.018257718243956146,
+   "rank": 29,
+   "testRecords": 40,
+   "description": "atrial premature complex",
+   "kind": "form"
+  },
+  "PACE": {
+   "records": 294,
+   "share": 0.013486857195284188,
+   "rank": 33,
+   "testRecords": 28,
+   "description": "normal functioning artificial pacemaker",
+   "kind": "rhythm"
+  },
+  "PMI": {
+   "records": 17,
+   "share": 0.0007798522868021469,
+   "rank": 67,
+   "testRecords": 2,
+   "description": "posterior myocardial infarction",
+   "kind": "diagnostic"
+  },
+  "PRC(S)": {
+   "records": 10,
+   "share": 0.00045873663929538053,
+   "rank": 71,
+   "testRecords": 1,
+   "description": "premature complex(es)",
+   "kind": "form"
+  },
+  "PSVT": {
+   "records": 24,
+   "share": 0.0011009679343089132,
+   "rank": 63,
+   "testRecords": 2,
+   "description": "paroxysmal supraventricular tachycardia",
+   "kind": "rhythm"
+  },
+  "PVC": {
+   "records": 1143,
+   "share": 0.05243359787146199,
+   "rank": 11,
+   "testRecords": 114,
+   "description": "ventricular premature complex",
+   "kind": "form"
+  },
+  "QWAVE": {
+   "records": 548,
+   "share": 0.025138767833386852,
+   "rank": 22,
+   "testRecords": 55,
+   "description": "Q waves present",
+   "kind": "form"
+  },
+  "RAO/RAE": {
+   "records": 99,
+   "share": 0.0045414927290242674,
+   "rank": 49,
+   "testRecords": 10,
+   "description": "right atrial overload/enlargement",
+   "kind": "diagnostic"
+  },
+  "RVH": {
+   "records": 126,
+   "share": 0.005780081655121795,
+   "rank": 46,
+   "testRecords": 12,
+   "description": "right ventricular hypertrophy",
+   "kind": "diagnostic"
+  },
+  "SARRH": {
+   "records": 772,
+   "share": 0.035414468553603376,
+   "rank": 18,
+   "testRecords": 77,
+   "description": "sinus arrhythmia",
+   "kind": "rhythm"
+  },
+  "SBRAD": {
+   "records": 637,
+   "share": 0.02922152392311574,
+   "rank": 21,
+   "testRecords": 64,
+   "description": "sinus bradycardia",
+   "kind": "rhythm"
+  },
+  "SEHYP": {
+   "records": 29,
+   "share": 0.0013303362539566035,
+   "rank": 60,
+   "testRecords": 2,
+   "description": "septal hypertrophy",
+   "kind": "diagnostic"
+  },
+  "SR": {
+   "records": 16748,
+   "share": 0.7682921234919033,
+   "rank": 1,
+   "testRecords": 1674,
+   "description": "sinus rhythm",
+   "kind": "rhythm"
+  },
+  "STACH": {
+   "records": 826,
+   "share": 0.03789164640579843,
+   "rank": 15,
+   "testRecords": 82,
+   "description": "sinus tachycardia",
+   "kind": "rhythm"
+  },
+  "STD_": {
+   "records": 1009,
+   "share": 0.046286526904903896,
+   "rank": 13,
+   "testRecords": 101,
+   "description": "non-specific ST depression",
+   "kind": "form"
+  },
+  "STE_": {
+   "records": 28,
+   "share": 0.0012844625900270655,
+   "rank": 61,
+   "testRecords": 3,
+   "description": "non-specific ST elevation",
+   "kind": "form"
+  },
+  "SVARR": {
+   "records": 157,
+   "share": 0.007202165236937474,
+   "rank": 43,
+   "testRecords": 14,
+   "description": "supraventricular arrhythmia",
+   "kind": "rhythm"
+  },
+  "SVTAC": {
+   "records": 27,
+   "share": 0.0012385889260975273,
+   "rank": 62,
+   "testRecords": 3,
+   "description": "supraventricular tachycardia",
+   "kind": "rhythm"
+  },
+  "TAB_": {
+   "records": 35,
+   "share": 0.0016055782375338319,
+   "rank": 58,
+   "testRecords": 3,
+   "description": "T-wave abnormality",
+   "kind": "form"
+  },
+  "TRIGU": {
+   "records": 20,
+   "share": 0.0009174732785907611,
+   "rank": 64,
+   "testRecords": 2,
+   "description": "trigeminal pattern (unknown origin, SV or Ventricular)",
+   "kind": "rhythm"
+  },
+  "VCLVH": {
+   "records": 875,
+   "share": 0.040139455938345794,
+   "rank": 14,
+   "testRecords": 87,
+   "description": "voltage criteria (QRS) for left ventricular hypertrophy",
+   "kind": "form"
+  },
+  "WPW": {
+   "records": 79,
+   "share": 0.003624019450433506,
+   "rank": 52,
+   "testRecords": 8,
+   "description": "Wolf-Parkinson-White syndrome",
+   "kind": "diagnostic"
+  }
+ }
+}

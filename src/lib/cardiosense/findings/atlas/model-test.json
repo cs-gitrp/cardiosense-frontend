@@ -1,0 +1,1074 @@
+{
+ "bundle": "ptbxl71-combined 1.1.0",
+ "created": "2026-12-14",
+ "dataset": "PTB-XL fold 10, inputs built by serving.py",
+ "thresholdRule": "max F1 on PTB-XL fold 9; none if fewer than 10 positives there",
+ "minPositives": 10,
+ "statements": {
+  "1AVB": {
+   "name": "First degree AV block",
+   "auc": 0.9818340392231827,
+   "aucCi95": [
+    0.9752492032577903,
+    0.9880078873912558
+   ],
+   "positives": 79,
+   "n": 2198,
+   "sensitivity": 0.7721518987341772,
+   "specificity": 0.9764039641340255,
+   "ppv": 0.5495495495495496,
+   "threshold": 0.20388381354561755,
+   "tooFew": false
+  },
+  "2AVB": {
+   "name": "Second degree AV block",
+   "auc": 0.9986345015930814,
+   "aucCi95": [
+    0.9968138370505234,
+    1
+   ],
+   "positives": 1,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "3AVB": {
+   "name": "Third degree AV block",
+   "auc": 0.9820127504553734,
+   "aucCi95": [
+    0.9589768300737287,
+    1
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "ABQRS": {
+   "name": "Abnormal QRS",
+   "auc": 0.8525357904355771,
+   "aucCi95": [
+    0.8276872958607338,
+    0.8759917159345051
+   ],
+   "positives": 322,
+   "n": 2198,
+   "sensitivity": 0.5869565217391305,
+   "specificity": 0.9163113006396588,
+   "ppv": 0.546242774566474,
+   "threshold": 0.344142417291711,
+   "tooFew": false
+  },
+  "AFIB": {
+   "name": "Atrial fibrillation",
+   "auc": 0.9842825538920617,
+   "aucCi95": [
+    0.9676497374927565,
+    0.995238924880119
+   ],
+   "positives": 152,
+   "n": 2198,
+   "sensitivity": 0.881578947368421,
+   "specificity": 0.9936461388074291,
+   "ppv": 0.9115646258503401,
+   "threshold": 0.4563796426887353,
+   "tooFew": false
+  },
+  "AFLT": {
+   "name": "Atrial flutter",
+   "auc": 0.9806350655278085,
+   "aucCi95": [
+    0.9405298349671857,
+    1
+   ],
+   "positives": 7,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "ALMI": {
+   "name": "Anterolateral myocardial infarction",
+   "auc": 0.9769861985430848,
+   "aucCi95": [
+    0.9595129730224385,
+    0.9903217686923698
+   ],
+   "positives": 27,
+   "n": 2198,
+   "sensitivity": 0.48148148148148145,
+   "specificity": 0.9963150621833257,
+   "ppv": 0.6190476190476191,
+   "threshold": 0.3080625919453139,
+   "tooFew": false
+  },
+  "AMI": {
+   "name": "Anterior myocardial infarction",
+   "auc": 0.935499636747903,
+   "aucCi95": [
+    0.8815236664389973,
+    0.9746687854474002
+   ],
+   "positives": 35,
+   "n": 2198,
+   "sensitivity": 0.5714285714285714,
+   "specificity": 0.9731853906611189,
+   "ppv": 0.2564102564102564,
+   "threshold": 0.07935080290008947,
+   "tooFew": false
+  },
+  "ANEUR": {
+   "name": "ST-T changes compatible with ventricular aneurysm",
+   "auc": 0.9537020109689215,
+   "aucCi95": [
+    0.8816804923458977,
+    0.9937711915135549
+   ],
+   "positives": 10,
+   "n": 2198,
+   "sensitivity": 0.3,
+   "specificity": 0.9958866544789763,
+   "ppv": 0.25,
+   "threshold": 0.11770272620003805,
+   "tooFew": false
+  },
+  "ASMI": {
+   "name": "Anteroseptal myocardial infarction",
+   "auc": 0.9827580204362282,
+   "aucCi95": [
+    0.9767439525192941,
+    0.9879236063040943
+   ],
+   "positives": 234,
+   "n": 2198,
+   "sensitivity": 0.8290598290598291,
+   "specificity": 0.9719959266802444,
+   "ppv": 0.7791164658634538,
+   "threshold": 0.41253440728190366,
+   "tooFew": false
+  },
+  "BIGU": {
+   "name": "Bigeminal pattern (unknown origin, SV or Ventricular)",
+   "auc": 0.9894406392694064,
+   "aucCi95": [
+    0.9776634935124209,
+    0.9994662345211508
+   ],
+   "positives": 8,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "CLBBB": {
+   "name": "Complete left bundle branch block",
+   "auc": 0.997978855721393,
+   "aucCi95": [
+    0.9956579533645903,
+    0.9995981412683467
+   ],
+   "positives": 54,
+   "n": 2198,
+   "sensitivity": 0.9074074074074074,
+   "specificity": 0.9972014925373134,
+   "ppv": 0.8909090909090909,
+   "threshold": 0.2948493045779692,
+   "tooFew": false
+  },
+  "CRBBB": {
+   "name": "Complete right bundle branch block",
+   "auc": 0.998056592039801,
+   "aucCi95": [
+    0.996496143433877,
+    0.9992798301030067
+   ],
+   "positives": 54,
+   "n": 2198,
+   "sensitivity": 0.9444444444444444,
+   "specificity": 0.9939365671641791,
+   "ppv": 0.796875,
+   "threshold": 0.3450198462267163,
+   "tooFew": false
+  },
+  "DIG": {
+   "name": "Digitalis-effect",
+   "auc": 0.9426860346585116,
+   "aucCi95": [
+    0.905185290253225,
+    0.9691572695775121
+   ],
+   "positives": 18,
+   "n": 2198,
+   "sensitivity": 0.16666666666666666,
+   "specificity": 0.9940366972477064,
+   "ppv": 0.1875,
+   "threshold": 0.15786457892553088,
+   "tooFew": false
+  },
+  "EL": {
+   "name": "Electrolytic disturbance or drug (former EDIS)",
+   "auc": 0.9425409877671184,
+   "aucCi95": [
+    0.9113134842181536,
+    0.9735095383744229
+   ],
+   "positives": 9,
+   "n": 2198,
+   "sensitivity": 0,
+   "specificity": 0.998172681589767,
+   "ppv": 0,
+   "threshold": 0.08581642478156629,
+   "tooFew": true
+  },
+  "HVOLT": {
+   "name": "High QRS voltage",
+   "auc": 0.954227493917275,
+   "aucCi95": [
+    0.8901577564369556,
+    0.9875762283961449
+   ],
+   "positives": 6,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "ILBBB": {
+   "name": "Incomplete left bundle branch block",
+   "auc": 0.9140981735159818,
+   "aucCi95": [
+    0.7436274509803922,
+    0.9967433936546168
+   ],
+   "positives": 8,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "ILMI": {
+   "name": "Inferolateral myocardial infarction",
+   "auc": 0.9625581395348837,
+   "aucCi95": [
+    0.9320831908976659,
+    0.9838921931018886
+   ],
+   "positives": 48,
+   "n": 2198,
+   "sensitivity": 0.6666666666666666,
+   "specificity": 0.9818604651162791,
+   "ppv": 0.4507042253521127,
+   "threshold": 0.23270802099734084,
+   "tooFew": false
+  },
+  "IMI": {
+   "name": "Inferior myocardial infarction",
+   "auc": 0.9403483863709978,
+   "aucCi95": [
+    0.9276913533796002,
+    0.9538728156782822
+   ],
+   "positives": 267,
+   "n": 2198,
+   "sensitivity": 0.6554307116104869,
+   "specificity": 0.9466597617814604,
+   "ppv": 0.6294964028776978,
+   "threshold": 0.3452266794361523,
+   "tooFew": false
+  },
+  "INJAL": {
+   "name": "Subendocardial injury in anterolateral leads",
+   "auc": 0.9879971219256933,
+   "aucCi95": [
+    0.9792357733715759,
+    0.9956384974132051
+   ],
+   "positives": 14,
+   "n": 2198,
+   "sensitivity": 0.5,
+   "specificity": 0.9913003663003663,
+   "ppv": 0.2692307692307692,
+   "threshold": 0.14294996019112632,
+   "tooFew": false
+  },
+  "INJAS": {
+   "name": "Subendocardial injury in anteroseptal leads",
+   "auc": 0.9914563836898396,
+   "aucCi95": [
+    0.984301431212902,
+    0.997104901728629
+   ],
+   "positives": 22,
+   "n": 2198,
+   "sensitivity": 0.5,
+   "specificity": 0.9981617647058824,
+   "ppv": 0.7333333333333333,
+   "threshold": 0.30735962245642773,
+   "tooFew": false
+  },
+  "INJIL": {
+   "name": "Subendocardial injury in inferolateral leads",
+   "auc": 0.9924863387978142,
+   "aucCi95": [
+    0.98816029143898,
+    0.9959035047792445
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "INJIN": {
+   "name": "Subendocardial injury in inferior leads",
+   "auc": 0.9988615664845173,
+   "aucCi95": [
+    0.9963570127504554,
+    1
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "INJLA": {
+   "name": "Subendocardial injury in lateral leads",
+   "auc": 0.8390255009107468,
+   "aucCi95": [
+    0.815491131722095,
+    0.8637378433921453
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "INVT": {
+   "name": "Inverted T-waves",
+   "auc": 0.9591580420025119,
+   "aucCi95": [
+    0.9403589804505865,
+    0.9735481152922847
+   ],
+   "positives": 29,
+   "n": 2198,
+   "sensitivity": 0.4482758620689655,
+   "specificity": 0.9760258183494698,
+   "ppv": 0.2,
+   "threshold": 0.15230390458327797,
+   "tooFew": false
+  },
+  "IPLMI": {
+   "name": "Inferoposterolateral myocardial infarction",
+   "auc": 0.806748746010032,
+   "aucCi95": [
+    0.5457155879671832,
+    0.9958209410860671
+   ],
+   "positives": 5,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "IPMI": {
+   "name": "Inferoposterior myocardial infarction",
+   "auc": 0.9433561123766135,
+   "aucCi95": [
+    0.886879271070615,
+    0.9754210286754665
+   ],
+   "positives": 3,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "IRBBB": {
+   "name": "Incomplete right bundle branch block",
+   "auc": 0.984813724147377,
+   "aucCi95": [
+    0.9793148572072659,
+    0.9898898116389476
+   ],
+   "positives": 112,
+   "n": 2198,
+   "sensitivity": 0.8303571428571429,
+   "specificity": 0.9669223394055608,
+   "ppv": 0.5740740740740741,
+   "threshold": 0.2107249223615163,
+   "tooFew": false
+  },
+  "ISCAL": {
+   "name": "Ischemic in anterolateral leads",
+   "auc": 0.9442620387742339,
+   "aucCi95": [
+    0.9269474583932431,
+    0.9599958061646615
+   ],
+   "positives": 66,
+   "n": 2198,
+   "sensitivity": 0.5909090909090909,
+   "specificity": 0.9530956848030019,
+   "ppv": 0.2805755395683453,
+   "threshold": 0.16039017881550077,
+   "tooFew": false
+  },
+  "ISCAN": {
+   "name": "Ischemic in anterior leads",
+   "auc": 0.9288969917958068,
+   "aucCi95": [
+    0.8351450593332687,
+    0.9936265859306406
+   ],
+   "positives": 4,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "ISCAS": {
+   "name": "Ischemic in anteroseptal leads",
+   "auc": 0.9673921838336434,
+   "aucCi95": [
+    0.9457481166518042,
+    0.9832567564095575
+   ],
+   "positives": 17,
+   "n": 2198,
+   "sensitivity": 0.23529411764705882,
+   "specificity": 0.9963319578175149,
+   "ppv": 0.3333333333333333,
+   "threshold": 0.34275519897882384,
+   "tooFew": false
+  },
+  "ISCIL": {
+   "name": "Ischemic in inferolateral leads",
+   "auc": 0.9591997961264016,
+   "aucCi95": [
+    0.9313547764093648,
+    0.9812003773845909
+   ],
+   "positives": 18,
+   "n": 2198,
+   "sensitivity": 0.3333333333333333,
+   "specificity": 0.9912844036697248,
+   "ppv": 0.24,
+   "threshold": 0.15334381325669758,
+   "tooFew": false
+  },
+  "ISCIN": {
+   "name": "Ischemic in inferior leads",
+   "auc": 0.9627130681818181,
+   "aucCi95": [
+    0.9452523696213323,
+    0.9769445221661432
+   ],
+   "positives": 22,
+   "n": 2198,
+   "sensitivity": 0.4090909090909091,
+   "specificity": 0.9898897058823529,
+   "ppv": 0.2903225806451613,
+   "threshold": 0.09190576994623645,
+   "tooFew": false
+  },
+  "ISCLA": {
+   "name": "Ischemic in lateral leads",
+   "auc": 0.9441295546558703,
+   "aucCi95": [
+    0.8988032206953303,
+    0.9808323234853206
+   ],
+   "positives": 13,
+   "n": 2198,
+   "sensitivity": 0.46153846153846156,
+   "specificity": 0.9871853546910755,
+   "ppv": 0.17647058823529413,
+   "threshold": 0.06616569659178625,
+   "tooFew": false
+  },
+  "ISC_": {
+   "name": "Non-specific ischemic",
+   "auc": 0.9634171195652175,
+   "aucCi95": [
+    0.9485374229066796,
+    0.9753213925380704
+   ],
+   "positives": 128,
+   "n": 2198,
+   "sensitivity": 0.6171875,
+   "specificity": 0.9801932367149758,
+   "ppv": 0.6583333333333333,
+   "threshold": 0.32533391562739283,
+   "tooFew": false
+  },
+  "IVCD": {
+   "name": "Non-specific intraventricular conduction disturbance (block)",
+   "auc": 0.7686214538742302,
+   "aucCi95": [
+    0.7053442668208397,
+    0.8209224846896293
+   ],
+   "positives": 79,
+   "n": 2198,
+   "sensitivity": 0.24050632911392406,
+   "specificity": 0.9815950920245399,
+   "ppv": 0.3275862068965517,
+   "threshold": 0.2197906388474206,
+   "tooFew": false
+  },
+  "LAFB": {
+   "name": "Left anterior fascicular block",
+   "auc": 0.9885062698585946,
+   "aucCi95": [
+    0.9837280774674967,
+    0.9929217318293277
+   ],
+   "positives": 162,
+   "n": 2198,
+   "sensitivity": 0.8888888888888888,
+   "specificity": 0.9739685658153242,
+   "ppv": 0.7309644670050761,
+   "threshold": 0.20393311113549767,
+   "tooFew": false
+  },
+  "LAO/LAE": {
+   "name": "Left atrial overload/enlargement",
+   "auc": 0.8520518597049209,
+   "aucCi95": [
+    0.8006446039644808,
+    0.8996407970407652
+   ],
+   "positives": 42,
+   "n": 2198,
+   "sensitivity": 0.2857142857142857,
+   "specificity": 0.9652133580705009,
+   "ppv": 0.13793103448275862,
+   "threshold": 0.11979693098148336,
+   "tooFew": false
+  },
+  "LMI": {
+   "name": "Lateral myocardial infarction",
+   "auc": 0.9274793388429752,
+   "aucCi95": [
+    0.8821437780230154,
+    0.9629829861955113
+   ],
+   "positives": 20,
+   "n": 2198,
+   "sensitivity": 0.1,
+   "specificity": 0.9866850321395776,
+   "ppv": 0.06451612903225806,
+   "threshold": 0.1009596722479171,
+   "tooFew": false
+  },
+  "LNGQT": {
+   "name": "Long QT-interval",
+   "auc": 0.9226420584445276,
+   "aucCi95": [
+    0.8464876135389029,
+    0.9860100539051339
+   ],
+   "positives": 11,
+   "n": 2198,
+   "sensitivity": 0.5454545454545454,
+   "specificity": 0.9871970736168267,
+   "ppv": 0.17647058823529413,
+   "threshold": 0.041560756556711334,
+   "tooFew": false
+  },
+  "LOWT": {
+   "name": "Low amplitude T-waves",
+   "auc": 0.935110154469486,
+   "aucCi95": [
+    0.9136639767198954,
+    0.9531526004116365
+   ],
+   "positives": 44,
+   "n": 2198,
+   "sensitivity": 0.06818181818181818,
+   "specificity": 0.9935004642525533,
+   "ppv": 0.17647058823529413,
+   "threshold": 0.2719805046079485,
+   "tooFew": false
+  },
+  "LPFB": {
+   "name": "Left posterior fascicular block",
+   "auc": 0.9909021406727829,
+   "aucCi95": [
+    0.9847062150511825,
+    0.9965747253508088
+   ],
+   "positives": 18,
+   "n": 2198,
+   "sensitivity": 0.5,
+   "specificity": 0.9931192660550459,
+   "ppv": 0.375,
+   "threshold": 0.2263465051948378,
+   "tooFew": false
+  },
+  "LPR": {
+   "name": "Prolonged PR interval",
+   "auc": 0.9823855605088616,
+   "aucCi95": [
+    0.9754188130019963,
+    0.9888084237483493
+   ],
+   "positives": 34,
+   "n": 2198,
+   "sensitivity": 0.5294117647058824,
+   "specificity": 0.9824399260628466,
+   "ppv": 0.32142857142857145,
+   "threshold": 0.1928966969573163,
+   "tooFew": false
+  },
+  "LVH": {
+   "name": "Left ventricular hypertrophy",
+   "auc": 0.9547784142297258,
+   "aucCi95": [
+    0.942847845870759,
+    0.9661919952620848
+   ],
+   "positives": 214,
+   "n": 2198,
+   "sensitivity": 0.6915887850467289,
+   "specificity": 0.9662298387096774,
+   "ppv": 0.6883720930232559,
+   "threshold": 0.33255689837780694,
+   "tooFew": false
+  },
+  "LVOLT": {
+   "name": "Low QRS voltages in the frontal and horizontal leads",
+   "auc": 0.9542048929663609,
+   "aucCi95": [
+    0.9294927535694711,
+    0.9781343236799233
+   ],
+   "positives": 18,
+   "n": 2198,
+   "sensitivity": 0,
+   "specificity": 0.9972477064220183,
+   "ppv": 0,
+   "threshold": 0.2027299860597342,
+   "tooFew": false
+  },
+  "NDT": {
+   "name": "Non-diagnostic T abnormalities",
+   "auc": 0.9347500218035932,
+   "aucCi95": [
+    0.9206439012195013,
+    0.9481425464837961
+   ],
+   "positives": 182,
+   "n": 2198,
+   "sensitivity": 0.6483516483516484,
+   "specificity": 0.9320436507936508,
+   "ppv": 0.4627450980392157,
+   "threshold": 0.3327831645445493,
+   "tooFew": false
+  },
+  "NORM": {
+   "name": "Normal ECG",
+   "auc": 0.9575197279083162,
+   "aucCi95": [
+    0.9497503227589427,
+    0.9644060730020975
+   ],
+   "positives": 963,
+   "n": 2198,
+   "sensitivity": 0.9148494288681205,
+   "specificity": 0.8526315789473684,
+   "ppv": 0.8287864534336783,
+   "threshold": 0.4818749650535168,
+   "tooFew": false
+  },
+  "NST_": {
+   "name": "Non-specific ST changes",
+   "auc": 0.8712320211612998,
+   "aucCi95": [
+    0.8409399944768379,
+    0.9011931533971471
+   ],
+   "positives": 77,
+   "n": 2198,
+   "sensitivity": 0.37662337662337664,
+   "specificity": 0.9514380009429514,
+   "ppv": 0.2196969696969697,
+   "threshold": 0.15085329834632458,
+   "tooFew": false
+  },
+  "NT_": {
+   "name": "Non-specific T-wave changes",
+   "auc": 0.9429388638572311,
+   "aucCi95": [
+    0.9189964853337247,
+    0.9646918875548492
+   ],
+   "positives": 42,
+   "n": 2198,
+   "sensitivity": 0.2619047619047619,
+   "specificity": 0.9916512059369202,
+   "ppv": 0.3793103448275862,
+   "threshold": 0.21864399968574177,
+   "tooFew": false
+  },
+  "PAC": {
+   "name": "Atrial premature complex",
+   "auc": 0.9843721037998147,
+   "aucCi95": [
+    0.9784364910758855,
+    0.9897364571305408
+   ],
+   "positives": 40,
+   "n": 2198,
+   "sensitivity": 0.725,
+   "specificity": 0.9805375347544022,
+   "ppv": 0.4084507042253521,
+   "threshold": 0.13102259731742272,
+   "tooFew": false
+  },
+  "PACE": {
+   "name": "Normal functioning artificial pacemaker",
+   "auc": 0.9712146148782094,
+   "aucCi95": [
+    0.9497720824872569,
+    0.9921018674033875
+   ],
+   "positives": 28,
+   "n": 2198,
+   "sensitivity": 0.75,
+   "specificity": 0.9995391705069124,
+   "ppv": 0.9545454545454546,
+   "threshold": 0.3011189883276006,
+   "tooFew": false
+  },
+  "PMI": {
+   "name": "Posterior myocardial infarction",
+   "auc": 0.8763661202185792,
+   "aucCi95": [
+    0.7554143204182966,
+    0.98816029143898
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "PRC(S)": {
+   "name": "Premature complex(es)",
+   "auc": 1,
+   "aucCi95": [
+    0.9999999999999999,
+    1
+   ],
+   "positives": 1,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "PSVT": {
+   "name": "Paroxysmal supraventricular tachycardia",
+   "auc": 0.9997723132969035,
+   "aucCi95": [
+    0.998739932862131,
+    1
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "PVC": {
+   "name": "Ventricular premature complex",
+   "auc": 0.9906093208068155,
+   "aucCi95": [
+    0.9870694874749576,
+    0.9939497256788828
+   ],
+   "positives": 114,
+   "n": 2198,
+   "sensitivity": 0.9385964912280702,
+   "specificity": 0.9817658349328215,
+   "ppv": 0.7379310344827587,
+   "threshold": 0.1921408218624271,
+   "tooFew": false
+  },
+  "QWAVE": {
+   "name": "Q waves present",
+   "auc": 0.8733466253764901,
+   "aucCi95": [
+    0.8213109200860169,
+    0.9121145793776325
+   ],
+   "positives": 55,
+   "n": 2198,
+   "sensitivity": 0.23636363636363636,
+   "specificity": 0.9832011199253383,
+   "ppv": 0.2653061224489796,
+   "threshold": 0.1763992962649369,
+   "tooFew": false
+  },
+  "RAO/RAE": {
+   "name": "Right atrial overload/enlargement",
+   "auc": 0.9622943327239488,
+   "aucCi95": [
+    0.9128318303924103,
+    0.9956269949840402
+   ],
+   "positives": 10,
+   "n": 2198,
+   "sensitivity": 0.5,
+   "specificity": 0.9977148080438757,
+   "ppv": 0.5,
+   "threshold": 0.08605459969442356,
+   "tooFew": false
+  },
+  "RVH": {
+   "name": "Right ventricular hypertrophy",
+   "auc": 0.9652333028362305,
+   "aucCi95": [
+    0.9124954394114336,
+    0.9939410061418591
+   ],
+   "positives": 12,
+   "n": 2198,
+   "sensitivity": 0.3333333333333333,
+   "specificity": 0.9958828911253431,
+   "ppv": 0.3076923076923077,
+   "threshold": 0.1793583531307295,
+   "tooFew": false
+  },
+  "SARRH": {
+   "name": "Sinus arrhythmia",
+   "auc": 0.9630718173858203,
+   "aucCi95": [
+    0.9457355481956627,
+    0.9773255797958068
+   ],
+   "positives": 77,
+   "n": 2198,
+   "sensitivity": 0.6103896103896104,
+   "specificity": 0.9839698255539839,
+   "ppv": 0.5802469135802469,
+   "threshold": 0.28553447419570177,
+   "tooFew": false
+  },
+  "SBRAD": {
+   "name": "Sinus bradycardia",
+   "auc": 0.9671098875351452,
+   "aucCi95": [
+    0.948794026773359,
+    0.9812876265639371
+   ],
+   "positives": 64,
+   "n": 2198,
+   "sensitivity": 0.5625,
+   "specificity": 0.9948453608247423,
+   "ppv": 0.7659574468085106,
+   "threshold": 0.32223524545680393,
+   "tooFew": false
+  },
+  "SEHYP": {
+   "name": "Septal hypertrophy",
+   "auc": 0.9981785063752276,
+   "aucCi95": [
+    0.9954483386436049,
+    1
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "SR": {
+   "name": "Sinus rhythm",
+   "auc": 0.9251187902997802,
+   "aucCi95": [
+    0.9126957832361673,
+    0.93924909343803
+   ],
+   "positives": 1674,
+   "n": 2198,
+   "sensitivity": 0.9713261648745519,
+   "specificity": 0.6793893129770993,
+   "ppv": 0.9063545150501672,
+   "threshold": 0.5004253174750288,
+   "tooFew": false
+  },
+  "STACH": {
+   "name": "Sinus tachycardia",
+   "auc": 0.9938736225736549,
+   "aucCi95": [
+    0.986003344176947,
+    0.9984324358123476
+   ],
+   "positives": 82,
+   "n": 2198,
+   "sensitivity": 0.8048780487804879,
+   "specificity": 0.995274102079395,
+   "ppv": 0.868421052631579,
+   "threshold": 0.5410702369018505,
+   "tooFew": false
+  },
+  "STD_": {
+   "name": "Non-specific ST depression",
+   "auc": 0.8881570560489526,
+   "aucCi95": [
+    0.8588959505673281,
+    0.9119515134060855
+   ],
+   "positives": 101,
+   "n": 2198,
+   "sensitivity": 0.38613861386138615,
+   "specificity": 0.9599427753934192,
+   "ppv": 0.3170731707317073,
+   "threshold": 0.23975217228872486,
+   "tooFew": false
+  },
+  "STE_": {
+   "name": "Non-specific ST elevation",
+   "auc": 0.5360668185269551,
+   "aucCi95": [
+    0.2855971423194238,
+    0.964012389475999
+   ],
+   "positives": 3,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "SVARR": {
+   "name": "Supraventricular arrhythmia",
+   "auc": 0.967032967032967,
+   "aucCi95": [
+    0.9424297573027742,
+    0.9883383075789868
+   ],
+   "positives": 14,
+   "n": 2198,
+   "sensitivity": 0.5,
+   "specificity": 0.9908424908424909,
+   "ppv": 0.25925925925925924,
+   "threshold": 0.15987844943627658,
+   "tooFew": false
+  },
+  "SVTAC": {
+   "name": "Supraventricular tachycardia",
+   "auc": 0.996962794229309,
+   "aucCi95": [
+    0.9948254773815824,
+    0.9990888382687927
+   ],
+   "positives": 3,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "TAB_": {
+   "name": "T-wave abnormality",
+   "auc": 0.493090356871678,
+   "aucCi95": [
+    0.29215986181197595,
+    0.8433729385907095
+   ],
+   "positives": 3,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "TRIGU": {
+   "name": "Trigeminal pattern (unknown origin, SV or Ventricular)",
+   "auc": 0.9963570127504554,
+   "aucCi95": [
+    0.9927173418297678,
+    0.9991692855301111
+   ],
+   "positives": 2,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  },
+  "VCLVH": {
+   "name": "Voltage criteria (QRS) for left ventricular hypertrophy",
+   "auc": 0.9165455169146832,
+   "aucCi95": [
+    0.8931277715863178,
+    0.9369443893148156
+   ],
+   "positives": 87,
+   "n": 2198,
+   "sensitivity": 0.5057471264367817,
+   "specificity": 0.9597347228801516,
+   "ppv": 0.34108527131782945,
+   "threshold": 0.20098323188090214,
+   "tooFew": false
+  },
+  "WPW": {
+   "name": "Wolf-Parkinson-White syndrome",
+   "auc": 0.9357305936073059,
+   "aucCi95": [
+    0.8451625159501333,
+    0.9995779172510636
+   ],
+   "positives": 8,
+   "n": 2198,
+   "sensitivity": null,
+   "specificity": null,
+   "ppv": null,
+   "threshold": null,
+   "tooFew": true
+  }
+ }
+}
