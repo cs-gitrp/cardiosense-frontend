@@ -34,7 +34,12 @@ function Card({ title, children, id }: { title: string; children: React.ReactNod
 }
 
 /** The See tools for one reading: the typical beat, the living heart, the 3D loop and the sound. */
-export function SeeYourHeart({ analysis, headingLevel = 2 }: { analysis: Analysisish; headingLevel?: 2 | 3 }) {
+export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true }: {
+  analysis: Analysisish;
+  headingLevel?: 2 | 3;
+  /** Off where the page title already says "See your heart" (the heading stays for screen readers). */
+  showTitle?: boolean;
+}) {
   const t = useT();
   const lens = useLens();
   const plain = lens === "me";
@@ -48,7 +53,7 @@ export function SeeYourHeart({ analysis, headingLevel = 2 }: { analysis: Analysi
   if (!data.ok) {
     return (
       <section className="space-y-3" aria-labelledby="see-title">
-        <H id="see-title" className="font-display text-lg font-semibold text-ink">{t("see.section.title")}</H>
+        <H id="see-title" className={showTitle ? "font-display text-lg font-semibold text-ink" : "sr-only"}>{t("see.section.title")}</H>
         <p className="rounded-[14px] border border-line bg-surface px-5 py-4 text-sm text-ink-2">{t(`see.problem.${data.problem}` as Key)}</p>
         {data.rhythm && data.rhythm.beats.length > 0 && (
           <Card title={t("see.hear.title")} id="see-hear">
@@ -58,13 +63,14 @@ export function SeeYourHeart({ analysis, headingLevel = 2 }: { analysis: Analysi
       </section>
     );
   }
-  return <SeeTools data={data} H={H} lensText={lensText} plain={plain} reduced={reduced} />;
+  return <SeeTools data={data} H={H} lensText={lensText} plain={plain} reduced={reduced} showTitle={showTitle} />;
 }
 
 type Ok = Extract<ReturnType<typeof buildSee>, { ok: true }>;
 
-function SeeTools({ data, H, lensText, plain, reduced }: {
+function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
   data: Ok; H: "h2" | "h3"; lensText: (base: string, slots?: Record<string, string | number>) => string; plain: boolean; reduced: boolean;
+  showTitle: boolean;
 }) {
   const t = useT();
   const lens = useLens();
@@ -154,7 +160,7 @@ function SeeTools({ data, H, lensText, plain, reduced }: {
   return (
     <section ref={root} className="space-y-4" aria-labelledby="see-title" data-testid="see-your-heart">
       <div className="space-y-1">
-        <H id="see-title" className="font-display text-lg font-semibold text-ink">{t("see.section.title")}</H>
+        <H id="see-title" className={showTitle ? "font-display text-lg font-semibold text-ink" : "sr-only"}>{t("see.section.title")}</H>
         <p className="max-w-3xl text-sm text-ink-2">{intro}</p>
       </div>
 
@@ -228,7 +234,13 @@ function SeeTools({ data, H, lensText, plain, reduced }: {
 function LiveHeart({ plan, clock, plain, phaseText }: { plan: HeartPlan; clock: BeatClock; plain: boolean; phaseText: (ms: number) => string }) {
   const t = useT();
   const ms = useClockTime(clock);
-  return <HeartFigure plan={plan} ms={ms} plain={plain} label={t("see.heart.figure", { phase: phaseText(ms) })} />;
+  const phase = phaseText(ms);
+  return (
+    <>
+      <HeartFigure plan={plan} ms={ms} plain={plain} label={t("see.heart.figure", { phase })} />
+      <p className="mt-2 min-h-[2.5rem] text-center text-sm text-ink" aria-hidden>{phase}</p>
+    </>
+  );
 }
 
 function StillFrames({ plan, frames, plain, phaseText }: { plan: HeartPlan; frames: number[]; plain: boolean; phaseText: (ms: number) => string }) {
@@ -241,7 +253,7 @@ function StillFrames({ plan, frames, plain, phaseText }: { plan: HeartPlan; fram
           <li key={i} className="rounded-[10px] border border-line p-2">
             <HeartFigure plan={plan} ms={ms} plain={plain} small label={t("see.heart.figure", { phase: phaseText(ms) })} />
             <p className="mt-1 text-xs text-ink-2">
-              <span className="label-mono mr-1">{i + 1} · {t("see.heart.frameAt", { ms: Math.round(ms) })}</span>
+              <span className="mr-1 font-mono text-ink-3">{i + 1} · {t("see.heart.frameAt", { ms: Math.round(ms) })}</span>
               {phaseText(ms)}
             </p>
           </li>

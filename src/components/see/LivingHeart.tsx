@@ -49,7 +49,8 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
   const rbbBlocked = plan.spans.rbb?.blocked;
   const lbbBlocked = plan.spans.lbb?.blocked;
   const text = (x: number, y: number, s: string, anchor: "start" | "middle" | "end" = "middle") => (
-    <text x={x} y={y} textAnchor={anchor} className="fill-[color:var(--ink-2)]" style={{ font: "600 10px var(--font-sans), sans-serif" }}>{s}</text>
+    <text x={x} y={y} textAnchor={anchor} className="fill-[color:var(--ink)]" stroke="var(--surface)" strokeWidth={3}
+      paintOrder="stroke" strokeLinejoin="round" style={{ font: "600 10px var(--font-sans), sans-serif" }}>{s}</text>
   );
   return (
     <svg viewBox="0 0 240 262" className="block h-auto w-full" role="img" aria-label={label}>
@@ -85,8 +86,8 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
         <>
           {text(70, 90, t("see.heart.ra"))}
           {text(170, 90, t("see.heart.la"))}
-          {text(74, 190, t("see.heart.rv"))}
-          {text(168, 180, t("see.heart.lv"))}
+          {text(80, 178, t("see.heart.rv"))}
+          {text(162, 172, t("see.heart.lv"))}
           {text(80, 40, t("see.heart.sa"))}
           {text(130, 108, t("see.heart.av"), "start")}
           {(rbbBlocked || lbbBlocked) && text(rbbBlocked ? 92 : 150, 194, t("see.heart.blocked"), rbbBlocked ? "end" : "start")}

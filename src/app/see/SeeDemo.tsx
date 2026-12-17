@@ -60,7 +60,7 @@ export default function SeeDemo() {
           <button type="button" className="btn-secondary" onClick={() => void load()}>{t("see.page.retry")}</button>
         </div>
       )}
-      {s.k === "ready" && <SeeYourHeart analysis={s.a} />}
+      {s.k === "ready" && <SeeYourHeart analysis={s.a} showTitle={false} />}
     </div>
   );
 }

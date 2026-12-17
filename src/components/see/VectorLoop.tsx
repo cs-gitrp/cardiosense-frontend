@@ -91,7 +91,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     // body axes, labelled at both ends
-    const R = 0.44 * size / scale;
+    const R = (0.4 * size) / scale;
     const axes: [[number, number, number], string][] = [
       [[R, 0, 0], t("see.loop.left")], [[-R, 0, 0], t("see.loop.right")],
       [[0, R, 0], t("see.loop.feet")], [[0, -R, 0], t("see.loop.head")],
@@ -105,7 +105,8 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
       if (Math.hypot(x - half, y - half) < 14) continue; // pointing at the viewer
       ctx.beginPath(); ctx.moveTo(half, half); ctx.lineTo(x, y); ctx.stroke();
       const k = 1 + 12 / Math.max(1, Math.hypot(x - half, y - half));
-      ctx.fillText(name, half + (x - half) * k, half + (y - half) * k);
+      const w = ctx.measureText(name).width / 2 + 3;
+      ctx.fillText(name, Math.min(size - w, Math.max(w, half + (x - half) * k)), Math.min(size - 8, Math.max(8, half + (y - half) * k)));
     }
     // loops
     const seg = (from: number, to: number, color: string, width: number) => {
@@ -140,7 +141,8 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
         if (showAxisLabel) {
           ctx.font = "600 11px system-ui, sans-serif";
           const lx = x + 18 * Math.cos(ang);
-          const ly = y + 18 * Math.sin(ang);
+          // nearly level arrows: lift the label off the body axis and its name
+          const ly = y + 18 * Math.sin(ang) - (Math.abs(Math.sin(ang)) < 0.5 ? 14 : 0);
           ctx.textAlign = Math.cos(ang) > 0.3 ? "left" : Math.cos(ang) < -0.3 ? "right" : "center";
           ctx.fillText(t("see.loop.axisArrow", { deg: Math.round(axisDeg) }), Math.min(size - 4, Math.max(4, lx)), Math.min(size - 8, Math.max(8, ly)));
         }

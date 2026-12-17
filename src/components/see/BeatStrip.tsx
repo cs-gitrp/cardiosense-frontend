@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { BeatTimings, Lead, MedianBeat } from "@/lib/see";
 import { useT } from "@/lib/i18n/useT";
@@ -7,8 +7,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import type { BeatClock } from "./clock";
 import { useClockTime } from "./hooks";
 
-const W = 600;
-const H = 150;
+const H = 160;
 const PAD = 14;
 
 export type BeatSpeed = "0.25" | "0.5" | "1";
@@ -28,6 +27,16 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
 }) {
   const t = useT();
   const ms = useClockTime(clock);
+  // drawn in real pixels, so the beat keeps a readable height from phone to wide screen
+  const box = useRef<HTMLDivElement | null>(null);
+  const [W, setW] = useState(600);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(240, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const x = (v: number) => PAD + ((v - clock.start) / (clock.end - clock.start)) * (W - 2 * PAD);
 
   const { path, bands } = useMemo(() => {
@@ -36,7 +45,7 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
     let hi = -Infinity;
     for (let i = 0; i < y.length; i++) { lo = Math.min(lo, y[i]); hi = Math.max(hi, y[i]); }
     const span = hi - lo || 1;
-    const step = Math.max(1, Math.floor(y.length / 600));
+    const step = Math.max(1, Math.floor(y.length / W));
     let d = "";
     for (let i = 0; i < y.length; i += step) {
       const tm = ((i - mb.pre) / mb.fs) * 1000;
@@ -48,7 +57,7 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
     b.push({ k: "T", from: timings.tOn, to: timings.tOff });
     return { path: d, bands: b };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mb, lead, timings, clock]);
+  }, [mb, lead, timings, clock, W]);
 
   const svg = useMemo(() => (
     <>
@@ -68,10 +77,12 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
   const round = Math.round(ms);
   return (
     <div className="space-y-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={caption}>
+      <div ref={box} className="w-full">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block w-full" role="img" aria-label={caption}>
         {svg}
         <line x1={x(ms)} x2={x(ms)} y1={4} y2={H - 4} stroke="var(--heart)" strokeWidth={2} />
       </svg>
+      </div>
       <input
         type="range"
         className="w-full accent-[color:var(--heart)]"
@@ -100,7 +111,7 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
         </span>
       </div>
       <p className="min-h-[1.5rem] text-sm text-ink" aria-hidden>
-        <span className="label-mono mr-2 tabular">{round} ms</span>
+        <span className="mr-2 font-mono text-xs text-ink-3">{round} ms</span>
         {phaseText(ms)}
       </p>
     </div>
