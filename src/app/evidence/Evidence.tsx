@@ -5,7 +5,9 @@ import { getModels } from "@/lib/cardiosense/client";
 import { SCENARIO_COPY, auc, modelLabel, pct } from "@/lib/cardiosense/reading";
 import type { ModelInfo, StatementEvidence } from "@/lib/cardiosense/types";
 import { ErrorState, Working } from "@/components/system/States";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/useT";
 
 /** What each served model is for, in plain words, from its role and input spec. */
 export function roleCopy(m: ModelInfo): string {
@@ -147,6 +149,7 @@ function StatementTable({ m }: { m: ModelInfo }) {
 }
 
 export default function Evidence() {
+  const t = useT();
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -167,6 +170,7 @@ export default function Evidence() {
           How each model the reader uses scored on ECGs it never trained on. Every number here is read live from the
           served models&apos; own files, so it always matches what reads your ECG.
         </p>
+        <p className="mt-3"><Link href="/lab/break-it" className="font-medium text-heart hover:underline">{t("breakit.tryIt")}</Link></p>
       </header>
       {error ? (
         <ErrorState error={error} onRetry={load} />

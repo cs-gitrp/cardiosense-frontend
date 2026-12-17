@@ -34,7 +34,10 @@ export default function LimitsPage() {
           </li>
         ))}
       </ol>
-      <p className="mt-8"><Link href="/evidence" className="btn-secondary">{t("limits.evidence")}</Link></p>
+      <p className="mt-8 flex flex-wrap gap-2">
+        <Link href="/evidence" className="btn-secondary">{t("limits.evidence")}</Link>
+        <Link href="/lab/break-it" className="btn-secondary">{t("breakit.title")}</Link>
+      </p>
     </div>
   );
 }

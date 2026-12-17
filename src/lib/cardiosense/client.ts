@@ -148,6 +148,25 @@ export function predictClinical(form: Record<string, string | number>, opts?: Re
   );
 }
 
+/** Break it yourself: a demo ECG with chosen damage, read the normal way (POST /v1/ecg/perturb). */
+export interface Damage {
+  white_noise_mV?: number;
+  mains_50hz_mV?: number;
+  emg_burst_mV?: number;
+  wander_mV?: number;
+  leads_off?: string[];
+  leads_missing?: string[];
+  swap?: "LA-RA" | "RA-LL" | "LA-LL" | null;
+}
+
+export function perturbDemo(sample: string, damage: Damage, seed = 0, opts?: RequestOptions) {
+  return request<Analysis & { perturbation: { sample: string; seed: number; damage: Damage } }>(
+    "/v1/ecg/perturb",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sample, damage, seed }) },
+    { timeoutMs: TIMEOUTS.read, ...opts },
+  );
+}
+
 export function getClinicalCard(opts?: RequestOptions) {
   return request<ClinicalCard>("/v1/clinical/model", {}, opts);
 }
