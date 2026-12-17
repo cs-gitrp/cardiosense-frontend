@@ -3,6 +3,8 @@ import { EcgViewer } from "@/components/ecg";
 import { splitNotes } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { CallList, EmergencyBanner } from "./CallList";
+import { WhyPanel } from "./WhyPanel";
+import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import {
@@ -30,7 +32,10 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
   const d = a.diagnosis;
   const t = useT();
   const dark = usePrefsOptional()?.resolvedTheme === "dark";
-  const { notes } = splitNotes(d);
+  const problems = explain(a);
+  // electrode-swap sentences are explained (with a diagram) in the panel below, not repeated as notes
+  const notes = splitNotes(d).notes.filter((n) => !/^Lead I{1,2} looks inverted/.test(n));
+  const marks = problemMarks(a, problems);
   const read = d.status === "ok" || d.status === "caution";
   return (
     <article className="space-y-5" aria-label={t("reading.readingOf", { title })}>
@@ -47,7 +52,10 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
       <RoutingNote d={d} />
       <NotesPanel notes={notes} title={d.status === "caution" ? t("reading.whyCaution") : t("reading.notes")} />
 
-      <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"} />
+      <WhyPanel a={a} problems={problems} />
+
+      <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
+        attributions={marks.length ? marks : null} attributionLabel={marks.length ? t("why.titleCaution") : undefined} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-3">
