@@ -16,6 +16,7 @@ export function translate(lang: Lang, key: Key, slots: Record<string, string | n
   if (typeof node !== "string") {
     node = key.split(".").reduce<unknown>((n, p) => (n as Record<string, unknown>)?.[p], en);
   }
+  if (typeof node !== "string") return key;  // a missing word shows its key (and tests catch it), never "undefined"
   return String(node).replace(/\{(\w+)\}/g, (m, name) => (name in slots ? String(slots[name]) : m));
 }
 

@@ -2,6 +2,7 @@ import type { CoreMessages, Messages } from "./en";
 import { keepHinglish } from "./rooms/keep";
 import { labHinglish } from "./rooms/lab";
 import { learnHinglish } from "./rooms/learn";
+import { riskHinglish } from "./rooms/risk";
 import { seeHinglish } from "./rooms/see";
 
 /** Hinglish, written the way people type it. To be reviewed by Chandan (plan box: Hinglish reviewed). */
@@ -238,4 +239,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish };
