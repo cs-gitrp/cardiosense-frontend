@@ -2,6 +2,7 @@ import type { CoreMessages, Messages } from "./en";
 import { keepHinglish } from "./rooms/keep";
 import { labHinglish } from "./rooms/lab";
 import { learnHinglish } from "./rooms/learn";
+import { playHinglish } from "./rooms/play";
 import { riskHinglish } from "./rooms/risk";
 import { seeHinglish } from "./rooms/see";
 
@@ -261,4 +262,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish };

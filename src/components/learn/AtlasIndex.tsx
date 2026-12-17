@@ -67,6 +67,7 @@ export function AtlasIndex() {
       <header className="max-w-3xl">
         <h1 className="display-l text-ink">{t("learn.index.title")}</h1>
         <p className="mt-3 text-ink-2">{t("learn.index.intro", { n: FINDINGS.length })}</p>
+        <p className="mt-2 text-sm"><Link href="/learn/playground" title={t("play.learnLinkBody")} className="font-medium text-heart underline decoration-[color:var(--heart-line)] underline-offset-2 hover:text-heart-hover">{t("play.learnLink")}</Link></p>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
