@@ -41,11 +41,11 @@ describe("<EcgViewer>", () => {
 
   it("has labelled buttons for every control and switches layout, speed and gain", () => {
     render(<EcgViewer data={data()} />);
-    expect(pressed(/3 by 4 layout/)).toBe("true");
+    expect(pressed(/3×4 layout/)).toBe("true");
     expect(pressed("25 millimetres per second")).toBe("true");
     expect(pressed("10 millimetres per millivolt")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: /12 by 1 layout/ }));
-    expect(pressed(/12 by 1 layout/)).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /12×1 layout/ }));
+    expect(pressed(/12×1 layout/)).toBe("true");
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("12 by 1");
     fireEvent.click(screen.getByRole("button", { name: "50 millimetres per second" }));
     fireEvent.click(screen.getByRole("button", { name: "20 millimetres per millivolt" }));

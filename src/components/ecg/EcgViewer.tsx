@@ -1174,9 +1174,9 @@ function Segmented<T extends string | number>({
 }
 
 const LAYOUT_OPTIONS: { value: EcgLayout; text: string; aria: string }[] = [
-  { value: "3x4", text: "3×4", aria: "3 by 4 layout with rhythm strip" },
-  { value: "12x1", text: "12×1", aria: "12 by 1 layout, every lead full length" },
-  { value: "single", text: "1 lead", aria: "Single lead layout" },
+  { value: "3x4", text: "3×4", aria: "3×4 layout with rhythm strip" },
+  { value: "12x1", text: "12×1", aria: "12×1 layout, every lead full length" },
+  { value: "single", text: "1 lead", aria: "1 lead layout" },
 ];
 const SPEED_OPTIONS = SPEEDS.map((s) => ({ value: s, text: `${s}`, aria: `${s} millimetres per second` }));
 const GAIN_OPTIONS = GAINS.map((g) => ({ value: g, text: `${g}`, aria: `${g} millimetres per millivolt` }));
