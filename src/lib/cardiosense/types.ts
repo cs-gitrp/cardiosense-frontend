@@ -122,6 +122,38 @@ export interface Analysis extends Inspection {
   diagnosis: Diagnosis;
   measured_findings: MeasuredFinding[];
   intended_use: string | null;
+  /** Textbook criteria on the measurements (absent in readings saved before 17 Dec 2026). */
+  criteria?: Criteria | null;
+}
+
+export type RuleStatus = "met" | "not_met" | "not_measurable";
+export type Agreement = "agree" | "model_only" | "rules_only" | "not_measurable" | null;
+
+export interface CriteriaRule {
+  rule: string;
+  name: string;
+  status: RuleStatus;
+  values: Record<string, number | string | boolean | null>;
+  source: string;
+  statements: string[];
+  reason?: string;
+}
+
+export interface CriteriaStatement {
+  code: string;
+  rules: string[];
+  rules_verdict: RuleStatus;
+  model_call: Call | null;
+  model_probability: number | null;
+  model_calls_it: boolean | null;
+  agreement: Agreement;
+}
+
+export interface Criteria {
+  version?: string;
+  rules: CriteriaRule[];
+  statements: CriteriaStatement[];
+  note?: string;
 }
 
 export interface Sample {

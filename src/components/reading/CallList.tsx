@@ -5,7 +5,8 @@ import { ChevronDown, Siren } from "lucide-react";
 import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
-import type { Statement } from "@/lib/cardiosense/types";
+import type { Criteria, Statement } from "@/lib/cardiosense/types";
+import { CriteriaNote } from "./Criteria";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ function Bar({ s, group }: { s: Statement; group: GroupKey }) {
 }
 
 /** One finding, told by the current lens. */
-export function StatementRow({ s, group }: { s: Statement; group: GroupKey }) {
+export function StatementRow({ s, group, criteria }: { s: Statement; group: GroupKey; criteria?: Criteria | null }) {
   const lens = useLens();
   const lang = useLang();
   const t = useT();
@@ -108,11 +109,12 @@ export function StatementRow({ s, group }: { s: Statement; group: GroupKey }) {
           </span>
         </p>
       ))}
+      {group !== "unlikely" && <CriteriaNote code={s.code} criteria={criteria} />}
     </li>
   );
 }
 
-function Group({ group, items, open: startOpen, limit }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number }) {
+function Group({ group, items, open: startOpen, limit, criteria }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number; criteria?: Criteria | null }) {
   const t = useT();
   const [open, setOpen] = useState(startOpen);
   const [all, setAll] = useState(false);
@@ -131,7 +133,7 @@ function Group({ group, items, open: startOpen, limit }: { group: GroupKey; item
       <div id={id} hidden={!open} className="px-5 pb-4">
         <p className="mb-1 text-sm text-ink-2">{t(`reading.calls.${group}Hint`)}</p>
         <ul className="divide-y divide-line">
-          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} />)}
+          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} />)}
         </ul>
         {limit && items.length > limit && (
           <button type="button" className="mt-2 text-sm font-medium text-heart hover:underline" onClick={() => setAll((a) => !a)}>
@@ -161,7 +163,7 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
 
 /** The 71 findings in three honest groups, told by the current lens. Likely first (most important first in Me and
  * Learner), the rest a click away. */
-export function CallList({ statements }: { statements: Statement[] }) {
+export function CallList({ statements, criteria }: { statements: Statement[]; criteria?: Criteria | null }) {
   const t = useT();
   const lens = useLens();
   const g = groupCalls(statements);
@@ -173,10 +175,10 @@ export function CallList({ statements }: { statements: Statement[] }) {
   return (
     <div className="space-y-3">
       {nothingLikely && <p className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("reading.nothingLikely")}</p>}
-      <Group group="likely" items={g.likely} open />
-      <Group group="uncalled" items={g.uncalled} open limit={10} />
-      <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} />
-      <Group group="unlikely" items={g.unlikely} open={false} limit={12} />
+      <Group group="likely" items={g.likely} open criteria={criteria} />
+      <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
+      <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />
+      <Group group="unlikely" items={g.unlikely} open={false} limit={12} criteria={criteria} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { splitNotes } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { CallList, EmergencyBanner } from "./CallList";
 import { WhyPanel } from "./WhyPanel";
+import { TwoReaders } from "./Criteria";
 import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
@@ -63,7 +64,10 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
         <div className="space-y-3">
           <h2 className="font-display text-lg font-semibold text-ink">{t("reading.whatRead")}</h2>
           {read ? (
-            <CallList statements={d.statements} />
+            <>
+              <CallList statements={d.statements} criteria={a.criteria} />
+              <TwoReaders criteria={a.criteria} statements={d.statements} />
+            </>
           ) : (
             <p className="rounded-[14px] border border-line bg-surface px-5 py-4 text-sm text-ink-2">
               {d.status === "refused" ? t("reading.noneRefused") : t("reading.noneNoModel")}
