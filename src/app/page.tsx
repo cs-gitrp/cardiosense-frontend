@@ -65,14 +65,15 @@ export default function Home() {
   return (
     <div className="space-y-24 pb-6">
       <section className="max-w-4xl pt-6 sm:pt-14">
-        <p className="text-sm font-medium text-accent">CardioSense</p>
-        <h1 className="mt-3 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-text sm:text-6xl">
-          The ECG reader that knows when it{" "}
-          <span className="font-serif font-normal italic text-accent">can&apos;t tell.</span>
+        <p className="label-mono">A study lab for your heart</p>
+        <h1 className="display-xl mt-4 text-ink">
+          Understand your heart&apos;s{" "}
+          <span className="accent-word">rhythm.</span>
         </h1>
-        <p className="mt-6 max-w-2xl text-lg text-text-muted">
-          Upload an ECG recording. Models trained on 17,000 cardiologist-labelled ECGs read 71 findings, and call each one
-          likely, unlikely, or can&apos;t tell, instead of forcing a guess.
+        <p className="mt-6 max-w-2xl text-lg text-ink-2">
+          Bring an ECG file or an Apple Watch recording. See what it shows in plain words, what it honestly can&apos;t
+          tell, and why. Read by models trained on 17,000 cardiologist-labelled
+          ECGs and tested on hospitals in four countries.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/read" className="btn-primary px-5 py-3 text-base">
