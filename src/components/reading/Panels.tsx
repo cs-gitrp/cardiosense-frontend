@@ -273,6 +273,7 @@ export function RecordingPanel({ a }: { a: Inspection }) {
 }
 
 export function LimitsPanel({ a }: { a: Analysis }) {
+  const t = useT();
   const limits = a.diagnosis.limitations ?? [];
   return (
     <section className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
@@ -280,6 +281,7 @@ export function LimitsPanel({ a }: { a: Analysis }) {
       {limits.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>
       )}
+      <p className="mt-2"><Link href="/limits" className="font-medium text-heart hover:underline">{t("footer.limits")}</Link></p>
     </section>
   );
 }

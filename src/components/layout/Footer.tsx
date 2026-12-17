@@ -27,6 +27,7 @@ export default function Footer({ lang }: { lang: Lang }) {
         <div>
           <h2 className="label-mono">{t("footer.open")}</h2>
           <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/limits" className="text-ink-2 hover:text-heart">{t("footer.limits")}</Link></li>
             <li><a href={REPO} target="_blank" rel="noopener noreferrer" className="text-ink-2 hover:text-heart">{t("footer.backend")}</a></li>
             <li><a href="https://github.com/cs-gitrp/cardiosense-frontend" target="_blank" rel="noopener noreferrer" className="text-ink-2 hover:text-heart">{t("footer.website")}</a></li>
           </ul>
