@@ -1,6 +1,10 @@
-/** The app's main places, shared by the navigation (client) and the footer (server). */
-export const NAV_LINKS = [
-  { href: "/read", label: "Read an ECG" },
-  { href: "/lab/clinical", label: "Risk Lab" },
-  { href: "/evidence", label: "Evidence" },
-] as const;
+import type { Key } from "@/lib/i18n";
+
+/** The rooms, shared by the header (client) and the footer (server). */
+export const NAV_LINKS: readonly { href: string; key: Key }[] = [
+  { href: "/read", key: "nav.read" },
+  { href: "/learn", key: "nav.learn" },
+  { href: "/my-heart", key: "nav.myHeart" },
+  { href: "/lab/clinical", key: "nav.riskLab" },
+  { href: "/evidence", key: "nav.evidence" },
+];
