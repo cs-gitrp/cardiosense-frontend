@@ -181,8 +181,8 @@ const ext = (name: string) => {
 };
 
 export type UploadCheck =
-  | { ok: true; warning: string | null }
-  | { ok: false; kind: "empty" | "image" | "unsupported" | "too_large" | "too_many"; message: string };
+  | { ok: true; warning: string | null; lonely?: string[] }
+  | { ok: false; kind: "empty" | "image" | "unsupported" | "too_large" | "too_many"; message: string; names?: string[]; mb?: number };
 
 /** What the browser can tell before uploading. The server still decides; this only saves a pointless round trip. */
 export function checkUpload(files: { name: string; size: number }[]): UploadCheck {
@@ -202,11 +202,12 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
       ok: false,
       kind: "unsupported",
       message: `${bad.map((f) => f.name).join(", ")}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy or EDF.`,
+      names: bad.map((f) => f.name),
     };
   }
   const total = files.reduce((s, f) => s + f.size, 0);
   if (total > MAX_UPLOAD_BYTES) {
-    return { ok: false, kind: "too_large", message: `The files add up to ${(total / 1e6).toFixed(0)} MB; the limit is 25 MB.` };
+    return { ok: false, kind: "too_large", message: `The files add up to ${(total / 1e6).toFixed(0)} MB; the limit is 25 MB.`, mb: Math.round(total / 1e6) };
   }
   const names = files.map((f) => f.name.toLowerCase());
   const heads = names.filter((n) => n.endsWith(".hea"));
@@ -215,7 +216,7 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
     return !names.includes(`${stem}.dat`) && !names.includes(`${stem}.mat`);
   });
   if (lonely.length) {
-    return { ok: true, warning: `${lonely.join(", ")} usually comes with a .dat or .mat file of the same name: add it too.` };
+    return { ok: true, warning: `${lonely.join(", ")} usually comes with a .dat or .mat file of the same name: add it too.`, lonely };
   }
   return { ok: true, warning: null };
 }

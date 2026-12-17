@@ -1,28 +1,52 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CloudOff, Loader2, RotateCw } from "lucide-react";
-import { errorCopy } from "@/lib/cardiosense/client";
+import { CloudOff, RotateCw } from "lucide-react";
+import { ApiError, errorCopy } from "@/lib/cardiosense/client";
+import { PulseLine } from "@/components/brand/PulseLine";
+import { useT } from "@/lib/i18n/useT";
+import type { Key } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs/useLens";
 import { cn } from "@/lib/utils";
+
+/** Title and advice for an error, in the reader's language. Words the server wrote are shown as written. */
+function useErrorText(e: unknown): { title: string; detail: string; retry: boolean } {
+  const t = useT();
+  const lang = useLang();
+  const base = errorCopy(e);
+  if (!(e instanceof ApiError)) return { title: t("errors.generic"), detail: t("errors.genericDetail"), retry: base.retry };
+  const said = (msg: string) => (lang === "en" ? msg : t("errors.serverSaid", { msg }));
+  const own: Partial<Record<ApiError["kind"], [Key, string]>> = {
+    offline: ["errors.offline", t("errors.offlineDetail")],
+    unreachable: ["errors.unreachable", t("errors.unreachableDetail")],
+    timeout: ["errors.timeout", t("errors.timeoutDetail")],
+    rate_limited: ["errors.rateLimited", e.retryAfterSeconds ? t("errors.rateLimitedDetail", { s: e.retryAfterSeconds }) : t("errors.rateLimitedMinute")],
+    too_large: ["errors.tooLarge", said(e.message)],
+    invalid: ["errors.invalid", said(e.message)],
+    not_found: ["errors.notFound", said(e.message)],
+    unavailable: ["errors.unavailable", said(e.message)],
+  };
+  const [title, detail] = own[e.kind] ?? ["errors.server", said(e.message)];
+  return { title: t(title), detail, retry: base.retry };
+}
 
 export function ErrorState({ error, onRetry, children, className }: {
   error: unknown; onRetry?: () => void; children?: React.ReactNode; className?: string;
 }) {
-  const c = errorCopy(error);
+  const t = useT();
+  const c = useErrorText(error);
   const problems = (error as { problems?: string[] })?.problems ?? [];
   return (
-    <div role="alert" className={cn("rounded-2xl border border-rose-200 bg-rose-50/60 px-5 py-5", className)}>
+    <div role="alert" className={cn("rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-5", className)}>
       <div className="flex items-start gap-3">
-        <CloudOff size={20} className="mt-0.5 shrink-0 text-rose-700" aria-hidden />
+        <CloudOff size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="font-display font-semibold text-text">{c.title}</p>
-          <p className="mt-1 text-sm text-text-muted">{c.detail}</p>
-          {problems.length > 1 && (
-            <ul className="mt-2 list-disc pl-5 text-sm text-text-muted">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-          )}
+          <p className="font-display font-semibold text-ink">{c.title}</p>
+          <p className="mt-1 text-sm text-ink-2">{c.detail}</p>
+          {problems.length > 1 && <ul className="mt-2 list-disc pl-5 text-sm text-ink-2">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
           <div className="mt-3 flex flex-wrap gap-2">
             {c.retry && onRetry && (
               <button type="button" onClick={onRetry} className="btn-secondary">
-                <RotateCw size={15} aria-hidden /> Try again
+                <RotateCw size={15} aria-hidden /> {t("errors.tryAgain")}
               </button>
             )}
             {children}
@@ -33,24 +57,20 @@ export function ErrorState({ error, onRetry, children, className }: {
   );
 }
 
-/** A wait with honest words: after a few seconds it explains that a sleeping server is waking up. */
+/** A wait with honest words: after a few seconds it explains that a sleeping server is waking up. The pulse line
+ * travels while it works. */
 export function Working({ label, wakeAfterSeconds = 8 }: { label: string; wakeAfterSeconds?: number }) {
+  const t = useT();
   const [s, setS] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setS((x) => x + 1), 1000);
-    return () => clearInterval(t);
+    const id = setInterval(() => setS((x) => x + 1), 1000);
+    return () => clearInterval(id);
   }, []);
   return (
-    <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-5 py-5">
-      <Loader2 size={20} className="mt-0.5 shrink-0 animate-spin text-accent motion-reduce:animate-none" aria-hidden />
-      <div>
-        <p className="font-display font-semibold text-text">{label}</p>
-        <p className="mt-1 text-sm text-text-muted">
-          {s < wakeAfterSeconds
-            ? "This usually takes a few seconds."
-            : `${s} s so far. The server may have been asleep: it loads its models first, which can take a minute or two.`}
-        </p>
-      </div>
+    <div role="status" aria-live="polite" className="panel overflow-hidden px-5 py-5">
+      <p className="font-display font-semibold text-ink">{label}</p>
+      <p className="mt-1 text-sm text-ink-2">{s < wakeAfterSeconds ? t("wait.usual") : t("wait.waking", { n: s })}</p>
+      <PulseLine mode="loop" beats={4} className="mt-4 h-8 w-full" />
     </div>
   );
 }

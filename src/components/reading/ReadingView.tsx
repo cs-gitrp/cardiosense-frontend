@@ -33,11 +33,11 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
   const { notes } = splitNotes(d);
   const read = d.status === "ok" || d.status === "caution";
   return (
-    <article className="space-y-5" aria-label={`Reading of ${title}`}>
+    <article className="space-y-5" aria-label={t("reading.readingOf", { title })}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           {badge}
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl break-words">{title}</h1>
+          <h1 className="display-m break-words text-ink">{title}</h1>
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </header>
@@ -45,7 +45,7 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
       {read && <EmergencyBanner statements={d.statements} />}
       <StatusHeader d={d} />
       <RoutingNote d={d} />
-      <NotesPanel notes={notes} title={d.status === "caution" ? "Why the caution" : "Notes"} />
+      <NotesPanel notes={notes} title={d.status === "caution" ? t("reading.whyCaution") : t("reading.notes")} />
 
       <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"} />
 
@@ -55,10 +55,8 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
           {read ? (
             <CallList statements={d.statements} />
           ) : (
-            <p className="rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-text-muted">
-              {d.status === "refused"
-                ? "No statements were read, so nothing here could be mistaken for a reading. The trace, measurements and quality check are still shown."
-                : "No model reading is available. The trace, measurements and quality check are still shown."}
+            <p className="rounded-[14px] border border-line bg-surface px-5 py-4 text-sm text-ink-2">
+              {d.status === "refused" ? t("reading.noneRefused") : t("reading.noneNoModel")}
             </p>
           )}
         </div>

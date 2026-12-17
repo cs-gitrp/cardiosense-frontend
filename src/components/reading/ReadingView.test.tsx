@@ -15,6 +15,11 @@ function renderIn(lens: Lens, ui: React.ReactElement, lang: Lang = "en") {
   return render(<PrefsProvider initial={{ theme: "light", lens, lang }}>{ui}</PrefsProvider>);
 }
 import { Uploader } from "./Uploader";
+import { DemoPicker } from "./DemoPicker";
+import { ErrorState } from "@/components/system/States";
+import { ApiError } from "@/lib/cardiosense/client";
+import samples from "@/lib/cardiosense/fixtures/samples.json";
+import type { Sample } from "@/lib/cardiosense/types";
 
 afterEach(cleanup);
 const A = (x: unknown) => x as Analysis;
@@ -51,7 +56,7 @@ describe("<ReadingView>", () => {
   it("shows no statements at all for a refused recording, but still the viewer and quality", () => {
     render(<ReadingView analysis={A(refused)} title="flat.csv" />);
     expect(screen.getByText("Not read")).toBeTruthy();
-    expect(screen.getByText(/No statements were read/)).toBeTruthy();
+    expect(screen.getByText(/No findings were read/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Likely/ })).toBeNull();
     expect(screen.getByText("Unreadable")).toBeTruthy();
     expect(screen.getByText(/flat line, so there is nothing to draw/)).toBeTruthy();  // the viewer says why
@@ -163,3 +168,46 @@ describe("<Uploader>", () => {
     expect((screen.getByRole("button", { name: "Read this ECG" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe("upload screen in other lenses and Hinglish", () => {
+  const choose = (names: string[]) => {
+    const input = screen.getByLabelText(/Choose ECG files|ECG files chunein/) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: names.map((n) => new File(["1,2"], n)) } });
+  };
+
+  it("says everything on the uploader in Hinglish, file names untouched", () => {
+    renderIn("me", <Uploader onSubmit={vi.fn()} busy={false} />, "hinglish");
+    expect(screen.getByText("ECG files yahan chhodein")).toBeTruthy();
+    choose(["notes.docx"]);
+    expect(screen.getByRole("alert").textContent).toMatch(/notes\.docx: yeh format reader nahi leta/);
+  });
+
+  it("chooses units with a designed control, not a browser dropdown", () => {
+    const onSubmit = vi.fn();
+    render(<Uploader onSubmit={onSubmit} busy={false} />);
+    fireEvent.click(screen.getByRole("button", { name: /sampling rate or units/ }));
+    expect(document.querySelector("select")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "µV" }));
+    choose(["rec.csv"]);
+    fireEvent.click(screen.getByRole("button", { name: "Read this ECG" }));
+    expect(onSubmit.mock.calls[0][0].units).toBe("uV");
+  });
+
+  it("gives each demo a plain line in Me, its code in Clinician", () => {
+    const list = samples as unknown as Sample[];
+    renderIn("me", <DemoPicker samples={list} onPick={vi.fn()} />);
+    expect(screen.getByText(/The upper chambers seem to be quivering/)).toBeTruthy();
+    expect(screen.queryByText("AFIB")).toBeNull();
+    cleanup();
+    renderIn("clinician", <DemoPicker samples={list} onPick={vi.fn()} />);
+    expect(screen.getByText("AFIB")).toBeTruthy();
+    expect(screen.queryByText(/quivering/)).toBeNull();
+  });
+
+  it("translates error advice but shows the server's own words as written", () => {
+    renderIn("me", <ErrorState error={new ApiError("invalid", "No ECG leads were found in the file.")} />, "hinglish");
+    expect(screen.getByText("Yeh file padhi nahi ja saki")).toBeTruthy();
+    expect(screen.getByText(/Server ne kaha: No ECG leads were found in the file\./)).toBeTruthy();
+  });
+});
+

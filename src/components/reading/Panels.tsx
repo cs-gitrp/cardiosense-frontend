@@ -90,13 +90,14 @@ export function StatusHeader({ d }: { d: Diagnosis }) {
 
 /** Routing is a choice of model, not a warning: shown as a quiet explanation. */
 export function RoutingNote({ d }: { d: Diagnosis }) {
+  const t = useT();
   const { routing } = splitNotes(d);
   if (!d.routing || !routing) return null;
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50/60 px-5 py-3.5 text-sm text-text-muted">
-      <Route size={18} className="mt-0.5 shrink-0 text-sky-700" aria-hidden />
+    <div className="flex items-start gap-3 rounded-[14px] border border-line bg-surface-2 px-5 py-3.5 text-sm text-ink-2">
+      <Route size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden />
       <p>
-        <span className="font-medium text-text">Read by the wander-trained models. </span>
+        <span className="font-medium text-ink">{t("reading.routed")} </span>
         {routing}
       </p>
     </div>
@@ -107,10 +108,10 @@ export function NotesPanel({ notes, title = "Notes" }: { notes: string[]; title?
   if (!notes.length) return null;
   return (
     <Panel title={title}>
-      <ul className="space-y-2 text-sm text-text-muted">
+      <ul className="space-y-2 text-sm text-ink-2">
         {notes.map((n, i) => (
           <li key={i} className="flex gap-2.5">
-            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-unsure-mark" aria-hidden />
             <span>{n}</span>
           </li>
         ))}
