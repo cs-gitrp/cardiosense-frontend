@@ -1,7 +1,11 @@
-import type { Messages } from "./en";
+import type { CoreMessages, Messages } from "./en";
+import { keepHinglish } from "./rooms/keep";
+import { labHinglish } from "./rooms/lab";
+import { learnHinglish } from "./rooms/learn";
+import { seeHinglish } from "./rooms/see";
 
 /** Hinglish, written the way people type it. To be reviewed by Chandan (plan box: Hinglish reviewed). */
-export const hinglish: Messages = {
+const core: CoreMessages = {
   shell: {
     skip: "Seedha content par jaayein",
     tagline: "Aapke dil ki study lab",
@@ -210,3 +214,5 @@ export const hinglish: Messages = {
     limits: "CardioSense kya nahi karega",
   },
 };
+
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish };

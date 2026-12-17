@@ -1,6 +1,11 @@
 /** English. Every key here must exist in hinglish.ts (the type checker enforces it). {name} marks a locked slot:
  * numbers and finding names are filled in by code, never translated. */
-export const en = {
+import { keepEn } from "./rooms/keep";
+import { labEn } from "./rooms/lab";
+import { learnEn } from "./rooms/learn";
+import { seeEn } from "./rooms/see";
+
+const core = {
   shell: {
     skip: "Skip to content",
     tagline: "A study lab for your heart",
@@ -209,4 +214,8 @@ export const en = {
     limits: "What CardioSense won't do",
   },
 };
+export type CoreMessages = typeof core;
+
+/** Shared words live above; each room keeps its own words in rooms/<room>.ts so work on rooms never collides. */
+export const en = { ...core, ...learnEn, ...keepEn, ...seeEn, ...labEn };
 export type Messages = typeof en;
