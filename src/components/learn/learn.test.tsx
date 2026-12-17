@@ -29,10 +29,11 @@ describe("atlas index", () => {
   it("lists all 71 findings by section, each linking to its page", () => {
     renderIn("me", <AtlasIndex />);
     expect(screen.getByRole("heading", { level: 1, name: "The heart atlas" })).toBeTruthy();
-    const links = screen.getAllByRole("link").filter((a) => /^\/learn\/[a-z0-9-]+$/.test(a.getAttribute("href") ?? "") && a.getAttribute("href") !== "/learn/habits");
+    const links = screen.getAllByRole("link").filter((a) => /^\/learn\/[a-z0-9-]+$/.test(a.getAttribute("href") ?? "") && !["/learn/habits", "/learn/playground"].includes(a.getAttribute("href") ?? ""));
     expect(links).toHaveLength(71);
     expect(screen.getByRole("heading", { level: 2, name: /Conduction/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Read the habits/ }).getAttribute("href")).toBe("/learn/habits");
+    expect(screen.getByRole("link", { name: "Open the ECG playground" }).getAttribute("href")).toBe("/learn/playground");
   });
   it("searches names, codes and both languages' plain text, and says so when nothing matches", () => {
     renderIn("me", <AtlasIndex />);

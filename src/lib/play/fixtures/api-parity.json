@@ -1,0 +1,258 @@
+{
+ "made_by": "src/lib/play/parity.api.test.ts",
+ "api": "http://localhost:8100",
+ "samples_posted": 4995,
+ "fs": 500,
+ "signals": 8,
+ "max_abs_probability_diff": 5.2032552599889925e-8,
+ "rows": [
+  {
+   "signal": "normal",
+   "params": {
+    "hr": 70,
+    "pr": 160,
+    "qrs": 92,
+    "qt": 390,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "sinus",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 5.183630447103127e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 153.96264011571918,
+    "qrs_ms": 97.64177320270119,
+    "qt_ms": 399.43032885397406,
+    "heart_rate_bpm": 69.68641114982579,
+    "qrs_axis_deg": 47.6307438203608
+   },
+   "top": [
+    "SR 0.930 can't tell",
+    "NORM 0.853 can't tell",
+    "ABQRS 0.061 can't tell",
+    "SARRH 0.050 can't tell"
+   ]
+  },
+  {
+   "signal": "firstDegree",
+   "params": {
+    "hr": 70,
+    "pr": 260,
+    "qrs": 92,
+    "qt": 390,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "sinus",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 2.84164915764773e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 254.24507978741366,
+    "qrs_ms": 98.04140615685816,
+    "qt_ms": 399.83484915963237,
+    "heart_rate_bpm": 69.68641114982579,
+    "qrs_axis_deg": 47.63966421350924
+   },
+   "top": [
+    "SR 0.932 can't tell",
+    "1AVB 0.740 likely",
+    "NORM 0.399 unlikely",
+    "LPR 0.153 can't tell"
+   ]
+  },
+  {
+   "signal": "wideQrs",
+   "params": {
+    "hr": 70,
+    "pr": 160,
+    "qrs": 160,
+    "qt": 390,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "sinus",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 6.2241405640595104e-9,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 151.87189814882078,
+    "qrs_ms": 160.61911749904522,
+    "qt_ms": 400.0200202487983,
+    "heart_rate_bpm": 69.68641114982579,
+    "qrs_axis_deg": 103.6548794621891
+   },
+   "top": [
+    "SR 0.900 can't tell",
+    "CRBBB 0.626 can't tell",
+    "RVH 0.189 likely",
+    "LPFB 0.130 can't tell"
+   ]
+  },
+  {
+   "signal": "longQt",
+   "params": {
+    "hr": 70,
+    "pr": 160,
+    "qrs": 92,
+    "qt": 500,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "sinus",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 3.8449993300382346e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 154.17563674524052,
+    "qrs_ms": 97.20625876442557,
+    "qt_ms": 504.5172629350401,
+    "heart_rate_bpm": 69.68641114982579,
+    "qrs_axis_deg": 45.45933490517336
+   },
+   "top": [
+    "SR 0.922 can't tell",
+    "NORM 0.753 can't tell",
+    "ABQRS 0.080 can't tell",
+    "SARRH 0.052 can't tell"
+   ]
+  },
+  {
+   "signal": "afLike",
+   "params": {
+    "hr": 90,
+    "pr": 160,
+    "qrs": 92,
+    "qt": 350,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "af",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 2.140119564897347e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": null,
+    "qrs_ms": 95.50332869400728,
+    "qt_ms": 360.80968812638395,
+    "heart_rate_bpm": 87.46355685131195,
+    "qrs_axis_deg": 40.93779051418816
+   },
+   "top": [
+    "AFIB 0.947 likely",
+    "ABQRS 0.155 can't tell",
+    "NST_ 0.105 can't tell",
+    "NDT 0.093 can't tell"
+   ]
+  },
+  {
+   "signal": "leftBundle",
+   "params": {
+    "hr": 70,
+    "pr": 160,
+    "qrs": 150,
+    "qt": 390,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "sinus",
+    "bundle": "left"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 3.646997268069718e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 151.6450478190608,
+    "qrs_ms": 159.8108851853317,
+    "qt_ms": 404.48153112452223,
+    "heart_rate_bpm": 69.68641114982579,
+    "qrs_axis_deg": 49.68567219685315
+   },
+   "top": [
+    "SR 0.931 can't tell",
+    "CLBBB 0.661 likely",
+    "ABQRS 0.503 can't tell",
+    "ASMI 0.260 can't tell"
+   ]
+  },
+  {
+   "signal": "earlyBeats",
+   "params": {
+    "hr": 70,
+    "pr": 160,
+    "qrs": 92,
+    "qt": 390,
+    "st": 0,
+    "axis": 50,
+    "rhythm": "early",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 2.867166293274437e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": 154.6004556775285,
+    "qrs_ms": 97.3860084981593,
+    "qt_ms": 401.37404805801555,
+    "heart_rate_bpm": 69.28406466512702,
+    "qrs_axis_deg": 46.38658326786265
+   },
+   "top": [
+    "SR 0.670 unlikely",
+    "NORM 0.470 unlikely",
+    "PVC 0.370 likely",
+    "ABQRS 0.137 can't tell"
+   ]
+  },
+  {
+   "signal": "fastLeftAxisStDown",
+   "params": {
+    "hr": 115,
+    "pr": 160,
+    "qrs": 92,
+    "qt": 390,
+    "st": -0.15,
+    "axis": -45,
+    "rhythm": "sinus",
+    "bundle": "right"
+   },
+   "server_model": "ptbxl71-light 1.1.0",
+   "status": "ok",
+   "max_abs_probability_diff": 5.2032552599889925e-8,
+   "same_calls": 71,
+   "statements": 71,
+   "server_measured": {
+    "pr_ms": null,
+    "qrs_ms": 94.75020906932673,
+    "qt_ms": 404.9646853749382,
+    "heart_rate_bpm": 115.16314779270633,
+    "qrs_axis_deg": -46.693769948976126
+   },
+   "top": [
+    "STACH 0.624 likely",
+    "LAFB 0.391 can't tell",
+    "SR 0.230 unlikely",
+    "NST_ 0.176 can't tell"
+   ]
+  }
+ ]
+}

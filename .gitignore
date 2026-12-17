@@ -38,3 +38,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .vitest-cache
+
+# generated from node_modules before dev and build (scripts/copy-light-model.mjs --ort)
+public/models/ort/
