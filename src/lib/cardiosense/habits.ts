@@ -41,7 +41,7 @@ export interface Habit {
 export const HABITS: Habit[] = [
   { id: "move", slots: { min: "150", daily: "30-45" }, sources: ["whoActivity", "nin"] },
   { id: "food", slots: { veg: "400", salt: "5" }, sources: ["whoDiet", "nin"] },
-  { id: "sleep", slots: { hours: "7-9" }, sources: ["ahaSleep"] },
+  { id: "sleep", slots: { hours: "7-9", hoursIndia: "6-8" }, sources: ["nin", "ahaSleep"] },
   { id: "stress", slots: {}, sources: ["ahaStressHeart", "ahaStress"] },
   { id: "positive", slots: {}, sources: ["ahaMind", "ahaWellbeing"] },
   { id: "tobacco", slots: {}, sources: ["whoTobacco", "whoQuit", "slt"] },

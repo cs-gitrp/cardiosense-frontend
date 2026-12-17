@@ -91,7 +91,7 @@ export const learnEn = {
       },
       sleep: {
         title: "Sleep enough",
-        body: "AHA advises adults to aim for {hours} hours of sleep a night. A regular bedtime and less screen time before bed help.",
+        body: "India's ICMR-NIN suggests {hoursIndia} hours a day; the American Heart Association advises adults to aim for {hours} hours a night. Both agree on a regular routine: a fixed bedtime and less screen time before bed help.",
       },
       stress: {
         title: "Ease stress",
@@ -208,7 +208,7 @@ export const learnHinglish: typeof learnEn = {
       },
       sleep: {
         title: "Poori neend lein",
-        body: "AHA ke hisaab se adults ko raat mein {hours} ghante sone ki koshish karni chahiye. Roz ek time par sona aur sone se pehle screen kam dekhna madad karta hai.",
+        body: "India ka ICMR-NIN roz {hoursIndia} ghante ki neend sujhata hai; American Heart Association adults ko raat mein {hours} ghante sone ki salah deta hai. Dono ek baat par sehmat hain: roz ek time par sona aur sone se pehle screen kam dekhna madad karta hai.",
       },
       stress: {
         title: "Stress kam karein",
