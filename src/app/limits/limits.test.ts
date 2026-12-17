@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { labEn, labHinglish } from "@/lib/i18n/rooms/lab";
 import { translate } from "@/lib/i18n";
-import { LIMIT_FACTS } from "./page";
+import { LIMIT_FACTS } from "./facts";
 
 const IDS = Object.keys(labEn.limits.items) as (keyof typeof labEn.limits.items)[];
 

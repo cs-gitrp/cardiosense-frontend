@@ -3,11 +3,10 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { translate, type Key } from "@/lib/i18n";
 import { parsePrefs } from "@/lib/prefs/prefs";
+import { LIMIT_FACTS } from "./facts";
 
 export const metadata: Metadata = { title: "What CardioSense won't do | CardioSense" };
 
-// Numbers come from the results: ml/FINDINGS.md (15 Dec 2026, Chongqing ACS) and PTB-XL's metadata (ages).
-export const LIMIT_FACTS = { stemi: "0.85", nstemi: "0.62", kids: "133", total: "21,799" } as const;
 const ITEMS = ["alarm", "diagnosis", "treatment", "keeping", "children", "paced", "population", "photos"] as const;
 
 export default function LimitsPage() {
