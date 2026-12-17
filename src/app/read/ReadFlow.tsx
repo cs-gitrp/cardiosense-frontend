@@ -7,6 +7,7 @@ import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import { DemoPicker, sampleTitle } from "@/components/reading/DemoPicker";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
+import { SaveToKeep } from "@/components/keep/SaveToKeep";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 
@@ -138,6 +139,11 @@ export default function ReadFlow() {
         }
         actions={
           <>
+            <SaveToKeep
+              analysis={phase.analysis}
+              title={title}
+              source={phase.saved ? { kind: "example", name: SAVED_EXAMPLE.name } : demo ? { kind: "demo", name: demo } : { kind: "upload", name: phase.title }}
+            />
             <button type="button" className="btn-secondary" onClick={again}>
               <ArrowLeft size={15} aria-hidden /> {t("demo.another")}
             </button>
