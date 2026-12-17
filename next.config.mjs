@@ -11,6 +11,10 @@ const nextConfig = {
     return [
       { source: "/assess", destination: "/read", permanent: false },
       { source: "/insights", destination: "/evidence", permanent: false },
+      // saved readings, profiles and the overview now live in My heart (kept on the device)
+      { source: "/history", destination: "/my-heart", permanent: false },
+      { source: "/profile", destination: "/my-heart", permanent: false },
+      { source: "/dashboard", destination: "/my-heart", permanent: false },
     ];
   },
 };
