@@ -4,10 +4,14 @@
  *   readings  ReadingMeta (light: what the timeline needs)          keyPath id, index profileId
  *   analyses  { id, analysis }  (the whole API answer, signal too)  keyPath id
  * Readings and their analyses are split so the timeline never loads megabytes of signal.
+ * Version 2 adds the watch diary, split the same way (a version 1 database gains the two stores and keeps the rest):
+ *   strips    StripMeta (light)                         keyPath id, index profileId
+ *   stripData { id, strip }  (the whole API answer)     keyPath id
  */
 import type { Analysis, Call, DiagnosisStatus } from "../cardiosense/types";
+import type { StripMeta, WatchStrip } from "../watch/types";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const EXPORT_KIND = "cardiosense-my-heart";
 
 export interface Profile {
@@ -78,6 +82,8 @@ export interface ExportFile {
   exportedAt: string;
   profiles: Profile[];
   readings: (ReadingMeta & { analysis: Analysis })[];
+  /** From schema 2: the watch strips. Files from schema 1 have none. */
+  strips?: (StripMeta & { strip: WatchStrip })[];
 }
 
 export type { Call };

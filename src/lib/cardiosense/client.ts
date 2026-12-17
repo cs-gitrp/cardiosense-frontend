@@ -167,6 +167,18 @@ export function perturbDemo(sample: string, damage: Damage, seed = 0, opts?: Req
   );
 }
 
+/** Watch ECGs (Apple CSVs, watch PDFs): one batch of at most 200 files, under 25 MB in all. */
+export function postWatchFiles<T>(files: File[], opts?: RequestOptions) {
+  const form = new FormData();
+  for (const f of files) form.append("files", f, f.name);
+  return request<T>("/v1/ecg/watch", { method: "POST", body: form }, { timeoutMs: TIMEOUTS.read, ...opts });
+}
+
+/** The watch beat classifier's card (AAMI test numbers) and the sources of the "why Inconclusive" rules. */
+export function getWatchModel<T>(opts?: RequestOptions) {
+  return request<T>("/v1/watch/model", {}, opts);
+}
+
 export function getClinicalCard(opts?: RequestOptions) {
   return request<ClinicalCard>("/v1/clinical/model", {}, opts);
 }

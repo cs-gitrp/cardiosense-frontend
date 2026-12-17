@@ -5,8 +5,8 @@
  */
 import { SCHEMA_VERSION } from "./types";
 
-export type StoreName = "profiles" | "readings" | "analyses";
-export const STORES: readonly StoreName[] = ["profiles", "readings", "analyses"];
+export type StoreName = "profiles" | "readings" | "analyses" | "strips" | "stripData";
+export const STORES: readonly StoreName[] = ["profiles", "readings", "analyses", "strips", "stripData"];
 export const DB_NAME = "cardiosense-keep";
 
 type Rec = { id: string } & Record<string, unknown>;
@@ -27,7 +27,9 @@ export interface KeepBackend {
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 export function memoryBackend(): KeepBackend {
-  const data: Record<StoreName, Map<string, Rec>> = { profiles: new Map(), readings: new Map(), analyses: new Map() };
+  const data: Record<StoreName, Map<string, Rec>> = {
+    profiles: new Map(), readings: new Map(), analyses: new Map(), strips: new Map(), stripData: new Map(),
+  };
   return {
     persistent: false,
     async all<T>(store: StoreName) {
@@ -60,6 +62,12 @@ export function migrate(db: IDBDatabase, oldVersion: number) {
     const r = db.createObjectStore("readings", { keyPath: "id" });
     r.createIndex("profileId", "profileId", { unique: false });
     db.createObjectStore("analyses", { keyPath: "id" });
+  }
+  if (oldVersion < 2) {
+    // the watch diary, beside the readings: nothing that exists is touched
+    const s = db.createObjectStore("strips", { keyPath: "id" });
+    s.createIndex("profileId", "profileId", { unique: false });
+    db.createObjectStore("stripData", { keyPath: "id" });
   }
 }
 

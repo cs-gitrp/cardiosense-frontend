@@ -42,7 +42,7 @@ describe("profiles", () => {
     const papa = await s.addProfile("Papa");
     await s.save({ analysis: A(norm), title: "one", source: { kind: "demo", name: "n" }, profileId: papa.id });
     await s.save({ analysis: A(norm), title: "two", source: { kind: "demo", name: "n" }, profileId: me.id });
-    expect(await s.deleteProfile(papa.id)).toEqual({ readings: 1 });
+    expect(await s.deleteProfile(papa.id)).toEqual({ readings: 1, strips: 0 });
     expect((await s.readings()).map((r) => r.title)).toEqual(["two"]);
     await s.deleteProfile(me.id);
     const left = await s.profiles();
@@ -127,12 +127,12 @@ describe("export, import, delete all", () => {
     await s.save({ analysis: A(refused), title: "flat", source: { kind: "upload", name: "f.csv" }, profileId: me.id });
     const file = JSON.parse(JSON.stringify(await s.exportAll()));
     expect(file.kind).toBe(EXPORT_KIND);
-    expect(file.schema).toBe(1);
+    expect(file.schema).toBe(2);
     expect(file.readings).toHaveLength(2);
 
     const t = new KeepStore(memoryBackend());
-    expect(await t.importAll(file)).toEqual({ profiles: 2, readings: 2, skipped: 0 });
-    expect(await t.importAll(file)).toEqual({ profiles: 0, readings: 2, skipped: 0 });
+    expect(await t.importAll(file)).toEqual({ profiles: 2, readings: 2, strips: 0, skipped: 0 });
+    expect(await t.importAll(file)).toEqual({ profiles: 0, readings: 2, strips: 0, skipped: 0 });
     expect(await t.readings()).toHaveLength(2);
     const back = await t.reading(r.id);
     expect(back?.analysis).toEqual(norm);
@@ -154,7 +154,7 @@ describe("export, import, delete all", () => {
         { id: "r3", profileId: "nobody", analysis: norm },
       ],
     });
-    expect(res).toEqual({ profiles: 1, readings: 1, skipped: 3 });
+    expect(res).toEqual({ profiles: 1, readings: 1, strips: 0, skipped: 3 });
   });
 
   it("deletes everything at once, and reports what is stored", async () => {
@@ -178,16 +178,29 @@ describe("export, import, delete all", () => {
 });
 
 describe("schema", () => {
-  it("version 1 creates the three stores and the profile index", () => {
+  const fakeDb = () => {
     const made: Record<string, string[]> = {};
     const db = {
       createObjectStore: (name: string) => {
+        if (made[name]) throw new Error(`${name} exists`);
         made[name] = [];
         return { createIndex: (i: string) => made[name].push(i) };
       },
     } as unknown as IDBDatabase;
+    return { made, db };
+  };
+  it("a new database gets every store and the profile indexes", () => {
+    const { made, db } = fakeDb();
     migrate(db, 0);
-    expect(made).toEqual({ profiles: [], readings: ["profileId"], analyses: [] });
+    expect(made).toEqual({ profiles: [], readings: ["profileId"], analyses: [], strips: ["profileId"], stripData: [] });
+  });
+  it("a version 1 database only gains the watch stores (its readings are left as they are)", () => {
+    const { made, db } = fakeDb();
+    migrate(db, 1);
+    expect(made).toEqual({ strips: ["profileId"], stripData: [] });
+    const again = fakeDb();
+    migrate(again.db, 2);
+    expect(again.made).toEqual({});
   });
 
   it("a failed write changes nothing", async () => {

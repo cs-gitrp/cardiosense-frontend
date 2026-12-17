@@ -3,6 +3,8 @@
  * KeepBackend, so it is tested in memory and runs on IndexedDB in the browser. Nothing here talks to a server.
  */
 import type { Analysis } from "../cardiosense/types";
+import { stripMoment, summarizeStrip } from "../watch/strip";
+import type { BeatTest, SavedStrip, StoredStrip, StripMeta, WatchStrip } from "../watch/types";
 import type { KeepBackend, Op } from "./backend";
 import {
   EXPORT_KIND,
@@ -104,7 +106,26 @@ function readSource(x: unknown): ReadingSource {
   return { kind: "import" };
 }
 
-export interface ImportResult { profiles: number; readings: number; skipped: number }
+export interface ImportResult { profiles: number; readings: number; strips: number; skipped: number }
+
+/** The parts of a watch strip the diary relies on; anything less is skipped on import. */
+export function looksLikeStrip(x: unknown): x is WatchStrip {
+  if (!isObj(x)) return false;
+  const w = x.watch, b = x.beats, d = x.display;
+  return typeof x.file === "string" && typeof x.vendor === "string" && typeof x.seconds === "number"
+    && isObj(w) && typeof w.kind === "string" && isObj(b) && Array.isArray(b.list) && isObj(b.counts)
+    && isObj(x.rate) && isObj(x.noise) && isObj(x.rhythm) && isObj(d) && typeof d.fs === "number" && Array.isArray(d.signal);
+}
+
+function readBeatTest(x: unknown): BeatTest | null {
+  if (!isObj(x)) return null;
+  const ok = ["pvcSe", "pvcPpv", "pacSe", "pacPpv"].every((k) => typeof x[k] === "number" && Number.isFinite(x[k] as number));
+  return ok && isStr(x.test) && isStr(x.model) ? (x as unknown as BeatTest) : null;
+}
+
+/** The same recording, whichever import it came in. */
+const stripKey = (s: Pick<StripMeta, "vendor" | "recorded" | "file">) => `${s.vendor}|${s.recorded ?? ""}|${s.file}`;
+export const byStripNewest = (a: StripMeta, b: StripMeta) => stripMoment(b) - stripMoment(a) || b.file.localeCompare(a.file);
 
 // ── the store ────────────────────────────────────────────────────
 
@@ -152,15 +173,17 @@ export class KeepStore {
   }
 
   /** Deletes the profile and every reading in it. If it was the last one, a fresh "Me" takes its place. */
-  async deleteProfile(id: string): Promise<{ readings: number }> {
+  async deleteProfile(id: string): Promise<{ readings: number; strips: number }> {
     const p = await this.backend.get<Profile>("profiles", id);
     if (!p) throw new KeepError("noProfile");
     const mine = (await this.backend.all<ReadingMeta>("readings")).filter((r) => r.profileId === id);
+    const strips = (await this.backend.all<StripMeta>("strips")).filter((r) => r.profileId === id);
     const ops: Op[] = [{ store: "profiles", del: id }];
     for (const r of mine) ops.push({ store: "readings", del: r.id }, { store: "analyses", del: r.id });
+    for (const r of strips) ops.push({ store: "strips", del: r.id }, { store: "stripData", del: r.id });
     await this.backend.write(ops);
     await this.profiles();
-    return { readings: mine.length };
+    return { readings: mine.length, strips: strips.length };
   }
 
   /** The timeline: one profile's readings (or all), newest first. Light records only. */
@@ -255,7 +278,85 @@ export class KeepStore {
       exportedAt: this.now().toISOString(),
       profiles,
       readings: metas.sort(byNewest).filter((m) => byId.has(m.id)).map((m) => ({ ...m, analysis: byId.get(m.id)! })),
+      strips: await this.exportStrips(),
     };
+  }
+
+  private async exportStrips(): Promise<(StripMeta & { strip: WatchStrip })[]> {
+    const [metas, data] = await Promise.all([this.backend.all<StripMeta>("strips"), this.backend.all<StoredStrip>("stripData")]);
+    const byId = new Map(data.map((d) => [d.id, d.strip]));
+    return metas.sort(byStripNewest).filter((m) => byId.has(m.id)).map((m) => ({ ...m, strip: byId.get(m.id)! }));
+  }
+
+  // ── the watch diary ─────────────────────────────────────────────
+
+  /** One profile's watch strips (or all), newest first. Light records only. */
+  async strips(profileId?: string): Promise<StripMeta[]> {
+    const all = await this.backend.all<StripMeta>("strips");
+    return all.filter((s) => !profileId || s.profileId === profileId).sort(byStripNewest);
+  }
+
+  async strip(id: string): Promise<SavedStrip | null> {
+    const meta = await this.backend.get<StripMeta>("strips", id);
+    if (!meta) return null;
+    const d = await this.backend.get<StoredStrip>("stripData", id);
+    return d ? { meta, strip: d.strip } : null;
+  }
+
+  /**
+   * Saves the strips one import brought, for one person. A strip already here (same file, same recording time,
+   * same watch maker) is replaced, keeping its id and its symptom note, so importing the same export twice never
+   * doubles the diary.
+   */
+  async saveStrips(profileId: string, strips: WatchStrip[], beatTest: BeatTest | null): Promise<{ added: number; replaced: number; ids: string[] }> {
+    if (!(await this.backend.get<Profile>("profiles", profileId))) throw new KeepError("noProfile");
+    const mine = (await this.backend.all<StripMeta>("strips")).filter((s) => s.profileId === profileId);
+    const byKey = new Map(mine.map((m) => [stripKey(m), m]));
+    const ops: Op[] = [];
+    let added = 0, replaced = 0;
+    const ids: string[] = [];
+    const savedAt = this.now().toISOString();
+    for (const s of strips) {
+      const old = byKey.get(stripKey({ vendor: s.vendor, recorded: s.recorded ?? null, file: s.file }));
+      const id = old?.id ?? this.newId();
+      const meta = summarizeStrip(s, { id, profileId, savedAt, note: old?.note ?? null, beatTest });
+      byKey.set(stripKey(meta), meta);
+      ops.push({ store: "strips", put: meta }, { store: "stripData", put: { id, strip: s } });
+      ids.push(id);
+      if (old) replaced++; else added++;
+    }
+    await this.backend.write(ops);
+    return { added, replaced, ids };
+  }
+
+  private async updateStrip(id: string, change: (m: StripMeta) => StripMeta): Promise<StripMeta> {
+    const m = await this.backend.get<StripMeta>("strips", id);
+    if (!m) throw new KeepError("notFound");
+    const next = change(m);
+    await this.backend.write([{ store: "strips", put: next }]);
+    return next;
+  }
+
+  setStripNote(id: string, tags: SymptomTag[], text: string) {
+    return this.updateStrip(id, (m) => ({ ...m, note: cleanNote(tags, text, this.now()) }));
+  }
+
+  async moveStrip(id: string, profileId: string) {
+    if (!(await this.backend.get<Profile>("profiles", profileId))) throw new KeepError("noProfile");
+    return this.updateStrip(id, (m) => ({ ...m, profileId }));
+  }
+
+  async deleteStrip(id: string): Promise<SavedStrip> {
+    const s = await this.strip(id);
+    if (!s) throw new KeepError("notFound");
+    await this.backend.write([{ store: "strips", del: id }, { store: "stripData", del: id }]);
+    return s;
+  }
+
+  async restoreStrip(s: SavedStrip): Promise<void> {
+    let meta = s.meta;
+    if (!(await this.backend.get<Profile>("profiles", meta.profileId))) meta = { ...meta, profileId: (await this.profiles())[0].id };
+    await this.backend.write([{ store: "strips", put: meta }, { store: "stripData", put: { id: meta.id, strip: s.strip } }]);
   }
 
   /** Adds what the file holds. Same ids replace (re-importing a file never doubles it); nothing is deleted. */
@@ -307,9 +408,23 @@ export class KeepStore {
       ops.push({ store: "readings", put: meta }, { store: "analyses", put: { id: meta.id, analysis } });
       readings++;
     }
+    let strips = 0;
+    for (const raw of Array.isArray(file.strips) ? file.strips : []) {
+      if (!isObj(raw) || !isStr(raw.id) || !isStr(raw.profileId) || !profileIds.has(raw.profileId) || !looksLikeStrip(raw.strip)) {
+        skipped++;
+        continue;
+      }
+      const note = isObj(raw.note) && Array.isArray(raw.note.tags)
+        ? cleanNote(raw.note.tags as SymptomTag[], typeof raw.note.text === "string" ? raw.note.text : "", new Date(isStr(raw.note.updatedAt) ? raw.note.updatedAt : this.now()))
+        : null;
+      const savedAt = isStr(raw.savedAt) && !Number.isNaN(Date.parse(raw.savedAt)) ? raw.savedAt : this.now().toISOString();
+      const meta = summarizeStrip(raw.strip, { id: raw.id, profileId: raw.profileId, savedAt, note, beatTest: readBeatTest(raw.beatTest) });
+      ops.push({ store: "strips", put: meta }, { store: "stripData", put: { id: meta.id, strip: raw.strip } });
+      strips++;
+    }
     await this.backend.write(ops);
     await this.profiles();
-    return { profiles, readings, skipped };
+    return { profiles, readings, strips, skipped };
   }
 
   /** Everything gone, in one step. A fresh "Me" is made the next time profiles are asked for. */
@@ -318,12 +433,19 @@ export class KeepStore {
       { store: "profiles", clear: true },
       { store: "readings", clear: true },
       { store: "analyses", clear: true },
+      { store: "strips", clear: true },
+      { store: "stripData", clear: true },
     ]);
   }
 
-  async usage(): Promise<{ readings: number; bytes: number }> {
+  async usage(): Promise<{ readings: number; strips: number; bytes: number }> {
     const all = await this.backend.all<ReadingMeta>("readings");
-    return { readings: all.length, bytes: all.reduce((s, r) => s + (r.bytes || 0) + 600, 0) };
+    const strips = await this.backend.all<StripMeta>("strips");
+    return {
+      readings: all.length,
+      strips: strips.length,
+      bytes: all.reduce((s, r) => s + (r.bytes || 0) + 600, 0) + strips.reduce((s, r) => s + (r.bytes || 0) + 600, 0),
+    };
   }
 }
 
