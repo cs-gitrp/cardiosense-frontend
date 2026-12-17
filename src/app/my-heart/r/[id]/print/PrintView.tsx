@@ -41,7 +41,7 @@ export default function PrintView({ id }: { id: string }) {
         </div>
         <button type="button" className="btn-primary" onClick={() => window.print()}><Printer size={15} aria-hidden /> {t("keep.print.download")}</button>
       </div>
-      <div className="keep-scroll overflow-x-auto rounded-[14px] border border-line bg-surface-3 py-5">
+      <div tabIndex={0} role="region" aria-label={t("keep.print.title")} className="keep-scroll overflow-x-auto rounded-[14px] border border-line bg-surface-3 py-5">
         <PrintSheet meta={meta} analysis={analysis} personName={nameForDoctor(profile)} />
       </div>
     </div>

@@ -26,7 +26,7 @@ export function PrintTrace({ display, notRecorded = "not recorded" }: { display:
           ) : (
             <text x={c.xMm + 6} y={c.baselineMm + 1.2} fontSize={3} fill="#555">{notRecorded}</text>
           )}
-          <text x={c.xMm + 1} y={c.baselineMm - 11} fontSize={3.4} fontWeight={600} fill={INK} fontFamily="Arial, Helvetica, sans-serif">{c.lead}</text>
+          <text x={c.xMm + 2} y={c.baselineMm - 11} fontSize={3.4} fontWeight={600} fill={INK} fontFamily="Arial, Helvetica, sans-serif">{c.lead}</text>
         </g>
       ))}
       {L.dividers.flatMap((x) => [0, 1, 2].map((r) => (

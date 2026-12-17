@@ -20,7 +20,7 @@ export function useLikelyText() {
   return (n: number) => (n === 0 ? t("keep.timeline.likelyNone") : n === 1 ? t("keep.timeline.likelyOne") : t("keep.timeline.likelyMany", { n }));
 }
 
-const STATUS_DOT: Record<string, string> = { ok: "bg-likely-mark", caution: "bg-unsure-mark", refused: "bg-ink-3", unavailable: "bg-ink-3" };
+const STATUS_DOT: Record<string, string> = { ok: "bg-ok", caution: "bg-unsure-mark", refused: "bg-ink-3", unavailable: "bg-ink-3" };
 
 /** The date a reading is known by: when it was recorded if the person said, else when it was saved. */
 export function useWhen() {

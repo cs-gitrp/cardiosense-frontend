@@ -46,7 +46,7 @@ function Verdict({ m }: { m: MeasureChange }) {
     const Icon = m.verdict === "up" ? ArrowUp : ArrowDown;
     return (
       <span className="inline-flex items-center gap-1 font-medium text-ink">
-        <Icon size={15} aria-hidden className="text-heart" />
+        <Icon size={15} aria-hidden className="text-ink-2" />
         {lens === "me" ? t(m.verdict === "up" ? "keep.compare.upMe" : "keep.compare.downMe")
           : t(m.verdict === "up" ? "keep.compare.up" : "keep.compare.down", { d: Math.abs(Math.round(m.diff!)), unit })}
       </span>
@@ -79,7 +79,7 @@ function Moves({ title, items, tone }: { title: string; items: CallMove[]; tone:
       <ul className="space-y-1">
         {items.map((s) => (
           <li key={s.code} className={cn("flex items-baseline justify-between gap-3 rounded-[10px] border px-3 py-2 text-sm",
-            tone === "heart" ? "border-[color:var(--heart-line)] bg-heart-soft" : "border-line bg-surface")}>
+            tone === "heart" ? "border-line-strong bg-surface-2" : "border-line bg-surface")}>
             <span className="min-w-0 text-ink">{s.name}{lens === "clinician" && <span className="ml-2 font-mono text-[11px] text-ink-3">{s.code}</span>}</span>
             {lens !== "me" && <span className="shrink-0 font-mono text-xs text-ink-2">{pct(s.pa)} → {pct(s.pb)}</span>}
           </li>

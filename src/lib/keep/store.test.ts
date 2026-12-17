@@ -197,3 +197,11 @@ describe("schema", () => {
     expect(await b.all("profiles")).toHaveLength(1);
   });
 });
+
+describe("first use", () => {
+  it("makes one 'Me' even when asked twice at once", async () => {
+    const s = new KeepStore(memoryBackend());
+    await Promise.all([s.profiles(), s.profiles(), s.addProfile("Papa")]);
+    expect((await s.profiles()).filter((p) => p.self)).toHaveLength(1);
+  });
+});

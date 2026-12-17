@@ -85,7 +85,7 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
                   {rows.map((r) => (
                     <tr key={r.key}>
                       <td>{r.label}</td>
-                      <td style={{ fontFamily: "ui-monospace, monospace", fontWeight: r.outside ? 700 : 400 }}>{r.value} {r.unit}</td>
+                      <td style={{ fontFamily: "ui-monospace, monospace", fontWeight: r.outside ? 700 : 400, whiteSpace: "nowrap" }}>{r.value} {r.unit}</td>
                       <td>{r.usual}</td>
                       <td style={{ fontSize: "8.5pt", color: "#48525f" }}>
                         {r.source === "learned" ? T("keep.print.sheet.learned", { u: uOf(r.key) ?? "–" }) : r.source === "classical" ? T("keep.print.sheet.classical") : ""}

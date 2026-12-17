@@ -19,6 +19,7 @@ import {
 } from "./types";
 
 export const SELF_NAME = "Me";
+export const SELF_ID = "self";
 export const MAX_NAME = 40;
 export const MAX_NOTE = 1000;
 export const SYMPTOM_TAGS: readonly SymptomTag[] = ["palpitations", "dizziness", "tiredness", "breathlessness", "chestPain", "fainting"];
@@ -120,7 +121,8 @@ export class KeepStore {
   async profiles(): Promise<Profile[]> {
     const list = await this.backend.all<Profile>("profiles");
     if (list.length) return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name));
-    const me: Profile = { id: this.newId(), name: SELF_NAME, self: true, createdAt: this.now().toISOString() };
+    // a fixed id: two first visits at once (two tabs, two components) write the same record, never two "Me"s
+    const me: Profile = { id: SELF_ID, name: SELF_NAME, self: true, createdAt: this.now().toISOString() };
     await this.backend.write([{ store: "profiles", put: me }]);
     return [me];
   }

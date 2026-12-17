@@ -50,7 +50,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
         <h2 id="keep-data-h" className="font-display text-lg font-semibold text-ink">{t("keep.data.title")}</h2>
         <p className="mt-1 text-sm text-ink-2" data-testid="usage">{line}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3">
         <div className="space-y-1.5">
           <button type="button" className="btn-secondary w-full" onClick={() => void exportAll()} disabled={!u || u.readings === 0}>
             <Download size={15} aria-hidden /> {t("keep.data.export")}
