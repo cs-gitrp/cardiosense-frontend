@@ -131,6 +131,8 @@ export interface MeasurementRow {
   unit: string;
   /** Usual adult resting range, for orientation only. */
   usual: string;
+  /** The same range as data, so the words around it can be translated. */
+  range: { kind: "between"; text: string } | { kind: "under"; n: number } | { kind: "rate" };
   outside: boolean;
   /** "learned" | "classical" for the intervals. */
   source?: string;
@@ -147,7 +149,10 @@ export function measurementRows(m: Measurements, sex?: string | null): Measureme
   const add = (key: string, label: string, v: number | null | undefined, unit: string, usual: string,
     outside: (v: number) => boolean, extra: Partial<MeasurementRow> = {}) => {
     if (v == null || !Number.isFinite(v)) return;
-    rows.push({ key, label, value: r0(v), unit, usual, outside: outside(v), ...extra });
+    const under = /^under (\d+)$/.exec(usual);
+    const range: MeasurementRow["range"] = under ? { kind: "under", n: Number(under[1]) }
+      : usual === "depends on rate" ? { kind: "rate" } : { kind: "between", text: usual };
+    rows.push({ key, label, value: r0(v), unit, usual, range, outside: outside(v), ...extra });
   };
   const interval = (k: "pr_ms" | "qrs_ms" | "qt_ms") => {
     const u = unc[k];

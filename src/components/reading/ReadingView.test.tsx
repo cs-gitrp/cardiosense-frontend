@@ -8,6 +8,12 @@ import refused from "@/lib/cardiosense/fixtures/refused.json";
 import routed from "@/lib/cardiosense/fixtures/routed.json";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { ReadingView } from "./ReadingView";
+import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
+import type { Lang, Lens } from "@/lib/prefs/prefs";
+
+function renderIn(lens: Lens, ui: React.ReactElement, lang: Lang = "en") {
+  return render(<PrefsProvider initial={{ theme: "light", lens, lang }}>{ui}</PrefsProvider>);
+}
 import { Uploader } from "./Uploader";
 
 afterEach(cleanup);
@@ -15,7 +21,7 @@ const A = (x: unknown) => x as Analysis;
 
 describe("<ReadingView>", () => {
   it("shows a clean reading: status, model, likely calls, measurements", () => {
-    render(<ReadingView analysis={A(norm)} title="Normal ECG" />);
+    renderIn("clinician", <ReadingView analysis={A(norm)} title="Normal ECG" />);
     expect(screen.getByRole("heading", { level: 1, name: "Normal ECG" })).toBeTruthy();
     expect(screen.getByText("Read")).toBeTruthy();
     expect(screen.getByText("Full model (ECGFounder + ResNet ×5)")).toBeTruthy();
@@ -66,6 +72,60 @@ describe("<ReadingView>", () => {
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(btn);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+describe("<ReadingView> lenses", () => {
+  const likelyOf = () => screen.getByRole("button", { name: /Likely/ }).closest("section")!;
+
+  it("Me: plain words and how much it matters, no codes or decimals", () => {
+    renderIn("me", <ReadingView analysis={A(norm)} title="Normal ECG" />);
+    const likely = likelyOf();
+    expect(within(likely).getByText(/No abnormality was seen in this recording/)).toBeTruthy();
+    expect(within(likely).getAllByText("Common, usually harmless").length).toBeGreaterThan(0);
+    expect(within(likely).queryByText("NORM")).toBeNull();
+    expect(within(likely).queryByText(/%/)).toBeNull();
+    expect(screen.queryByText(/0\.938/)).toBeNull();
+    expect(screen.getByRole("link", { name: "How well does it work?" })).toBeTruthy();
+  });
+
+  it("Learner: the same words plus how to spot it, and the probability", () => {
+    renderIn("learner", <ReadingView analysis={A(norm)} title="Normal ECG" />);
+    const likely = likelyOf();
+    expect(within(likely).getAllByText("How to spot it").length).toBeGreaterThan(0);
+    expect(within(likely).getByText(/A P wave before every QRS/)).toBeTruthy();
+    expect(within(likely).getAllByText(/%/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/out of 1 at telling findings apart/)).toBeTruthy();
+  });
+
+  it("Clinician: codes, cut-offs, test AUC, criteria with sources", () => {
+    renderIn("clinician", <ReadingView analysis={A(norm)} title="Normal ECG" />);
+    const likely = likelyOf();
+    expect(within(likely).getByText("NORM")).toBeTruthy();
+    expect(within(likely).getAllByText(/test AUC/).length).toBeGreaterThan(0);
+    expect(within(likely).getAllByText(/Criteria:/).length).toBeGreaterThan(0);
+    expect(within(likely).getAllByRole("link").length).toBeGreaterThan(0);
+    expect(within(likely).queryByText(/No abnormality was seen/)).toBeNull();
+  });
+
+  it("Hinglish: the plain words and labels switch, the numbers and names do not", () => {
+    renderIn("me", <ReadingView analysis={A(norm)} title="Normal ECG" />, "hinglish");
+    expect(screen.getByText("Padh liya")).toBeTruthy();
+    expect(screen.getByText(/Is recording mein koi abnormality nahi dikhi/)).toBeTruthy();
+    expect(screen.getByText("Normal ECG", { selector: "span" })).toBeTruthy();
+  });
+
+  it("puts emergency help first when a likely finding can mean reduced blood flow now", () => {
+    const a = JSON.parse(JSON.stringify(norm));
+    const inj = a.diagnosis.statements.find((s: { code: string }) => s.code === "INJAS");
+    inj.call = "likely";
+    renderIn("me", <ReadingView analysis={A(a)} title="Test" />);
+    expect(screen.getByRole("alert").textContent).toMatch(/call 112/);
+  });
+
+  it("shows no emergency banner for a normal reading", () => {
+    renderIn("me", <ReadingView analysis={A(norm)} title="Normal ECG" />);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
