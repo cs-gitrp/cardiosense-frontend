@@ -29,6 +29,8 @@ export type SeeData =
       plan: HeartPlan;
       variants: Variant[];
       variantCodes: string[];
+      /** The API's names for those codes (finding names stay as the API wrote them). */
+      variantNames: Record<string, string>;
       /** The lead drawn on the beat strip. */
       stripLead: Lead;
       /** The API's measured frontal QRS axis, for comparison. */
@@ -49,12 +51,12 @@ export function buildSee(a: Pick<Analysis, "display" | "measurements"> & { diagn
   const vcg = vcgFromMedian(mb);
   const loop = vcg ? summarizeLoop(vcg, mb, timings) : null;
   const read = a.diagnosis && (a.diagnosis.status === "ok" || a.diagnosis.status === "caution");
-  const { variants, codes } = variantsFrom(read ? a.diagnosis?.statements : []);
+  const { variants, codes, names } = variantsFrom(read ? a.diagnosis?.statements : []);
   const plan = heartPlan(timings, variants, { start: -mb.preMs, end: mb.postMs });
   const stripLead = STRIP_ORDER.find((l) => mb.leads[l]) as Lead;
   const ax = a.measurements?.ok !== false ? a.measurements?.qrs_axis_deg : null;
   return {
-    ok: true, set, rhythm, mb, timings, vcg, loop, plan, variants, variantCodes: codes, stripLead,
+    ok: true, set, rhythm, mb, timings, vcg, loop, plan, variants, variantCodes: codes, variantNames: names, stripLead,
     apiAxisDeg: typeof ax === "number" && Number.isFinite(ax) ? ax : null,
   };
 }

@@ -13,7 +13,7 @@ export type Region = (typeof REGIONS)[number];
 export const VARIANTS = ["afib", "aflt", "wpw", "crbbb", "clbbb", "paced", "avb1", "pvc"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
-const BY_CODE: Record<string, Variant> = {
+export const VARIANT_OF: Record<string, Variant> = {
   AFIB: "afib",
   AFLT: "aflt",
   WPW: "wpw",
@@ -27,18 +27,19 @@ const BY_CODE: Record<string, Variant> = {
 };
 
 /** The likely findings that change the animation. Incomplete blocks borrow the complete one's pattern. */
-export function variantsFrom(statements: Statement[] | null | undefined): { variants: Variant[]; codes: string[] } {
+export function variantsFrom(statements: Statement[] | null | undefined): { variants: Variant[]; codes: string[]; names: Record<string, string> } {
   const codes: string[] = [];
+  const names: Record<string, string> = {};
   const set = new Set<Variant>();
   for (const s of statements ?? []) {
-    const v = BY_CODE[s.code];
-    if (v && s.call === "likely") { set.add(v); codes.push(s.code); }
+    const v = VARIANT_OF[s.code];
+    if (v && s.call === "likely") { set.add(v); codes.push(s.code); if (s.name) names[s.code] = s.name; }
   }
   // one rhythm story at a time: fibrillation wins over flutter; a paced heart has no native bundle block to show
   if (set.has("afib")) set.delete("aflt");
   if (set.has("paced")) { set.delete("crbbb"); set.delete("clbbb"); }
   if (set.has("crbbb") && set.has("clbbb")) set.delete("crbbb");
-  return { variants: VARIANTS.filter((v) => set.has(v)), codes };
+  return { variants: VARIANTS.filter((v) => set.has(v)), codes, names };
 }
 
 /** One region's activation: it lights from `on` (start) to `full`, stays active, recovers from `rec` to `recEnd`. */

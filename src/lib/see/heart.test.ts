@@ -12,7 +12,7 @@ const W = { start: -400, end: 560 };
 describe("variants from likely findings", () => {
   it("only likely calls count", () => {
     expect(variantsFrom([st("CRBBB", "unlikely"), st("AFIB", "can't tell")]).variants).toEqual([]);
-    expect(variantsFrom([st("CRBBB"), st("1AVB")])).toEqual({ variants: ["crbbb", "avb1"], codes: ["CRBBB", "1AVB"] });
+    expect(variantsFrom([st("CRBBB"), st("1AVB")])).toMatchObject({ variants: ["crbbb", "avb1"], codes: ["CRBBB", "1AVB"] });
   });
   it("tells one story: fibrillation over flutter, pacing over a bundle block", () => {
     expect(variantsFrom([st("AFLT"), st("AFIB")]).variants).toEqual(["afib"]);
