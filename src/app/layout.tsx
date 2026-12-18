@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
-import { fontVars } from "./fonts";
+import SiteShell from "@/components/layout/SiteShell";
+import { fontVars, homeFontVars } from "./fonts";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import { parsePrefs, THEME_SCRIPT } from "@/lib/prefs/prefs";
 import { translate } from "@/lib/i18n";
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang={prefs.lang === "hinglish" ? "hi-Latn" : "en"}
-      className={fontVars}
+      className={`${fontVars} ${homeFontVars}`}
       data-theme-pref={prefs.theme}
       data-theme={fixed}
       data-lens={prefs.lens}
@@ -43,11 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-[var(--bg)]">
             {translate(prefs.lang, "shell.skip")}
           </a>
-          <Nav />
-          <main id="main" className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+          <SiteShell nav={<Nav />} footer={<Footer lang={prefs.lang} />}>
             {children}
-          </main>
-          <Footer lang={prefs.lang} />
+          </SiteShell>
         </PrefsProvider>
       </body>
     </html>
