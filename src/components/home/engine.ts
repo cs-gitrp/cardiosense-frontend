@@ -2,6 +2,7 @@
  *  scroll from chapter to chapter; the same world plays the opening film. Everything is timed by the real
  *  recording's heartbeat (./beat.ts), and every number shown comes from the stored reading. */
 import { clamp, decodeLead, lerp, makeClock, mod, sstep, type Beat, type Phase, type Recording } from "./beat";
+import { createWordmark } from "./wordmark";
 import { Camera, ContourHeart, drawAxes, drawFigure, drawGlyph, drawLoop, figureGeometry, frankToWorld, LEADS12, vcgFrom, v3, worldToFrank, type V3, type WorldData } from "./world";
 
 type Opts = { setTheme: (t: "light" | "dark") => void };
@@ -48,7 +49,10 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   const cv = $<HTMLCanvasElement>("[data-world]"), ctx = cv.getContext("2d")!, cam = new Camera();
   let W = 0, H = 0, DPR = 1;
   const Q = { scale: Math.min(1.5, devicePixelRatio || 1), detail: 1, n: 0, acc: 0 };
-  function sizeWorld() { W = innerWidth; H = innerHeight; DPR = Q.scale; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cam.w = W; cam.h = H; }
+  function sizeWorld() {   // resizing a canvas clears it, so only do it when the window or the quality really changed
+    W = innerWidth; H = innerHeight; DPR = Q.scale; cam.w = W; cam.h = H;
+    const pw = Math.round(W * DPR), ph = Math.round(H * DPR); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
   const penFor = (c: CanvasRenderingContext2D, dpr: number) => ({ ctx: c, ink: css("--ink"), accent: css("--accent"), faint: css("--faint"), dpr, flesh: css("--flesh"), vessel: css("--vessel"), artery: css("--artery"), spark: css("--spark"), glow: themeName() === "dark" });
   const pen = () => penFor(ctx, DPR);
   const PHONE = () => innerWidth < 860;
@@ -75,9 +79,10 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       st.tag.style.transform = `translateX(${clamp(pt.x - 12, 16, sm.w - 280).toFixed(1)}px)`;
     });
   }
-  // the footer: the pen writes the name as you arrive
-  const wm = $("[data-wordmark]"); let wmP = -1;
-  function updateWordmark() { const left = G.docH - innerHeight - scrollY; const p = Math.round(clamp(1 - left / (innerHeight * 0.55), 0, 1) * 200) / 200; if (p === wmP) return; wmP = p; wm.style.strokeDashoffset = String(4200 * (1 - (REDUCED ? 1 : p))); wm.style.fillOpacity = String(REDUCED ? 1 : sstep(0.75, 1, p)); }
+  // the footer: the name, as a small cast of characters (./wordmark.ts)
+  const wmEl = $("[data-wm]"), wmk = createWordmark(wmEl, { reduced: REDUCED, onPoke: () => { if (FINE) { cur.classList.remove("beat"); void cur.offsetWidth; cur.classList.add("beat"); } } });
+  let wmH = 1;
+  function updateWordmark(now: number, dt: number) { const top = G.foot - scrollY; if (top > innerHeight + 50) { wmk.update(now, dt, 0); return; } wmk.update(now, dt, clamp((innerHeight - top) / Math.max(1, wmH), 0, 1)); }
 
   // ── headlines lean toward the cursor: each letter thickens and widens a little as you pass ──
   type Letter = { el: HTMLElement; x: number; y: number; f: number; h2: boolean };
@@ -135,7 +140,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     }
     // clicks: a ring, and one beat drawn from the point you pressed
     for (const f of FX) {
-      const u = (now - f.t) / 1100; c.globalAlpha = Math.max(0, 1 - u); c.strokeStyle = acc; c.lineWidth = 1.5;
+      const u = clamp((now - f.t) / 1100, 0, 1); c.globalAlpha = Math.max(0, 1 - u);   // frame time can trail the click by a few ms c.strokeStyle = acc; c.lineWidth = 1.5;
       c.beginPath(); c.arc(f.x, f.y, 8 + 46 * (1 - (1 - Math.min(1, u * 1.6)) ** 3), 0, 7); c.stroke();
       if (f.kind === "beat") {
         const draw = Math.min(1, u * 2.2), W2 = 74; c.strokeStyle = ink; c.lineWidth = 1.6; c.beginPath();
@@ -151,7 +156,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     G.secs = $$("[data-stage]").map((s) => { const r = s.getBoundingClientRect(); const k = JSON.parse((PHONE() && s.dataset.stageM) || s.dataset.stage!) as Stage; return { id: s.id, y: r.top + sy, h: r.height, k }; });
     G.docH = document.documentElement.scrollHeight; G.heroH = $(".hero").offsetHeight; G.ok = true; sizeWorld(); dirtyAsk = true; dirtyOut = true;
     G.seams = $$("[data-seam]").map((el) => { const r = el.getBoundingClientRect(); return { el, y: r.top + sy, h: r.height, w: r.width }; }); buildSeams();
-    G.foot = $("[data-wordmark]").getBoundingClientRect().top + sy; headingsMeasure();
+    wmk.fit(); { const r = wmEl.getBoundingClientRect(); G.foot = r.top + sy; wmH = r.height; } headingsMeasure();
   }
   const P: Stage = { hx: 0.5, hy: 0.5, dist: 12, yaw: 0, pitch: 0, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 };
   let intro = 0, introFrom: Stage | null = null;   // just after the opening, the camera eases from the film's last frame into the page
@@ -159,7 +164,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     const s = G.secs; if (!s.length) return { k: P, cur: "" };
     const vh = innerHeight, anchor = (i: number) => s[i].y - vh * 0.3;
     let i = 0; while (i < s.length - 1 && sy >= anchor(i + 1)) i++;
-    const a = anchor(i), b = i < s.length - 1 ? anchor(i + 1) : a + 1, u = i < s.length - 1 ? sstep(0.3, 0.9, (sy - a) / (b - a)) : 0;
+    const a = anchor(i), b = i < s.length - 1 ? anchor(i + 1) : a + 1, span = Math.min(b - a, vh * 0.95), u = i < s.length - 1 ? sstep(0.05, 1, (sy - (b - span)) / span) : 0;
     const k = {} as Stage; for (const key of KEYS) k[key] = lerp(s[i].k[key], s[Math.min(i + 1, s.length - 1)].k[key], u);
     let cur = s[0].id; for (const q of s) if (q.y - sy < vh * 0.55) cur = q.id;
     return { k, cur };
@@ -263,30 +268,61 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   // ── where recordings come from, orbiting the heart ──
   const glyphs = Object.fromEntries(Object.entries(GLYPHS).map(([k, d]) => [k, new Path2D(d)])) as Record<string, Path2D>;
   const srcItems = $$("[data-srcs] li"); let srcActive = -1;
+  let outKey = "";
+  const SRC_NAMES: Record<string, string> = { watch: "Watch strip", print: "Hospital printout", photo: "Photo of paper", file: "Scan or file" };
+  const satScreen: { i: number; x: number; y: number; size: number }[] = [];
+  const satHover = { i: -1, s: [0, 0, 0, 0], v: [0, 0, 0, 0], t0: 0 };
+  let overSrcs = false;
   function drawSats(alpha: number, prog: number) {
     if (alpha <= 0.01) return;
-    const p = pen(), s = clamp(prog * 3.6 - 0.3, 0, 3), R = 3.7, centre = cam.project([0, 0, 0]);
+    const p = pen(), f = clamp(prog * 4, 0, 3.999), act = Math.floor(f), u = REDUCED ? 1 : f - act, centre = cam.project([0, 0, 0]), R = 4.1;
+    const heartR = 1.75 * centre[3], phone = PHONE();
+    // where the format being read stands: between the words and the heart
+    const spot = phone ? { x: clamp(centre[0] - heartR - 70, 54, W * 0.3), y: centre[1] + 10, size: 92 } : { x: clamp(centre[0] - heartR - 160, W * 0.54, W - 300), y: centre[1], size: clamp(H * 0.19, 120, 170) };
+    const comeIn = sstep(0, 0.22, u), draw = sstep(0.02, 0.3, u), scan = clamp((u - 0.22) / 0.36, 0, 1), flow = sstep(0.3, 0.55, u) * (1 - sstep(0.93, 1, u) * 0.6);
     SRC_KEYS.forEach((k, i) => {
-      const a = P.yaw + (i - s) * (Math.PI / 2), pos: V3 = [Math.sin(a) * R, Math.sin(a * 1.3 + i) * 0.7 + 0.4, Math.cos(a) * R], q = cam.project(pos);
+      // waiting formats orbit the heart, small; the one being read comes forward to the spot
+      const a = P.yaw + 0.6 + (i - f) * (Math.PI / 2) + (REDUCED ? 0 : performance.now() / 9000), pos: V3 = [Math.sin(a) * R, Math.sin(a * 1.3 + i) * 0.8 + 0.6, Math.cos(a) * R], q = cam.project(pos);
       if (isNaN(q[0])) return;
-      const near = Math.max(0, 1 - Math.abs(i - s)), size = clamp(q[3] * 1.6, 34, 130) * (0.7 + 0.5 * near);
-      ctx.globalAlpha = alpha * (0.22 + 0.4 * near); ctx.strokeStyle = p.ink; ctx.lineWidth = 1; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(centre[0], centre[1]); ctx.stroke(); ctx.setLineDash([]);
-      if (near > 0.5 && !REDUCED) { const u = mod(performance.now() / 1300, 1); ctx.globalAlpha = alpha; ctx.fillStyle = p.accent; ctx.beginPath(); ctx.arc(lerp(q[0], centre[0], u), lerp(q[1], centre[1], u), 3.4, 0, 7); ctx.fill(); }
-      drawGlyph(p, glyphs[k], q[0], q[1], size, alpha * (0.45 + 0.55 * near), near > 0.6);
+      const oSize = clamp(q[3] * 1.2, 30, 58), edge = oSize * 0.6 + (phone ? 14 : 28);   // the orbit never carries one off the screen
+      const ox = clamp(q[0], edge, W - edge), oy = clamp(q[1], edge + (phone ? 56 : 64), H - edge);
+      const isAct = i === act, e = isAct ? comeIn : 0, x = lerp(ox, spot.x, e), y = lerp(oy, spot.y, e), size = lerp(oSize, spot.size, e);
+      const hov = satHover.i === i, hs = 1 + satHover.s[i] * 0.22, wob = hov ? Math.sin((performance.now() - satHover.t0) / 70) * 0.12 * Math.exp(-(performance.now() - satHover.t0) / 600) : 0;
+      const al = alpha * (isAct ? 1 : hov ? 0.95 : i < act ? 0.32 : 0.5);
+      drawGlyph(p, glyphs[k], x, y, size * hs, al, hov && !isAct, isAct ? { draw: lerp(1, draw, e > 0.02 ? 1 : 0) || draw, rot: (k === "photo" ? -0.16 * (1 - scan) : 0) + wob, scan: scan > 0 && scan < 1 ? scan : undefined } : { rot: wob });
+      satScreen[i] = { i, x, y, size: size * hs };
+      if (satHover.s[i] > 0.05) {   // its name, in a small pill under it
+        const label = SRC_NAMES[k]; ctx.save(); ctx.globalAlpha = alpha * Math.min(1, satHover.s[i] * 1.6); ctx.font = `600 13px ${css("--ht")}`; const tw = ctx.measureText(label).width, ly = y + (size * hs) / 2 + 16;
+        ctx.fillStyle = p.ink; ctx.beginPath(); ctx.roundRect(x - tw / 2 - 11, ly - 13, tw + 22, 26, 13); ctx.fill(); ctx.fillStyle = css("--bg"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, x, ly + 0.5); ctx.restore();
+      }
     });
+    // hover: the format under the cursor grows, wobbles and says its name
+    const dtH = 1 / 60; let hi = -1;
+    if (FINE && overSrcs) { let bd = Infinity; for (const sc of satScreen) { if (!sc) continue; const d = Math.hypot(sc.x - CU.x, sc.y - CU.y); if (d < sc.size * 0.62 + 10 && d < bd) { bd = d; hi = sc.i; } } }
+    if (hi !== satHover.i) { satHover.i = hi; satHover.t0 = performance.now(); cur.classList.toggle("hov", hi >= 0); }
+    for (let i = 0; i < 4; i++) { const a = -200 * (satHover.s[i] - (i === hi ? 1 : 0)) - 18 * satHover.v[i]; satHover.v[i] += a * dtH; satHover.s[i] += satHover.v[i] * dtH; }
+    // its signal leaves it as a live line of the real lead II and runs into the heart
+    if (flow > 0.01) {
+      const x0 = spot.x + spot.size * 0.55, y0 = spot.y, x1 = centre[0] - heartR * 0.55, y1 = centre[1], n = 90;
+      ctx.save(); ctx.globalAlpha = alpha * flow; ctx.strokeStyle = p.accent; ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.beginPath();
+      for (let j = 0; j <= n; j++) { const t = j / n, edge = Math.sin(Math.PI * t), x = lerp(x0, x1, t), yy = lerp(y0, y1, t) - sampleAt(II, S.t - (1 - t) * 1400) * 26 * edge; if (j) ctx.lineTo(x, yy); else ctx.moveTo(x, yy); }
+      ctx.stroke(); ctx.restore();
+    }
     ctx.globalAlpha = 1;
-    if (dirtyOutT) { dirtyOutT = false; dirtyOut = true; }
-    const a = Math.round(s); if (a !== srcActive || dirtyOut) { srcActive = a; dirtyOut = false; srcItems.forEach((li, i) => li.classList.toggle("on", i === a)); drawOut(a); }
+    if (dirtyOutT) { dirtyOutT = false; outKey = ""; }
+    if (act !== srcActive) { srcActive = act; srcItems.forEach((li, i) => li.classList.toggle("on", i === act)); }
+    // the same line grows in the strip under the words, a quarter for each format, as it is read
+    const grow = clamp((act + sstep(0.3, 0.9, u)) / 4, 0.02, 1), key = grow.toFixed(3) + themeName(); if (key !== outKey) { outKey = key; drawOut(grow); }
   }
 
   const ocv = $<HTMLCanvasElement>("[data-ocv]"); let dirtyOut = true;
-  function drawOut(a: number) {
+  function drawOut(grow: number) {
     if (!clock) return; const c = ocv.getContext("2d")!, w = ocv.clientWidth, h = ocv.clientHeight; if (!w) return;
     ocv.width = Math.round(w * DPR); ocv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
     const k = w / clock.T, mm = k * 40;                                         // 25 mm/s: the whole 10 s fits the strip
     c.lineWidth = 1; c.strokeStyle = css("--gmin"); c.beginPath(); for (let x = 0; x <= w; x += mm / 5 * 5 / 5) { c.moveTo(Math.round(x) + 0.5, 0); c.lineTo(Math.round(x) + 0.5, h); } c.stroke();
     c.strokeStyle = css("--gmaj"); c.beginPath(); for (let x = 0; x <= w; x += mm * 5 / 5 * 5) { c.moveTo(Math.round(x) + 0.5, 0); c.lineTo(Math.round(x) + 0.5, h); } for (let y = 0; y <= h; y += mm) { c.moveTo(0, Math.round(y) + 0.5); c.lineTo(w, Math.round(y) + 0.5); } c.stroke();
-    const end = clock.T * clamp((a + 1) / 4, 0, 1), base = h * 0.58, mv = k * 400;
+    const end = clock.T * grow, base = h * 0.58, mv = k * 400;
     c.strokeStyle = css("--ink"); c.lineWidth = 1.5; c.lineJoin = "round"; c.beginPath(); for (let t = 0; t <= end; t += 4) { const y = base - sampleAt(II, t) * mv; if (t) c.lineTo(t * k, y); else c.moveTo(0, y); } c.stroke();
     c.fillStyle = css("--accent"); c.beginPath(); c.arc(end * k, base - sampleAt(II, end) * mv, 4, 0, 7); c.fill();
   }
@@ -300,26 +336,65 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     $("[data-counts]").innerHTML = (["l", "c", "u"] as const).map((c) => { const n = c === "l" ? rec!.calls.likely.length : c === "c" ? rec!.calls.cant.length : rec!.calls.unlikely.length; const name = c === "l" ? "Likely" : c === "c" ? "Can’t tell" : "Unlikely"; return `<dt>${n}</dt><dd><i class="${c}"></i>${name}</dd>`; }).join("");
   }
   let noise = 0, noiseT = 0;
+  // The findings explain themselves before you hover: each answer is an orbit, labelled; the two likely ones carry
+  // their names. Near the cursor the closest finding is pulled in like a magnet, grows and says what it is, while
+  // its neighbours ease aside to make room (no chasing tiny targets).
+  let overStars = false;
   function drawStars(alpha: number, dt: number) {
-    starScreen = []; if (alpha <= 0.01) return;
-    starSpin += dt * (REDUCED ? 0 : 0.06); const c = ctx, ink = css("--ink"), acc = css("--accent"), cs = Math.cos(starSpin), sn = Math.sin(starSpin), centre = cam.project([0, 0, 0]);
-    for (const s of stars) {
-      const p: V3 = [s.pos[0] * cs - s.pos[2] * sn, s.pos[1], s.pos[0] * sn + s.pos[2] * cs], q = cam.project(p); if (isNaN(q[0])) continue;
-      const o = (s as Star & { o?: number[] }).o ?? ((s as Star & { o?: number[] }).o = [0, 0, 0, 0]), dx = q[0] - CU.x, dy = q[1] - CU.y, dd = Math.hypot(dx, dy) || 1, push = FINE && !REDUCED ? Math.max(0, 120 - dd) * 0.55 : 0;
-      for (const [i, tgt] of [[0, (dx / dd) * push], [1, (dy / dd) * push]] as const) { const acc = -90 * (o[i] - tgt) - 13 * o[i + 2]; o[i + 2] += acc * dt; o[i] += o[i + 2] * dt; }
-      q[0] += o[0]; q[1] += o[1];
-      const depth = q[2] - centre[2], a = alpha * (0.35 + 0.65 * clamp(0.5 - depth / 9, 0, 1)) * (1 - 0.8 * noise), r = (s.cls === "l" ? 5.5 : s.cls === "c" ? 4.6 : 3.8) * clamp(q[3] / (cam.h / 14), 0.6, 1.4);
-      c.globalAlpha = a; c.lineWidth = 1.3; c.strokeStyle = ink;
-      if (s.cls === "l") { c.fillStyle = acc; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); }
-      else if (s.cls === "c") { c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.stroke(); c.fillStyle = ink; c.beginPath(); c.arc(q[0], q[1], r, Math.PI / 2, Math.PI * 1.5); c.fill(); }
-      else { c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.stroke(); }
-      starScreen.push({ s, x: q[0], y: q[1] });
+    starScreen = []; if (alpha <= 0.01) { if (tipOn) { tip.classList.remove("on"); tipOn = false; } return; }
+    starSpin += dt * (REDUCED ? 0 : 0.05); const c = ctx, ink = css("--ink"), ink3 = css("--ink3"), acc = css("--accent"), cs = Math.cos(starSpin), sn = Math.sin(starSpin), centre = cam.project([0, 0, 0]);
+    const font = `600 12px ${css("--hm")}`, a0 = alpha * (1 - 0.8 * noise);
+    // the three orbits, faint, each named once where it is nearest you
+    const SHELLS: [Star["cls"], number, string][] = [["l", 2.3, `likely · ${rec!.calls.likely.length}`], ["c", 3.0, `can’t tell · ${rec!.calls.cant.length}`], ["u", 3.7, `unlikely · ${rec!.calls.unlikely.length}`]];
+    for (const [cls, r, label] of SHELLS) {
+      c.globalAlpha = a0 * 0.35; c.strokeStyle = cls === "l" ? acc : ink; c.lineWidth = 1; c.setLineDash([2, 6]); c.beginPath();
+      let lx = 0, ly = -1e9;
+      for (let k = 0; k <= 72; k++) { const th = (k / 72) * Math.PI * 2, q = cam.project([Math.cos(th) * r, 0, Math.sin(th) * r]); if (isNaN(q[0])) continue; if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); if (q[1] > ly) { lx = q[0]; ly = q[1]; } }
+      c.stroke(); c.setLineDash([]); c.globalAlpha = a0 * 0.85; c.fillStyle = cls === "l" ? css("--accent-ink") : ink3; c.font = font; c.textAlign = "center"; c.textBaseline = "top"; c.fillText(label, lx, ly + 6);   // named at the point nearest you
+    }
+    // project every finding, then find the one nearest the cursor
+    const pts: { s: Star; q: number[] }[] = [];
+    for (const st of stars) { const q = cam.project([st.pos[0] * cs - st.pos[2] * sn, st.pos[1], st.pos[0] * sn + st.pos[2] * cs]); if (!isNaN(q[0])) pts.push({ s: st, q: [...q] }); }
+    let mag: (typeof pts)[number] | null = null, md = 64;
+    const touchOn = !FINE && performance.now() - tapStar.t < 3500, px = touchOn ? tapStar.x : CU.x, py = touchOn ? tapStar.y : CU.y;
+    if (((FINE && overStars) || touchOn) && noise < 0.5) { md = touchOn ? 80 : md; for (const it of pts) { const d = Math.hypot(it.q[0] - px, it.q[1] - py); if (d < md) { md = d; mag = it; } } }
+    for (const it of pts) {
+      const st = it.s, q = it.q, o = (st as Star & { o?: number[] }).o ?? ((st as Star & { o?: number[] }).o = [0, 0, 0, 0, 0]);   // x, y, vx, vy, grow
+      const dx = q[0] - px, dy = q[1] - py, dd = Math.hypot(dx, dy) || 1;
+      let tx = 0, ty = 0;
+      if (it === mag) { tx = -dx * 0.4; ty = -dy * 0.4; }                                                    // pulled toward you
+      else if (mag && dd < 90) { const k = (90 - dd) * 0.22; tx = (dx / dd) * k; ty = (dy / dd) * k; }        // neighbours make room
+      for (const [i2, tgt] of [[0, tx], [1, ty]] as const) { const a = -110 * (o[i2] - tgt) - 15 * o[i2 + 2]; o[i2 + 2] += a * dt; o[i2] += o[i2 + 2] * dt; }
+      o[4] = lerp(o[4], it === mag ? 1 : 0, 1 - Math.exp(-dt * 12));
+      const x = q[0] + o[0], y = q[1] + o[1], depth = q[2] - centre[2];
+      const a = a0 * (0.35 + 0.65 * clamp(0.5 - depth / 9, 0, 1)) * (1 + 0.6 * o[4]), r = (st.cls === "l" ? 5.5 : st.cls === "c" ? 4.6 : 3.8) * clamp(q[3] / (cam.h / 14), 0.6, 1.4) * (1 + 0.8 * o[4]);
+      c.globalAlpha = Math.min(1, a); c.lineWidth = 1.3; c.strokeStyle = ink;
+      if (st.cls === "l") { c.fillStyle = acc; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      else if (st.cls === "c") { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.fillStyle = ink; c.beginPath(); c.arc(x, y, r, Math.PI / 2, Math.PI * 1.5); c.fill(); }
+      else { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
+      // the likely findings always say what they are
+      if (st.cls === "l" && it !== mag) { c.globalAlpha = a0 * 0.95; c.fillStyle = ink; c.font = `500 12.5px ${css("--ht")}`; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(`${st.name} ${st.p}`, x + r + 7, y); }
+      starScreen.push({ s: st, x, y });
+      it.q[0] = x; it.q[1] = y;
     }
     c.globalAlpha = 1;
+    if (mag) { tip.textContent = `${mag.s.name} · ${mag.s.cls === "l" ? "likely" : mag.s.cls === "c" ? "can’t tell" : "unlikely"} · ${mag.s.p}`; tip.style.left = `${mag.q[0]}px`; tip.style.top = `${mag.q[1] - 8}px`; if (!tipOn) { tip.classList.add("on"); tipOn = true; } }
+    else if (tipOn) { tip.classList.remove("on"); tipOn = false; }
   }
   const tip = $("[data-tip]"); let tipOn = false;
-  on($("[data-starshit]"), "pointermove", (e: PointerEvent) => { let best: (typeof starScreen)[number] | null = null, bd = 16; for (const s of starScreen) { const d = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (d < bd) { bd = d; best = s; } } if (best && noise < 0.5) { tip.textContent = `${best.s.name} · ${best.s.cls === "l" ? "likely" : best.s.cls === "c" ? "can’t tell" : "unlikely"} · ${best.s.p}`; tip.style.left = `${best.x}px`; tip.style.top = `${best.y}px`; if (!tipOn) { tip.classList.add("on"); tipOn = true; } } else if (tipOn) { tip.classList.remove("on"); tipOn = false; } });
-  on($("[data-starshit]"), "pointerleave", () => { tip.classList.remove("on"); tipOn = false; });
+  const tapStar = { x: 0, y: 0, t: -1e9 };
+  // the formats: hover to meet them, click (or tap) one to go to its moment in the walkthrough
+  { const hit = $("[data-srcshit]");
+    on(hit, "pointerenter", () => { overSrcs = true; }); on(hit, "pointerleave", () => { overSrcs = false; satHover.i = -1; cur.classList.remove("hov"); });
+    on(hit, "click", (e: MouseEvent) => {
+      let pick = satHover.i; if (pick < 0) { let bd = 70; for (const sc of satScreen) { if (!sc) continue; const d = Math.hypot(sc.x - e.clientX, sc.y - e.clientY); if (d < bd) { bd = d; pick = sc.i; } } }
+      const s = G.secs.find((q) => q.id === "sources"); if (pick < 0 || !s) return;
+      const y = s.y + (s.h - innerHeight) * ((pick + 0.6) / 4);
+      if (REDUCED || !FINE) window.scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" }); else { SC.cur = scrollY; SC.target = y; SC.active = true; }
+    }); }
+  on($("[data-starshit]"), "pointerenter", () => { overStars = true; });
+  on($("[data-starshit]"), "pointerdown", (e: PointerEvent) => { tapStar.x = e.clientX; tapStar.y = e.clientY; tapStar.t = performance.now(); });
+  on($("[data-starshit]"), "pointerleave", () => { overStars = false; });
   on($("[data-noise]"), "click", () => { noiseT = noiseT ? 0 : 1; $("[data-noise]").textContent = noiseT ? "Back to the clean recording" : "Add heavy noise to this recording"; $("[data-refusal]").hidden = !noiseT; });
 
   // ── CardioBot preview: tap a part of the beat; answers use the app's own explanations and this reading's numbers ──
@@ -358,7 +433,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   on(hots, "click", (e: MouseEvent) => { const b = (e.target as Element).closest("[data-part]") as HTMLElement | null; if (b) ask(b.dataset.part!); });
 
   // ── reveal once; header, rail ──
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(() => { if (alive) headingsMeasure(); }, 1300); } }, { threshold: 0.12 });
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(() => { if (alive) headingsMeasure(); }, 1300); } }, { threshold: 0, rootMargin: "0px 0px -22% 0px" });   // reveal as a chapter enters, however tall it is
   $$(".sec").forEach((s) => io.observe(s)); offs.push(() => io.disconnect());
   const top = $("[data-top]"), rail = $("[data-rail]"), needle = $("[data-needle]");
   let lastY = 0, topSolid: boolean | null = null, topAway: boolean | null = null, railShow: boolean | null = null, railCur = "", needleX = -1;
@@ -407,7 +482,8 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   const wctx = $<HTMLCanvasElement>("[data-wcv]").getContext("2d")!, wmsg = $("[data-wmsg]"), wsec = $("[data-wsec]"), wopen = $("[data-wopen]");
   const SH = 0.85;                                                     // the heart's size inside the body
   const toFig = (p: V3): V3 => [p[2], p[1], -p[0]];                    // heart axes → the walker's (front is +x, their left is -z)
-  const B0 = { t0: 0, done: true, lineI: -1, finish: () => {} };
+  let skipEarly = false;   // a skip pressed before the film could start is honoured when it would have started
+  const B0 = { t0: 0, done: true, lineI: -1, finish: () => { skipEarly = true; } };
   const LINES: [number, string][] = [[0, "Walking home."], [3100, "A flutter in the chest."], [4300, "Is that normal?"], [5800, "Thirty seconds on the watch."], [7700, "Then, a closer look."]];
   const END = 10100, heroDist = () => (PHONE() ? 15 : 11.5);
   function bootFrame(t: number, b: Beat) {
@@ -466,6 +542,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       measure();
     };
     if (REDUCED) storyboard();
+    else if (skipEarly) { skipEarly = false; B0.finish(); }
   }
   /** Reduced motion: the same story as four still frames of the same world. */
   function storyboard() {
@@ -497,7 +574,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   // ── one loop ──
   let last = performance.now(), lastBeat = -1;
   const report = (e: unknown) => { if (!(report as unknown as { n?: number }).n) { (report as unknown as { n: number }).n = 1; console.error(e); } };
-  const secProg = (id: string) => { const s = G.secs.find((q) => q.id === id); return s ? clamp((scrollY - s.y + innerHeight * 0.6) / s.h, 0, 1) : 0; };
+  const secProg = (id: string) => { const s = G.secs.find((q) => q.id === id); return s ? clamp((scrollY - s.y) / Math.max(1, s.h - innerHeight), 0, 1) : 0; };
   function frame(now: number) {
     if (!alive) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -511,7 +588,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       const n = Math.floor(S.t / clock.T) * clock.R.length + bLive.beatIdx;
       if (n !== lastBeat && bLive.d1 < 60 && S.playing) {
         lastBeat = n;
-        if (!REDUCED) { $("[data-pacedot]").animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }, { transform: "scale(1)" }], { duration: 380 }); spikeAt = now; cur.classList.remove("beat"); void cur.offsetWidth; cur.classList.add("beat"); }
+        if (!REDUCED) { wmk.beat(now); $("[data-pacedot]").animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }, { transform: "scale(1)" }], { duration: 380 }); spikeAt = now; cur.classList.remove("beat"); void cur.offsetWidth; cur.classList.add("beat"); }
       }
       { const a = -260 * (SQ.v - 1) - 11 * SQ.vel; SQ.vel += a * dt; SQ.v += SQ.vel * dt; }
       try {
@@ -547,7 +624,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
             const k2t = nearAng < 0.26 ? `Recorded lead ${nearLead}` : "Recorded lead, when you line up with one"; if (k2.textContent !== k2t) { k2.textContent = k2t; k2.classList.toggle("off", nearAng >= 0.26); }
           }
           if (st.cur === "ask" && dirtyAsk) drawAsk();
-          chrome(st.cur); updateSeams(); updateWordmark(); updateLetters(dt);
+          chrome(st.cur); updateSeams(); updateWordmark(now, dt); updateLetters(dt);
           if (partEl.classList.contains("on") && Math.abs(scrollY - partY) > 60) hidePart();
         }
       } catch (e) { report(e); }
@@ -572,6 +649,6 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (alive) measure(); })); ro.observe(document.body); offs.push(() => ro.disconnect());
   on(window, "resize", () => { measure(); sizeTrail(); });
   raf = requestAnimationFrame(frame);
-  (window as unknown as { __HOME: unknown }).__HOME = { S, P, Q, U, get booting() { return booting; }, finishBoot: () => B0.finish(), selectNear, resume, ask, lead: () => [nearLead, nearAng] };
+  (window as unknown as { __HOME: unknown }).__HOME = { S, P, Q, U, G, get booting() { return booting; }, finishBoot: () => B0.finish(), selectNear, resume, ask, lead: () => [nearLead, nearAng], sats: () => satScreen.map((s) => s && { ...s }) };
   return () => { alive = false; cancelAnimationFrame(raf); offs.forEach((f) => f()); html.style.overflow = ""; };
 }

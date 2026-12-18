@@ -253,7 +253,12 @@ export function drawFigure(pen: Pen, cam: Camera, g: ReturnType<typeof figureGeo
 }
 
 /** Recordings come from things: drawn as pen objects (SVG path data) floating around the heart. */
-export function drawGlyph(pen: Pen, path: Path2D, x: number, y: number, size: number, alpha: number, accent = false) {
-  const c = pen.ctx; c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 100, size / 100);
-  c.globalAlpha = alpha; c.fillStyle = pen.faint; c.fill(path); c.strokeStyle = accent ? pen.accent : pen.ink; c.lineWidth = (1.5 * 100) / size; c.lineJoin = "round"; c.lineCap = "round"; c.stroke(path); c.restore(); c.globalAlpha = 1;
+export function drawGlyph(pen: Pen, path: Path2D, x: number, y: number, size: number, alpha: number, accent = false, o: { draw?: number; rot?: number; scan?: number } = {}) {
+  const c = pen.ctx, draw = o.draw ?? 1; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.translate(-size / 2, -size / 2); c.scale(size / 100, size / 100);
+  c.globalAlpha = alpha * Math.min(1, draw * 1.6); c.fillStyle = pen.faint; c.fill(path);
+  c.globalAlpha = alpha; c.strokeStyle = accent ? pen.accent : pen.ink; c.lineWidth = (1.5 * 100) / size; c.lineJoin = "round"; c.lineCap = "round";
+  if (draw < 1) { c.setLineDash([720, 720]); c.lineDashOffset = 720 * (1 - draw); }              // the pen draws it on
+  c.stroke(path); c.setLineDash([]);
+  if (o.scan != null && o.scan > 0 && o.scan < 1) { const y0 = 6 + o.scan * 88; c.strokeStyle = pen.accent; c.globalAlpha = alpha * 0.9; c.lineWidth = (2 * 100) / size; c.beginPath(); c.moveTo(8, y0); c.lineTo(92, y0); c.stroke(); c.globalAlpha = alpha * 0.12; c.fillStyle = pen.accent; c.fillRect(8, 6, 84, y0 - 6); }
+  c.restore(); c.globalAlpha = 1;
 }

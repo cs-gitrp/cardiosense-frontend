@@ -83,8 +83,8 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
 
         <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">02</span><b>Any recording</b></div></div>
         {/* 3. any recording */}
-        <section className="sec sources" id="sources" data-stage={stage({ hx: 0.7, hy: 0.52, dist: 17, yaw: 0.5, pitch: 0.28, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.27, dist: 25, yaw: 0.5, pitch: 0.22, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} aria-labelledby="h-src">
-          <div className="col">
+        <section className="sec sources" id="sources" data-stage={stage({ hx: 0.77, hy: 0.5, dist: 17, yaw: 0.5, pitch: 0.28, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.27, dist: 25, yaw: 0.5, pitch: 0.22, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} aria-labelledby="h-src">
+          <div className="stick"><div className="col">
             <p className="kick rv">Any recording</p>
             <h2 className="display rv" id="h-src">However it was recorded, it&rsquo;s the same heart.</h2>
             <ol className="srcs rv" data-srcs>
@@ -94,7 +94,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
               <li data-k="file"><b>A scan or a file</b><span>PDFs, scans, and the files ECG machines and datasets save.</span></li>
             </ol>
             <div className="out rv"><canvas data-ocv aria-hidden /><span>Illustration: one demo recording stands in for all four</span></div>
-          </div>
+          </div><div className="srcs-hit" data-srcshit aria-hidden /></div>
         </section>
 
         <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">03</span><b>Plain words</b></div></div>
@@ -160,7 +160,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
       </main>
 
       <footer className="foot" id="foot" data-stage={stage({ hx: 0.5, hy: 0.2, dist: 30, yaw: 0, pitch: 0.3, heart: 0, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-label="Footer">
-        <svg className="word" viewBox="0 0 1800 340" aria-hidden><text x="-8" y="282" data-wordmark>cardiosense</text></svg>
+        <div className="wm" data-wm data-cursor="Poke a letter" />
         <div className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><nav aria-label="Footer"><a href="/limits">Limits</a><a href="/research">Research</a><a href="/data">Data</a><button data-replay>Replay the intro</button></nav></div>
       </footer>
 

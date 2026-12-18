@@ -265,8 +265,6 @@
 .hp .foot { position: relative; z-index: 2; min-height: 60svh; display: grid; align-content: end; background-color: var(--bg);
   background-image: linear-gradient(var(--gmaj) 1px, transparent 1px), linear-gradient(90deg, var(--gmaj) 1px, transparent 1px), linear-gradient(var(--gmin) 1px, transparent 1px), linear-gradient(90deg, var(--gmin) 1px, transparent 1px);
   background-size: 20px 20px, 20px 20px, 4px 4px, 4px 4px; transition: background-color .7s var(--out); }
-.hp .word { display: block; width: calc(100% - 2 * var(--m)); margin: 0 var(--m); height: auto; overflow: visible; }
-.hp .word text { font: 680 300px var(--hd); font-variation-settings: "wdth" 120; letter-spacing: -14px; fill: var(--ink); fill-opacity: 0; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4200; stroke-dashoffset: 4200; }
 
 /* the cursor carries the pulse */
 .hp canvas.trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 85; pointer-events: none; }
@@ -307,3 +305,26 @@
 .hp.warm .tip, .hp.warm .partlabel, .hp.warm .chat .q { background: var(--ink); }
 .hp.warm .rail .needle, .hp.warm .heartnote i { background: var(--accent); }
 .hp.warm .foot { background-color: var(--bg); }
+
+/* "Any recording" is pinned: the chapter holds still while the four formats are read in turn */
+.hp .sec.sources { display: block; align-content: start; min-height: 0; height: 380svh; padding: 0; }   /* newer browsers centre block content too: pin from the top */
+.hp .sources .stick { position: sticky; top: 0; height: 100svh; display: grid; align-content: start; padding: max(104px, 14svh) var(--m) 70px; }
+.hp .srcs li span { transition: max-height .5s var(--out), opacity .4s var(--out); }
+@media (max-width: 860px) {
+  .hp .sec.sources { height: 340svh; padding: 0; }
+  .hp .sources .stick { align-content: end; padding: 0 20px 40px; }
+  .hp .sources .col { padding-top: 14px; }
+  .hp .sources .srcs li { padding: 10px 0 10px 22px; } .hp .sources .srcs li:not(.on) { display: none; }
+  .hp .sources h2.display { font-size: 34px; }
+}
+
+/* the formats can be met: hover one, click one */
+.hp .srcs-hit { position: absolute; top: 0; bottom: 0; right: 0; width: 52%; cursor: pointer; }
+
+/* the footer's name: a cast of characters */
+.hp .wm { position: relative; width: calc(100% - 2 * var(--m)); margin: 0 var(--m); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.hp .wm-line { white-space: nowrap; font-family: var(--hd); font-weight: 680; font-variation-settings: "wdth" 118; letter-spacing: -.035em; line-height: 1; color: var(--ink); }
+.hp .wm-l { display: inline-block; transform-origin: 50% 85%; will-change: transform; }
+.hp .wm-stop { display: inline-block; }
+.hp .wm-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
+.hp .wm-heart { position: absolute; left: 0; top: 0; fill: var(--accent); overflow: visible; transform-origin: 50% 50%; will-change: transform; }
