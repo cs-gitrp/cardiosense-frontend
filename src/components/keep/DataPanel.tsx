@@ -32,7 +32,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
     try {
       const json = JSON.parse(await f.text());
       const r = await mutate((s) => s.importAll(json));
-      onMessage(`${t("keep.data.imported", { p: r.profiles, r: r.readings })}${r.skipped ? ` ${t("keep.data.skipped", { s: r.skipped })}` : ""}`);
+      onMessage(`${t("keep.data.imported", { p: r.profiles, r: r.readings + r.strips })}${r.skipped ? ` ${t("keep.data.skipped", { s: r.skipped })}` : ""}`);
     } catch (e) {
       setErr(e instanceof KeepError && e.code === "newerFile" ? t("keep.data.newerFile") : t("keep.data.badFile"));
     } finally {
@@ -52,7 +52,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
       </div>
       <div className="grid gap-3">
         <div className="space-y-1.5">
-          <button type="button" className="btn-secondary w-full" onClick={() => void exportAll()} disabled={!u || u.readings === 0}>
+          <button type="button" className="btn-secondary w-full" onClick={() => void exportAll()} disabled={!u || (u.readings === 0 && u.strips === 0)}>
             <Download size={15} aria-hidden /> {t("keep.data.export")}
           </button>
           <p className="text-xs text-ink-3">{t("keep.data.exportHint")}</p>

@@ -6,6 +6,7 @@ import { learnEn } from "./rooms/learn";
 import { playEn } from "./rooms/play";
 import { riskEn } from "./rooms/risk";
 import { seeEn } from "./rooms/see";
+import { watchEn } from "./rooms/watch";
 
 const core = {
   shell: {
@@ -264,5 +265,5 @@ const core = {
 export type CoreMessages = typeof core;
 
 /** Shared words live above; each room keeps its own words in rooms/<room>.ts so work on rooms never collides. */
-export const en = { ...core, ...learnEn, ...keepEn, ...seeEn, ...labEn, ...riskEn, ...playEn };
+export const en = { ...core, ...learnEn, ...keepEn, ...seeEn, ...labEn, ...riskEn, ...playEn, ...watchEn };
 export type Messages = typeof en;

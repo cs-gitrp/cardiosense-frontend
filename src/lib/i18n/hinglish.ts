@@ -5,6 +5,7 @@ import { learnHinglish } from "./rooms/learn";
 import { playHinglish } from "./rooms/play";
 import { riskHinglish } from "./rooms/risk";
 import { seeHinglish } from "./rooms/see";
+import { watchHinglish } from "./rooms/watch";
 
 /** Hinglish, written the way people type it. To be reviewed by Chandan (plan box: Hinglish reviewed). */
 const core: CoreMessages = {
@@ -262,4 +263,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...watchHinglish };

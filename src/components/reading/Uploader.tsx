@@ -1,10 +1,11 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FileUp, X } from "lucide-react";
 import { ACCEPTED, checkUpload, type UploadCheck } from "@/lib/cardiosense/reading";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
+import { isWatchInput } from "@/lib/watch/importer";
 
 export interface UploadRequest {
   files: File[];
@@ -32,8 +33,10 @@ function useCheckText() {
  * Drop or choose the files of one ECG. Checks what the browser can (format, size, a .hea without its data file)
  * before sending; the server has the last word. `askRate` opens the sampling-rate field when the server needs it.
  */
-export function Uploader({ onSubmit, busy, askRate, rateMessage }: {
+export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
   onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; rateMessage?: string | null;
+  /** Watch ECGs (an Apple Health export, Apple ECG CSVs, watch PDFs) go to the watch diary instead. */
+  onWatch?: (files: File[]) => void;
 }) {
   const t = useT();
   const say = useCheckText();
@@ -45,7 +48,14 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage }: {
   const input = useRef<HTMLInputElement>(null);
   const ids = { rate: useId(), units: useId(), help: useId() };
   const showMore = more || !!askRate;
-  const check = files.length ? checkUpload(files) : null;
+  const [watch, setWatch] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setWatch(false);
+    if (onWatch && files.length) void isWatchInput(files).then((w) => { if (live) setWatch(w); });
+    return () => { live = false; };
+  }, [files, onWatch]);
+  const check = files.length && !watch ? checkUpload(files) : null;
   const rate = fs.trim() ? Number(fs) : null;
   const rateBad = rate !== null && !(rate > 0 && rate < 100000);
 
@@ -60,6 +70,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage }: {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (watch && onWatch && !busy) { onWatch(files); return; }
     if (!check?.ok || rateBad || busy) return;
     onSubmit({ files, fs: rate, units: units || null });
   };
@@ -106,6 +117,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage }: {
         </ul>
       )}
 
+      {watch && <p role="status" className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
       {check && !check.ok && (
         <p role="alert" className={cn("rounded-[10px] px-4 py-3 text-sm",
           check.kind === "image" ? "border border-line-strong bg-surface-2 text-ink-2" : "border border-[color:var(--heart-line)] bg-heart-soft text-ink")}>
@@ -146,8 +158,8 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage }: {
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
           </button>
         ) : <span />}
-        <button type="submit" className="btn-primary" disabled={busy || !check?.ok || rateBad}>
-          {busy ? t("upload.reading") : t("upload.read")}
+        <button type="submit" className="btn-primary" disabled={busy || (!watch && (!check?.ok || rateBad))}>
+          {busy ? t("upload.reading") : watch ? t("watch.read.go") : t("upload.read")}
         </button>
       </div>
     </form>

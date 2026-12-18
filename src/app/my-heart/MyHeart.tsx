@@ -7,6 +7,8 @@ import { Dialog } from "@/components/keep/Dialog";
 import { DataPanel } from "@/components/keep/DataPanel";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
 import { ReadingCard } from "@/components/keep/Timeline";
+import { StripDayCard, WatchCard } from "@/components/watch/HeartEntries";
+import { mixedTimeline } from "@/lib/watch/timeline";
 import { Toast } from "@/components/keep/Toast";
 import { mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
 import { Working } from "@/components/system/States";
@@ -22,7 +24,7 @@ export default function MyHeart() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), readings: await s.readings() }), []);
+  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), readings: await s.readings(), strips: await s.strips() }), []);
   const [ask, setAsk] = useState<Ask>(null);
   const [note, setNote] = useState<Note>(null);
   const [selecting, setSelecting] = useState(false);
@@ -32,13 +34,16 @@ export default function MyHeart() {
   if (q.state === "loading") return <Working label={t("keep.loading")} />;
   if (q.state === "error") return <p role="alert" className="panel p-5 text-ink-2">{t("keep.failed")}</p>;
 
-  const { profiles, readings } = q.data;
+  const { profiles, readings, strips } = q.data;
   const counts: Record<string, number> = {};
   for (const r of readings) counts[r.profileId] = (counts[r.profileId] ?? 0) + 1;
+  for (const s of strips) counts[s.profileId] = (counts[s.profileId] ?? 0) + 1;
   const wanted = params.get("p");
   const current: Profile = profiles.find((p) => p.id === wanted) ?? profiles.find((p) => counts[p.id]) ?? profiles[0];
   const mine = readings.filter((r) => r.profileId === current.id);
-  const nobody = readings.length === 0;
+  const myStrips = strips.filter((s) => s.profileId === current.id);
+  const entries = mixedTimeline(mine, myStrips);
+  const nobody = readings.length === 0 && strips.length === 0;
 
   const choose = (id: string) => {
     setSelecting(false);
@@ -66,6 +71,7 @@ export default function MyHeart() {
           <p className="mx-auto mt-2 max-w-lg text-ink-2">{t("keep.empty.body")}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link href="/read" className="btn-primary">{t("keep.empty.cta")} <ArrowRight size={15} aria-hidden /></Link>
+            <Link href={`/my-heart/watch/import?p=${encodeURIComponent(current.id)}`} className="btn-secondary">{t("watch.home.add")}</Link>
             <button type="button" className="btn-secondary" onClick={() => setAsk("add")}><Plus size={15} aria-hidden /> {t("keep.profiles.add")}</button>
           </div>
           {profiles.length > 1 && (
@@ -87,7 +93,7 @@ export default function MyHeart() {
                   <h2 id="keep-tl" className="display-m break-words text-ink">
                     {current.self && current.name === "Me" ? t("keep.timeline.headingSelf") : t("keep.timeline.heading", { name: current.name })}
                   </h2>
-                  <p className="text-sm text-ink-3">{t("keep.timeline.count", { n: mine.length })}</p>
+                  <p className="text-sm text-ink-3">{t("keep.timeline.count", { n: mine.length })}{myStrips.length ? ` · ${t("watch.home.count", { n: myStrips.length })}` : ""}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   <button type="button" className="btn-ghost !px-3 !py-1.5" onClick={() => setAsk("rename")}><Pencil size={14} aria-hidden /> {t("keep.profiles.rename")}</button>
@@ -96,11 +102,14 @@ export default function MyHeart() {
               </div>
             </div>
 
-            {mine.length === 0 ? (
+            {mine.length === 0 && myStrips.length === 0 ? (
               <div className="panel p-6">
                 <p className="font-display font-semibold text-ink">{t("keep.empty.person", { name: name(current) })}</p>
                 <p className="mt-1 text-sm text-ink-2">{t("keep.empty.personBody", { name: name(current) })}</p>
-                <Link href="/read" className="btn-primary mt-4">{t("keep.empty.cta")} <ArrowRight size={15} aria-hidden /></Link>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/read" className="btn-primary">{t("keep.empty.cta")} <ArrowRight size={15} aria-hidden /></Link>
+                  <Link href={`/my-heart/watch/import?p=${encodeURIComponent(current.id)}`} className="btn-secondary">{t("watch.home.add")}</Link>
+                </div>
               </div>
             ) : (
               <>
@@ -122,14 +131,17 @@ export default function MyHeart() {
                   </div>
                 )}
                 <ol className="space-y-3">
-                  {mine.map((r) => (
-                    <ReadingCard key={r.id} r={r} selecting={selecting} selected={chosen.includes(r.id)} onSelect={() => toggle(r.id)} onDelete={() => void remove(r.id)} />
+                  {entries.map((e) => e.kind === "reading" ? (
+                    <ReadingCard key={e.reading.id} r={e.reading} selecting={selecting} selected={chosen.includes(e.reading.id)} onSelect={() => toggle(e.reading.id)} onDelete={() => void remove(e.reading.id)} />
+                  ) : (
+                    <StripDayCard key={`w-${e.day}`} day={e.day} strips={e.strips} profileId={current.id} />
                   ))}
                 </ol>
               </>
             )}
           </section>
           <aside className="space-y-4">
+            <WatchCard profileId={current.id} count={myStrips.length} />
             <DataPanel onMessage={(m) => setNote({ message: m })} />
           </aside>
         </div>

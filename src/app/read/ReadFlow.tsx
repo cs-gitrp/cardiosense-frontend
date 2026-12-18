@@ -10,6 +10,7 @@ import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
 import { SaveToKeep } from "@/components/keep/SaveToKeep";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
+import { setPendingWatchFiles } from "@/lib/watch/pending";
 
 export const SAVED_EXAMPLE = { url: "/examples/ptbxl00057_norm.json", name: "ptbxl00057_norm" } as const;
 
@@ -32,6 +33,11 @@ export default function ReadFlow() {
   const [samplesLive, setSamplesLive] = useState(true);
   const [askRate, setAskRate] = useState<string | null>(null);
   const run = useRef<AbortController | null>(null);
+  // watch ECGs have their own reader: hand the files over in memory and open the watch diary's import
+  const toWatch = useCallback((files: File[]) => {
+    setPendingWatchFiles(files);
+    router.push("/my-heart/watch/import");
+  }, [router]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -179,7 +185,7 @@ export default function ReadFlow() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section aria-labelledby="up-h" className="space-y-4">
           <h2 id="up-h" className="font-display text-lg font-semibold text-ink">{t("upload.yours")}</h2>
-          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} />
+          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} />
         </section>
         <section aria-labelledby="demo-h" className="space-y-4">
           <div>
