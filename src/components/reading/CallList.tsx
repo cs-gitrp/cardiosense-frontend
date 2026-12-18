@@ -56,7 +56,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
   const showPlain = lens !== "clinician" && f;
 
   return (
-    <li className="py-3">
+    <li className="py-3" data-guide-field={`diagnosis.statements.${s.code}`}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">

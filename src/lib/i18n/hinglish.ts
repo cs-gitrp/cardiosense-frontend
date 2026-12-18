@@ -1,5 +1,6 @@
 import type { CoreMessages, Messages } from "./en";
 import { hoodHinglish } from "./rooms/hood";
+import { guideHinglish } from "./rooms/guide";
 import { keepHinglish } from "./rooms/keep";
 import { labHinglish } from "./rooms/lab";
 import { learnHinglish } from "./rooms/learn";
@@ -19,6 +20,7 @@ const core: CoreMessages = {
   },
   nav: {
     read: "ECG padhwaayein",
+    guide: "Guide",
     learn: "Seekhein",
     myHeart: "Mera dil",
     riskLab: "Risk Lab",
@@ -264,4 +266,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...watchHinglish, ...hoodHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...watchHinglish, ...hoodHinglish, ...guideHinglish };

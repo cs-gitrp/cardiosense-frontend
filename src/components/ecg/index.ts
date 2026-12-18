@@ -1,4 +1,4 @@
-export { EcgViewer, type EcgViewerProps } from "./EcgViewer";
+export { EcgViewer, type AskPoint, type EcgViewerProps } from "./EcgViewer";
 export type {
   Attribution,
   EcgData,

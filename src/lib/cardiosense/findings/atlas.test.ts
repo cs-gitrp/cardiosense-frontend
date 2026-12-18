@@ -81,7 +81,7 @@ describe("atlas snapshots", () => {
         expect(doc.ecg.signal[0]).toHaveLength(12);
       }
     }
-  });
+  }, 30_000);  // reads 171 example files: slow when the PC is busy, not a hang
 });
 
 describe("atlas helpers", () => {

@@ -79,6 +79,16 @@ export interface EcgViewerProps {
   /** Cap on the paper viewport height in CSS px. Default: about the window height. */
   maxHeight?: number;
   className?: string;
+  /** Point and ask: a tap or click on a trace (or the keyboard cursor in calipers mode) offers this action for that
+   * lead and time (ms from the start of the recording). Without it the viewer behaves as before. */
+  onAsk?: (p: AskPoint) => void;
+  /** The action's words for a point, e.g. "Ask about this T wave (V2)". */
+  askLabel?: (p: AskPoint) => string;
+}
+
+export interface AskPoint {
+  lead: string;
+  tMs: number;
 }
 
 interface ViewState {
@@ -146,6 +156,8 @@ export const EcgViewer = forwardRef<EcgViewerHandle, EcgViewerProps>(function Ec
     rhythmLead = "II",
     maxHeight,
     className,
+    onAsk,
+    askLabel,
   } = props;
 
   // Re-prepare only when the record's content changes, not whenever a parent
@@ -177,6 +189,8 @@ export const EcgViewer = forwardRef<EcgViewerHandle, EcgViewerProps>(function Ec
           defaultLead={defaultLead}
           rhythmLead={rhythmLead}
           maxHeight={maxHeight}
+          onAsk={onAsk}
+          askLabel={askLabel}
         />
       ) : (
         <EmptyState title={prepared.title} detail={prepared.detail} handleRef={ref} />
@@ -237,6 +251,8 @@ interface BodyProps {
   defaultLead?: string;
   rhythmLead: string;
   maxHeight?: number;
+  onAsk?: (p: AskPoint) => void;
+  askLabel?: (p: AskPoint) => string;
 }
 
 function pickLeadLabel(slots: LeadSlot[], wanted: string | undefined): string {
@@ -273,6 +289,10 @@ function ViewerBody(props: BodyProps) {
   const [hover, setHover] = useState<PaperPoint | null>(null);
   const [kbCursor, setKbCursor] = useState<PaperPoint | null>(null);
   const [kbAnchor, setKbAnchor] = useState<PaperPoint | null>(null);
+  /** Point and ask: the last point tapped or clicked on a trace. */
+  const [pinned, setPinned] = useState<PaperPoint | null>(null);
+  const asking = useRef(props.onAsk);
+  asking.current = props.onAsk;
   const [width, setWidth] = useState(0);
   const [autoMaxH, setAutoMaxH] = useState(760);
   const [announce, setAnnounce] = useState("");
@@ -656,9 +676,10 @@ function ViewerBody(props: BodyProps) {
     if (g?.kind === "pan" && g.id === e.pointerId) {
       // A quick tap with a finger or pen reads the trace there (touch has no hover).
       const p = localPoint(e);
-      if (!cancelled && g.touch && Math.hypot(p.x - g.x, p.y - g.y) < 8 && performance.now() - (g.t ?? 0) < 500) {
-        setHover(screenToPaper(p.x, p.y, live.current.vp));
-      }
+      const tap = !cancelled && Math.hypot(p.x - g.x, p.y - g.y) < (g.touch ? 8 : 4) && performance.now() - (g.t ?? 0) < 500;
+      if (tap && g.touch) setHover(screenToPaper(p.x, p.y, live.current.vp));
+      // ...and, with point and ask on, a tap or a click keeps that point to ask about
+      if (tap && asking.current) setPinned(screenToPaper(p.x, p.y, live.current.vp));
       gesture.current = null;
     }
   };
@@ -836,6 +857,7 @@ function ViewerBody(props: BodyProps) {
         );
         return;
       case "Escape":
+        setPinned(null);
         if (live.current.caliper || live.current.kbCursor) {
           e.preventDefault();
           clearMeasure();
@@ -899,6 +921,14 @@ function ViewerBody(props: BodyProps) {
 
   // ── Readouts ────────────────────────────────────────────────────────────
   const reading = useMemo(() => (hoverPoint ? readAt(scene, hoverPoint) : null), [scene, hoverPoint]);
+  // a point kept for asking belongs to the paper it was tapped on: a new layout, speed or gain drops it
+  useEffect(() => setPinned(null), [paper]);
+  const askPoint = useMemo(() => {
+    if (!props.onAsk) return null;
+    const pt = pinned ?? kbCursor;
+    const r = pt ? readAt(scene, pt) : null;
+    return r && r.mv !== null ? { lead: r.label, tMs: Math.round(r.t * 1000) } : null;
+  }, [props.onAsk, pinned, kbCursor, scene]);
   const measure = useMemo(() => {
     if (!caliper) return null;
     const moved = Math.abs(caliper.a.xMm - caliper.b.xMm) + Math.abs(caliper.a.yMm - caliper.b.yMm);
@@ -1103,6 +1133,16 @@ function ViewerBody(props: BodyProps) {
           <span className={`${styles.hintSmall} ${styles.coarseOnly}`}>Pinch to zoom</span>
         </div>
       </div>
+
+      {askPoint && props.onAsk && (
+        <div className={styles.askBar} role="group" aria-label="Point and ask">
+          <span className={styles.readLead}>{askPoint.lead}</span>
+          <span className={styles.readValue}>{formatSeconds(askPoint.tMs / 1000)}</span>
+          <button type="button" className={styles.askBtn} onClick={() => props.onAsk?.(askPoint)}>
+            {props.askLabel ? props.askLabel(askPoint) : "Ask about this"}
+          </button>
+        </div>
+      )}
 
       {hasAttributions && showAttr && (
         <AttributionLegend

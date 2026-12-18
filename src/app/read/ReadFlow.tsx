@@ -132,6 +132,7 @@ export default function ReadFlow() {
       <ReadingView
         analysis={phase.analysis}
         title={title}
+        guide={{ demoId: phase.saved ? SAVED_EXAMPLE.name : phase.fromDemo ? demo : null }}
         badge={
           phase.saved ? (
             <p className="chip mb-2">

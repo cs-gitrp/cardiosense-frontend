@@ -16,6 +16,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
+import { MEASURE_FIELD } from "@/lib/guide/highlight";
 
 export function Panel({ title, aside, children, className }: {
   title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
@@ -147,7 +148,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
     <Panel title={t("measure.title")} aside={m.beats != null && <span className="text-xs text-ink-3">{t("measure.beats", { n: m.beats })}</span>}>
       <dl className={cn("grid gap-x-4 gap-y-3", lens === "me" ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
         {rows.map((r) => (
-          <div key={r.key} className="min-w-0">
+          <div key={r.key} className="min-w-0" data-guide-field={MEASURE_FIELD[r.key]}>
             <dt className="text-xs text-ink-3">{label(r)}</dt>
             <dd className="flex items-baseline gap-1">
               <span className={cn("font-mono text-xl tabular-nums", r.outside ? "text-unsure" : "text-ink")}>{r.value}</span>

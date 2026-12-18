@@ -11,6 +11,7 @@ import { formatDay, mutate, todayIso, useKeepQuery, useProfileName } from "@/com
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Working } from "@/components/system/States";
 import { needsEmergency } from "@/lib/keep/store";
+import { forgetQuestions } from "@/lib/guide/questions";
 import { useT } from "@/lib/i18n/useT";
 
 export default function SavedReadingView({ id }: { id: string }) {
@@ -48,6 +49,7 @@ export default function SavedReadingView({ id }: { id: string }) {
       <ReadingView
         analysis={analysis}
         title={meta.title}
+        guide={{ savedId: meta.id }}
         badge={
           <div className="mb-2 space-y-1.5">
             <p className="text-sm text-ink-2">{t("keep.reading.savedIn", { name: name(profile), date: formatDay(meta.savedAt) })}{meta.recordedAt ? ` · ${when(meta)}` : ""}</p>
@@ -119,6 +121,7 @@ export default function SavedReadingView({ id }: { id: string }) {
             <button type="button" className="btn-primary" onClick={async () => {
               router.push(`/my-heart?p=${meta.profileId}`);
               await mutate((s) => s.deleteReading(meta.id));
+              forgetQuestions(meta.id);
             }}>{t("keep.reading.delete")}</button>
           </div>
         </Dialog>
