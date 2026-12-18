@@ -1,0 +1,121 @@
+{
+ "source": "ml/results/external (external_served*.json, external_chongqing.json, extra_evals.json); PTB-XL from the combined bundle.json",
+ "commit": "b85b3af",
+ "ptbxl_fold10": {
+  "bundle": "ptbxl71-combined",
+  "dataset": "PTB-XL fold 10, inputs built by serving.py",
+  "macro_auc": 0.9384275691871627,
+  "statements": 71
+ },
+ "served": {
+  "georgia_us": {
+   "created_at": "2026-12-14T09:09:46+00:00",
+   "n_files": 3000,
+   "n_read": 3000,
+   "answered": 0.987,
+   "macro_auc_answered": 0.8751214874730502,
+   "macro_auc_all_records": 0.8767089857044609,
+   "wrong_likely_per_record_mapped": 0.08814589665653495,
+   "missed_per_record_mapped": 0.270854441067207,
+   "statements_scored": 17,
+   "statements_mapped": 19
+  },
+  "cpsc2018_china": {
+   "created_at": "2026-12-14T09:09:46+00:00",
+   "n_files": 3000,
+   "n_read": 3000,
+   "answered": 0.9933333333333333,
+   "macro_auc_answered": 0.934335920954791,
+   "macro_auc_all_records": 0.9333827329895791,
+   "wrong_likely_per_record_mapped": 0.24731543624161073,
+   "missed_per_record_mapped": 0.1714765100671141,
+   "statements_scored": 6,
+   "statements_mapped": 19
+  },
+  "chapman_shaoxing_china": {
+   "created_at": "2026-12-14T09:09:46+00:00",
+   "n_files": 3000,
+   "n_read": 3000,
+   "answered": 0.9646666666666667,
+   "macro_auc_answered": 0.9096599313100585,
+   "macro_auc_all_records": 0.9063897536631375,
+   "wrong_likely_per_record_mapped": 0.23565998617829992,
+   "missed_per_record_mapped": 0.24982722874913615,
+   "statements_scored": 17,
+   "statements_mapped": 19
+  },
+  "ningbo_china": {
+   "created_at": "2026-12-15T05:01:44+00:00",
+   "n_files": 3000,
+   "n_read": 3000,
+   "answered": 0.9546666666666667,
+   "macro_auc_answered": 0.912787144764513,
+   "macro_auc_all_records": 0.908798558948653,
+   "wrong_likely_per_record_mapped": 0.25104748603351956,
+   "missed_per_record_mapped": 0.25942737430167595,
+   "statements_scored": 14,
+   "statements_mapped": 19
+  },
+  "sph_shandong_china": {
+   "created_at": "2026-12-15T05:20:05+00:00",
+   "n_files": 3000,
+   "n_read": 2999,
+   "answered": 0.9943314438146049,
+   "macro_auc_answered": 0.9497125977772133,
+   "macro_auc_all_records": 0.9497451971265014,
+   "wrong_likely_per_record_mapped": 0.11971830985915492,
+   "missed_per_record_mapped": 0.18041582830315225,
+   "statements_scored": 12,
+   "statements_mapped": 24
+  }
+ },
+ "chongqing": {
+  "dataset": "Chongqing ACS (Figshare 29925314), labelled split, fixed random sample",
+  "n_sample": 3000,
+  "answered": 0.9803333333333333,
+  "targets": {
+   "AMI": {
+    "positives": 463,
+    "any_infarct": 0.7594461579849331,
+    "injury": 0.7345421668592094,
+    "ischaemia_st": 0.6225291176548209,
+    "combined": 0.7690857809814317
+   },
+   "STEMI": {
+    "positives": 245,
+    "any_infarct": 0.8463913478276974,
+    "injury": 0.7281469684062374,
+    "ischaemia_st": 0.5537464350531501,
+    "combined": 0.8244290529278863
+   },
+   "NSTEMI": {
+    "positives": 218,
+    "any_infarct": 0.6169840191532723,
+    "injury": 0.7003492306373211,
+    "ischaemia_st": 0.6774991920537664,
+    "combined": 0.6600970195028327
+   },
+   "OMI": {
+    "positives": 187,
+    "any_infarct": 0.7536666090021311,
+    "injury": 0.6926492925321892,
+    "ischaemia_st": 0.6245905659552383,
+    "combined": 0.7626812868443114
+   },
+   "UA": {
+    "positives": 1015,
+    "any_infarct": 0.44880197540668315,
+    "injury": 0.45219689543497416,
+    "ischaemia_st": 0.47414624461788535,
+    "combined": 0.4346649129555409
+   }
+  }
+ },
+ "code_test": {
+  "dataset": "CODE-test (Zenodo 3765780)",
+  "n": 827,
+  "answered": 0.9806529625151149,
+  "macro_auc": 0.9882084088804683,
+  "statements": 6
+ }
+}
