@@ -536,3 +536,36 @@
     display: inline;
   }
 }
+
+/* ── Point and ask ───────────────────────────────────────────────────────── */
+.askBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ecg-line);
+  background: var(--ecg-surface);
+}
+.askBtn {
+  appearance: none;
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--ecg-accent);
+  background: transparent;
+  color: var(--ecg-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.askBtn:hover {
+  background: var(--ecg-line);
+}
+.askBtn:focus-visible {
+  outline: 2px solid var(--ecg-accent);
+  outline-offset: 2px;
+}

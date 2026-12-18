@@ -1,3 +1,5 @@
+"use client";
+import { useLayoutEffect, useRef, useState } from "react";
 import { groupCalls, measurementRows, modelLabel, pct, recordingFacts, statusCopy } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { translate, type Key } from "@/lib/i18n";
@@ -29,7 +31,11 @@ export const PRINT_CSS = `
   .keep-page + .keep-page{break-before:page;page-break-before:always}
 }`;
 
-export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMeta; analysis: Analysis; personName: string }) {
+export function PrintSheet({ meta, analysis: a, personName, questions }: {
+  meta: ReadingMeta; analysis: Analysis; personName: string;
+  /** Before your appointment: the person's questions for the doctor, as they wrote or kept them. */
+  questions?: string[];
+}) {
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
   const g = groupCalls(d.statements);
@@ -45,6 +51,16 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
   const age = a.patient?.age, sex = a.patient?.sex;
   const disclaimer = a.intended_use || T("keep.print.sheet.disclaimer");
   const symptoms = meta.note?.tags.map((tag) => translate("en", `keep.symptoms.${tag}` as SymptomKey)) ?? [];
+  // the questions go on page 2 when they fit, else on a page of their own (an A4 landscape page is 794 CSS px tall)
+  const page2 = useRef<HTMLElement>(null);
+  const sig = (questions ?? []).join("\u0001");
+  const [own, setOwn] = useState({ sig: "", page: false });
+  const ownPage = own.sig === sig && own.page;
+  useLayoutEffect(() => {
+    if (ownPage || !questions?.length || !page2.current) return;
+    if (page2.current.getBoundingClientRect().height > A4_LANDSCAPE_PX + 0.5) setOwn({ sig, page: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig, ownPage]);
 
   return (
     <div className="keep-paper">
@@ -73,7 +89,7 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
         </p>
       </section>
 
-      <section className="keep-page shadow-2" aria-label={T("keep.print.sheet.page2")}>
+      <section ref={page2} className="keep-page shadow-2" aria-label={T("keep.print.sheet.page2")}>
         <p style={{ fontSize: "8pt", letterSpacing: "0.08em", textTransform: "uppercase", color: "#636d7b" }}>{T("keep.print.sheet.title")} · {personName && <>{personName} · </>}{meta.title}</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8mm", marginTop: "3mm" }}>
           <div>
@@ -109,6 +125,7 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
             <p data-testid="print-symptoms">
               {symptoms.length || meta.note?.text ? <>{symptoms.join(", ")}{symptoms.length && meta.note?.text ? ". " : ""}{meta.note?.text ? `“${meta.note.text}”` : ""}</> : T("keep.print.sheet.noSymptoms")}
             </p>
+
           </div>
 
           <div>
@@ -149,6 +166,7 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
               <p>{T("keep.print.sheet.recording", { source: facts.source, seconds: facts.seconds, fs: facts.fs, leads: a.summary.leads_present.length })}</p>
               <p>{d.model ? T("keep.print.sheet.model", { name: `${modelLabel(d.model.name)} (${d.model.name})`, version: d.model.version }) : T("keep.print.sheet.noModel")}</p>
             </div>
+            {!!questions?.length && !ownPage && <Questions items={questions} />}
           </div>
         </div>
         <div style={{ marginTop: "5mm", borderTop: "0.3mm solid #c9d0d9", paddingTop: "2mm", fontSize: "8.5pt" }}>
@@ -157,6 +175,27 @@ export function PrintSheet({ meta, analysis: a, personName }: { meta: ReadingMet
           <p style={{ marginTop: "1.5mm", color: "#636d7b" }}>{T("keep.print.sheet.footer")}</p>
         </div>
       </section>
+
+      {!!questions?.length && ownPage && (
+        <section className="keep-page shadow-2" aria-label={translate("en", "guide.print.title")} data-testid="print-questions-page">
+          <p style={{ fontSize: "8pt", letterSpacing: "0.08em", textTransform: "uppercase", color: "#636d7b" }}>{T("keep.print.sheet.title")} · {personName && <>{personName} · </>}{meta.title}</p>
+          <div style={{ maxWidth: "190mm", marginTop: "3mm" }}><Questions items={questions} size="11pt" /></div>
+          <p style={{ marginTop: "5mm", borderTop: "0.3mm solid #c9d0d9", paddingTop: "2mm", fontSize: "8.5pt", fontWeight: 600 }}>{disclaimer}</p>
+        </section>
+      )}
     </div>
+  );
+}
+
+const A4_LANDSCAPE_PX = (210 / 25.4) * 96;
+
+function Questions({ items, size = "9pt" }: { items: string[]; size?: string }) {
+  return (
+    <>
+      <h2 style={{ fontSize: "11pt", fontWeight: 600, margin: "4mm 0 1mm" }}>{translate("en", "guide.print.title")}</h2>
+      <ol data-testid="print-questions" style={{ paddingLeft: "5mm", listStyle: "decimal", fontSize: size }}>
+        {items.map((q, i) => <li key={i} style={{ marginBottom: "0.5mm" }}>{q}</li>)}
+      </ol>
+    </>
   );
 }

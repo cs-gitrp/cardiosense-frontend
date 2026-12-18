@@ -52,7 +52,7 @@ export interface RequestOptions {
   fetchImpl?: Fetch;
 }
 
-async function request<T>(path: string, init: RequestInit = {}, opts: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, opts: RequestOptions = {}): Promise<T> {
   const f = opts.fetchImpl ?? fetch;
   const ctrl = new AbortController();
   let timedOut = false;
