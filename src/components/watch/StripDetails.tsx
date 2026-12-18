@@ -152,7 +152,7 @@ export function Shows({ strip }: { strip: WatchStrip }) {
     strip.noise?.noisy_seconds > 0 ? t("watch.shows.noisy", { s: +strip.noise.noisy_seconds.toFixed(1) }) : t("watch.shows.clean"),
   ].filter(Boolean) as string[];
   return (
-    <section className="panel space-y-2 p-5" aria-labelledby="ws-shows" data-testid="shows">
+    <section className="panel min-w-0 space-y-2 p-5" aria-labelledby="ws-shows" data-testid="shows">
       <h2 id="ws-shows" className="font-display text-lg font-semibold text-ink">{t("watch.shows.title")}</h2>
       <ul className="list-disc space-y-1 pl-5 text-ink-2">{items.map((x) => <li key={x}>{x}</li>)}</ul>
     </section>
@@ -171,7 +171,7 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
   const auc = rh?.leads?.test_macro_auc;
   const call = (c: string | null) => (c === "likely" ? t("watch.rhythm.calls.likely") : c === "unlikely" ? t("watch.rhythm.calls.unlikely") : c === "can't tell" ? t("watch.rhythm.calls.cantTell") : t("watch.rhythm.calls.none"));
   return (
-    <section className="panel space-y-3 p-5" aria-labelledby="ws-rhythm" data-testid="rhythm">
+    <section className="panel min-w-0 space-y-3 p-5" aria-labelledby="ws-rhythm" data-testid="rhythm">
       <div>
         <h2 id="ws-rhythm" className="font-display text-lg font-semibold text-ink">{t("watch.rhythm.title")}</h2>
         <p className="text-sm text-ink-2">{t("watch.rhythm.hint")}</p>
@@ -186,7 +186,7 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
           {lens !== "me" && unsure > 0 && <p className="text-sm text-ink-3">{t("watch.rhythm.cantTell", { n: unsure })}</p>}
           {auc != null && <p className="text-sm text-ink-3">{t("watch.rhythm.auc", { auc: auc.toFixed(3) })}</p>}
           {lens === "clinician" && st.length > 0 && (
-            <div className="-mx-1 overflow-x-auto">
+            <div className="-mx-1 overflow-x-auto" tabIndex={0} role="region" aria-label={t("watch.rhythm.title")}>
               <table className="w-full min-w-[30rem] text-left text-sm">
                 <thead><tr className="text-ink-3">
                   <th className="px-1 py-1 font-medium">{t("watch.rhythm.col.name")}</th><th className="px-1 py-1 font-medium">{t("watch.rhythm.col.p")}</th>

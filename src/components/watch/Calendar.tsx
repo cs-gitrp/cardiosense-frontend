@@ -42,8 +42,7 @@ export function Calendar({ months, selected, onSelect }: { months: CalendarMonth
                         aria-label={t("watch.diary.dayLabel", { date: formatDay(c.day), n: c.strips, i: c.inconclusive, r: c.readings })}
                         onClick={() => onSelect(on ? null : c.day)}
                         className={cn("relative flex h-9 w-full flex-col items-center justify-center rounded-[8px] text-sm tabular-nums text-ink transition-colors",
-                          on ? "bg-heart-soft ring-1 ring-[color:var(--heart-line)]" : "hover:bg-surface-2",
-                          c.readings > 0 && "outline outline-1 -outline-offset-2 outline-[color:var(--ink-3)]")}>
+                          on ? "bg-heart-soft ring-2 ring-inset ring-[color:var(--heart-line)]" : c.readings > 0 ? "ring-1 ring-inset ring-[color:var(--ink-3)] hover:bg-surface-2" : "hover:bg-surface-2")}>
                         <span className="leading-none">{c.date}</span>
                         <span className="mt-1 flex gap-0.5" aria-hidden>
                           {c.strips > 0 && <span className={cn("h-1.5 w-1.5 rounded-full", c.inconclusive ? "bg-unsure-mark" : "bg-ok")} />}

@@ -72,7 +72,6 @@ export function StripRow({ m, compact = false }: { m: StripMeta; compact?: boole
   const r = rate(m);
   return (
     <Link href={`/my-heart/watch/s/${encodeURIComponent(m.id)}`} data-testid="strip-row"
-      aria-label={t("watch.card.open", { date: formatDay(m.day), time: stripTime(m.recorded) })}
       className="group flex items-start gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
       <Activity size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />
       <span className="min-w-0 flex-1 space-y-1">

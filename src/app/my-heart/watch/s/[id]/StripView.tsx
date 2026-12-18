@@ -77,10 +77,10 @@ export default function StripView({ id }: { id: string }) {
       {lens === "clinician" && <Methods meta={meta} strip={strip} />}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="panel p-5" aria-label={t("keep.symptoms.title")}>
+        <section className="panel min-w-0 p-5" aria-label={t("keep.symptoms.title")}>
           <SymptomEditor key={meta.id} note={meta.note} emergencyAtStart={false} onSave={(tags, text) => mutate((s) => s.setStripNote(meta.id, tags, text))} />
         </section>
-        <section className="panel space-y-5 p-5">
+        <section className="panel min-w-0 space-y-5 p-5">
           <div className="space-y-1.5">
             <h2 className="font-display text-lg font-semibold text-ink">{t("watch.compare.action")}</h2>
             {clinic.length === 0 ? (
