@@ -14,6 +14,9 @@ import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import { AppointmentCard } from "@/components/guide/AppointmentCard";
 import { useAskLabel, useGuideDock } from "@/components/guide/GuidePanel";
 import type { GuideSource } from "@/lib/guide/client";
+import { anyUrgent, isPhotoAnalysis, translatorRows } from "@/lib/cardiosense/photo";
+import { PhotoPanel } from "@/components/photo/PhotoPanel";
+import { Translator, UrgentPrint } from "@/components/photo/Translator";
 import {
   FindingsPanel,
   LimitsPanel,
@@ -35,10 +38,12 @@ export interface ReadingViewProps {
   /** The guide: a demo is sent to it by id (`demoId`); anything else as the reading itself. A reading saved in My
    * heart passes its id, so edited appointment questions are kept with it. */
   guide?: { demoId?: string | null; savedId?: string };
+  /** A photo reading: the picture to draw the traced lines over (an object or data URL), null when not available. */
+  photoSrc?: string | null;
 }
 
 /** Everything the API says about one ECG, in reading order: verdict, the trace, the calls, then the details. */
-export function ReadingView({ analysis: a, title, badge, actions, guide }: ReadingViewProps) {
+export function ReadingView({ analysis: a, title, badge, actions, guide, photoSrc = null }: ReadingViewProps) {
   const d = a.diagnosis;
   const t = useT();
   const dark = usePrefsOptional()?.resolvedTheme === "dark";
@@ -54,6 +59,13 @@ export function ReadingView({ analysis: a, title, badge, actions, guide }: Readi
   );
   const dock = useGuideDock(source, title);
   const askLabel = useAskLabel(source);
+  const photo = isPhotoAnalysis(a) ? a : null;
+  const printUrgent = !!photo && anyUrgent(translatorRows(photo.printout, "en"));
+  const viewer = (
+    <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
+      attributions={marks.length ? marks : null} attributionLabel={marks.length ? t("why.titleCaution") : undefined}
+      onAsk={dock.openWith} askLabel={askLabel} />
+  );
   return (
     <article className="space-y-5 pb-16" aria-label={t("reading.readingOf", { title })}>
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -64,6 +76,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide }: Readi
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </header>
 
+      {printUrgent && <UrgentPrint />}
       {read && <EmergencyBanner statements={d.statements} />}
       <div data-guide-panel="status"><StatusHeader d={d} /></div>
       <RoutingNote d={d} />
@@ -71,11 +84,14 @@ export function ReadingView({ analysis: a, title, badge, actions, guide }: Readi
 
       <WhyPanel a={a} problems={problems} />
 
-      <div data-guide-panel="trace">
-        <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
-          attributions={marks.length ? marks : null} attributionLabel={marks.length ? t("why.titleCaution") : undefined}
-          onAsk={dock.openWith} askLabel={askLabel} />
-      </div>
+      {photo ? (
+        <>
+          <PhotoPanel a={photo} src={photoSrc} signal={viewer} />
+          <Translator p={photo.printout} showUrgent={false} />
+        </>
+      ) : (
+        <div data-guide-panel="trace">{viewer}</div>
+      )}
       <SeeYourHeart analysis={a} />
       <WhereYouLand analysis={a} title={title} />
 

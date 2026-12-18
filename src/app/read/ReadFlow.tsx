@@ -11,13 +11,19 @@ import { SaveToKeep } from "@/components/keep/SaveToKeep";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { setPendingWatchFiles } from "@/lib/watch/pending";
+import { isPdf, photoRefusal, printedDate, readPhoto, type PhotoAnalysis, type PhotoLayout, type PhotoRefusal } from "@/lib/cardiosense/photo";
+import { PhotoProgress } from "@/components/photo/PhotoProgress";
+import { PhotoRefusalPanel } from "@/components/photo/PhotoRefusalPanel";
+import { todayIso } from "@/components/keep/useKeep";
 
 export const SAVED_EXAMPLE = { url: "/examples/ptbxl00057_norm.json", name: "ptbxl00057_norm" } as const;
 
 type Phase =
   | { k: "intake" }
   | { k: "working"; label: string }
-  | { k: "result"; analysis: Analysis; title: string; saved?: boolean; fromDemo?: boolean }
+  | { k: "photo"; file: File; upload: number | null }
+  | { k: "refused"; refusal: PhotoRefusal; file: File; layout: PhotoLayout | null }
+  | { k: "result"; analysis: Analysis; title: string; saved?: boolean; fromDemo?: boolean; photo?: File }
   | { k: "error"; error: unknown; retry: () => void; from: "demo" | "upload" };
 
 const NEEDS_RATE = /sampling rate/i;
@@ -33,6 +39,15 @@ export default function ReadFlow() {
   const [samplesLive, setSamplesLive] = useState(true);
   const [askRate, setAskRate] = useState<string | null>(null);
   const run = useRef<AbortController | null>(null);
+  // the picture of a photo reading, shown under its traced lines; a PDF page can't be shown as an image
+  const photoFile = phase.k === "result" ? phase.photo ?? null : null;
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photoFile || isPdf(photoFile) || typeof URL.createObjectURL !== "function") { setPhotoUrl(null); return; }
+    const u = URL.createObjectURL(photoFile);
+    setPhotoUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [photoFile]);
   // watch ECGs have their own reader: hand the files over in memory and open the watch diary's import
   const toWatch = useCallback((files: File[]) => {
     setPendingWatchFiles(files);
@@ -117,6 +132,25 @@ export default function ReadFlow() {
     }
   };
 
+  const readPhotoFile = async (file: File, layout: PhotoLayout | null = null) => {
+    const signal = start();
+    setPhase({ k: "photo", file, upload: 0 });
+    try {
+      const a = await readPhoto(file, {
+        layout, signal,
+        onUpload: (f) => { if (!signal.aborted) setPhase((p) => (p.k === "photo" ? { ...p, upload: f } : p)); },
+      });
+      if (signal.aborted) return;
+      setPhase({ k: "result", analysis: a, title: file.name, photo: file });
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      if (signal.aborted) return;
+      const r = photoRefusal(e);
+      if (r) setPhase({ k: "refused", refusal: r, file, layout });
+      else setPhase({ k: "error", error: e, retry: () => void readPhotoFile(file, layout), from: "upload" });
+    }
+  };
+
   const again = () => {
     run.current?.abort();
     setPhase({ k: "intake" });
@@ -128,8 +162,10 @@ export default function ReadFlow() {
     const next = idx >= 0 && samples ? samples[(idx + 1) % samples.length] : null;
     // a demo opened from a link may be read before the demo list arrives: name it once the list is here
     const title = phase.fromDemo && idx >= 0 && samples ? sampleTitle(samples[idx]) : phase.title;
+    const pa = phase.photo ? (phase.analysis as PhotoAnalysis) : null;
     return (
       <ReadingView
+        photoSrc={photoUrl}
         analysis={phase.analysis}
         title={title}
         guide={{ demoId: phase.saved ? SAVED_EXAMPLE.name : phase.fromDemo ? demo : null }}
@@ -140,6 +176,8 @@ export default function ReadFlow() {
             </p>
           ) : demo ? (
             <p className="mb-1 text-sm text-ink-2">{t("demo.badgeDemo")}</p>
+          ) : phase.photo ? (
+            <p className="mb-1 text-sm text-ink-2">{t("photo.badge")}</p>
           ) : (
             <p className="mb-1 text-sm text-ink-2">{t("demo.badgeUpload")}</p>
           )
@@ -149,7 +187,8 @@ export default function ReadFlow() {
             <SaveToKeep
               analysis={phase.analysis}
               title={title}
-              source={phase.saved ? { kind: "example", name: SAVED_EXAMPLE.name } : demo ? { kind: "demo", name: demo } : { kind: "upload", name: phase.title }}
+              source={phase.saved ? { kind: "example", name: SAVED_EXAMPLE.name } : demo ? { kind: "demo", name: demo } : phase.photo ? { kind: "photo", name: phase.title } : { kind: "upload", name: phase.title }}
+              photo={pa ? { file: phase.photo ?? null, date: printedDate(pa.printout, todayIso()) } : undefined}
             />
             <button type="button" className="btn-secondary" onClick={again}>
               <ArrowLeft size={15} aria-hidden /> {t("demo.another")}
@@ -165,7 +204,7 @@ export default function ReadFlow() {
     );
   }
 
-  const busy = phase.k === "working";
+  const busy = phase.k === "working" || phase.k === "photo";
   return (
     <div className="space-y-8">
       <header className="max-w-3xl">
@@ -174,6 +213,12 @@ export default function ReadFlow() {
       </header>
 
       {phase.k === "working" && <Working label={phase.label} />}
+      {phase.k === "photo" && <PhotoProgress name={phase.file.name} upload={phase.upload} onCancel={again} />}
+      {phase.k === "refused" && (
+        <PhotoRefusalPanel r={phase.refusal} onAnother={again}
+          onLayout={(l) => void readPhotoFile(phase.file, l)}
+          onRetry={() => void readPhotoFile(phase.file, phase.layout)} />
+      )}
       {phase.k === "error" && (
         <ErrorState error={phase.error} onRetry={phase.retry}>
           {phase.error instanceof ApiError && ["unreachable", "timeout", "offline"].includes(phase.error.kind) && (
@@ -186,7 +231,7 @@ export default function ReadFlow() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section aria-labelledby="up-h" className="space-y-4">
           <h2 id="up-h" className="font-display text-lg font-semibold text-ink">{t("upload.yours")}</h2>
-          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} />
+          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} onPhoto={(f) => void readPhotoFile(f)} />
         </section>
         <section aria-labelledby="demo-h" className="space-y-4">
           <div>

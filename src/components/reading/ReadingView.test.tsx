@@ -140,11 +140,11 @@ describe("<Uploader>", () => {
     fireEvent.change(input, { target: { files: names.map((n) => new File(["1,2"], n)) } });
   };
 
-  it("says photos are planned when someone picks one, and won't send it", () => {
+  it("never sends a picture to the file reader (without a photo reader, it says where pictures go)", () => {
     const onSubmit = vi.fn();
     render(<Uploader onSubmit={onSubmit} busy={false} />);
     choose(["ecg-photo.jpg"]);
-    expect(screen.getByText("Planned")).toBeTruthy();
+    expect(screen.getByText(/Pictures go to the photo reader/)).toBeTruthy();
     expect((screen.getByRole("button", { name: "Read this ECG" }) as HTMLButtonElement).disabled).toBe(true);
   });
 

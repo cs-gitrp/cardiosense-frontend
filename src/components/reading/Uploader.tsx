@@ -6,6 +6,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
 import { isWatchInput } from "@/lib/watch/importer";
+import { PHOTO_EXT, checkPhoto, isPdf, isPhotoFile } from "@/lib/cardiosense/photo";
 
 export interface UploadRequest {
   files: File[];
@@ -33,10 +34,12 @@ function useCheckText() {
  * Drop or choose the files of one ECG. Checks what the browser can (format, size, a .hea without its data file)
  * before sending; the server has the last word. `askRate` opens the sampling-rate field when the server needs it.
  */
-export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
+export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhoto }: {
   onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; rateMessage?: string | null;
   /** Watch ECGs (an Apple Health export, Apple ECG CSVs, watch PDFs) go to the watch diary instead. */
   onWatch?: (files: File[]) => void;
+  /** A photo, scan or PDF of a paper ECG goes to the photo reader. */
+  onPhoto?: (file: File) => void;
 }) {
   const t = useT();
   const say = useCheckText();
@@ -46,7 +49,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
   const [fs, setFs] = useState("");
   const [units, setUnits] = useState<Units>("");
   const input = useRef<HTMLInputElement>(null);
-  const ids = { rate: useId(), units: useId(), help: useId() };
+  const ids = { rate: useId(), units: useId(), help: useId(), pdf: useId() };
   const showMore = more || !!askRate;
   const [watch, setWatch] = useState(false);
   useEffect(() => {
@@ -55,7 +58,14 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
     if (onWatch && files.length) void isWatchInput(files).then((w) => { if (live) setWatch(w); });
     return () => { live = false; };
   }, [files, onWatch]);
-  const check = files.length && !watch ? checkUpload(files) : null;
+  // a PDF may be a watch ECG (Kardia, Samsung, Apple) or a printout: we can't tell from outside, so we ask
+  const [pdfAs, setPdfAs] = useState<"watch" | "paper" | null>(null);
+  useEffect(() => { setPdfAs(null); }, [files]);
+  const askPdf = !!onPhoto && watch && files.every(isPdf);
+  const watchMode = watch && (!askPdf || pdfAs === "watch");
+  const photoMode = !!onPhoto && !watchMode && (!askPdf || pdfAs === "paper") && files.some(isPhotoFile);
+  const photoCheck = photoMode ? checkPhoto(files) : null;
+  const check = files.length && !watch && !photoMode ? checkUpload(files) : null;
   const rate = fs.trim() ? Number(fs) : null;
   const rateBad = rate !== null && !(rate > 0 && rate < 100000);
 
@@ -70,7 +80,8 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (watch && onWatch && !busy) { onWatch(files); return; }
+    if (watchMode && onWatch && !busy) { onWatch(files); return; }
+    if (photoMode) { if (photoCheck?.ok && !busy) onPhoto!(files.find(isPhotoFile)!); return; }
     if (!check?.ok || rateBad || busy) return;
     onSubmit({ files, fs: rate, units: units || null });
   };
@@ -97,7 +108,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
           className="sr-only"
           tabIndex={-1}
           aria-label={t("upload.chooseLabel")}
-          accept={[...ACCEPTED, ".png", ".jpg", ".jpeg", ".pdf", ".heic"].join(",")}
+          accept={[...ACCEPTED, ...PHOTO_EXT].join(",")}
           onChange={(e) => { add(e.target.files); e.target.value = ""; }}
         />
       </div>
@@ -117,17 +128,41 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
         </ul>
       )}
 
-      {watch && <p role="status" className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
+      {askPdf && (
+        <div className="space-y-2 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+          <p className="font-medium text-ink" id={ids.pdf}>{t("photo.upload.pdfWhich")}</p>
+          <div role="radiogroup" aria-labelledby={ids.pdf} className="flex flex-wrap gap-2">
+            {(["paper", "watch"] as const).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={pdfAs === k} onClick={() => setPdfAs(k)}
+                className={cn("rounded-[10px] border px-3 py-1.5 text-sm font-medium transition-colors",
+                  pdfAs === k ? "border-ink bg-surface text-ink" : "border-line-strong text-ink-2 hover:text-ink")}>
+                {t(k === "paper" ? "photo.upload.pdfPaper" : "photo.upload.pdfWatch")}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {watchMode && <p role="status" className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
+      {photoMode && photoCheck && (
+        photoCheck.ok ? (
+          <div role="status" className="space-y-1 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+            <p className="text-ink">{files.some(isPdf) ? t("photo.upload.detectedPdf") : t("photo.upload.detected")}</p>
+            <p className="text-ink-2">{t("photo.upload.honest")}</p>
+          </div>
+        ) : (
+          <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
+            {t(photoCheck.kind === "many" ? "photo.upload.many" : photoCheck.kind === "mixed" ? "photo.upload.mixed" : photoCheck.kind === "too_large" ? "photo.upload.tooLarge" : "upload.image")}
+          </p>
+        )
+      )}
       {check && !check.ok && (
-        <p role="alert" className={cn("rounded-[10px] px-4 py-3 text-sm",
-          check.kind === "image" ? "border border-line-strong bg-surface-2 text-ink-2" : "border border-[color:var(--heart-line)] bg-heart-soft text-ink")}>
-          {check.kind === "image" && <span className="chip mr-2 align-[1px]">{t("upload.planned")}</span>}
+        <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
           {say(check)}
         </p>
       )}
       {check?.ok && check.lonely?.length ? <p className="text-sm text-unsure">{say(check)}</p> : null}
 
-      {showMore && (
+      {showMore && !photoMode && (
         <div className="grid gap-4 rounded-[14px] border border-line bg-surface p-4 sm:grid-cols-2">
           {askRate && rateMessage && <p className="text-sm text-unsure sm:col-span-2">{rateMessage}</p>}
           <div>
@@ -153,13 +188,13 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch }: {
       )}
 
       <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {!askRate ? (
+        {!askRate && !photoMode ? (
           <button type="button" className="text-left text-sm text-ink-2 underline-offset-4 hover:text-ink hover:underline" aria-expanded={showMore} onClick={() => setMore((m) => !m)}>
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
           </button>
         ) : <span />}
-        <button type="submit" className="btn-primary" disabled={busy || (!watch && (!check?.ok || rateBad))}>
-          {busy ? t("upload.reading") : watch ? t("watch.read.go") : t("upload.read")}
+        <button type="submit" className="btn-primary" disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
+          {busy ? t("upload.reading") : watchMode ? t("watch.read.go") : photoMode ? t("photo.upload.go") : t("upload.read")}
         </button>
       </div>
     </form>

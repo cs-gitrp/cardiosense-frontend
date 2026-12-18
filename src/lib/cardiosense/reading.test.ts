@@ -103,11 +103,11 @@ describe("checkUpload", () => {
     expect(checkUpload([f("rec.CSV")])).toEqual({ ok: true, warning: null });
     expect(checkUpload([f("x.edf")]).ok).toBe(true);
   });
-  it("says photos are planned, at the moment someone tries", () => {
-    const r = checkUpload([f("photo.JPG")]);
+  it("sends pictures to the photo reader, never to the file reader", () => {
+    const r = checkUpload([f("photo.TIFF")]);
     expect(r.ok).toBe(false);
     expect(r.ok === false && r.kind).toBe("image");
-    expect(r.ok === false && r.message).toMatch(/planned/i);
+    expect(r.ok === false && r.message).toMatch(/photo reader/i);
   });
   it("names unsupported files, the size limit, and a header without its data", () => {
     const u = checkUpload([f("a.docx")]);

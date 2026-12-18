@@ -21,7 +21,13 @@ describe("what CardioSense won't do", () => {
       }
       expect(translate(lang, "limits.items.alarm.why" as never, LIMIT_FACTS)).toMatch(/0\.85.*0\.62/);
       expect(translate(lang, "limits.items.children.why" as never, LIMIT_FACTS)).toMatch(/133/);
+      expect(translate(lang, "limits.items.photos.why" as never, LIMIT_FACTS)).toMatch(/19\.1.*6\.9.*0\.0/);
     }
+  });
+  it("tells the truth about photos: read, but phone photos poorly (no longer 'not yet')", () => {
+    expect(labEn.limits.items.photos.title).not.toMatch(/not yet/i);
+    expect(labEn.limits.items.photos.body).toMatch(/phone photos still poorly/);
+    expect(LIMIT_FACTS.phone).toBe("0.0");
   });
   it("sends people to emergency help, never to an app, for chest pain", () => {
     expect(labEn.limits.items.alarm.body).toMatch(/112/);

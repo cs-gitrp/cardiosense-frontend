@@ -32,6 +32,8 @@ export class ApiError extends Error {
     public problems: string[] = [],
     public status: number | null = null,
     public retryAfterSeconds: number | null = null,
+    /** The whole error body, for answers that carry more than a message (photo refusals: code, layouts, leads). */
+    public body: Record<string, unknown> | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -78,23 +80,30 @@ export async function request<T>(path: string, init: RequestInit = {}, opts: Req
     outer?.removeEventListener("abort", onOuterAbort);
   }
   if (res.ok) return (await res.json()) as T;
-  let body: { error?: string; problems?: string[]; detail?: string } = {};
+  let body: Record<string, unknown> = {};
   try {
     body = await res.json();
   } catch {
     /* not JSON: keep the status only */
   }
-  const message = body.error || body.detail || `The service answered ${res.status}.`;
-  const problems = Array.isArray(body.problems) ? body.problems : [];
+  throw apiErrorFrom(res.status, body, res.headers.get("retry-after"));
+}
+
+/** One error shape for every answer that is not 2xx, whichever transport fetched it. */
+export function apiErrorFrom(status: number, raw: unknown, retryAfter: string | null = null): ApiError {
+  const body = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+  const message = str(body.error) || str(body.detail) || `The service answered ${status}.`;
+  const problems = Array.isArray(body.problems) ? body.problems.filter((p): p is string => typeof p === "string") : [];
   const kind: ApiErrorKind =
-    res.status === 413 ? "too_large"
-    : res.status === 422 ? "invalid"
-    : res.status === 429 ? "rate_limited"
-    : res.status === 404 ? "not_found"
-    : res.status === 503 ? "unavailable"
+    status === 413 ? "too_large"
+    : status === 422 ? "invalid"
+    : status === 429 ? "rate_limited"
+    : status === 404 ? "not_found"
+    : status === 503 ? "unavailable"
     : "server";
-  const ra = Number(res.headers.get("retry-after"));
-  throw new ApiError(kind, message, problems, res.status, Number.isFinite(ra) && ra > 0 ? ra : null);
+  const ra = Number(retryAfter);
+  return new ApiError(kind, message, problems, status, Number.isFinite(ra) && ra > 0 ? ra : null, Object.keys(body).length ? body : null);
 }
 
 export function getHealth(opts?: RequestOptions) {

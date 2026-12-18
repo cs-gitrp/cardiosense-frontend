@@ -218,3 +218,40 @@ describe("first use", () => {
     expect((await s.profiles()).filter((p) => p.self)).toHaveLength(1);
   });
 });
+
+describe("photo readings", () => {
+  const kept = { dataUrl: "data:image/png;base64,AAAA", type: "image/png", name: "ecg.png", bytes: 3 };
+  it("keeps the picture only when given, counts its size, and brings it back with the reading", async () => {
+    const s = make();
+    const [me] = await s.profiles();
+    const m = await s.save({ analysis: A(norm), title: "ecg.png", source: { kind: "photo", name: "ecg.png" }, profileId: me.id, recordedAt: "2024-05-03", photo: kept });
+    expect(m).toMatchObject({ photoBytes: 3, recordedAt: "2024-05-03", source: { kind: "photo", name: "ecg.png" } });
+    expect(m.bytes).toBe(JSON.stringify(norm).length + kept.dataUrl.length);
+    expect((await s.reading(m.id))!.photo).toEqual(kept);
+    const bare = await s.save({ analysis: A(norm), title: "x", source: { kind: "photo", name: "x.pdf" }, profileId: me.id });
+    expect(bare.photoBytes).toBeUndefined();
+    expect((await s.reading(bare.id))!.photo).toBeNull();
+  });
+  it("leaves kept pictures out of the export, and an import keeps the photo source", async () => {
+    const s = make();
+    const [me] = await s.profiles();
+    await s.save({ analysis: A(norm), title: "ecg.png", source: { kind: "photo", name: "ecg.png" }, profileId: me.id, photo: kept });
+    const file = await s.exportAll();
+    expect(JSON.stringify(file)).not.toContain("base64");
+    expect(file.readings[0]).not.toHaveProperty("photoBytes");
+    const t = make();
+    await t.importAll(JSON.parse(JSON.stringify(file)));
+    expect((await t.readings())[0].source).toEqual({ kind: "photo", name: "ecg.png" });
+  });
+  it("undo after delete brings the picture back; forgetting it keeps the reading", async () => {
+    const s = make();
+    const [me] = await s.profiles();
+    const m = await s.save({ analysis: A(norm), title: "ecg.png", source: { kind: "photo", name: "ecg.png" }, profileId: me.id, photo: kept });
+    await s.restore(await s.deleteReading(m.id));
+    expect((await s.reading(m.id))!.photo).toEqual(kept);
+    const after = await s.forgetPhoto(m.id);
+    expect(after.photoBytes).toBeUndefined();
+    expect(after.bytes).toBe(JSON.stringify(norm).length);
+    expect((await s.reading(m.id))!.photo).toBeNull();
+  });
+});

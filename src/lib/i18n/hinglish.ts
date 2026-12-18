@@ -8,6 +8,7 @@ import { playHinglish } from "./rooms/play";
 import { riskHinglish } from "./rooms/risk";
 import { seeHinglish } from "./rooms/see";
 import { watchHinglish } from "./rooms/watch";
+import { photoHinglish } from "./rooms/photo";
 
 /** Hinglish, written the way people type it. To be reviewed by Chandan (plan box: Hinglish reviewed). */
 const core: CoreMessages = {
@@ -139,17 +140,16 @@ const core: CoreMessages = {
   },
   upload: {
     title: "ECG padhwaayein",
-    intro: "Apni ECG recording laayein, 12 leads ya kam. Har finding ko likely, unlikely, ya can't tell kaha jaata hai jab saboot kaafi na ho. Aapki file memory mein padhi jaati hai, rakhi nahi jaati.",
+    intro: "Apni ECG recording laayein, 12 leads ya kam, ya paper printout ki photo, scan ya PDF. Har finding ko likely, unlikely, ya can't tell kaha jaata hai jab saboot kaafi na ho. Aapki file memory mein padhi jaati hai, rakhi nahi jaati.",
     yours: "Aapki recording",
     drop: "ECG files yahan chhodein",
     dropping: "Jodne ke liye chhod dein",
-    formats: "WFDB (.hea ke saath uski .dat ya .mat, ya .zip), CSV/TSV/TXT, JSON, NumPy .npy, EDF, ya Apple Watch export. 25 MB tak.",
+    formats: "WFDB (.hea ke saath uski .dat ya .mat, ya .zip), CSV/TSV/TXT, JSON, NumPy .npy, EDF, ya Apple Watch export, 25 MB tak. Ya paper ECG ki ek photo, scan ya PDF, 20 MB tak.",
     choose: "Files chunein",
     chooseLabel: "ECG files chunein",
     chosen: "Chuni hui files",
     remove: "{name} hatayein",
-    planned: "Ban raha hai",
-    image: "Paper ECG ki photo aur scan padhna abhi ban raha hai: digitiser test ho raha hai. Aaj reader sirf recording file leta hai (WFDB, CSV, EDF, JSON, NumPy, ya Apple Watch export).",
+    image: "Photos ek baar mein ek, PNG, JPG, HEIC, WebP ya PDF mein photo reader ko jaati hain; recording files unke saath nahi chal sakti.",
     empty: "Pehle ek ECG file chunein.",
     tooMany: "Ek baar mein ek ECG upload karein (zyada se zyada 60 files).",
     unsupported: "{names}: yeh format reader nahi leta. WFDB (.hea ke saath .dat ya .mat, ya .zip), CSV/TSV/TXT, JSON, .npy ya EDF use karein.",
@@ -266,4 +266,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...watchHinglish, ...hoodHinglish, ...guideHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...watchHinglish, ...hoodHinglish, ...guideHinglish, ...photoHinglish };

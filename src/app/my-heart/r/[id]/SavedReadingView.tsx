@@ -13,6 +13,7 @@ import { Working } from "@/components/system/States";
 import { needsEmergency } from "@/lib/keep/store";
 import { forgetQuestions } from "@/lib/guide/questions";
 import { useT } from "@/lib/i18n/useT";
+import { photoBytesLabel } from "@/lib/cardiosense/photo";
 
 export default function SavedReadingView({ id }: { id: string }) {
   const t = useT();
@@ -36,7 +37,7 @@ export default function SavedReadingView({ id }: { id: string }) {
       </div>
     );
   }
-  const { meta, analysis, profiles, others } = q.data;
+  const { meta, analysis, profiles, others, photo } = q.data;
   const profile = profiles.find((p) => p.id === meta.profileId);
 
   return (
@@ -50,6 +51,7 @@ export default function SavedReadingView({ id }: { id: string }) {
         analysis={analysis}
         title={meta.title}
         guide={{ savedId: meta.id }}
+        photoSrc={photo && !photo.type.includes("pdf") ? photo.dataUrl : null}
         badge={
           <div className="mb-2 space-y-1.5">
             <p className="text-sm text-ink-2">{t("keep.reading.savedIn", { name: name(profile), date: formatDay(meta.savedAt) })}{meta.recordedAt ? ` · ${when(meta)}` : ""}</p>
@@ -87,6 +89,13 @@ export default function SavedReadingView({ id }: { id: string }) {
               )}
             </div>
           </div>
+          {meta.photoBytes != null && photo && (
+            <div className="space-y-1.5">
+              <p className="font-display text-lg font-semibold text-ink">{t("photo.keep.kept")}</p>
+              <p className="text-sm text-ink-2">{photo.name} · {photoBytesLabel(meta.photoBytes)}. {t("photo.keep.notInExport")}</p>
+              <button type="button" className="btn-ghost" onClick={() => void mutate((s) => s.forgetPhoto(meta.id))}>{t("photo.keep.remove")}</button>
+            </div>
+          )}
           {profiles.length > 1 && (
             <div className="space-y-1.5">
               <p className="font-display text-lg font-semibold text-ink">{t("keep.reading.move")}</p>

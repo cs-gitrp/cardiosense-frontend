@@ -10,6 +10,7 @@ import {
   EXPORT_KIND,
   SCHEMA_VERSION,
   type ExportFile,
+  type KeptPhoto,
   type Profile,
   type ReadingMeta,
   type ReadingSource,
@@ -100,7 +101,7 @@ export function looksLikeAnalysis(x: unknown): x is Analysis {
 }
 
 function readSource(x: unknown): ReadingSource {
-  if (isObj(x) && ["demo", "upload", "example", "import"].includes(String(x.kind))) {
+  if (isObj(x) && ["demo", "upload", "photo", "example", "import"].includes(String(x.kind))) {
     return { kind: x.kind, name: typeof x.name === "string" ? x.name : undefined } as ReadingSource;
   }
   return { kind: "import" };
@@ -196,10 +197,14 @@ export class KeepStore {
     const meta = await this.backend.get<ReadingMeta>("readings", id);
     if (!meta) return null;
     const a = await this.backend.get<StoredAnalysis>("analyses", id);
-    return a ? { meta, analysis: a.analysis } : null;
+    return a ? { meta, analysis: a.analysis, photo: a.photo ?? null } : null;
   }
 
-  async save(input: { analysis: Analysis; title: string; source: ReadingSource; profileId: string; recordedAt?: string | null; note?: SymptomNote | null }): Promise<ReadingMeta> {
+  async save(input: {
+    analysis: Analysis; title: string; source: ReadingSource; profileId: string; recordedAt?: string | null; note?: SymptomNote | null;
+    /** A photo reading's picture, only when the person chose to keep it. */
+    photo?: KeptPhoto | null;
+  }): Promise<ReadingMeta> {
     const p = await this.backend.get<Profile>("profiles", input.profileId);
     if (!p) throw new KeepError("noProfile");
     const id = this.newId();
@@ -213,11 +218,13 @@ export class KeepStore {
       recordedAt: checkDate(input.recordedAt),
       summary: summarize(input.analysis),
       note: input.note ?? null,
-      bytes: json.length,
+      bytes: json.length + (input.photo?.dataUrl.length ?? 0),
+      ...(input.photo ? { photoBytes: input.photo.bytes } : {}),
     };
+    const stored: StoredAnalysis = input.photo ? { id, analysis: input.analysis, photo: input.photo } : { id, analysis: input.analysis };
     await this.backend.write([
       { store: "readings", put: meta },
-      { store: "analyses", put: { id, analysis: input.analysis } },
+      { store: "analyses", put: stored },
     ]);
     return meta;
   }
@@ -239,6 +246,17 @@ export class KeepStore {
     return this.update(id, (m) => ({ ...m, recordedAt: d }));
   }
 
+  /** Removes a kept photo from a reading; the reading and its traced lines stay. */
+  async forgetPhoto(id: string): Promise<ReadingMeta> {
+    const [m, a] = await Promise.all([this.backend.get<ReadingMeta>("readings", id), this.backend.get<StoredAnalysis>("analyses", id)]);
+    if (!m || !a) throw new KeepError("notFound");
+    const { photoBytes: _kept, ...rest } = m;
+    void _kept;
+    const next: ReadingMeta = { ...rest, bytes: JSON.stringify(a.analysis).length };
+    await this.backend.write([{ store: "readings", put: next }, { store: "analyses", put: { id, analysis: a.analysis } }]);
+    return next;
+  }
+
   async moveReading(id: string, profileId: string) {
     if (!(await this.backend.get<Profile>("profiles", profileId))) throw new KeepError("noProfile");
     return this.update(id, (m) => ({ ...m, profileId }));
@@ -255,7 +273,7 @@ export class KeepStore {
   async restore(r: SavedReading): Promise<void> {
     const ops: Op[] = [
       { store: "readings", put: r.meta },
-      { store: "analyses", put: { id: r.meta.id, analysis: r.analysis } },
+      { store: "analyses", put: r.photo ? { id: r.meta.id, analysis: r.analysis, photo: r.photo } : { id: r.meta.id, analysis: r.analysis } },
     ];
     // its profile may have gone in the meantime: bring it back to the first one rather than lose it
     if (!(await this.backend.get<Profile>("profiles", r.meta.profileId))) {
@@ -265,6 +283,7 @@ export class KeepStore {
     await this.backend.write(ops);
   }
 
+  /** Everything in one file, except kept photos: they stay on this device (large, and a picture can show a name). */
   async exportAll(): Promise<ExportFile> {
     const [profiles, metas, analyses] = await Promise.all([
       this.profiles(),
@@ -277,7 +296,12 @@ export class KeepStore {
       schema: SCHEMA_VERSION,
       exportedAt: this.now().toISOString(),
       profiles,
-      readings: metas.sort(byNewest).filter((m) => byId.has(m.id)).map((m) => ({ ...m, analysis: byId.get(m.id)! })),
+      // an import works its sizes out again, so the kept photo's size simply stays out
+      readings: metas.sort(byNewest).filter((m) => byId.has(m.id)).map((m) => {
+        const { photoBytes: _kept, ...rest } = m;
+        void _kept;
+        return { ...rest, analysis: byId.get(m.id)! };
+      }),
       strips: await this.exportStrips(),
     };
   }

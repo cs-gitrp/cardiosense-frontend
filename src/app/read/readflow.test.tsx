@@ -1,0 +1,65 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import answer from "@/lib/cardiosense/fixtures/photo_1avb.json";
+import { apiErrorFrom } from "@/lib/cardiosense/client";
+import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/read",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/lib/cardiosense/client", async (orig) => ({
+  ...(await orig<typeof import("@/lib/cardiosense/client")>()),
+  getSamples: vi.fn(async () => []),
+}));
+const readPhoto = vi.fn();
+vi.mock("@/lib/cardiosense/photo", async (orig) => ({
+  ...(await orig<typeof import("@/lib/cardiosense/photo")>()),
+  readPhoto: (...a: unknown[]) => readPhoto(...a),
+}));
+
+import ReadFlow from "./ReadFlow";
+
+afterEach(() => { cleanup(); readPhoto.mockReset(); });
+
+describe("/read with a photo", () => {
+  it("shows honest steps, then a layout refusal; the picked layout reads the same photo again", async () => {
+    let finish: (v: unknown) => void = () => {};
+    readPhoto
+      .mockImplementationOnce((_f: File, o: { onUpload?: (x: number | null) => void }) => new Promise((_, reject) => {
+        o.onUpload?.(0.5);
+        finish = () => reject(apiErrorFrom(422, { error: "layout?", code: "layout_unknown", layouts: ["3x4", "6x2", "12x1"] }));
+      }))
+      .mockImplementationOnce(async () => JSON.parse(JSON.stringify(answer)));
+    render(<PrefsProvider initial={{ theme: "light", lens: "me", lang: "en" }}><ReadFlow /></PrefsProvider>);
+    const file = new File(["x"], "ecg.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText("Choose ECG files"), { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Read this photo" }));
+    expect(await screen.findByText("Uploading, 50%")).toBeTruthy();
+    expect(screen.getByText("Tracing the leads")).toBeTruthy();
+    expect(screen.getByText(/This can take up to a minute/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+    finish(null);
+    fireEvent.click(await screen.findByRole("radio", { name: /12x1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Read with this layout" }));
+    await screen.findByRole("heading", { name: "Your photo, as we traced it" });
+    expect(readPhoto).toHaveBeenCalledTimes(2);
+    expect(readPhoto.mock.calls[0][1].layout).toBeNull();
+    expect(readPhoto.mock.calls[1][0]).toBe(file);
+    expect(readPhoto.mock.calls[1][1].layout).toBe("12x1");
+    expect(screen.getByText("Your photo (read in memory, not kept)")).toBeTruthy();
+  });
+
+  it("cancel goes back without an error", async () => {
+    readPhoto.mockImplementationOnce((_f: File, o: { signal: AbortSignal }) => new Promise((_, reject) => {
+      o.signal.addEventListener("abort", () => reject(new DOMException("cancelled", "AbortError")));
+    }));
+    render(<PrefsProvider initial={{ theme: "light", lens: "me", lang: "en" }}><ReadFlow /></PrefsProvider>);
+    fireEvent.change(screen.getByLabelText("Choose ECG files"), { target: { files: [new File(["x"], "a.jpg")] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Read this photo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByText("Tracing the leads")).toBeNull());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});

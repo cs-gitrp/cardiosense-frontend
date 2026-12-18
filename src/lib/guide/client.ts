@@ -15,8 +15,10 @@ export const MAX_CHARS = 2000;
 
 /** The reading without its trace; the server needs only the facts. */
 export function readingForGuide(a: Analysis): Record<string, unknown> {
+  // the signal, and a photo reading's overlay geometry (hundreds of KB of points), mean nothing to the guide;
+  // the printout's statements and header stay, so it can talk about them
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { display, ...rest } = a as Analysis & Record<string, unknown>;
+  const { display, image, timings, ...rest } = a as Analysis & Record<string, unknown>;
   return rest;
 }
 

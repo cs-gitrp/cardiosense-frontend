@@ -192,8 +192,9 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
     return {
       ok: false,
       kind: "image",
-      message:
-        "Reading photos and scans of paper ECGs is planned: the digitiser is being tested now. Today the reader takes the recording file itself (WFDB, CSV, EDF, JSON, NumPy, or an Apple Watch export).",
+      // photos, scans and PDFs go to the photo reader (lib/cardiosense/photo.ts) before this check; what is left here
+      // is a picture in a format it can't open, or a picture mixed in with recording files
+      message: "Pictures go to the photo reader one at a time, as PNG, JPG, HEIC, WebP or PDF; recording files can't come with them.",
     };
   }
   const bad = files.filter((f) => !(ACCEPTED as readonly string[]).includes(ext(f.name)));

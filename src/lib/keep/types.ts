@@ -33,6 +33,8 @@ export interface SymptomNote {
 export type ReadingSource =
   | { kind: "demo"; name: string }
   | { kind: "upload"; name: string }
+  /** A photo, scan or PDF of a paper ECG, read by the photo reader. */
+  | { kind: "photo"; name: string }
   | { kind: "example"; name?: string }
   | { kind: "import"; name?: string };
 
@@ -61,18 +63,31 @@ export interface ReadingMeta {
   recordedAt: string | null;
   summary: ReadingSummary;
   note: SymptomNote | null;
-  /** Size of the stored analysis, for the storage line. */
+  /** Size of the stored analysis, for the storage line (with the kept photo, when there is one). */
+  bytes: number;
+  /** A photo reading whose picture was kept on this device: its size. */
+  photoBytes?: number;
+}
+
+/** The picture of a photo reading, kept only when the person chose to. A data URL, so memory and IndexedDB store it
+ * alike; never part of the export file. */
+export interface KeptPhoto {
+  dataUrl: string;
+  type: string;
+  name: string;
   bytes: number;
 }
 
 export interface StoredAnalysis {
   id: string;
   analysis: Analysis;
+  photo?: KeptPhoto | null;
 }
 
 export interface SavedReading {
   meta: ReadingMeta;
   analysis: Analysis;
+  photo?: KeptPhoto | null;
 }
 
 /** The one-file export. Importing it back restores everything in it. */

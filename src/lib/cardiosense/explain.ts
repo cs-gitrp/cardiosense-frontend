@@ -77,3 +77,15 @@ export function problemMarks(a: Analysis, problems: Problem[]): { lead: string; 
   if (!n) return [];
   return (a.display.leads ?? []).filter((l) => leads.has(l)).map((lead) => ({ lead, values: new Array(n).fill(1) }));
 }
+
+// ── photos ───────────────────────────────────────────────────────
+// A photo refusal comes before any reading: its cause and tips are keyed by the server's code (photo.why.<code>),
+// see lib/cardiosense/photo.ts (photoRefusal, REFUSAL_TIPS).
+
+/** unreadable: the leads the reader still traced along at least half of their printed part, lead II first. */
+export function photoLeadsRead(r: { leads: Record<string, { recovered: number | null; level: string }> | null }): string[] {
+  const ok = Object.entries(r.leads ?? {})
+    .filter(([, q]) => q.level === "full" || q.level === "partial" || (q.recovered != null && q.recovered >= 0.5))
+    .map(([l]) => l);
+  return ALL.filter((l) => ok.includes(l)).sort((x, y) => (x === "II" ? -1 : y === "II" ? 1 : 0));
+}

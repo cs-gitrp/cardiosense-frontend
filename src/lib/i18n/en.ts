@@ -9,6 +9,7 @@ import { playEn } from "./rooms/play";
 import { riskEn } from "./rooms/risk";
 import { seeEn } from "./rooms/see";
 import { watchEn } from "./rooms/watch";
+import { photoEn } from "./rooms/photo";
 
 const core = {
   shell: {
@@ -139,17 +140,16 @@ const core = {
   },
   upload: {
     title: "Read an ECG",
-    intro: "Bring an ECG recording, 12 leads or fewer. Each finding is called likely, unlikely, or can't tell when the evidence isn't there. Your file is read in memory and not kept.",
+    intro: "Bring an ECG recording, 12 leads or fewer, or a photo, scan or PDF of a paper printout. Each finding is called likely, unlikely, or can't tell when the evidence isn't there. Your file is read in memory and not kept.",
     yours: "Your recording",
     drop: "Drop the ECG files here",
     dropping: "Let go to add them",
-    formats: "WFDB (.hea with its .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, NumPy .npy, EDF, or an Apple Watch export. Up to 25 MB.",
+    formats: "WFDB (.hea with its .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, NumPy .npy, EDF, or an Apple Watch export, up to 25 MB. Or one photo, scan or PDF of a paper ECG, up to 20 MB.",
     choose: "Choose files",
     chooseLabel: "Choose ECG files",
     chosen: "Chosen files",
     remove: "Remove {name}",
-    planned: "Planned",
-    image: "Reading photos and scans of paper ECGs is being built: the digitiser is being tested now. Today the reader takes the recording file itself (WFDB, CSV, EDF, JSON, NumPy, or an Apple Watch export).",
+    image: "Pictures go to the photo reader one at a time, as PNG, JPG, HEIC, WebP or PDF; recording files can't come with them.",
     empty: "Choose an ECG file first.",
     tooMany: "Upload one ECG at a time (at most 60 files).",
     unsupported: "{names}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy or EDF.",
@@ -268,5 +268,5 @@ const core = {
 export type CoreMessages = typeof core;
 
 /** Shared words live above; each room keeps its own words in rooms/<room>.ts so work on rooms never collides. */
-export const en = { ...core, ...learnEn, ...keepEn, ...seeEn, ...labEn, ...riskEn, ...playEn, ...watchEn, ...hoodEn, ...guideEn };
+export const en = { ...core, ...learnEn, ...keepEn, ...seeEn, ...labEn, ...riskEn, ...playEn, ...watchEn, ...hoodEn, ...guideEn, ...photoEn };
 export type Messages = typeof en;

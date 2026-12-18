@@ -16,6 +16,12 @@ const ABILITIES = [
     cta: "Upload one",
   },
   {
+    title: "Reads paper ECGs, and shows its tracing",
+    body: "A PDF, scan or photo of a printout is traced back into a signal, with the traced lines drawn over your picture and the machine's printed statements in plain words. PDFs and clean printouts read well; scans only roughly, and phone photos still poorly: we are improving them.",
+    href: "/read",
+    cta: "Read a printout",
+  },
+  {
     title: "Measures, and says how",
     body: "Heart rate, PR, QRS, QT and QTc from wave boundaries found by a model trained for it, within a few milliseconds of the GE 12SL program.",
     href: "/read?demo=ptbxl00218_1avb",
@@ -71,8 +77,8 @@ export default function Home() {
           <span className="accent-word">rhythm.</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-ink-2">
-          Bring an ECG file or an Apple Watch recording. See what it shows in plain words, what it honestly can&apos;t
-          tell, and why. Read by models trained on 17,000 cardiologist-labelled
+          Bring an ECG file, an Apple Watch recording, or the PDF or a photo of a paper printout. See what it shows in
+          plain words, what it honestly can&apos;t tell, and why. Read by models trained on 17,000 cardiologist-labelled
           ECGs and tested on hospitals in four countries.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
