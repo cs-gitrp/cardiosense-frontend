@@ -1,0 +1,8 @@
+{
+ "source": "PTB-XL 1.0.3 ptbxl_database.csv",
+ "records": 21799,
+ "patients": 18869,
+ "first_year": 1984,
+ "last_year": 2001,
+ "test_fold_records": 2198
+}

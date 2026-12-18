@@ -1,0 +1,1862 @@
+{
+ "source": "ml/results/criteria_validation.json",
+ "commit": "b85b3af",
+ "created_at": "2026-12-17T08:29:13+00:00",
+ "code_commit": "c56280d",
+ "dataset": "PTB-XL 1.0.3, 500 Hz records",
+ "bootstrap": 2000,
+ "folds": {
+  "9": {
+   "n_records": 2183,
+   "n_failed": 0,
+   "rules": {
+    "complete_rbbb": {
+     "name": "Complete right bundle branch block",
+     "statements": [
+      "CRBBB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 55,
+     "n_met": 58,
+     "tp": 42,
+     "fp": 16,
+     "fn": 13,
+     "tn": 2100,
+     "sensitivity": 0.7636,
+     "sensitivity_ci95": [
+      0.6528,
+      0.8689
+     ],
+     "specificity": 0.9924,
+     "specificity_ci95": [
+      0.9887,
+      0.9962
+     ],
+     "ppv": 0.7241,
+     "ppv_ci95": [
+      0.6111,
+      0.8334
+     ]
+    },
+    "incomplete_rbbb": {
+     "name": "Incomplete right bundle branch block",
+     "statements": [
+      "IRBBB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 112,
+     "n_met": 20,
+     "tp": 10,
+     "fp": 10,
+     "fn": 102,
+     "tn": 2049,
+     "sensitivity": 0.0893,
+     "sensitivity_ci95": [
+      0.0377,
+      0.1471
+     ],
+     "specificity": 0.9951,
+     "specificity_ci95": [
+      0.9918,
+      0.9976
+     ],
+     "ppv": 0.5,
+     "ppv_ci95": [
+      0.2692,
+      0.7201
+     ]
+    },
+    "complete_lbbb": {
+     "name": "Complete left bundle branch block",
+     "statements": [
+      "CLBBB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 54,
+     "n_met": 30,
+     "tp": 24,
+     "fp": 6,
+     "fn": 28,
+     "tn": 2113,
+     "sensitivity": 0.4615,
+     "sensitivity_ci95": [
+      0.322,
+      0.5926
+     ],
+     "specificity": 0.9972,
+     "specificity_ci95": [
+      0.9948,
+      0.9991
+     ],
+     "ppv": 0.8,
+     "ppv_ci95": [
+      0.6538,
+      0.9334
+     ]
+    },
+    "incomplete_lbbb": {
+     "name": "Incomplete left bundle branch block",
+     "statements": [
+      "ILBBB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 7,
+     "n_met": 2,
+     "tp": 1,
+     "fp": 1,
+     "fn": 6,
+     "tn": 2163,
+     "sensitivity": 0.1429,
+     "sensitivity_ci95": [
+      0,
+      0.5
+     ],
+     "specificity": 0.9995,
+     "specificity_ci95": [
+      0.9986,
+      1
+     ],
+     "ppv": 0.5,
+     "ppv_ci95": [
+      0,
+      1
+     ]
+    },
+    "ivcd": {
+     "name": "Non-specific intraventricular conduction delay",
+     "statements": [
+      "IVCD"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 78,
+     "n_met": 193,
+     "tp": 35,
+     "fp": 158,
+     "fn": 43,
+     "tn": 1935,
+     "sensitivity": 0.4487,
+     "sensitivity_ci95": [
+      0.3371,
+      0.5579
+     ],
+     "specificity": 0.9245,
+     "specificity_ci95": [
+      0.9134,
+      0.935
+     ],
+     "ppv": 0.1813,
+     "ppv_ci95": [
+      0.1262,
+      0.2396
+     ]
+    },
+    "lafb": {
+     "name": "Left anterior fascicular block",
+     "statements": [
+      "LAFB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 163,
+     "n_met": 17,
+     "tp": 16,
+     "fp": 1,
+     "fn": 147,
+     "tn": 2007,
+     "sensitivity": 0.0982,
+     "sensitivity_ci95": [
+      0.0542,
+      0.1456
+     ],
+     "specificity": 0.9995,
+     "specificity_ci95": [
+      0.9985,
+      1
+     ],
+     "ppv": 0.9412,
+     "ppv_ci95": [
+      0.8,
+      1
+     ]
+    },
+    "lpfb": {
+     "name": "Left posterior fascicular block",
+     "statements": [
+      "LPFB"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 18,
+     "n_met": 17,
+     "tp": 5,
+     "fp": 12,
+     "fn": 13,
+     "tn": 2141,
+     "sensitivity": 0.2778,
+     "sensitivity_ci95": [
+      0.0714,
+      0.5
+     ],
+     "specificity": 0.9944,
+     "specificity_ci95": [
+      0.9912,
+      0.9972
+     ],
+     "ppv": 0.2941,
+     "ppv_ci95": [
+      0.0769,
+      0.5385
+     ]
+    },
+    "left_axis_deviation": {
+     "name": "Left axis deviation",
+     "statements": [
+      "axis:LAD",
+      "axis:ALAD"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 489,
+     "n_met": 264,
+     "tp": 199,
+     "fp": 65,
+     "fn": 288,
+     "tn": 1619,
+     "sensitivity": 0.4086,
+     "sensitivity_ci95": [
+      0.3651,
+      0.4536
+     ],
+     "specificity": 0.9614,
+     "specificity_ci95": [
+      0.952,
+      0.9705
+     ],
+     "ppv": 0.7538,
+     "ppv_ci95": [
+      0.6996,
+      0.8053
+     ]
+    },
+    "right_axis_deviation": {
+     "name": "Right axis deviation",
+     "statements": [
+      "axis:RAD",
+      "axis:ARAD"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 36,
+     "n_met": 89,
+     "tp": 25,
+     "fp": 64,
+     "fn": 11,
+     "tn": 2071,
+     "sensitivity": 0.6944,
+     "sensitivity_ci95": [
+      0.5333,
+      0.8333
+     ],
+     "specificity": 0.97,
+     "specificity_ci95": [
+      0.9627,
+      0.9774
+     ],
+     "ppv": 0.2809,
+     "ppv_ci95": [
+      0.1899,
+      0.3784
+     ]
+    },
+    "lvh_sokolow_lyon": {
+     "name": "Left ventricular hypertrophy (Sokolow-Lyon voltage)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2183,
+     "n_measurable": 2164,
+     "coverage": 0.9913,
+     "n_positive": 237,
+     "n_met": 306,
+     "tp": 166,
+     "fp": 140,
+     "fn": 71,
+     "tn": 1787,
+     "sensitivity": 0.7004,
+     "sensitivity_ci95": [
+      0.6434,
+      0.76
+     ],
+     "specificity": 0.9273,
+     "specificity_ci95": [
+      0.9162,
+      0.9389
+     ],
+     "ppv": 0.5425,
+     "ppv_ci95": [
+      0.4892,
+      0.5988
+     ]
+    },
+    "lvh_cornell": {
+     "name": "Left ventricular hypertrophy (Cornell voltage)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2183,
+     "n_measurable": 2162,
+     "coverage": 0.9904,
+     "n_positive": 237,
+     "n_met": 272,
+     "tp": 78,
+     "fp": 194,
+     "fn": 159,
+     "tn": 1731,
+     "sensitivity": 0.3291,
+     "sensitivity_ci95": [
+      0.2711,
+      0.3866
+     ],
+     "specificity": 0.8992,
+     "specificity_ci95": [
+      0.886,
+      0.912
+     ],
+     "ppv": 0.2868,
+     "ppv_ci95": [
+      0.2336,
+      0.3402
+     ]
+    },
+    "lvh_voltage": {
+     "name": "Left ventricular hypertrophy (voltage, either criterion)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2183,
+     "n_measurable": 2161,
+     "coverage": 0.9899,
+     "n_positive": 237,
+     "n_met": 461,
+     "tp": 186,
+     "fp": 275,
+     "fn": 51,
+     "tn": 1649,
+     "sensitivity": 0.7848,
+     "sensitivity_ci95": [
+      0.7342,
+      0.8349
+     ],
+     "specificity": 0.8571,
+     "specificity_ci95": [
+      0.8413,
+      0.8718
+     ],
+     "ppv": 0.4035,
+     "ppv_ci95": [
+      0.3606,
+      0.4495
+     ]
+    },
+    "rvh": {
+     "name": "Right ventricular hypertrophy",
+     "statements": [
+      "RVH"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 12,
+     "n_met": 15,
+     "tp": 1,
+     "fp": 14,
+     "fn": 11,
+     "tn": 2145,
+     "sensitivity": 0.0833,
+     "sensitivity_ci95": [
+      0,
+      0.2667
+     ],
+     "specificity": 0.9935,
+     "specificity_ci95": [
+      0.9898,
+      0.9968
+     ],
+     "ppv": 0.0667,
+     "ppv_ci95": [
+      0,
+      0.2143
+     ]
+    },
+    "low_voltage_limb": {
+     "name": "Low QRS voltage (limb leads)",
+     "statements": [
+      "LVOLT"
+     ],
+     "n": 2183,
+     "n_measurable": 2169,
+     "coverage": 0.9936,
+     "n_positive": 19,
+     "n_met": 48,
+     "tp": 4,
+     "fp": 44,
+     "fn": 15,
+     "tn": 2106,
+     "sensitivity": 0.2105,
+     "sensitivity_ci95": [
+      0.0455,
+      0.4211
+     ],
+     "specificity": 0.9795,
+     "specificity_ci95": [
+      0.9735,
+      0.9855
+     ],
+     "ppv": 0.0833,
+     "ppv_ci95": [
+      0.0185,
+      0.164
+     ]
+    },
+    "low_voltage_chest": {
+     "name": "Low QRS voltage (chest leads)",
+     "statements": [
+      "LVOLT"
+     ],
+     "n": 2183,
+     "n_measurable": 2171,
+     "coverage": 0.9945,
+     "n_positive": 19,
+     "n_met": 29,
+     "tp": 1,
+     "fp": 28,
+     "fn": 18,
+     "tn": 2124,
+     "sensitivity": 0.0526,
+     "sensitivity_ci95": [
+      0,
+      0.1765
+     ],
+     "specificity": 0.987,
+     "specificity_ci95": [
+      0.9819,
+      0.9916
+     ],
+     "ppv": 0.0345,
+     "ppv_ci95": [
+      0,
+      0.1154
+     ]
+    },
+    "short_pr": {
+     "name": "Short PR interval",
+     "statements": [],
+     "n": 2183,
+     "n_measurable": 2182,
+     "n_met": 34
+    },
+    "first_degree_av_block": {
+     "name": "First-degree AV block",
+     "statements": [
+      "1AVB",
+      "LPR"
+     ],
+     "n": 2183,
+     "n_measurable": 2182,
+     "coverage": 0.9995,
+     "n_positive": 104,
+     "n_met": 165,
+     "tp": 78,
+     "fp": 87,
+     "fn": 26,
+     "tn": 1991,
+     "sensitivity": 0.75,
+     "sensitivity_ci95": [
+      0.6666,
+      0.8265
+     ],
+     "specificity": 0.9581,
+     "specificity_ci95": [
+      0.9491,
+      0.9665
+     ],
+     "ppv": 0.4727,
+     "ppv_ci95": [
+      0.3953,
+      0.5494
+     ]
+    },
+    "long_qtc": {
+     "name": "Prolonged QTc",
+     "statements": [
+      "LNGQT"
+     ],
+     "n": 2183,
+     "n_measurable": 2155,
+     "coverage": 0.9872,
+     "n_positive": 12,
+     "n_met": 447,
+     "tp": 11,
+     "fp": 436,
+     "fn": 1,
+     "tn": 1707,
+     "sensitivity": 0.9167,
+     "sensitivity_ci95": [
+      0.7143,
+      1
+     ],
+     "specificity": 0.7965,
+     "specificity_ci95": [
+      0.7798,
+      0.8132
+     ],
+     "ppv": 0.0246,
+     "ppv_ci95": [
+      0.0114,
+      0.0401
+     ]
+    },
+    "q_waves_inferior": {
+     "name": "Pathological Q waves, inferior leads",
+     "statements": [
+      "IMI",
+      "ILMI",
+      "IPMI",
+      "IPLMI"
+     ],
+     "n": 2183,
+     "n_measurable": 2167,
+     "coverage": 0.9927,
+     "n_positive": 322,
+     "n_met": 45,
+     "tp": 40,
+     "fp": 5,
+     "fn": 279,
+     "tn": 1843,
+     "sensitivity": 0.1254,
+     "sensitivity_ci95": [
+      0.0921,
+      0.1623
+     ],
+     "specificity": 0.9973,
+     "specificity_ci95": [
+      0.9946,
+      0.9995
+     ],
+     "ppv": 0.8889,
+     "ppv_ci95": [
+      0.7879,
+      0.975
+     ]
+    },
+    "q_waves_anterior": {
+     "name": "Pathological Q waves, anterior leads",
+     "statements": [
+      "AMI",
+      "ASMI",
+      "ALMI"
+     ],
+     "n": 2183,
+     "n_measurable": 2167,
+     "coverage": 0.9927,
+     "n_positive": 282,
+     "n_met": 75,
+     "tp": 68,
+     "fp": 7,
+     "fn": 211,
+     "tn": 1881,
+     "sensitivity": 0.2437,
+     "sensitivity_ci95": [
+      0.1923,
+      0.2975
+     ],
+     "specificity": 0.9963,
+     "specificity_ci95": [
+      0.9931,
+      0.9989
+     ],
+     "ppv": 0.9067,
+     "ppv_ci95": [
+      0.8313,
+      0.9663
+     ]
+    },
+    "q_waves_lateral": {
+     "name": "Pathological Q waves, lateral leads",
+     "statements": [
+      "LMI",
+      "ALMI",
+      "ILMI",
+      "IPLMI"
+     ],
+     "n": 2183,
+     "n_measurable": 2169,
+     "coverage": 0.9936,
+     "n_positive": 101,
+     "n_met": 37,
+     "tp": 18,
+     "fp": 19,
+     "fn": 81,
+     "tn": 2051,
+     "sensitivity": 0.1818,
+     "sensitivity_ci95": [
+      0.1075,
+      0.2632
+     ],
+     "specificity": 0.9908,
+     "specificity_ci95": [
+      0.9865,
+      0.9947
+     ],
+     "ppv": 0.4865,
+     "ppv_ci95": [
+      0.3243,
+      0.6487
+     ]
+    },
+    "q_waves_any": {
+     "name": "Pathological Q waves, any territory",
+     "statements": [
+      "QWAVE",
+      "IMI",
+      "ILMI",
+      "IPMI",
+      "IPLMI",
+      "AMI",
+      "ASMI",
+      "ALMI",
+      "LMI"
+     ],
+     "n": 2183,
+     "n_measurable": 2164,
+     "coverage": 0.9913,
+     "n_positive": 526,
+     "n_met": 132,
+     "tp": 113,
+     "fp": 19,
+     "fn": 409,
+     "tn": 1623,
+     "sensitivity": 0.2165,
+     "sensitivity_ci95": [
+      0.1816,
+      0.2527
+     ],
+     "specificity": 0.9884,
+     "specificity_ci95": [
+      0.9833,
+      0.9933
+     ],
+     "ppv": 0.8561,
+     "ppv_ci95": [
+      0.7955,
+      0.9167
+     ]
+    },
+    "st_elevation_inferior": {
+     "name": "ST elevation, inferior leads",
+     "statements": [
+      "INJIN",
+      "INJIL"
+     ],
+     "n": 2183,
+     "n_measurable": 2161,
+     "coverage": 0.9899,
+     "n_positive": 4,
+     "n_met": 56,
+     "tp": 0,
+     "fp": 56,
+     "fn": 4,
+     "tn": 2101,
+     "sensitivity": 0,
+     "sensitivity_ci95": [
+      0,
+      0
+     ],
+     "specificity": 0.974,
+     "specificity_ci95": [
+      0.9671,
+      0.9805
+     ],
+     "ppv": 0,
+     "ppv_ci95": [
+      0,
+      0
+     ]
+    },
+    "st_elevation_anterior": {
+     "name": "ST elevation, anterior leads",
+     "statements": [
+      "INJAS",
+      "INJAL"
+     ],
+     "n": 2183,
+     "n_measurable": 2145,
+     "coverage": 0.9826,
+     "n_positive": 32,
+     "n_met": 355,
+     "tp": 5,
+     "fp": 350,
+     "fn": 27,
+     "tn": 1763,
+     "sensitivity": 0.1562,
+     "sensitivity_ci95": [
+      0.0385,
+      0.3031
+     ],
+     "specificity": 0.8344,
+     "specificity_ci95": [
+      0.8193,
+      0.8495
+     ],
+     "ppv": 0.0141,
+     "ppv_ci95": [
+      0.0029,
+      0.0273
+     ]
+    },
+    "st_elevation_lateral": {
+     "name": "ST elevation, lateral leads",
+     "statements": [
+      "INJLA",
+      "INJAL",
+      "INJIL"
+     ],
+     "n": 2183,
+     "n_measurable": 2169,
+     "coverage": 0.9936,
+     "n_positive": 19,
+     "n_met": 42,
+     "tp": 0,
+     "fp": 42,
+     "fn": 19,
+     "tn": 2108,
+     "sensitivity": 0,
+     "sensitivity_ci95": [
+      0,
+      0
+     ],
+     "specificity": 0.9805,
+     "specificity_ci95": [
+      0.9749,
+      0.9865
+     ],
+     "ppv": 0,
+     "ppv_ci95": [
+      0,
+      0
+     ]
+    },
+    "st_elevation_any": {
+     "name": "ST elevation, any territory",
+     "statements": [
+      "STE_",
+      "INJAS",
+      "INJAL",
+      "INJIN",
+      "INJIL",
+      "INJLA"
+     ],
+     "n": 2183,
+     "n_measurable": 2142,
+     "coverage": 0.9812,
+     "n_positive": 39,
+     "n_met": 388,
+     "tp": 9,
+     "fp": 379,
+     "fn": 30,
+     "tn": 1724,
+     "sensitivity": 0.2308,
+     "sensitivity_ci95": [
+      0.1,
+      0.3684
+     ],
+     "specificity": 0.8198,
+     "specificity_ci95": [
+      0.803,
+      0.8367
+     ],
+     "ppv": 0.0232,
+     "ppv_ci95": [
+      0.01,
+      0.0393
+     ]
+    },
+    "st_depression_inferior": {
+     "name": "ST depression, inferior leads",
+     "statements": [
+      "ISCIN",
+      "ISCIL"
+     ],
+     "n": 2183,
+     "n_measurable": 2166,
+     "coverage": 0.9922,
+     "n_positive": 39,
+     "n_met": 78,
+     "tp": 17,
+     "fp": 61,
+     "fn": 22,
+     "tn": 2066,
+     "sensitivity": 0.4359,
+     "sensitivity_ci95": [
+      0.2825,
+      0.6053
+     ],
+     "specificity": 0.9713,
+     "specificity_ci95": [
+      0.9644,
+      0.9784
+     ],
+     "ppv": 0.2179,
+     "ppv_ci95": [
+      0.1316,
+      0.3134
+     ]
+    },
+    "st_depression_anterior": {
+     "name": "ST depression, anterior leads",
+     "statements": [
+      "ISCAS",
+      "ISCAN",
+      "ISCAL"
+     ],
+     "n": 2183,
+     "n_measurable": 2168,
+     "coverage": 0.9931,
+     "n_positive": 80,
+     "n_met": 55,
+     "tp": 6,
+     "fp": 49,
+     "fn": 74,
+     "tn": 2039,
+     "sensitivity": 0.075,
+     "sensitivity_ci95": [
+      0.0222,
+      0.141
+     ],
+     "specificity": 0.9765,
+     "specificity_ci95": [
+      0.9702,
+      0.9828
+     ],
+     "ppv": 0.1091,
+     "ppv_ci95": [
+      0.0357,
+      0.2
+     ]
+    },
+    "st_depression_lateral": {
+     "name": "ST depression, lateral leads",
+     "statements": [
+      "ISCLA",
+      "ISCAL",
+      "ISCIL"
+     ],
+     "n": 2183,
+     "n_measurable": 2143,
+     "coverage": 0.9817,
+     "n_positive": 96,
+     "n_met": 292,
+     "tp": 53,
+     "fp": 239,
+     "fn": 42,
+     "tn": 1809,
+     "sensitivity": 0.5579,
+     "sensitivity_ci95": [
+      0.4537,
+      0.6566
+     ],
+     "specificity": 0.8833,
+     "specificity_ci95": [
+      0.8693,
+      0.8977
+     ],
+     "ppv": 0.1815,
+     "ppv_ci95": [
+      0.1388,
+      0.2266
+     ]
+    },
+    "st_depression_any": {
+     "name": "ST depression, any territory",
+     "statements": [
+      "STD_",
+      "ISC_",
+      "ISCAS",
+      "ISCAN",
+      "ISCAL",
+      "ISCIN",
+      "ISCIL",
+      "ISCLA"
+     ],
+     "n": 2183,
+     "n_measurable": 2142,
+     "coverage": 0.9812,
+     "n_positive": 302,
+     "n_met": 362,
+     "tp": 171,
+     "fp": 191,
+     "fn": 127,
+     "tn": 1653,
+     "sensitivity": 0.5738,
+     "sensitivity_ci95": [
+      0.5163,
+      0.6302
+     ],
+     "specificity": 0.8964,
+     "specificity_ci95": [
+      0.8831,
+      0.9104
+     ],
+     "ppv": 0.4724,
+     "ppv_ci95": [
+      0.4214,
+      0.523
+     ]
+    }
+   }
+  },
+  "10": {
+   "n_records": 2198,
+   "n_failed": 0,
+   "rules": {
+    "complete_rbbb": {
+     "name": "Complete right bundle branch block",
+     "statements": [
+      "CRBBB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 54,
+     "n_met": 54,
+     "tp": 38,
+     "fp": 16,
+     "fn": 16,
+     "tn": 2122,
+     "sensitivity": 0.7037,
+     "sensitivity_ci95": [
+      0.5769,
+      0.825
+     ],
+     "specificity": 0.9925,
+     "specificity_ci95": [
+      0.9883,
+      0.9958
+     ],
+     "ppv": 0.7037,
+     "ppv_ci95": [
+      0.58,
+      0.8214
+     ]
+    },
+    "incomplete_rbbb": {
+     "name": "Incomplete right bundle branch block",
+     "statements": [
+      "IRBBB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 112,
+     "n_met": 20,
+     "tp": 8,
+     "fp": 12,
+     "fn": 104,
+     "tn": 2068,
+     "sensitivity": 0.0714,
+     "sensitivity_ci95": [
+      0.027,
+      0.1238
+     ],
+     "specificity": 0.9942,
+     "specificity_ci95": [
+      0.9909,
+      0.9971
+     ],
+     "ppv": 0.4,
+     "ppv_ci95": [
+      0.1874,
+      0.6252
+     ]
+    },
+    "complete_lbbb": {
+     "name": "Complete left bundle branch block",
+     "statements": [
+      "CLBBB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 54,
+     "n_met": 41,
+     "tp": 33,
+     "fp": 8,
+     "fn": 21,
+     "tn": 2130,
+     "sensitivity": 0.6111,
+     "sensitivity_ci95": [
+      0.4808,
+      0.7407
+     ],
+     "specificity": 0.9963,
+     "specificity_ci95": [
+      0.9935,
+      0.9986
+     ],
+     "ppv": 0.8049,
+     "ppv_ci95": [
+      0.6757,
+      0.9231
+     ]
+    },
+    "incomplete_lbbb": {
+     "name": "Incomplete left bundle branch block",
+     "statements": [
+      "ILBBB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 8,
+     "n_met": 2,
+     "tp": 0,
+     "fp": 2,
+     "fn": 8,
+     "tn": 2182,
+     "sensitivity": 0,
+     "sensitivity_ci95": [
+      0,
+      0
+     ],
+     "specificity": 0.9991,
+     "specificity_ci95": [
+      0.9977,
+      1
+     ],
+     "ppv": 0,
+     "ppv_ci95": [
+      0,
+      0
+     ]
+    },
+    "ivcd": {
+     "name": "Non-specific intraventricular conduction delay",
+     "statements": [
+      "IVCD"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 79,
+     "n_met": 189,
+     "tp": 28,
+     "fp": 161,
+     "fn": 51,
+     "tn": 1952,
+     "sensitivity": 0.3544,
+     "sensitivity_ci95": [
+      0.25,
+      0.4691
+     ],
+     "specificity": 0.9238,
+     "specificity_ci95": [
+      0.9122,
+      0.9348
+     ],
+     "ppv": 0.1481,
+     "ppv_ci95": [
+      0.1,
+      0.1991
+     ]
+    },
+    "lafb": {
+     "name": "Left anterior fascicular block",
+     "statements": [
+      "LAFB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 162,
+     "n_met": 23,
+     "tp": 21,
+     "fp": 2,
+     "fn": 141,
+     "tn": 2028,
+     "sensitivity": 0.1296,
+     "sensitivity_ci95": [
+      0.0812,
+      0.1849
+     ],
+     "specificity": 0.999,
+     "specificity_ci95": [
+      0.9975,
+      1
+     ],
+     "ppv": 0.913,
+     "ppv_ci95": [
+      0.7778,
+      1
+     ]
+    },
+    "lpfb": {
+     "name": "Left posterior fascicular block",
+     "statements": [
+      "LPFB"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 18,
+     "n_met": 14,
+     "tp": 7,
+     "fp": 7,
+     "fn": 11,
+     "tn": 2167,
+     "sensitivity": 0.3889,
+     "sensitivity_ci95": [
+      0.1578,
+      0.6191
+     ],
+     "specificity": 0.9968,
+     "specificity_ci95": [
+      0.994,
+      0.9991
+     ],
+     "ppv": 0.5,
+     "ppv_ci95": [
+      0.2222,
+      0.7647
+     ]
+    },
+    "left_axis_deviation": {
+     "name": "Left axis deviation",
+     "statements": [
+      "axis:LAD",
+      "axis:ALAD"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 528,
+     "n_met": 244,
+     "tp": 181,
+     "fp": 63,
+     "fn": 347,
+     "tn": 1601,
+     "sensitivity": 0.3428,
+     "sensitivity_ci95": [
+      0.3017,
+      0.3829
+     ],
+     "specificity": 0.9621,
+     "specificity_ci95": [
+      0.9527,
+      0.9709
+     ],
+     "ppv": 0.7418,
+     "ppv_ci95": [
+      0.686,
+      0.7958
+     ]
+    },
+    "right_axis_deviation": {
+     "name": "Right axis deviation",
+     "statements": [
+      "axis:RAD",
+      "axis:ARAD"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 26,
+     "n_met": 63,
+     "tp": 23,
+     "fp": 40,
+     "fn": 3,
+     "tn": 2126,
+     "sensitivity": 0.8846,
+     "sensitivity_ci95": [
+      0.7407,
+      1
+     ],
+     "specificity": 0.9815,
+     "specificity_ci95": [
+      0.9756,
+      0.9871
+     ],
+     "ppv": 0.3651,
+     "ppv_ci95": [
+      0.2414,
+      0.4889
+     ]
+    },
+    "lvh_sokolow_lyon": {
+     "name": "Left ventricular hypertrophy (Sokolow-Lyon voltage)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2198,
+     "n_measurable": 2187,
+     "coverage": 0.995,
+     "n_positive": 234,
+     "n_met": 319,
+     "tp": 167,
+     "fp": 152,
+     "fn": 66,
+     "tn": 1802,
+     "sensitivity": 0.7167,
+     "sensitivity_ci95": [
+      0.6573,
+      0.7754
+     ],
+     "specificity": 0.9222,
+     "specificity_ci95": [
+      0.9101,
+      0.934
+     ],
+     "ppv": 0.5235,
+     "ppv_ci95": [
+      0.4698,
+      0.5778
+     ]
+    },
+    "lvh_cornell": {
+     "name": "Left ventricular hypertrophy (Cornell voltage)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2198,
+     "n_measurable": 2188,
+     "coverage": 0.9955,
+     "n_positive": 234,
+     "n_met": 304,
+     "tp": 92,
+     "fp": 212,
+     "fn": 140,
+     "tn": 1744,
+     "sensitivity": 0.3966,
+     "sensitivity_ci95": [
+      0.3319,
+      0.4594
+     ],
+     "specificity": 0.8916,
+     "specificity_ci95": [
+      0.8783,
+      0.9054
+     ],
+     "ppv": 0.3026,
+     "ppv_ci95": [
+      0.2517,
+      0.3535
+     ]
+    },
+    "lvh_voltage": {
+     "name": "Left ventricular hypertrophy (voltage, either criterion)",
+     "statements": [
+      "LVH",
+      "VCLVH"
+     ],
+     "n": 2198,
+     "n_measurable": 2186,
+     "coverage": 0.9945,
+     "n_positive": 234,
+     "n_met": 476,
+     "tp": 179,
+     "fp": 297,
+     "fn": 54,
+     "tn": 1656,
+     "sensitivity": 0.7682,
+     "sensitivity_ci95": [
+      0.7125,
+      0.8235
+     ],
+     "specificity": 0.8479,
+     "specificity_ci95": [
+      0.832,
+      0.8636
+     ],
+     "ppv": 0.3761,
+     "ppv_ci95": [
+      0.3333,
+      0.4204
+     ]
+    },
+    "rvh": {
+     "name": "Right ventricular hypertrophy",
+     "statements": [
+      "RVH"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 12,
+     "n_met": 13,
+     "tp": 1,
+     "fp": 12,
+     "fn": 11,
+     "tn": 2168,
+     "sensitivity": 0.0833,
+     "sensitivity_ci95": [
+      0,
+      0.2857
+     ],
+     "specificity": 0.9945,
+     "specificity_ci95": [
+      0.9913,
+      0.9973
+     ],
+     "ppv": 0.0769,
+     "ppv_ci95": [
+      0,
+      0.2667
+     ]
+    },
+    "low_voltage_limb": {
+     "name": "Low QRS voltage (limb leads)",
+     "statements": [
+      "LVOLT"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 18,
+     "n_met": 33,
+     "tp": 1,
+     "fp": 32,
+     "fn": 17,
+     "tn": 2142,
+     "sensitivity": 0.0556,
+     "sensitivity_ci95": [
+      0,
+      0.1818
+     ],
+     "specificity": 0.9853,
+     "specificity_ci95": [
+      0.9797,
+      0.9899
+     ],
+     "ppv": 0.0303,
+     "ppv_ci95": [
+      0,
+      0.1
+     ]
+    },
+    "low_voltage_chest": {
+     "name": "Low QRS voltage (chest leads)",
+     "statements": [
+      "LVOLT"
+     ],
+     "n": 2198,
+     "n_measurable": 2192,
+     "coverage": 0.9973,
+     "n_positive": 18,
+     "n_met": 30,
+     "tp": 1,
+     "fp": 29,
+     "fn": 17,
+     "tn": 2145,
+     "sensitivity": 0.0556,
+     "sensitivity_ci95": [
+      0,
+      0.1818
+     ],
+     "specificity": 0.9867,
+     "specificity_ci95": [
+      0.9816,
+      0.9913
+     ],
+     "ppv": 0.0333,
+     "ppv_ci95": [
+      0,
+      0.1177
+     ]
+    },
+    "short_pr": {
+     "name": "Short PR interval",
+     "statements": [],
+     "n": 2198,
+     "n_measurable": 2195,
+     "n_met": 41
+    },
+    "first_degree_av_block": {
+     "name": "First-degree AV block",
+     "statements": [
+      "1AVB",
+      "LPR"
+     ],
+     "n": 2198,
+     "n_measurable": 2195,
+     "coverage": 0.9986,
+     "n_positive": 96,
+     "n_met": 185,
+     "tp": 76,
+     "fp": 109,
+     "fn": 20,
+     "tn": 1990,
+     "sensitivity": 0.7917,
+     "sensitivity_ci95": [
+      0.7071,
+      0.8704
+     ],
+     "specificity": 0.9481,
+     "specificity_ci95": [
+      0.9385,
+      0.9576
+     ],
+     "ppv": 0.4108,
+     "ppv_ci95": [
+      0.3389,
+      0.4837
+     ]
+    },
+    "long_qtc": {
+     "name": "Prolonged QTc",
+     "statements": [
+      "LNGQT"
+     ],
+     "n": 2198,
+     "n_measurable": 2185,
+     "coverage": 0.9941,
+     "n_positive": 11,
+     "n_met": 467,
+     "tp": 8,
+     "fp": 459,
+     "fn": 3,
+     "tn": 1715,
+     "sensitivity": 0.7273,
+     "sensitivity_ci95": [
+      0.4373,
+      1
+     ],
+     "specificity": 0.7889,
+     "specificity_ci95": [
+      0.7725,
+      0.8056
+     ],
+     "ppv": 0.0171,
+     "ppv_ci95": [
+      0.0064,
+      0.0306
+     ]
+    },
+    "q_waves_inferior": {
+     "name": "Pathological Q waves, inferior leads",
+     "statements": [
+      "IMI",
+      "ILMI",
+      "IPMI",
+      "IPLMI"
+     ],
+     "n": 2198,
+     "n_measurable": 2190,
+     "coverage": 0.9964,
+     "n_positive": 323,
+     "n_met": 45,
+     "tp": 39,
+     "fp": 6,
+     "fn": 282,
+     "tn": 1863,
+     "sensitivity": 0.1215,
+     "sensitivity_ci95": [
+      0.0854,
+      0.1584
+     ],
+     "specificity": 0.9968,
+     "specificity_ci95": [
+      0.9941,
+      0.9989
+     ],
+     "ppv": 0.8667,
+     "ppv_ci95": [
+      0.7609,
+      0.9574
+     ]
+    },
+    "q_waves_anterior": {
+     "name": "Pathological Q waves, anterior leads",
+     "statements": [
+      "AMI",
+      "ASMI",
+      "ALMI"
+     ],
+     "n": 2198,
+     "n_measurable": 2185,
+     "coverage": 0.9941,
+     "n_positive": 282,
+     "n_met": 65,
+     "tp": 57,
+     "fp": 8,
+     "fn": 223,
+     "tn": 1897,
+     "sensitivity": 0.2036,
+     "sensitivity_ci95": [
+      0.157,
+      0.251
+     ],
+     "specificity": 0.9958,
+     "specificity_ci95": [
+      0.9927,
+      0.9984
+     ],
+     "ppv": 0.8769,
+     "ppv_ci95": [
+      0.7882,
+      0.9508
+     ]
+    },
+    "q_waves_lateral": {
+     "name": "Pathological Q waves, lateral leads",
+     "statements": [
+      "LMI",
+      "ALMI",
+      "ILMI",
+      "IPLMI"
+     ],
+     "n": 2198,
+     "n_measurable": 2190,
+     "coverage": 0.9964,
+     "n_positive": 100,
+     "n_met": 34,
+     "tp": 13,
+     "fp": 21,
+     "fn": 87,
+     "tn": 2069,
+     "sensitivity": 0.13,
+     "sensitivity_ci95": [
+      0.069,
+      0.1979
+     ],
+     "specificity": 0.99,
+     "specificity_ci95": [
+      0.9857,
+      0.9938
+     ],
+     "ppv": 0.3824,
+     "ppv_ci95": [
+      0.2222,
+      0.5484
+     ]
+    },
+    "q_waves_any": {
+     "name": "Pathological Q waves, any territory",
+     "statements": [
+      "QWAVE",
+      "IMI",
+      "ILMI",
+      "IPMI",
+      "IPLMI",
+      "AMI",
+      "ASMI",
+      "ALMI",
+      "LMI"
+     ],
+     "n": 2198,
+     "n_measurable": 2181,
+     "coverage": 0.9923,
+     "n_positive": 544,
+     "n_met": 121,
+     "tp": 100,
+     "fp": 21,
+     "fn": 440,
+     "tn": 1620,
+     "sensitivity": 0.1852,
+     "sensitivity_ci95": [
+      0.1537,
+      0.2173
+     ],
+     "specificity": 0.9872,
+     "specificity_ci95": [
+      0.9818,
+      0.9925
+     ],
+     "ppv": 0.8264,
+     "ppv_ci95": [
+      0.754,
+      0.887
+     ]
+    },
+    "st_elevation_inferior": {
+     "name": "ST elevation, inferior leads",
+     "statements": [
+      "INJIN",
+      "INJIL"
+     ],
+     "n": 2198,
+     "n_measurable": 2182,
+     "coverage": 0.9927,
+     "n_positive": 4,
+     "n_met": 53,
+     "tp": 0,
+     "fp": 53,
+     "fn": 4,
+     "tn": 2125,
+     "sensitivity": 0,
+     "sensitivity_ci95": [
+      0,
+      0
+     ],
+     "specificity": 0.9757,
+     "specificity_ci95": [
+      0.9692,
+      0.9817
+     ],
+     "ppv": 0,
+     "ppv_ci95": [
+      0,
+      0
+     ]
+    },
+    "st_elevation_anterior": {
+     "name": "ST elevation, anterior leads",
+     "statements": [
+      "INJAS",
+      "INJAL"
+     ],
+     "n": 2198,
+     "n_measurable": 2151,
+     "coverage": 0.9786,
+     "n_positive": 28,
+     "n_met": 371,
+     "tp": 6,
+     "fp": 365,
+     "fn": 22,
+     "tn": 1758,
+     "sensitivity": 0.2143,
+     "sensitivity_ci95": [
+      0.0714,
+      0.3784
+     ],
+     "specificity": 0.8281,
+     "specificity_ci95": [
+      0.8112,
+      0.845
+     ],
+     "ppv": 0.0162,
+     "ppv_ci95": [
+      0.0052,
+      0.03
+     ]
+    },
+    "st_elevation_lateral": {
+     "name": "ST elevation, lateral leads",
+     "statements": [
+      "INJLA",
+      "INJAL",
+      "INJIL"
+     ],
+     "n": 2198,
+     "n_measurable": 2190,
+     "coverage": 0.9964,
+     "n_positive": 18,
+     "n_met": 31,
+     "tp": 0,
+     "fp": 31,
+     "fn": 18,
+     "tn": 2141,
+     "sensitivity": 0,
+     "sensitivity_ci95": [
+      0,
+      0
+     ],
+     "specificity": 0.9857,
+     "specificity_ci95": [
+      0.9807,
+      0.9903
+     ],
+     "ppv": 0,
+     "ppv_ci95": [
+      0,
+      0
+     ]
+    },
+    "st_elevation_any": {
+     "name": "ST elevation, any territory",
+     "statements": [
+      "STE_",
+      "INJAS",
+      "INJAL",
+      "INJIN",
+      "INJIL",
+      "INJLA"
+     ],
+     "n": 2198,
+     "n_measurable": 2149,
+     "coverage": 0.9777,
+     "n_positive": 34,
+     "n_met": 403,
+     "tp": 7,
+     "fp": 396,
+     "fn": 27,
+     "tn": 1719,
+     "sensitivity": 0.2059,
+     "sensitivity_ci95": [
+      0.0731,
+      0.3462
+     ],
+     "specificity": 0.8128,
+     "specificity_ci95": [
+      0.7958,
+      0.829
+     ],
+     "ppv": 0.0174,
+     "ppv_ci95": [
+      0.0069,
+      0.0303
+     ]
+    },
+    "st_depression_inferior": {
+     "name": "ST depression, inferior leads",
+     "statements": [
+      "ISCIN",
+      "ISCIL"
+     ],
+     "n": 2198,
+     "n_measurable": 2182,
+     "coverage": 0.9927,
+     "n_positive": 40,
+     "n_met": 77,
+     "tp": 18,
+     "fp": 59,
+     "fn": 22,
+     "tn": 2083,
+     "sensitivity": 0.45,
+     "sensitivity_ci95": [
+      0.3,
+      0.6053
+     ],
+     "specificity": 0.9725,
+     "specificity_ci95": [
+      0.9658,
+      0.9794
+     ],
+     "ppv": 0.2338,
+     "ppv_ci95": [
+      0.1429,
+      0.3333
+     ]
+    },
+    "st_depression_anterior": {
+     "name": "ST depression, anterior leads",
+     "statements": [
+      "ISCAS",
+      "ISCAN",
+      "ISCAL"
+     ],
+     "n": 2198,
+     "n_measurable": 2189,
+     "coverage": 0.9959,
+     "n_positive": 80,
+     "n_met": 59,
+     "tp": 5,
+     "fp": 54,
+     "fn": 75,
+     "tn": 2055,
+     "sensitivity": 0.0625,
+     "sensitivity_ci95": [
+      0.013,
+      0.1228
+     ],
+     "specificity": 0.9744,
+     "specificity_ci95": [
+      0.9676,
+      0.981
+     ],
+     "ppv": 0.0847,
+     "ppv_ci95": [
+      0.0192,
+      0.1667
+     ]
+    },
+    "st_depression_lateral": {
+     "name": "ST depression, lateral leads",
+     "statements": [
+      "ISCLA",
+      "ISCAL",
+      "ISCIL"
+     ],
+     "n": 2198,
+     "n_measurable": 2155,
+     "coverage": 0.9804,
+     "n_positive": 91,
+     "n_met": 312,
+     "tp": 56,
+     "fp": 256,
+     "fn": 35,
+     "tn": 1808,
+     "sensitivity": 0.6154,
+     "sensitivity_ci95": [
+      0.5106,
+      0.7143
+     ],
+     "specificity": 0.876,
+     "specificity_ci95": [
+      0.8615,
+      0.8898
+     ],
+     "ppv": 0.1795,
+     "ppv_ci95": [
+      0.138,
+      0.2256
+     ]
+    },
+    "st_depression_any": {
+     "name": "ST depression, any territory",
+     "statements": [
+      "STD_",
+      "ISC_",
+      "ISCAS",
+      "ISCAN",
+      "ISCAL",
+      "ISCIN",
+      "ISCIL",
+      "ISCLA"
+     ],
+     "n": 2198,
+     "n_measurable": 2152,
+     "coverage": 0.9791,
+     "n_positive": 307,
+     "n_met": 365,
+     "tp": 188,
+     "fp": 177,
+     "fn": 116,
+     "tn": 1671,
+     "sensitivity": 0.6184,
+     "sensitivity_ci95": [
+      0.5638,
+      0.67
+     ],
+     "specificity": 0.9042,
+     "specificity_ci95": [
+      0.8909,
+      0.9176
+     ],
+     "ppv": 0.5151,
+     "ppv_ci95": [
+      0.4642,
+      0.5684
+     ]
+    }
+   }
+  }
+ }
+}

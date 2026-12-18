@@ -1,4 +1,5 @@
 import type { CoreMessages, Messages } from "./en";
+import { hoodHinglish } from "./rooms/hood";
 import { keepHinglish } from "./rooms/keep";
 import { labHinglish } from "./rooms/lab";
 import { learnHinglish } from "./rooms/learn";
@@ -262,4 +263,4 @@ const core: CoreMessages = {
   },
 };
 
-export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish };
+export const hinglish: Messages = { ...core, ...learnHinglish, ...keepHinglish, ...seeHinglish, ...labHinglish, ...riskHinglish, ...playHinglish, ...hoodHinglish };

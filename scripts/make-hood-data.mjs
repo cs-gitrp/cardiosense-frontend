@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Snapshots for the "under the hood" pages, copied from the backend repository (never typed in by hand):
+ *
+ *   public/map/*                     the model's map assets (ml/results/evidence/map), each checked against the
+ *                                    SHA-256 in its meta.json; projection.npz stays on the server
+ *   src/lib/cardiosense/hood/data/
+ *     criteria.json                  ml/results/criteria_validation.json (the rule-level rows, fold 10 and fold 9)
+ *     external.json                  ml/results/external/*.json (every external hospital's headline numbers)
+ *     research.json                  ml/FINDINGS.md and plans/paper1-pilot-protocol.md, as text (rendered as Markdown)
+ *     ptbxl.json                     PTB-XL's size, patients and recording dates (ptbxl_database.csv)
+ *   src/lib/cardiosense/hood/fixtures/  (tests only)
+ *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
+ *
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>]
+ */
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
+import { parseCsv } from "./atlas-lib.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : fallback;
+};
+const BACKEND = arg("--backend", "E:/chandan/CardioSense/cs-be-map");
+const PLANS = arg("--plans", "E:/chandan/CardioSense/plans");
+const META = arg("--meta", "E:/chandan/.tools/data-ext/ptbxl-meta");
+const ML = resolve(BACKEND, "ml");
+const OUT = resolve(ROOT, "src/lib/cardiosense/hood/data");
+const FIX = resolve(ROOT, "src/lib/cardiosense/hood/fixtures");
+mkdirSync(OUT, { recursive: true });
+mkdirSync(FIX, { recursive: true });
+const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+const write = (p, obj) => writeFileSync(p, JSON.stringify(obj, null, 1) + "\n");
+let commit = "unknown";
+try {
+  commit = execSync("git rev-parse --short HEAD", { cwd: BACKEND }).toString().trim();
+} catch { /* not a git checkout */ }
+
+// ------------------------------------------------------------------------------------------------ the map
+const MAP_SRC = resolve(ML, "results/evidence/map");
+const MAP_OUT = resolve(ROOT, "public/map");
+const meta = readJson(resolve(MAP_SRC, "meta.json"));
+rmSync(MAP_OUT, { recursive: true, force: true });
+mkdirSync(MAP_OUT, { recursive: true });
+let mapBytes = 0;
+for (const [name, f] of Object.entries(meta.files)) {
+  if (f.for === "server") continue;
+  const buf = readFileSync(resolve(MAP_SRC, name));
+  const sha = createHash("sha256").update(buf).digest("hex");
+  if (sha !== f.sha256 || buf.length !== f.bytes) throw new Error(`${name} does not match meta.json (sha ${sha})`);
+  writeFileSync(resolve(MAP_OUT, name), buf);
+  mapBytes += buf.length;
+}
+copyFileSync(resolve(MAP_SRC, "meta.json"), resolve(MAP_OUT, "meta.json"));
+mapBytes += readFileSync(resolve(MAP_OUT, "meta.json")).length;
+
+// ------------------------------------------------------------------------------------------------ criteria
+const cv = readJson(resolve(ML, "results/criteria_validation.json"));
+const src = readFileSync(resolve(ML, "cardiosense_ml/criteria.py"), "utf8");
+const names = Object.fromEntries(Array.from(src.matchAll(/_rule\("(\w+)",\s*"([^"]+)"/g), (m) => [m[1], m[2]]));
+const kinds = Object.fromEntries(Array.from(src.matchAll(/\("(\w+)", _\w+_lead, "([^"]+)"/g), (m) => [m[1], m[2]]));
+const ruleName = (r) => {
+  if (names[r]) return names[r];
+  const k = Object.keys(kinds).find((x) => r.startsWith(`${x}_`));
+  if (!k) throw new Error(`no name for rule ${r} in criteria.py`);
+  const terr = r.slice(k.length + 1);
+  return terr === "any" ? `${kinds[k]}, any territory` : `${kinds[k]}, ${terr} leads`;
+};
+const KEEP = ["statements", "n", "n_measurable", "coverage", "n_positive", "n_met", "tp", "fp", "fn", "tn", "sensitivity",
+  "sensitivity_ci95", "specificity", "specificity_ci95", "ppv", "ppv_ci95"];
+write(resolve(OUT, "criteria.json"), {
+  source: "ml/results/criteria_validation.json", commit, created_at: cv.created_at, code_commit: cv.code_commit,
+  dataset: cv.dataset, bootstrap: cv.bootstrap,
+  folds: Object.fromEntries(Object.entries(cv.folds).map(([f, d]) => [f, {
+    n_records: d.n_records, n_failed: d.n_failed,
+    rules: Object.fromEntries(Object.entries(d.rules).map(([r, v]) => [r, {
+      name: ruleName(r), ...Object.fromEntries(KEEP.filter((k) => k in v).map((k) => [k, v[k]])) }])),
+  }])),
+});
+
+// ------------------------------------------------------------------------------------------------ external
+const ext = resolve(ML, "results/external");
+const served = [readJson(resolve(ext, "external_served.json")), readJson(resolve(ext, "external_served_ningbo.json")),
+  readJson(resolve(ext, "external_served_sph.json"))];
+const datasets = {};
+for (const file of served) {
+  for (const [name, d] of Object.entries(file.datasets)) {
+    datasets[name] = {
+      created_at: file.created_at, n_files: d.n_files, n_read: d.n_read, answered: d.answered,
+      macro_auc_answered: d.macro_auc_answered, macro_auc_all_records: d.macro_auc_all_records,
+      wrong_likely_per_record_mapped: d.wrong_likely_per_record_mapped, missed_per_record_mapped: d.missed_per_record_mapped,
+      statements_scored: Object.keys(d.statements ?? {}).length, statements_mapped: file.statements.length,
+    };
+  }
+}
+const cq = readJson(resolve(ext, "external_chongqing.json"));
+const extra = readJson(resolve(ext, "extra_evals.json"));
+const bundle = readJson(resolve(ML, "registry/ptbxl71-combined-v1/bundle.json"));
+write(resolve(OUT, "external.json"), {
+  source: "ml/results/external (external_served*.json, external_chongqing.json, extra_evals.json); PTB-XL from the combined bundle.json", commit,
+  ptbxl_fold10: { bundle: bundle.name, dataset: bundle.test.dataset, macro_auc: bundle.test.macro_auc, statements: bundle.statements.length },
+  served: datasets,
+  chongqing: {
+    dataset: cq.dataset, n_sample: cq.n_sample, answered: cq.answered,
+    targets: Object.fromEntries(Object.entries(cq.targets).map(([k, v]) => [k, {
+      positives: v.positives, any_infarct: v.any_infarct.auc, injury: v.injury.auc, ischaemia_st: v.ischaemia_st.auc,
+      combined: v.combined?.auc ?? null,
+    }])),
+  },
+  code_test: { dataset: extra.code_test.dataset, n: extra.code_test.n, answered: extra.code_test.answered,
+    macro_auc: extra.code_test.macro_auc, statements: Object.keys(extra.code_test.statements).length },
+});
+
+// ------------------------------------------------------------------------------------------------ research
+const findings = readFileSync(resolve(ML, "FINDINGS.md"), "utf8").replace(/\r\n/g, "\n");
+const protocol = readFileSync(resolve(PLANS, "paper1-pilot-protocol.md"), "utf8").replace(/\r\n/g, "\n");
+write(resolve(OUT, "research.json"), {
+  source: { findings: "ml/FINDINGS.md", protocol: "plans/paper1-pilot-protocol.md" }, commit,
+  findings, protocol,
+});
+
+// ------------------------------------------------------------------------------------------------ PTB-XL facts
+if (existsSync(resolve(META, "ptbxl_database.csv"))) {
+  const db = parseCsv(readFileSync(resolve(META, "ptbxl_database.csv"), "utf8"));
+  const dates = db.map((r) => r.recording_date).filter(Boolean).sort();
+  write(resolve(OUT, "ptbxl.json"), {
+    source: "PTB-XL 1.0.3 ptbxl_database.csv", records: db.length,
+    patients: new Set(db.map((r) => r.patient_id)).size,
+    first_year: Number(dates[0].slice(0, 4)), last_year: Number(dates[dates.length - 1].slice(0, 4)),
+    test_fold_records: db.filter((r) => r.strat_fold === "10").length,
+  });
+} else if (!existsSync(resolve(OUT, "ptbxl.json"))) {
+  throw new Error(`ptbxl_database.csv not found in ${META} and no earlier snapshot`);
+}
+
+// ------------------------------------------------------------------------------------------------ test fixtures
+copyFileSync(resolve(ML, "results/evidence/subgroups.json"), resolve(FIX, "subgroups.json"));
+const fail = readJson(resolve(ML, "results/evidence/failures.json"));
+const { statements, ...head } = fail;
+write(resolve(FIX, "failures-afib.json"), { ...head, statement: statements.AFIB, codes: Object.keys(statements) });
+const golden = readJson(resolve(BACKEND, "api/tests/data/served_golden.json"));
+write(resolve(FIX, "map-golden.json"), Object.fromEntries(Object.entries(golden).filter(([, v]) => v.map).map(([k, v]) => [k, v.map])));
+
+console.log(`map: ${Object.keys(meta.files).length - 1} files + meta.json, ${(mapBytes / 1e6).toFixed(2)} MB in public/map`);
+console.log(`snapshots from ${BACKEND} @ ${commit}: ${readdirSync(OUT).join(", ")}`);

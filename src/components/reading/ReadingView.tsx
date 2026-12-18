@@ -1,6 +1,7 @@
 "use client";
 import { EcgViewer } from "@/components/ecg";
 import { SeeYourHeart } from "@/components/see";
+import { WhereYouLand } from "@/components/hood/WhereYouLand";
 import { splitNotes } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { CallList, EmergencyBanner } from "./CallList";
@@ -59,6 +60,7 @@ export function ReadingView({ analysis: a, title, badge, actions }: ReadingViewP
       <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
         attributions={marks.length ? marks : null} attributionLabel={marks.length ? t("why.titleCaution") : undefined} />
       <SeeYourHeart analysis={a} />
+      <WhereYouLand analysis={a} title={title} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-3">

@@ -1,0 +1,789 @@
+{
+ "source": "ml/results/evidence/failures.json (first cases of each list, in the file's order)",
+ "top": {
+  "missed": 2,
+  "false_alarms": 2,
+  "cant_tell_positives": 1
+ },
+ "path": "/failures/<slug>/<ecg_id>.json",
+ "statements": {
+  "1AVB": {
+   "missed": [
+    218,
+    18421
+   ],
+   "false_alarms": [
+    12679,
+    4797
+   ],
+   "cant_tell_positives": [
+    13214
+   ]
+  },
+  "2AVB": {
+   "false_alarms": [
+    17860,
+    959
+   ]
+  },
+  "3AVB": {
+   "false_alarms": [
+    6313,
+    17091
+   ],
+   "cant_tell_positives": [
+    11500
+   ]
+  },
+  "ABQRS": {
+   "missed": [
+    1757,
+    13267
+   ],
+   "false_alarms": [
+    18019,
+    1737
+   ],
+   "cant_tell_positives": [
+    12407
+   ]
+  },
+  "AFIB": {
+   "missed": [
+    15796,
+    2549
+   ],
+   "false_alarms": [
+    382,
+    16239
+   ],
+   "cant_tell_positives": [
+    20100
+   ]
+  },
+  "AFLT": {
+   "false_alarms": [
+    8461,
+    13577
+   ],
+   "cant_tell_positives": [
+    347
+   ]
+  },
+  "ALMI": {
+   "missed": [
+    16127,
+    17868
+   ],
+   "false_alarms": [
+    19054,
+    20079
+   ],
+   "cant_tell_positives": [
+    20317
+   ]
+  },
+  "AMI": {
+   "missed": [
+    10828,
+    17575
+   ],
+   "false_alarms": [
+    16807,
+    13335
+   ],
+   "cant_tell_positives": [
+    16038
+   ]
+  },
+  "ANEUR": {
+   "missed": [
+    17404
+   ],
+   "false_alarms": [
+    7822,
+    17690
+   ],
+   "cant_tell_positives": [
+    4656
+   ]
+  },
+  "ASMI": {
+   "missed": [
+    1447,
+    21584
+   ],
+   "false_alarms": [
+    7783,
+    14382
+   ],
+   "cant_tell_positives": [
+    15203
+   ]
+  },
+  "BIGU": {
+   "false_alarms": [
+    9021,
+    19412
+   ],
+   "cant_tell_positives": [
+    11418
+   ]
+  },
+  "CLBBB": {
+   "missed": [
+    20224
+   ],
+   "false_alarms": [
+    1717,
+    11371
+   ],
+   "cant_tell_positives": [
+    16046
+   ]
+  },
+  "CRBBB": {
+   "missed": [
+    512
+   ],
+   "false_alarms": [
+    4254,
+    2409
+   ],
+   "cant_tell_positives": [
+    8504
+   ]
+  },
+  "DIG": {
+   "missed": [
+    5606
+   ],
+   "false_alarms": [
+    16239,
+    9211
+   ],
+   "cant_tell_positives": [
+    4995
+   ]
+  },
+  "EL": {
+   "false_alarms": [
+    21011,
+    3689
+   ],
+   "cant_tell_positives": [
+    17648
+   ]
+  },
+  "HVOLT": {
+   "false_alarms": [
+    2734,
+    8524
+   ],
+   "cant_tell_positives": [
+    1061
+   ]
+  },
+  "ILBBB": {
+   "false_alarms": [
+    347,
+    9144
+   ],
+   "cant_tell_positives": [
+    18831
+   ]
+  },
+  "ILMI": {
+   "missed": [
+    9891,
+    18797
+   ],
+   "false_alarms": [
+    6962,
+    13078
+   ],
+   "cant_tell_positives": [
+    18710
+   ]
+  },
+  "IMI": {
+   "missed": [
+    7895,
+    9453
+   ],
+   "false_alarms": [
+    1736,
+    8218
+   ],
+   "cant_tell_positives": [
+    6625
+   ]
+  },
+  "INJAL": {
+   "false_alarms": [
+    274,
+    2417
+   ],
+   "cant_tell_positives": [
+    12223
+   ]
+  },
+  "INJAS": {
+   "false_alarms": [
+    2417,
+    4755
+   ],
+   "cant_tell_positives": [
+    20313
+   ]
+  },
+  "INJIL": {
+   "false_alarms": [
+    6817,
+    15871
+   ],
+   "cant_tell_positives": [
+    20515
+   ]
+  },
+  "INJIN": {
+   "false_alarms": [
+    6210,
+    20515
+   ],
+   "cant_tell_positives": [
+    6751
+   ]
+  },
+  "INJLA": {
+   "false_alarms": [
+    6817,
+    1812
+   ],
+   "cant_tell_positives": [
+    16905
+   ]
+  },
+  "INVT": {
+   "missed": [
+    12618
+   ],
+   "false_alarms": [
+    6817,
+    16463
+   ],
+   "cant_tell_positives": [
+    2210
+   ]
+  },
+  "IPLMI": {
+   "false_alarms": [
+    947,
+    15858
+   ],
+   "cant_tell_positives": [
+    17719
+   ]
+  },
+  "IPMI": {
+   "false_alarms": [
+    1998,
+    1944
+   ],
+   "cant_tell_positives": [
+    10615
+   ]
+  },
+  "IRBBB": {
+   "missed": [
+    11681,
+    7837
+   ],
+   "false_alarms": [
+    6295,
+    1172
+   ],
+   "cant_tell_positives": [
+    6542
+   ]
+  },
+  "ISCAL": {
+   "missed": [
+    19935
+   ],
+   "false_alarms": [
+    20313,
+    4072
+   ],
+   "cant_tell_positives": [
+    9543
+   ]
+  },
+  "ISCAN": {
+   "false_alarms": [
+    19408,
+    5276
+   ],
+   "cant_tell_positives": [
+    18057
+   ]
+  },
+  "ISCAS": {
+   "missed": [
+    3590
+   ],
+   "false_alarms": [
+    5276,
+    8178
+   ],
+   "cant_tell_positives": [
+    16535
+   ]
+  },
+  "ISCIL": {
+   "missed": [
+    19164
+   ],
+   "false_alarms": [
+    18162,
+    15141
+   ],
+   "cant_tell_positives": [
+    19268
+   ]
+  },
+  "ISCIN": {
+   "false_alarms": [
+    13333,
+    17309
+   ],
+   "cant_tell_positives": [
+    723
+   ]
+  },
+  "ISCLA": {
+   "false_alarms": [
+    8123,
+    4410
+   ],
+   "cant_tell_positives": [
+    10675
+   ]
+  },
+  "ISC_": {
+   "missed": [
+    11132,
+    2064
+   ],
+   "false_alarms": [
+    7003,
+    20224
+   ],
+   "cant_tell_positives": [
+    2317
+   ]
+  },
+  "IVCD": {
+   "missed": [
+    19461,
+    10255
+   ],
+   "false_alarms": [
+    685,
+    16564
+   ],
+   "cant_tell_positives": [
+    5337
+   ]
+  },
+  "LAFB": {
+   "missed": [
+    8218,
+    14427
+   ],
+   "false_alarms": [
+    12033,
+    3559
+   ],
+   "cant_tell_positives": [
+    18797
+   ]
+  },
+  "LAO/LAE": {
+   "missed": [
+    1447,
+    11020
+   ],
+   "false_alarms": [
+    20120,
+    16077
+   ],
+   "cant_tell_positives": [
+    9063
+   ]
+  },
+  "LMI": {
+   "missed": [
+    3689
+   ],
+   "false_alarms": [
+    9953,
+    4177
+   ],
+   "cant_tell_positives": [
+    12710
+   ]
+  },
+  "LNGQT": {
+   "missed": [
+    2381,
+    18520
+   ],
+   "false_alarms": [
+    21011,
+    7881
+   ],
+   "cant_tell_positives": [
+    18363
+   ]
+  },
+  "LOWT": {
+   "missed": [
+    10076,
+    4646
+   ],
+   "false_alarms": [
+    6186,
+    10743
+   ],
+   "cant_tell_positives": [
+    3452
+   ]
+  },
+  "LPFB": {
+   "false_alarms": [
+    18131,
+    8281
+   ],
+   "cant_tell_positives": [
+    377
+   ]
+  },
+  "LPR": {
+   "false_alarms": [
+    14729,
+    9416
+   ],
+   "cant_tell_positives": [
+    8278
+   ]
+  },
+  "LVH": {
+   "missed": [
+    10640,
+    7684
+   ],
+   "false_alarms": [
+    20224,
+    7003
+   ],
+   "cant_tell_positives": [
+    18162
+   ]
+  },
+  "LVOLT": {
+   "false_alarms": [
+    4995,
+    13292
+   ],
+   "cant_tell_positives": [
+    14107
+   ]
+  },
+  "NDT": {
+   "missed": [
+    8834,
+    5572
+   ],
+   "false_alarms": [
+    4797,
+    3590
+   ],
+   "cant_tell_positives": [
+    10766
+   ]
+  },
+  "NORM": {
+   "missed": [
+    1220,
+    1186
+   ],
+   "false_alarms": [
+    9299,
+    7895
+   ],
+   "cant_tell_positives": [
+    10318
+   ]
+  },
+  "NST_": {
+   "missed": [
+    16975,
+    4979
+   ],
+   "false_alarms": [
+    18762,
+    449
+   ],
+   "cant_tell_positives": [
+    8241
+   ]
+  },
+  "NT_": {
+   "missed": [
+    12310,
+    17744
+   ],
+   "false_alarms": [
+    2293,
+    3282
+   ],
+   "cant_tell_positives": [
+    18644
+   ]
+  },
+  "PAC": {
+   "missed": [
+    9867
+   ],
+   "false_alarms": [
+    17870,
+    2252
+   ],
+   "cant_tell_positives": [
+    17995
+   ]
+  },
+  "PACE": {
+   "missed": [
+    12027,
+    11371
+   ],
+   "false_alarms": [
+    1405,
+    377
+   ]
+  },
+  "PMI": {
+   "false_alarms": [
+    2417,
+    15858
+   ],
+   "cant_tell_positives": [
+    15059
+   ]
+  },
+  "PRC(S)": {
+   "false_alarms": [
+    12328,
+    14628
+   ]
+  },
+  "PSVT": {
+   "false_alarms": [
+    12195,
+    5252
+   ]
+  },
+  "PVC": {
+   "missed": [
+    5777,
+    15800
+   ],
+   "false_alarms": [
+    3805,
+    9021
+   ],
+   "cant_tell_positives": [
+    6189
+   ]
+  },
+  "QWAVE": {
+   "missed": [
+    696,
+    2865
+   ],
+   "false_alarms": [
+    18859,
+    1093
+   ],
+   "cant_tell_positives": [
+    14350
+   ]
+  },
+  "RAO/RAE": {
+   "missed": [
+    6794,
+    1785
+   ],
+   "false_alarms": [
+    14315,
+    11916
+   ],
+   "cant_tell_positives": [
+    8864
+   ]
+  },
+  "RVH": {
+   "missed": [
+    11872
+   ],
+   "false_alarms": [
+    14678,
+    11103
+   ],
+   "cant_tell_positives": [
+    2417
+   ]
+  },
+  "SARRH": {
+   "missed": [
+    15015,
+    5219
+   ],
+   "false_alarms": [
+    1458,
+    20387
+   ],
+   "cant_tell_positives": [
+    2830
+   ]
+  },
+  "SBRAD": {
+   "missed": [
+    17298,
+    12179
+   ],
+   "false_alarms": [
+    15689,
+    17091
+   ],
+   "cant_tell_positives": [
+    3484
+   ]
+  },
+  "SEHYP": {
+   "false_alarms": [
+    7443,
+    516
+   ]
+  },
+  "SR": {
+   "missed": [
+    5252,
+    9021
+   ],
+   "false_alarms": [
+    12345,
+    6552
+   ],
+   "cant_tell_positives": [
+    14145
+   ]
+  },
+  "STACH": {
+   "missed": [
+    9338,
+    11418
+   ],
+   "false_alarms": [
+    15180,
+    5841
+   ],
+   "cant_tell_positives": [
+    12190
+   ]
+  },
+  "STD_": {
+   "missed": [
+    1571,
+    4822
+   ],
+   "false_alarms": [
+    4749,
+    9211
+   ],
+   "cant_tell_positives": [
+    2865
+   ]
+  },
+  "STE_": {
+   "false_alarms": [
+    13167,
+    19256
+   ],
+   "cant_tell_positives": [
+    10061
+   ]
+  },
+  "SVARR": {
+   "missed": [
+    6190,
+    19268
+   ],
+   "false_alarms": [
+    18364,
+    1998
+   ],
+   "cant_tell_positives": [
+    21004
+   ]
+  },
+  "SVTAC": {
+   "false_alarms": [
+    7889,
+    8461
+   ]
+  },
+  "TAB_": {
+   "false_alarms": [
+    13337,
+    1251
+   ],
+   "cant_tell_positives": [
+    1571
+   ]
+  },
+  "TRIGU": {
+   "false_alarms": [
+    861,
+    15588
+   ],
+   "cant_tell_positives": [
+    12285
+   ]
+  },
+  "VCLVH": {
+   "missed": [
+    5373,
+    7243
+   ],
+   "false_alarms": [
+    17868,
+    10344
+   ],
+   "cant_tell_positives": [
+    7961
+   ]
+  },
+  "WPW": {
+   "false_alarms": [
+    10837,
+    16152
+   ],
+   "cant_tell_positives": [
+    19330
+   ]
+  }
+ }
+}
