@@ -7,10 +7,10 @@ export const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono"
 
 export const fontVars = `${sans.variable} ${serif.variable} ${mono.variable}`;
 
-// The home page's own type (SIL OFL, files in ./fonts): Fraunces for display, Atkinson Hyperlegible Next for text,
+// The home page's own type (SIL OFL, files in ./fonts): Mona Sans (variable width) for display, Atkinson Hyperlegible Next for text,
 // its mono for measurements.
 import localFont from "next/font/local";
-export const homeDisplay = localFont({ src: "./fonts/fraunces.woff2", weight: "100 900", variable: "--font-hd", display: "swap" });
+export const homeDisplay = localFont({ src: "./fonts/monasans.woff2", weight: "200 900", variable: "--font-hd", display: "swap" });
 export const homeText = localFont({ src: "./fonts/atkinson.woff2", weight: "200 800", variable: "--font-ht", display: "swap" });
 export const homeMono = localFont({ src: "./fonts/atkmono.woff2", weight: "200 800", variable: "--font-hm", display: "swap" });
 export const homeFontVars = `${homeDisplay.variable} ${homeText.variable} ${homeMono.variable}`;

@@ -6,21 +6,7 @@ import { startHome } from "./engine";
 import "./home.css";
 
 const DEMO = "/read?demo=ptbxl00057_norm";
-const Beat = ({ w = 26 }: { w?: number }) => (
-  <svg viewBox="0 0 26 14" width={w} aria-hidden><path pathLength={1} d="M1 9h6l2-3 2 3h2l2-8 2.5 12 1.5-5h3l1 1h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-);
-const Under = () => (
-  <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden><path pathLength={1} d="M0 6h40l3-4 3 4h3l3-6 3.5 8 2-4h4l2 2h36.5" fill="none" stroke="var(--flesh)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" style={{ strokeDasharray: 1 }} /></svg>
-);
-
-function Ctas({ second }: { second?: boolean }) {
-  return (
-    <div className="ctas">
-      <Link className="btn" href={DEMO} data-magnet data-cursor-hide>Open the demo reading <Beat /></Link>
-      <Link className="link" href="/read" data-cursor-hide>{second ? "Read your own" : "Read your own recording"}</Link>
-    </div>
-  );
-}
+const stage = (o: Record<string, number>) => JSON.stringify(o);
 
 export default function HomePilot() {
   const root = useRef<HTMLDivElement>(null);
@@ -32,163 +18,140 @@ export default function HomePilot() {
   }, []);
   return (
     <div className="hp booting" ref={root}>
-      {/* the opening film: drawn on the same paper, by the same pen */}
-      <div className="boot paper" data-boot aria-label="Opening film" role="region">
-        <div className="scene" data-scene>
-          <svg className="walk" data-walk aria-hidden>
-            <path className="ground" data-ground />
-            <g data-fig><path className="limb" data-legb /><path className="limb" data-armb /><path className="body" data-torso /><path className="limb" data-legf /><circle className="body" data-head /><path className="limb" data-armf /><rect className="wb" data-wwatch rx="2" /></g>
-          </svg>
-        </div>
+      {/* the world: one canvas behind the whole page, drawn by one pen */}
+      <canvas className="world" data-world aria-hidden />
+
+      <div className="boot" data-boot role="region" aria-label="Opening film">
         <p className="time" data-time>Tuesday, 6:40 pm</p>
         <p className="say" data-say>Walking home.</p>
         <div className="watch" data-watch aria-hidden>
-          <svg viewBox="-40 -150 330 600"><path className="st" d="M70 -150 C 74 -60, 80 -10, 82 0 M180 -150 C 176 -60, 170 -10, 168 0 M82 300 C 80 320, 74 380, 70 450 M168 300 C 170 320, 176 380, 180 450" /><rect className="ln" x="0" y="0" width="250" height="300" rx="62" /><rect className="ln" x="252" y="84" width="14" height="42" rx="5" /></svg>
-          <div className="screen"><div className="hd"><span>ECG · lead I</span><span data-wsec>0 s</span></div><canvas data-wcv width={420} height={200} /><span className="msg" data-wmsg>Rest a finger on the crown</span><span className="open" data-wopen>Open in CardioSense</span><i className="fill" data-wfill /></div>
+          <div className="case"><div className="screen">
+            <div className="hd"><span>ECG</span><span data-wsec>0 s</span></div>
+            <canvas data-wcv width={420} height={200} />
+            <span className="msg" data-wmsg>Rest a finger on the crown</span>
+            <span className="open" data-wopen>Open in CardioSense</span>
+          </div></div><i className="crown" />
         </div>
-        <svg className="finger" data-finger viewBox="0 0 70 150" aria-hidden><path d="M20 150 C 18 100, 16 60, 20 30 C 23 8, 47 8, 50 30 C 54 60, 52 100, 50 150" /></svg>
         <div className="bar"><i data-bootbar /></div>
         <button className="skip" data-skip>Skip intro</button>
       </div>
 
       <header className="top" data-top>
-        <a className="mark" href="#top" data-cursor-hide aria-label="CardioSense, back to top">
-          <svg viewBox="0 0 34 20" aria-hidden><path d="M1 13h7l2.5-4 2.5 4h2l2-11 3 17 2.5-6h3l2 2h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle className="dot" data-markdot cx="33" cy="15" r="2.6" fill="var(--flesh)" /></svg>cardiosense
+        <a className="mark" href="#top" aria-label="CardioSense, back to top">
+          <svg viewBox="0 0 30 30" aria-hidden><ellipse cx="15" cy="15" rx="13" ry="13" fill="none" stroke="currentColor" strokeWidth="1.3" /><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="currentColor" strokeWidth="1.1" opacity=".55" /><path d="M8 18 C 10 6, 15 6, 16 14 C 17 22, 22 22, 23 10" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          <span>cardiosense</span>
         </a>
         <nav className="nav" aria-label="Main">
-          <Link href="/read" data-cursor-hide>Read<Under /></Link><Link href="/learn" data-cursor-hide>Learn<Under /></Link>
-          <Link href="/my-heart" data-cursor-hide>My heart<Under /></Link><Link href="/evidence" data-cursor-hide>Under the hood<Under /></Link>
+          <Link href="/read">Read</Link><Link href="/learn">Learn</Link><Link href="/my-heart">My heart</Link><Link href="/guide">CardioBot</Link><Link href="/evidence">Under the hood</Link>
         </nav>
         <div className="tools">
-          <div className="theme" role="group" aria-label="Theme"><button data-theme-set="light" aria-pressed="true">Paper</button><button data-theme-set="dark" aria-pressed="false">Night</button></div>
-          <Link className="btn" href="/read" data-magnet data-cursor-hide>Read a recording</Link>
+          <div className="theme" role="group" aria-label="Theme"><button data-theme-set="light" aria-pressed="true">Day</button><button data-theme-set="dark" aria-pressed="false">Night</button></div>
+          <Link className="btn sm" href="/read" data-magnet>Read a recording</Link>
         </div>
       </header>
 
       <main className="hp-main" id="main">
-        <section className="hero" id="top" aria-labelledby="h1">
-          <div className="grid">
-            <div className="hero-copy">
-              <p className="label rv"><Beat w={22} />Heart recordings, read in plain words</p>
-              <h1 className="display" id="h1">
-                <span className="rv" style={{ display: "block", ["--d" as string]: "60ms" }}>Read the heart</span>
-                <span className="rv" style={{ display: "block", ["--d" as string]: "130ms" }}>recording from</span>
-                <span className="rv" style={{ display: "block", ["--d" as string]: "190ms" }}><span className="roll" data-roll><span data-rollin>your watch.</span></span></span>
-              </h1>
-              <div className="rest">
-                <p className="lede rv" style={{ ["--d" as string]: "260ms" }}>CardioSense draws it out, reads it, and tells you plainly what it can say, and what it can&apos;t.</p>
-                <div className="rv" style={{ ["--d" as string]: "320ms" }}><Ctas /></div>
-                <p className="pace rv" style={{ ["--d" as string]: "380ms" }}><span className="pulse" data-pacedot /><span>Beating at <b className="mono" data-hr>65</b> a minute, the demo recording&apos;s own pace. Load yours and the page keeps yours.</span></p>
-              </div>
-            </div>
-            <div className="figure rv" style={{ ["--d" as string]: "80ms" }}>
-              <svg viewBox="0 0 400 470" aria-hidden><path data-body pathLength={1} d="M6 470 C 8 380, 50 318, 128 300 C 160 292, 176 280, 178 252 C 178 240, 176 232, 172 222 C 152 208, 144 184, 144 156 C 144 116, 168 92, 200 92 C 232 92, 256 116, 256 156 C 256 184, 248 208, 228 222 C 224 232, 222 240, 222 252 C 224 280, 240 292, 272 300 C 350 318, 392 380, 394 470" /></svg>
-              <div className="anchor a-hero" data-anchor="hero" />
-              <p className="figcap">An illustration timed by this recording&apos;s measurements, not a picture of a heart.</p>
-            </div>
+        {/* 1. the hero: the heart draws its shape, and the trace runs out of it */}
+        <section className="sec hero" id="top" data-stage={stage({ hx: 0.69, hy: 0.44, dist: 11.5, yaw: -0.45, pitch: 0.34, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 1 })} data-stage-m={stage({ hx: 0.5, hy: 0.31, dist: 15, yaw: -0.45, pitch: 0.34, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h1">
+          <div className="col">
+            <h1 className="display rv" id="h1"><span>Every heartbeat</span> <span>draws a shape.</span></h1>
+            <p className="lede rv" style={{ ["--d" as string]: "120ms" }}>An ECG is that shape seen from twelve sides. Bring yours from a watch, a printout, a photo or a file: CardioSense reads it in plain words, and tells you what it can&rsquo;t.</p>
+            <div className="ctas rv" style={{ ["--d" as string]: "200ms" }}><Link className="btn" href={DEMO} data-magnet>Open the demo reading</Link><Link className="link" href="/read">Read your own</Link></div>
           </div>
-          <div className="strip" data-strip data-cursor="Drag">
-            <canvas data-scv tabIndex={0} role="slider" aria-label="Ten seconds of a real heart recording, lead II. Drag the paper or use the arrow keys to stop on a beat." aria-valuemin={1} aria-valuemax={11} aria-valuenow={1} />
-            <div className="now" aria-live="off"><p className="ph" data-ph>Ventricles fire</p><p className="ms" data-ms>0 ms after the spike</p><p className="tx" data-tx /><dl className="legend" data-legend hidden /></div>
-            <button className="play" data-play hidden>Keep it running</button>
-            <div className="meta"><span>Lead II<span className="long"> · PTB-XL record 57</span> · 25 mm/s · 10 mm/mV</span><span data-hint>Drag the paper to stop on a beat</span></div>
-          </div>
-          <div className="hero-after"><p className="lede">CardioSense draws it out, reads it, and tells you plainly what it can say, and what it can&apos;t.</p><div style={{ marginTop: 22 }}><Ctas second /></div></div>
+          <p className="heartnote rv" style={{ ["--d" as string]: "300ms" }}><i data-pacedot /><span>A real recording, PTB-XL 57, beating at its own <b className="mono" data-hr>65</b> a minute. The coral loop is its electrical path this beat; the heart is drawn, not imaged.</span></p>
+          <div className="ribbon-hit" data-ribbon data-cursor="Drag the paper" tabIndex={0} role="slider" aria-label="The recording's lead II. Drag, or use the arrow keys, to stop on a beat." aria-valuemin={1} aria-valuemax={11} aria-valuenow={1} />
+          <div className="ribbon-meta"><span>Lead II, recorded · 25 mm/s</span><span className="ph" data-phase>Ventricles fire</span><button className="play" data-play hidden>Keep it running</button></div>
         </section>
 
-        <div className="seam" data-seam="1" data-label="Any recording" aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">01</span><b>Any recording</b></div></div>
-
-        <section className="ch belt" id="ch-read" data-ch aria-labelledby="h-read">
-          <div className="stick">
-            <div className="grid"><div className="ch-head"><p className="label"><span className="no">01</span><i className="tick" />Any recording</p><h2 className="display" id="h-read">However your heart got recorded, it ends up as the same line.</h2></div></div>
-            <div className="belt-body">
-              <ol className="inputs" data-inputs>
-                <li data-k="watch"><span className="n">01</span><div><h3>A watch strip</h3><p>Single-lead ECGs from a smartwatch export, kept day by day in your diary.</p></div></li>
-                <li data-k="print"><span className="n">02</span><div><h3>A printout</h3><p>The 12-lead sheet from a clinic, read lead by lead, with its printed labels translated.</p></div></li>
-                <li data-k="photo"><span className="n">03</span><div><h3>A phone photo</h3><p>Flat, bright and square-on works best. If a photo is too poor to trust, it says so instead of guessing.</p></div></li>
-                <li data-k="file"><span className="n">04</span><div><h3>A scan or a file</h3><p>PDFs, scans, and the files ECG machines and datasets save.</p></div></li>
-              </ol>
-              <div className="table">
-                <div className="desk paper" data-desk aria-hidden><i className="baseline" /><div className="reader" data-reader><i /><b /></div></div>
-                <div className="out"><canvas data-ocv /><span>Illustration: one demo recording stands in for all four</span></div>
-              </div>
+        {/* 2. every angle is a lead */}
+        <section className="sec angles" id="angles" data-stage={stage({ hx: 0.68, hy: 0.5, dist: 12.5, yaw: 0, pitch: 0.05, heart: 0.75, loop: 1, axes: 1, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.25, dist: 18, yaw: 0, pitch: 0.05, heart: 0.75, loop: 1, axes: 1, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-angles">
+          <div className="col">
+            <p className="kick rv">Twelve views of one heart</p>
+            <h2 className="display rv" id="h-angles">Every angle is a lead.</h2>
+            <p className="lede rv">Drag the heart, or pick a lead. The line below is what an electrode at your eye would record: the heart&rsquo;s electrical loop, seen from where you stand.</p>
+            <div className="leads rv" role="group" aria-label="Look from a lead">
+              {["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"].map((l) => <button key={l} data-lead={l}>{l}</button>)}
             </div>
+            <div className="view rv"><p className="where" data-where>Looking from the front</p><canvas data-viewcv aria-label="The trace an electrode at your viewpoint would record" /><p className="key"><span className="k1">From your viewpoint, rebuilt</span><span className="k2" data-k2>Recorded lead</span></p></div>
+            <p className="fine rv">The loop is rebuilt from the recording&rsquo;s twelve leads with the Kors matrix (Kors et al., 1990), the method the See room uses. Lead directions are textbook approximations.</p>
+          </div>
+          <div className="orbit" data-orbit data-cursor="Drag to look around" aria-hidden />
+        </section>
+
+        {/* 3. any recording */}
+        <section className="sec sources" id="sources" data-stage={stage({ hx: 0.7, hy: 0.52, dist: 17, yaw: 0.5, pitch: 0.28, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.27, dist: 25, yaw: 0.5, pitch: 0.22, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} aria-labelledby="h-src">
+          <div className="col">
+            <p className="kick rv">Any recording</p>
+            <h2 className="display rv" id="h-src">However it was recorded, it&rsquo;s the same heart.</h2>
+            <ol className="srcs rv" data-srcs>
+              <li data-k="watch"><b>A watch strip</b><span>Single-lead ECGs from a smartwatch export, kept day by day in your diary.</span></li>
+              <li data-k="print"><b>A hospital printout</b><span>The 12-lead sheet from a clinic, read lead by lead, its printed labels translated.</span></li>
+              <li data-k="photo"><b>A photo of paper</b><span>Flat, bright and square-on works best. If a photo is too poor to trust, it says so.</span></li>
+              <li data-k="file"><b>A scan or a file</b><span>PDFs, scans, and the files ECG machines and datasets save.</span></li>
+            </ol>
           </div>
         </section>
 
-        <div className="seam" data-seam="2" data-label="Touch any beat" aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">02</span><b>Touch any beat</b></div></div>
+        {/* 4. three honest answers */}
+        <section className="sec answers" id="answers" data-stage={stage({ hx: 0.71, hy: 0.5, dist: 15.5, yaw: -0.2, pitch: 0.3, heart: 0.8, loop: 1, axes: 0, sats: 0, stars: 1, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.25, dist: 23, yaw: -0.2, pitch: 0.1, heart: 0.8, loop: 1, axes: 0, sats: 0, stars: 1, ribbon: 0 })} aria-labelledby="h-ans">
+          <div className="col">
+            <p className="kick rv">Plain words</p>
+            <h2 className="display rv" id="h-ans">Three honest answers.</h2>
+            <p className="lede rv">Each of 71 findings comes back likely, unlikely or can&rsquo;t tell. The demo&rsquo;s circle its heart: the nearer, the more likely. Hover one to see which.</p>
+            <dl className="counts rv" data-counts />
+            <button className="btn ghost rv" data-noise>Add heavy noise to this recording</button>
+            <div className="refusal" data-refusal hidden><p className="stamp">Not read</p><p>Noisy in all 12 leads: usually movement, shivering or electrical interference. Rather than guess, CardioSense reads nothing and says why.</p><ul><li>Lie still and relaxed, arms by your sides.</li><li>Keep warm, so muscles don&rsquo;t shiver.</li><li>Move phone chargers and other mains devices away.</li></ul></div>
+          </div>
+          <div className="stars-hit" data-starshit aria-hidden />
+          <div className="tip" data-tip role="status" />
+        </section>
 
-        <section className="ch beat" id="ch-beat" data-ch aria-labelledby="h-beat">
-          <div className="grid">
-            <div className="left">
-              <p className="label rv"><span className="no">02</span><i className="tick" />Touch any beat</p>
-              <h2 className="display rv" id="h-beat" style={{ ["--d" as string]: "70ms" }}>Every beat is three small events. Stop on one and watch them.</h2>
-              <p className="lede rv" style={{ marginTop: 24, ["--d" as string]: "130ms" }}>Pick a beat. The heart holds that moment, and the same beat stays chosen whichever depth of detail you read it in.</p>
-              <div className="tabs rv" role="group" aria-label="How much detail" style={{ ["--d" as string]: "180ms" }}>
-                <button data-lens="me" aria-pressed="true">Me</button><button data-lens="learner" aria-pressed="false">Learner</button><button data-lens="clinician" aria-pressed="false">Clinician</button>
-              </div>
-              <canvas className="beatcv rv" data-beatcv style={{ ["--d" as string]: "220ms" }} data-cursor="Next beat" aria-label="The chosen beat, enlarged, with its measured parts marked" />
-              <ol className="steps rv" data-steps style={{ ["--d" as string]: "260ms" }} />
+        {/* 5. ask about any beat: CardioBot, previewed with the app's own explanations */}
+        <section className="sec ask" id="ask" data-stage={stage({ hx: 0.86, hy: 0.3, dist: 17, yaw: -0.5, pitch: 0.1, heart: 0.9, loop: 0.7, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.82, hy: 0.12, dist: 34, yaw: -0.5, pitch: 0.1, heart: 0.8, loop: 0.6, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-ask">
+          <div className="wide">
+            <div className="ask-head"><p className="kick rv">CardioBot</p><h2 className="display rv" id="h-ask">Ask about any beat.</h2><p className="lede rv">Tap a part of this beat. CardioBot answers from the reading, and its numbers come only from your recording.</p></div>
+            <div className="ask-body rv">
+              <div className="beatpad"><canvas data-askcv aria-hidden /><div className="hot" data-hots /></div>
+              <div className="chat" data-chat aria-live="polite" />
             </div>
-            <div className="right"><div className="stage"><div className="anchor a-beat" data-anchor="beat" /><div className="partread" data-partread aria-live="polite"><h3>Touch the heart</h3><p>Each part tells you what it does. Drag to turn it.</p></div></div></div>
+            <p className="fine rv">This preview answers with CardioSense&rsquo;s own explanations and the demo&rsquo;s measurements. In the app, CardioBot answers live once you open a reading. <Link className="link" href="/guide">Open CardioBot</Link></p>
           </div>
         </section>
 
-        <div className="seam" data-seam="3" data-label="Honest answers" aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">03</span><b>Honest answers</b></div></div>
-
-        <section className="ch" id="ch-calls" data-ch aria-labelledby="h-calls">
-          <div className="grid">
-            <div className="ch-head"><p className="label rv"><span className="no">03</span><i className="tick" />Honest answers</p><h2 className="display rv" id="h-calls" style={{ ["--d" as string]: "70ms" }}>It answers in three words, and &ldquo;can&rsquo;t tell&rdquo; is one of them.</h2><p className="lede rv" style={{ ["--d" as string]: "130ms" }}>Each of the 71 findings it checks is a dot. These are the demo recording&rsquo;s. Hover or tap one to see which finding it is.</p></div>
-            <div className="answers" data-answers />
-            <div className="refused rv" data-refused>
-              <div className="why"><span className="stamp">Not read</span><h3>The same recording, with heavy noise added</h3><p className="lede" style={{ fontSize: 15.5, marginTop: 8 }}>The reader refused it rather than guess. Nothing was read, and it said why:</p><ul data-badwhy /></div>
-              <canvas data-badcv aria-label="The noisy recording the reader refused" />
-            </div>
+        {/* 6. how it reads */}
+        <section className="sec how" id="how" data-stage={stage({ hx: 0.9, hy: 0.14, dist: 32, yaw: 0.8, pitch: 0.2, heart: 0.35, loop: 0.4, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.88, hy: 0.07, dist: 44, yaw: 0.8, pitch: 0.2, heart: 0.3, loop: 0.3, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-how">
+          <div className="wide">
+            <p className="kick rv">Under the hood</p>
+            <h2 className="display rv" id="h-how">How it reads a heart.</h2>
+            <ol className="pipe" data-pipe>
+              <li className="rv"><i>1</i><b>Brings it in</b><span>Files from ECG machines, datasets and watch exports. Photos and scans are traced back into signals first.</span></li>
+              <li className="rv"><i>2</i><b>Checks the quality</b><span>Recordings too noisy to trust are refused, with the reason and how to record again.</span></li>
+              <li className="rv"><i>3</i><b>Measures each wave</b><span>A model trained to find wave boundaries measures PR, QRS and QT, within a few milliseconds of the GE 12SL program.</span></li>
+              <li className="rv"><i>4</i><b>Reads 71 findings</b><span>An ensemble of models, checked on 3,000 recordings from each of five outside collections: ranking scores from 0.875 to 0.950.</span></li>
+              <li className="rv"><i>5</i><b>Says what it can&rsquo;t tell</b><span>Calibrated cut-offs turn each probability into likely, unlikely, or can&rsquo;t tell.</span></li>
+              <li className="rv"><i>6</i><b>Explains</b><span>In plain words, every number traceable to the reading, and CardioBot for your questions.</span></li>
+            </ol>
           </div>
         </section>
 
-        <div className="seam" data-seam="4" data-label="It stays with you" aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">04</span><b>It stays with you</b></div></div>
-
-        <section className="ch" id="ch-stay" data-ch aria-labelledby="h-stay">
-          <div className="grid">
-            <div className="ch-head"><p className="label rv"><span className="no">04</span><i className="tick" />It stays with you</p><h2 className="display rv" id="h-stay" style={{ ["--d" as string]: "70ms" }}>Ask about it, keep it, and learn what the patterns mean.</h2></div>
-            <div className="stay" data-stay>
-              <article className="rv"><svg data-art="ask" aria-hidden /><h3>Ask about a beat</h3><p>Point at the trace and ask. Answers cite their sources and never invent a number.</p></article>
-              <article className="rv" style={{ ["--d" as string]: "90ms" }}><svg data-art="keep" aria-hidden /><h3>Keep a diary</h3><p>Readings and watch strips stay on your device, on a timeline you can compare and print.</p></article>
-              <article className="rv" style={{ ["--d" as string]: "150ms" }}><svg data-art="learn" aria-hidden /><h3>Learn the patterns</h3><p>An atlas of all 71 findings, each with real examples from public data.</p></article>
-            </div>
+        {/* 7. your turn: the heart comes back */}
+        <section className="sec end" id="end" data-stage={stage({ hx: 0.72, hy: 0.44, dist: 12, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.24, dist: 17, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-end">
+          <div className="col">
+            <h2 className="display huge rv" id="h-end">Your turn.</h2>
+            <p className="lede rv">Bring a watch export, a printout or a photo. Nothing to sign up for.</p>
+            <div className="ctas rv"><Link className="btn" href="/read" data-magnet>Read your recording</Link><Link className="link" href={DEMO}>Open the demo reading</Link></div>
+            <ul className="more rv">
+              <li><Link href="/my-heart"><b>My heart</b><span>Keep readings and watch strips on this device.</span></Link></li>
+              <li><Link href="/learn"><b>Learn</b><span>The atlas of 71 findings, with real examples.</span></Link></li>
+              <li><Link href="/evidence"><b>Under the hood</b><span>Evidence, limits, and where it fails.</span></Link></li>
+            </ul>
           </div>
-        </section>
-
-        <div className="seam" data-seam="5" data-label="Under the hood" aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">05</span><b>Under the hood</b></div></div>
-
-        <section className="ch hood" id="ch-check" data-ch aria-labelledby="h-check">
-          <div className="grid">
-            <div className="ch-head"><p className="label rv"><span className="no">05</span><i className="tick" />Under the hood</p><h2 className="display rv" id="h-check" style={{ ["--d" as string]: "70ms" }}>Checked on hospitals it never learned from.</h2><p className="lede rv" style={{ ["--d" as string]: "130ms" }}>How often the reader ranks a recording that has a finding above one that doesn&rsquo;t (AUC: 1 is perfect, 0.5 a coin toss), on 3,000 recordings from each of five outside collections.</p></div>
-            <table className="rv" style={{ ["--d" as string]: "160ms" }}>
-              <thead><tr><th>Collection</th><th>Where</th><th>0.5 → 1</th><th style={{ textAlign: "right" }}>AUC</th></tr></thead>
-              <tbody data-checks />
-            </table>
-            <p className="note rv">Measured 16 Dec 2026 on the served model. A high ranking score doesn&rsquo;t make every call right: cut-offs carry over less well between hospitals, which is one reason some findings come back as &ldquo;can&rsquo;t tell&rdquo;.</p>
-          </div>
+          <footer className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><button data-replay>Replay the intro</button></footer>
         </section>
       </main>
 
-      <footer className="foot paper" data-foot>
-        <div className="grid">
-          <div className="say"><h2 className="display">Your turn.</h2><p className="lede">Bring a watch export, a printout or a photo. Nothing to sign up for.</p><div className="ctas"><Link className="btn" href="/read" data-magnet data-cursor-hide>Read your recording <Beat /></Link><Link className="link" href={DEMO} data-cursor-hide>Open the demo reading</Link></div></div>
-          <div className="anchor a-foot" data-anchor="foot" data-fixed />
-        </div>
-        <svg className="word" viewBox="0 0 1800 300" aria-hidden><text x="-6" y="250" data-wordmark>cardiosense</text></svg>
-        <div className="fine"><span>Not a diagnosis. For learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><button data-replay>Replay the intro</button></div>
-      </footer>
-
-      <div className="heartw" data-heartw role="img" aria-label="A model of a heart beating at the demo recording's pace. Touch a part to hear what it does; drag to turn it." data-cursor="Touch">
-        <div className="shadow" data-hshadow /><canvas data-hcv /><img data-hposter src="/home/heart-poster.webp" alt="" hidden />
-      </div>
-      <svg className="wire" aria-hidden><path data-wirep /><circle data-wired r="4" opacity="0" /></svg>
-      <nav className="rail" data-rail aria-label="Chapters"><a href="#ch-read">Any recording</a><a href="#ch-beat">A beat</a><a href="#ch-calls">Answers</a><a href="#ch-stay">Stays</a><a href="#ch-check">Checked</a><i className="track" /><i className="needle" data-needle /></nav>
-      <div className="cur" data-cur aria-hidden><div className="ring"><span data-curlab /></div></div>
+      <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><i className="needle" data-needle /></nav>
+      <div className="cur" data-cur aria-hidden><div className="ring" /><span className="lab" data-curlab /></div>
     </div>
   );
 }
