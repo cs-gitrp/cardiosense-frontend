@@ -58,7 +58,7 @@ export function vcgFrom(leads: Record<string, string>) {
   return { x, y, z, n, lead };
 }
 
-type Pen = { ctx: CanvasRenderingContext2D; ink: string; accent: string; faint: string; dpr: number };
+export type Pen = { ctx: CanvasRenderingContext2D; ink: string; accent: string; faint: string; dpr: number; flesh: string; vessel: string; artery: string; spark: string; glow: boolean };
 type Seg = [number, number, number, number];
 /** Draw many segments with few strokes: bucket by alpha level and by accent amount. */
 function strokeBins(pen: Pen, bins: Map<string, Seg[]>, width: number) {
@@ -72,51 +72,86 @@ function strokeBins(pen: Pen, bins: Map<string, Seg[]>, width: number) {
 function mix(a: string, b: string, t: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
 const bin = (bins: Map<string, Seg[]>, key: string, s: Seg) => { let a = bins.get(key); if (!a) bins.set(key, (a = [])); a.push(s); };
 
-/** The heart as contour lines that squeeze with the beat and light up as the electrical wave passes. */
+/** The heart as contour lines that squeeze with the beat and light up as the electrical wave passes. Each horizontal
+ *  slice is also filled with a thin wash of tissue colour, so the slices stack into a body that glows from inside:
+ *  coral muscle, pale aorta, blue oxygen-poor vessels, warmer where the wave is passing. */
+export type HeartPose = { at: V3; scale: number; alpha: number; map?: (p: V3) => V3; highlight?: string | null; squash?: number; fill?: number };
 export class ContourHeart {
-  lines: { k: string; p: Float32Array; w: Uint8Array }[];
+  lines: { k: string; p: Float32Array; w: Uint8Array; aw: Float32Array }[];
   cA: V3; cV: V3;
+  private buf: Float32Array[] = [];
   constructor(d: WorldData) {
-    this.lines = d.contours.map((c) => ({ k: c.k, p: Float32Array.from(c.p, (v) => v / 1000), w: Uint8Array.from(c.w) }));
+    this.lines = d.contours.map((c) => {
+      const w = Uint8Array.from(c.w), n = w.length / 8, aw = new Float32Array(8);
+      for (let i = 0; i < n; i++) for (let k = 0; k < 8; k++) aw[k] += w[i * 8 + k] / 255 / n;
+      return { k: c.k, p: Float32Array.from(c.p, (v) => v / 1000), w, aw };
+    });
     this.cA = d.cA as V3; this.cV = d.cV as V3;
+    this.buf = this.lines.map((L) => new Float32Array((L.p.length / 3) * 4));
   }
   /** pose: centre and scale in world; detail 0..1 drops lines on slow machines */
-  draw(pen: Pen, cam: Camera, b: Beat, pose: { at: V3; scale: number; alpha: number; map?: (p: V3) => V3; highlight?: string | null }, detail = 1) {
+  draw(pen: Pen, cam: Camera, b: Beat, pose: HeartPose, detail = 1) {
     if (pose.alpha <= 0.01) return;
-    const S = 1.68 * pose.scale, act = [b.act.ra, b.act.la, b.act.av, b.act.rv, b.act.lv, b.act.ao, b.act.pa, b.act.svc];
-    const centre = cam.project(pose.at), bins = new Map<string, Seg[]>();
+    const S = 1.68 * pose.scale, sq = pose.squash ?? 1, sx = S / Math.sqrt(sq), sy = S * sq, act = [b.act.ra, b.act.la, b.act.av, b.act.rv, b.act.lv, b.act.ao, b.act.pa, b.act.svc];
+    const centre = cam.project(pose.at), bins = new Map<string, Seg[]>(), c = pen.ctx;
     const HL = { ra: 0, la: 1, av: 2, rv: 3, lv: 4, ao: 5, pa: 6, svc: 7 } as Record<string, number>, hl = pose.highlight ? HL[pose.highlight] : -1;
+    const step = detail < 0.7 ? 2 : 1;
+    // 1. project every contour point once
     for (let li = 0; li < this.lines.length; li++) {
-      const L = this.lines[li]; if (detail < 1 && L.k === "h" && li % 2 === 1) continue;
-      let prev: [number, number, number, number] | null = null;
-      const step = detail < 0.7 ? 2 : 1;
-      for (let i = 0; i < L.p.length / 3; i += step) {
+      const L = this.lines[li], o = this.buf[li];
+      for (let i = 0; i < L.p.length / 3; i++) {
         const w = L.w.subarray(i * 8, i * 8 + 8);
         let x = L.p[i * 3], y = L.p[i * 3 + 1], z = L.p[i * 3 + 2];
         const a = (w[0] + w[1]) / 255, v = (w[3] + w[4]) / 255;
         x -= (x - this.cA[0]) * 0.16 * b.atria * a; y -= (y - this.cA[1]) * 0.16 * b.atria * a; z -= (z - this.cA[2]) * 0.16 * b.atria * a;
         x -= (x - this.cV[0]) * 0.13 * b.vent * v; y -= (y - this.cV[1]) * 0.13 * b.vent * v; z -= (z - this.cV[2]) * 0.13 * b.vent * v;
-        let p: V3 = [x * S, (y - 0.03) * S, z * S]; if (pose.map) p = pose.map(p); p = add(p, pose.at);
-        const q = cam.project(p);
-        if (prev && !isNaN(q[0]) && !isNaN(prev[0])) {
-          let g = 0; for (let k = 0; k < 8; k++) g += (w[k] / 255) * act[k];
-          if (hl >= 0) g = Math.max(g, (w[hl] / 255) * 0.9);
-          const depth = (q[2] + prev[2]) / 2 - centre[2], front = Math.max(0, Math.min(1, 0.5 - depth / (S * 2.2)));
-          const al = (0.12 + 0.88 * front) * pose.alpha * (L.k === "v" ? 0.85 : 1), col = g > 0.42 ? "a" : g > 0.16 ? "m" : "i";
-          bin(bins, `${col}|${(Math.round(al * 5) / 5).toFixed(1)}`, [prev[0], prev[1], q[0], q[1]]);
-        }
-        prev = q;
+        let p: V3 = [x * sx, (y - 0.03) * sy, z * sx]; if (pose.map) p = pose.map(p); p = add(p, pose.at);
+        const q = cam.project(p); let g = 0; for (let k = 0; k < 8; k++) g += (w[k] / 255) * act[k];
+        if (hl >= 0) g = Math.max(g, (w[hl] / 255) * 0.9);
+        o[i * 4] = q[0]; o[i * 4 + 1] = q[1]; o[i * 4 + 2] = q[2]; o[i * 4 + 3] = g;
+      }
+    }
+    // 2. a soft light behind the heart that swells as the ventricles squeeze
+    const fill = (pose.fill ?? 1) * pose.alpha;
+    if (fill > 0.01 && !isNaN(centre[0])) {
+      const R = S * 1.5 * centre[3], gl = c.createRadialGradient(centre[0], centre[1], 0, centre[0], centre[1], R);
+      const k = (pen.glow ? 0.2 : 0.11) * (0.75 + 0.5 * b.vent) * fill;
+      gl.addColorStop(0, rgba(pen.flesh, k)); gl.addColorStop(1, rgba(pen.flesh, 0));
+      c.save(); if (pen.glow) c.globalCompositeOperation = "lighter"; c.fillStyle = gl; c.fillRect(centre[0] - R, centre[1] - R, R * 2, R * 2); c.restore();
+      // 3. the slices, washed with tissue colour
+      c.save(); if (pen.glow) c.globalCompositeOperation = "lighter";
+      for (let li = 0; li < this.lines.length; li++) {
+        const L = this.lines[li]; if (L.k !== "h") continue; const o = this.buf[li], n = L.p.length / 3;
+        let gs = 0; for (let i = 0; i < n; i++) gs += o[i * 4 + 3]; gs /= n;
+        const blue = L.aw[6] + L.aw[7], pale = L.aw[5], base = blue > 0.45 ? pen.vessel : pale > 0.45 ? pen.artery : pen.flesh;
+        c.fillStyle = rgba(mixHex(base, pen.spark, Math.min(1, gs * 1.4)), (pen.glow ? 0.07 : 0.085) * fill * (1 + 1.6 * gs));
+        c.beginPath(); let first = true;
+        for (let i = 0; i < n; i += step) { const x = o[i * 4], y = o[i * 4 + 1]; if (isNaN(x)) continue; if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); }
+        c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+    // 4. the contour lines on top, nearer lines darker
+    for (let li = 0; li < this.lines.length; li++) {
+      const L = this.lines[li], o = this.buf[li]; if (detail < 1 && L.k === "h" && li % 2 === 1) continue;
+      for (let i = step; i < L.p.length / 3; i += step) {
+        const j = i - step, x0 = o[j * 4], y0 = o[j * 4 + 1], x1 = o[i * 4], y1 = o[i * 4 + 1]; if (isNaN(x0) || isNaN(x1)) continue;
+        const g = o[i * 4 + 3], depth = (o[i * 4 + 2] + o[j * 4 + 2]) / 2 - centre[2], front = Math.max(0, Math.min(1, 0.5 - depth / (S * 2.2)));
+        const al = (0.12 + 0.88 * front) * pose.alpha * (L.k === "v" ? 0.85 : 1), col = g > 0.42 ? "a" : g > 0.16 ? "m" : "i";
+        bin(bins, `${col}|${(Math.round(al * 5) / 5).toFixed(1)}`, [x0, y0, x1, y1]);
       }
     }
     strokeBins(pen, bins, 1.15);
   }
-  /** the part nearest a screen point (for touch), from the contour points */
-  pick(cam: Camera, sx: number, sy: number, pose: { at: V3; scale: number }) {
-    const S = 1.68 * pose.scale, REG = ["ra", "la", "av", "rv", "lv", "ao", "pa", "svc"]; let best = -1, bd = Infinity, bw: Uint8Array | null = null;
-    for (const L of this.lines) for (let i = 0; i < L.p.length / 3; i++) { const q = cam.project(add([L.p[i * 3] * S, (L.p[i * 3 + 1] - 0.03) * S, L.p[i * 3 + 2] * S], pose.at)); const d = Math.hypot(q[0] - sx, q[1] - sy) + q[2] * 2; if (d < bd) { bd = d; best = i; bw = L.w.subarray(i * 8, i * 8 + 8); } }
-    if (!bw || best < 0) return null; let m = 0, k = 0; for (let j = 0; j < 8; j++) if (bw[j] > m) { m = bw[j]; k = j; } return REG[k];
+  /** the part nearest a screen point (for touch), from the projected contour points of the last frame */
+  pick(sx: number, sy: number, maxDist = 60) {
+    const REG = ["ra", "la", "av", "rv", "lv", "ao", "pa", "svc"]; let bd = maxDist, bw: Uint8Array | null = null, bz = Infinity;
+    this.lines.forEach((L, li) => { const o = this.buf[li]; for (let i = 0; i < L.p.length / 3; i++) { const d = Math.hypot(o[i * 4] - sx, o[i * 4 + 1] - sy); if (d < bd - 4 || (d < bd + 4 && o[i * 4 + 2] < bz)) { bd = Math.min(bd, d); bz = o[i * 4 + 2]; bw = L.w.subarray(i * 8, i * 8 + 8); } } });
+    if (!bw) return null; const w: Uint8Array = bw; let m = 0, k = 0; for (let j = 0; j < 8; j++) if (w[j] > m) { m = w[j]; k = j; } return REG[k];
   }
 }
+function rgba(hex: string, a: number) { const h = hex.startsWith("rgb") ? hex : hex; if (h.startsWith("rgb")) return h.replace("rgb(", "rgba(").replace(")", `,${a.toFixed(3)})`); const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`; }
+function mixHex(a: string, b: string, t: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
 
 /** The heart's electrical loop: the vector traced so far this beat, bright; the previous beat, faint; and a needle. */
 export function drawLoop(pen: Pen, cam: Camera, vcg: { x: Float32Array; y: Float32Array; z: Float32Array; n: number }, fs: number, from: number, to: number, ghostFrom: number, pose: { at: V3; scale: number; alpha: number }, scribble = false) {

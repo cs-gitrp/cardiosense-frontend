@@ -6,6 +6,7 @@
 .hp {
   --bg: #eeeae2; --ink: #12161c; --ink2: #41474f; --ink3: #5f6570; --accent: #df3f27; --accent-ink: #b0301b; --faint: #f6f3ee;
   --rule: rgba(18, 22, 28, .14); --shadow: rgba(40, 30, 20, .16);
+  --flesh: #d9533c; --vessel: #6a82c8; --artery: #e39a86; --spark: #ffb347; --gmin: rgba(223, 63, 39, .07); --gmaj: rgba(223, 63, 39, .17);
   --hd: var(--font-hd), system-ui, sans-serif; --ht: var(--font-ht), system-ui, sans-serif; --hm: var(--font-hm), ui-monospace, monospace;
   --m: clamp(20px, 4.6vw, 76px);
   --out: cubic-bezier(.23, 1, .32, 1);
@@ -16,6 +17,7 @@
 [data-theme="dark"] .hp {
   --bg: #0e0d0c; --ink: #ece6dc; --ink2: #c0b8ab; --ink3: #9a9286; --accent: #ff5b3d; --accent-ink: #ff7a5e; --faint: #181614;
   --rule: rgba(236, 230, 220, .16); --shadow: rgba(0, 0, 0, .6);
+  --flesh: #ff5a3c; --vessel: #6e8cff; --artery: #ff9b80; --spark: #ffd27a; --gmin: rgba(255, 91, 61, .055); --gmaj: rgba(255, 91, 61, .13);
 }
 .hp *, .hp *::before, .hp *::after { box-sizing: border-box; }
 .hp a { color: inherit; text-decoration: none; }
@@ -28,7 +30,7 @@
 /* type: one wide, tight sans for everything that speaks loudly */
 .hp .display { font-family: var(--hd); font-weight: 620; font-variation-settings: "wdth" 112; letter-spacing: -.045em; line-height: .93; margin: 0; text-wrap: balance; }
 .hp h1.display { font-size: clamp(52px, 7.4vw, 128px); }
-.hp h1.display span { display: block; }
+.hp h1.display > span { display: block; }
 .hp h2.display { font-size: clamp(40px, 5.2vw, 88px); }
 .hp .display.huge { font-size: clamp(64px, 11vw, 190px); }
 .hp .lede { font-size: clamp(17px, 1.32vw, 20.5px); color: var(--ink2); max-width: 40ch; margin: 26px 0 0; }
@@ -159,7 +161,9 @@
 .hp .more a:hover { padding-left: 10px; }
 .hp .more b { font: 640 18px/1.3 var(--hd); font-variation-settings: "wdth" 110; letter-spacing: -.015em; }
 .hp .more span { font-size: 15px; color: var(--ink2); }
-.hp .fine-row { position: absolute; left: var(--m); right: var(--m); bottom: 22px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink3); }
+.hp .fine-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink3); padding: 20px var(--m) 26px; }
+.hp .fine-row nav { display: flex; gap: 20px; }
+.hp .fine-row a { color: var(--ink2); }
 .hp .fine-row button { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font-size: 13px; }
 
 /* rail */
@@ -175,6 +179,7 @@
 .hp .cur .ring { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1.4px var(--ink); transition: transform .45s var(--spring), box-shadow .3s; }
 .hp .cur .lab { position: absolute; left: 22px; top: -12px; white-space: nowrap; background: var(--ink); color: var(--bg); font: 600 12.5px/1 var(--ht); padding: 7px 11px; border-radius: 999px; transform: scale(.6); transform-origin: left center; opacity: 0; transition: transform .4s var(--spring), opacity .2s; }
 .hp .cur.lab .lab { transform: none; opacity: 1; }
+.hp .cur.quiet .lab { opacity: 0; }
 .hp .cur.lab .ring { transform: scale(.45); box-shadow: inset 0 0 0 12px var(--accent); }
 .hp .cur.hov .ring { transform: scale(1.5); box-shadow: inset 0 0 0 1px var(--accent); }
 .hp .cur.down .ring { transform: scale(.7); }
@@ -235,3 +240,70 @@
   .hp .rv { opacity: 1; transform: none; transition: none; }
   .hp .pipe::after { animation: none; display: none; }
 }
+
+/* touch the heart */
+.hp .orbit.hero-orbit { width: 50%; bottom: 200px; }
+.hp .orbit.end-orbit { width: 50%; }
+.hp .partlabel { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; max-width: 270px; background: var(--ink); color: var(--bg); padding: 11px 14px; border-radius: 2px; font-size: 14px; line-height: 1.4; opacity: 0; transform: translate(18px, -50%) scale(.96); transform-origin: left center; transition: opacity .25s, transform .4s var(--spring); }
+.hp .partlabel.on { opacity: 1; transform: translate(18px, -50%); }
+.hp .partlabel b { display: block; font: 650 16px/1.2 var(--hd); font-variation-settings: "wdth" 110; margin-bottom: 3px; }
+
+/* the pen writes the way into each chapter */
+.hp .seam { position: relative; z-index: 2; height: 140px; overflow: hidden; pointer-events: none; }
+.hp .seam svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hp .seam .tr { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hp .seam .pd { fill: var(--accent); }
+.hp .seam .tag { position: absolute; top: 14px; left: 0; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; font-size: 13px; color: var(--ink3); will-change: transform; }
+.hp .seam .tag b { font: 640 17px/1 var(--hd); font-variation-settings: "wdth" 110; letter-spacing: -.015em; color: var(--ink); }
+
+/* one line comes out of every kind of recording */
+.hp .out { position: relative; margin-top: 22px; height: 96px; max-width: 480px; box-shadow: inset 0 0 0 1px var(--rule); border-radius: 2px; overflow: hidden; }
+.hp .out canvas { display: block; width: 100%; height: 100%; }
+.hp .out span { position: absolute; left: 10px; bottom: 6px; font: 11.5px var(--hm); color: var(--ink3); background: var(--bg); padding: 0 4px; }
+
+/* the footer: the pen writes the name on ECG paper */
+.hp .foot { position: relative; z-index: 2; min-height: 60svh; display: grid; align-content: end; background-color: var(--bg);
+  background-image: linear-gradient(var(--gmaj) 1px, transparent 1px), linear-gradient(90deg, var(--gmaj) 1px, transparent 1px), linear-gradient(var(--gmin) 1px, transparent 1px), linear-gradient(90deg, var(--gmin) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 4px 4px, 4px 4px; transition: background-color .7s var(--out); }
+.hp .word { display: block; width: calc(100% - 2 * var(--m)); margin: 0 var(--m); height: auto; overflow: visible; }
+.hp .word text { font: 680 300px var(--hd); font-variation-settings: "wdth" 120; letter-spacing: -14px; fill: var(--ink); fill-opacity: 0; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4200; stroke-dashoffset: 4200; }
+
+/* the cursor carries the pulse */
+.hp canvas.trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 85; pointer-events: none; }
+.hp .cur.beat .ring { animation: hp-lub .42s var(--out); }
+@keyframes hp-lub { 0% { scale: 1; } 22% { scale: 1.32; } 40% { scale: 1.05; } 58% { scale: 1.18; } 100% { scale: 1; } }
+.hp .display .w { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .hp .orbit.hero-orbit, .hp .orbit.end-orbit { width: 100%; height: 50svh; bottom: auto; }
+  .hp .seam { height: 110px; }
+  .hp .out { max-width: none; }
+  .hp .foot { min-height: 50svh; }
+  .hp .fine-row nav { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .hp .cur.beat .ring { animation: none; } }
+
+/* ── A/B experiment: a warmer, more cardiac palette (/warm). Only variables and the styles that consume them. ──
+   Day: warm ivory, soft brown-charcoal ink, muted vermilion; the primary action in an oxblood-vermilion.
+   Night: deep oxblood-black, ivory ink, brighter coral. A faint warm light sits behind the world in both. */
+.hp.warm {
+  --bg: #f4ece2; --ink: #241c1a; --ink2: #50433e; --ink3: #6c5e57; --accent: #cf4430; --accent-ink: #a5311f; --faint: #fbf5ee;
+  --rule: rgba(36, 28, 26, .14); --shadow: rgba(80, 35, 20, .18);
+  --flesh: #d4472f; --vessel: #7180b6; --artery: #e28f78; --spark: #ffb25e; --gmin: rgba(207, 68, 48, .075); --gmaj: rgba(207, 68, 48, .18);
+  --btn: #a8301f; --btn-ink: #fff8f1; --btn-hover: #241c1a;
+  background-image: radial-gradient(120vw 90vh at 78% 30%, rgba(214, 78, 52, .075), transparent 62%);
+  background-attachment: fixed;
+}
+[data-theme="dark"] .hp.warm {
+  --bg: #170f0e; --ink: #f2e6da; --ink2: #cdbcae; --ink3: #a8978b; --accent: #ff6a4a; --accent-ink: #ff8a6e; --faint: #1f1513;
+  --rule: rgba(242, 230, 218, .15); --shadow: rgba(0, 0, 0, .6);
+  --flesh: #ff5c40; --vessel: #7d8fff; --artery: #ff9a80; --spark: #ffcf7a; --gmin: rgba(255, 106, 74, .06); --gmaj: rgba(255, 106, 74, .14);
+  --btn: #ff6a4a; --btn-ink: #1a0e0c; --btn-hover: #f2e6da;
+  background-image: radial-gradient(120vw 90vh at 78% 30%, rgba(255, 90, 60, .09), transparent 62%);
+}
+.hp.warm .btn:not(.ghost) { background: var(--btn); color: var(--btn-ink); }
+.hp.warm .btn:not(.ghost):hover { background: var(--btn-hover); color: var(--bg); }
+.hp.warm .theme button[aria-pressed="true"] { background: var(--accent-ink); color: var(--bg); }
+.hp.warm .tip, .hp.warm .partlabel, .hp.warm .chat .q { background: var(--ink); }
+.hp.warm .rail .needle, .hp.warm .heartnote i { background: var(--accent); }
+.hp.warm .foot { background-color: var(--bg); }

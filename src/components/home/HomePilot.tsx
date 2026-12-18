@@ -8,7 +8,8 @@ import "./home.css";
 const DEMO = "/read?demo=ptbxl00057_norm";
 const stage = (o: Record<string, number>) => JSON.stringify(o);
 
-export default function HomePilot() {
+/** palette: "base" is the current identity; "warm" is the A/B experiment (same page, warmer theme variables only). */
+export default function HomePilot({ palette = "base" }: { palette?: "base" | "warm" }) {
   const root = useRef<HTMLDivElement>(null);
   const prefs = usePrefsOptional();
   const setTheme = useRef(prefs?.setTheme); setTheme.current = prefs?.setTheme;
@@ -17,7 +18,7 @@ export default function HomePilot() {
     return startHome(root.current, { setTheme: (t) => setTheme.current?.(t) });
   }, []);
   return (
-    <div className="hp booting" ref={root}>
+    <div className={`hp booting${palette === "warm" ? " warm" : ""}`} ref={root}>
       {/* the world: one canvas behind the whole page, drawn by one pen */}
       <canvas className="world" data-world aria-hidden />
 
@@ -59,10 +60,12 @@ export default function HomePilot() {
             <div className="ctas rv" style={{ ["--d" as string]: "200ms" }}><Link className="btn" href={DEMO} data-magnet>Open the demo reading</Link><Link className="link" href="/read">Read your own</Link></div>
           </div>
           <p className="heartnote rv" style={{ ["--d" as string]: "300ms" }}><i data-pacedot /><span>A real recording, PTB-XL 57, beating at its own <b className="mono" data-hr>65</b> a minute. The coral loop is its electrical path this beat; the heart is drawn, not imaged.</span></p>
+          <div className="orbit hero-orbit" data-orbit data-cursor="Drag to turn · tap a part" aria-hidden />
           <div className="ribbon-hit" data-ribbon data-cursor="Drag the paper" tabIndex={0} role="slider" aria-label="The recording's lead II. Drag, or use the arrow keys, to stop on a beat." aria-valuemin={1} aria-valuemax={11} aria-valuenow={1} />
           <div className="ribbon-meta"><span>Lead II, recorded · 25 mm/s</span><span className="ph" data-phase>Ventricles fire</span><button className="play" data-play hidden>Keep it running</button></div>
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">01</span><b>Twelve views of one heart</b></div></div>
         {/* 2. every angle is a lead */}
         <section className="sec angles" id="angles" data-stage={stage({ hx: 0.68, hy: 0.5, dist: 12.5, yaw: 0, pitch: 0.05, heart: 0.75, loop: 1, axes: 1, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.25, dist: 18, yaw: 0, pitch: 0.05, heart: 0.75, loop: 1, axes: 1, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-angles">
           <div className="col">
@@ -75,9 +78,10 @@ export default function HomePilot() {
             <div className="view rv"><p className="where" data-where>Looking from the front</p><canvas data-viewcv aria-label="The trace an electrode at your viewpoint would record" /><p className="key"><span className="k1">From your viewpoint, rebuilt</span><span className="k2" data-k2>Recorded lead</span></p></div>
             <p className="fine rv">The loop is rebuilt from the recording&rsquo;s twelve leads with the Kors matrix (Kors et al., 1990), the method the See room uses. Lead directions are textbook approximations.</p>
           </div>
-          <div className="orbit" data-orbit data-cursor="Drag to look around" aria-hidden />
+          <div className="orbit" data-orbit data-cursor="Drag to look around · tap a part" aria-hidden />
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">02</span><b>Any recording</b></div></div>
         {/* 3. any recording */}
         <section className="sec sources" id="sources" data-stage={stage({ hx: 0.7, hy: 0.52, dist: 17, yaw: 0.5, pitch: 0.28, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.27, dist: 25, yaw: 0.5, pitch: 0.22, heart: 0.85, loop: 0.8, axes: 0, sats: 1, stars: 0, ribbon: 0 })} aria-labelledby="h-src">
           <div className="col">
@@ -89,9 +93,11 @@ export default function HomePilot() {
               <li data-k="photo"><b>A photo of paper</b><span>Flat, bright and square-on works best. If a photo is too poor to trust, it says so.</span></li>
               <li data-k="file"><b>A scan or a file</b><span>PDFs, scans, and the files ECG machines and datasets save.</span></li>
             </ol>
+            <div className="out rv"><canvas data-ocv aria-hidden /><span>Illustration: one demo recording stands in for all four</span></div>
           </div>
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">03</span><b>Plain words</b></div></div>
         {/* 4. three honest answers */}
         <section className="sec answers" id="answers" data-stage={stage({ hx: 0.71, hy: 0.5, dist: 15.5, yaw: -0.2, pitch: 0.3, heart: 0.8, loop: 1, axes: 0, sats: 0, stars: 1, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.25, dist: 23, yaw: -0.2, pitch: 0.1, heart: 0.8, loop: 1, axes: 0, sats: 0, stars: 1, ribbon: 0 })} aria-labelledby="h-ans">
           <div className="col">
@@ -106,6 +112,7 @@ export default function HomePilot() {
           <div className="tip" data-tip role="status" />
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">04</span><b>CardioBot</b></div></div>
         {/* 5. ask about any beat: CardioBot, previewed with the app's own explanations */}
         <section className="sec ask" id="ask" data-stage={stage({ hx: 0.86, hy: 0.3, dist: 17, yaw: -0.5, pitch: 0.1, heart: 0.9, loop: 0.7, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.82, hy: 0.12, dist: 34, yaw: -0.5, pitch: 0.1, heart: 0.8, loop: 0.6, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-ask">
           <div className="wide">
@@ -118,6 +125,7 @@ export default function HomePilot() {
           </div>
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">05</span><b>Under the hood</b></div></div>
         {/* 6. how it reads */}
         <section className="sec how" id="how" data-stage={stage({ hx: 0.9, hy: 0.14, dist: 32, yaw: 0.8, pitch: 0.2, heart: 0.35, loop: 0.4, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.88, hy: 0.07, dist: 44, yaw: 0.8, pitch: 0.2, heart: 0.3, loop: 0.3, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-how">
           <div className="wide">
@@ -134,6 +142,7 @@ export default function HomePilot() {
           </div>
         </section>
 
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">06</span><b>Your turn</b></div></div>
         {/* 7. your turn: the heart comes back */}
         <section className="sec end" id="end" data-stage={stage({ hx: 0.72, hy: 0.44, dist: 12, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.24, dist: 17, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-end">
           <div className="col">
@@ -146,12 +155,19 @@ export default function HomePilot() {
               <li><Link href="/evidence"><b>Under the hood</b><span>Evidence, limits, and where it fails.</span></Link></li>
             </ul>
           </div>
-          <footer className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><button data-replay>Replay the intro</button></footer>
+          <div className="orbit end-orbit" data-orbit data-cursor="Tap a part" aria-hidden />
         </section>
       </main>
 
+      <footer className="foot" id="foot" data-stage={stage({ hx: 0.5, hy: 0.2, dist: 30, yaw: 0, pitch: 0.3, heart: 0, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-label="Footer">
+        <svg className="word" viewBox="0 0 1800 340" aria-hidden><text x="-8" y="282" data-wordmark>cardiosense</text></svg>
+        <div className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><nav aria-label="Footer"><a href="/limits">Limits</a><a href="/research">Research</a><a href="/data">Data</a><button data-replay>Replay the intro</button></nav></div>
+      </footer>
+
       <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><i className="needle" data-needle /></nav>
+      <canvas className="trail" data-trail aria-hidden />
       <div className="cur" data-cur aria-hidden><div className="ring" /><span className="lab" data-curlab /></div>
+      <div className="partlabel" data-partlabel role="status" aria-live="polite" />
     </div>
   );
 }

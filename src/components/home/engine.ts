@@ -30,8 +30,8 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   const VC: Record<string, string> = {};
   const css = (n: string) => VC[n] ?? (VC[n] = getComputedStyle(root).getPropertyValue(n).trim());
   const themeName = () => (html.getAttribute("data-theme") === "dark" ? "dark" : "light");
-  let dirtyAsk = true;
-  const syncTheme = () => { for (const k in VC) delete VC[k]; $$("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === themeName()))); dirtyAsk = true; };
+  let dirtyAsk = true, dirtyOutT = true;
+  const syncTheme = () => { for (const k in VC) delete VC[k]; dirtyOutT = true; $$("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === themeName()))); dirtyAsk = true; };
   $$("[data-theme-set]").forEach((b) => on(b, "click", () => { const t = b.dataset.themeSet as "light" | "dark"; html.setAttribute("data-theme", t); opts.setTheme(t); syncTheme(); }));
   const mo = new MutationObserver(syncTheme); mo.observe(html, { attributes: true, attributeFilter: ["data-theme"] }); offs.push(() => mo.disconnect());
 
@@ -49,15 +49,109 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   let W = 0, H = 0, DPR = 1;
   const Q = { scale: Math.min(1.5, devicePixelRatio || 1), detail: 1, n: 0, acc: 0 };
   function sizeWorld() { W = innerWidth; H = innerHeight; DPR = Q.scale; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cam.w = W; cam.h = H; }
-  const pen = () => ({ ctx, ink: css("--ink"), accent: css("--accent"), faint: css("--faint"), dpr: DPR });
+  const penFor = (c: CanvasRenderingContext2D, dpr: number) => ({ ctx: c, ink: css("--ink"), accent: css("--accent"), faint: css("--faint"), dpr, flesh: css("--flesh"), vessel: css("--vessel"), artery: css("--artery"), spark: css("--spark"), glow: themeName() === "dark" });
+  const pen = () => penFor(ctx, DPR);
   const PHONE = () => innerWidth < 860;
 
   // ── layout, measured once; the stage keyframes come from each section ──
-  const G = { ok: false, secs: [] as { id: string; y: number; h: number; k: Stage }[], docH: 0, heroH: 0 };
+  const G = { ok: false, secs: [] as { id: string; y: number; h: number; k: Stage }[], docH: 0, heroH: 0, seams: [] as { el: HTMLElement; y: number; h: number; w: number }[], foot: 0 };
+  const seamState: { len: number; p: number; path: SVGPathElement; dot: SVGCircleElement; tag: HTMLElement }[] = [];
+  function buildSeams() {
+    if (!rec || !clock) return; seamState.length = 0;
+    G.seams.forEach((sm, i) => {
+      const path = sm.el.querySelector("path")!, dot = sm.el.querySelector("circle")!, tag = sm.el.querySelector(".tag") as HTMLElement;
+      const base = sm.h * 0.72, t0 = 1500 + i * 1700; let d = "";
+      for (let x = 0; x <= sm.w; x += 2) d += `${x ? "L" : "M"}${x},${(base - sampleAt(II, t0 + x / 0.1) * 40).toFixed(1)}`;   // 25 mm/s, 10 mm/mV at 4 px/mm
+      path.setAttribute("d", d); path.setAttribute("pathLength", "1"); path.style.strokeDasharray = "1"; path.style.strokeDashoffset = "1";
+      seamState.push({ len: path.getTotalLength(), p: -1, path, dot, tag });
+    });
+  }
+  function updateSeams() {
+    G.seams.forEach((sm, i) => {
+      const st = seamState[i]; if (!st) return; const top = sm.y - scrollY; if (top > innerHeight + 40 || top + sm.h < -40) return;
+      const p = REDUCED ? 1 : Math.round(clamp((innerHeight - top) / (innerHeight * 0.8), 0, 1) * 400) / 400; if (p === st.p) return; st.p = p;
+      st.path.style.strokeDashoffset = String(1 - p); const pt = st.path.getPointAtLength(p * st.len);
+      st.dot.setAttribute("cx", pt.x.toFixed(1)); st.dot.setAttribute("cy", pt.y.toFixed(1)); st.dot.style.opacity = p > 0.001 && p < 0.999 ? "1" : "0";
+      st.tag.style.transform = `translateX(${clamp(pt.x - 12, 16, sm.w - 280).toFixed(1)}px)`;
+    });
+  }
+  // the footer: the pen writes the name as you arrive
+  const wm = $("[data-wordmark]"); let wmP = -1;
+  function updateWordmark() { const left = G.docH - innerHeight - scrollY; const p = Math.round(clamp(1 - left / (innerHeight * 0.55), 0, 1) * 200) / 200; if (p === wmP) return; wmP = p; wm.style.strokeDashoffset = String(4200 * (1 - (REDUCED ? 1 : p))); wm.style.fillOpacity = String(REDUCED ? 1 : sstep(0.75, 1, p)); }
+
+  // ── headlines lean toward the cursor: each letter thickens and widens a little as you pass ──
+  type Letter = { el: HTMLElement; x: number; y: number; f: number; h2: boolean };
+  let letters: Letter[] = [];
+  function splitHeadings() {
+    $$(".display").forEach((h) => {
+      if (h.dataset.split) return; h.dataset.split = "1"; h.setAttribute("aria-label", (h.textContent || "").replace(/\s+/g, " ").trim());
+      const walk = (n: Node) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment(), parts = (n.textContent || "").split(/(\s+)/);
+          for (const part of parts) {
+            if (!part) continue; if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); continue; }
+            const w = document.createElement("span"); w.className = "w"; w.setAttribute("aria-hidden", "true");
+            for (const ch of Array.from(part)) { const l = document.createElement("span"); l.className = "l"; l.textContent = ch; w.appendChild(l); }
+            frag.appendChild(w);
+          }
+          n.parentNode!.replaceChild(frag, n);
+        } else Array.from(n.childNodes).forEach(walk);
+      };
+      Array.from(h.childNodes).forEach(walk);
+    });
+  }
+  function headingsMeasure() { const sy = scrollY; letters = $$(".display .l").map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2 + sy, f: 0, h2: el.closest("h1,.huge") == null }; }); }
+  function updateLetters(dt: number) {
+    if (!FINE || REDUCED) return; const sy = scrollY;
+    for (const L of letters) {
+      const y = L.y - sy; if (y < -80 || y > innerHeight + 80) { if (L.f) { L.f = 0; L.el.style.fontVariationSettings = ""; } continue; }
+      const d = Math.hypot(L.x - CU.x, y - CU.y), tgt = d < 200 ? (1 - d / 200) ** 2 : 0;
+      if (Math.abs(tgt - L.f) < 0.004 && (tgt === 0 ? L.f === 0 : true)) continue;
+      L.f = Math.abs(tgt - L.f) < 0.01 ? tgt : lerp(L.f, tgt, 1 - Math.exp(-dt * 14));
+      L.el.style.fontVariationSettings = L.f < 0.005 ? "" : `"wdth" ${(112 + (L.h2 ? 4 : 12) * L.f).toFixed(1)}, "wght" ${(620 + (L.h2 ? 130 : 200) * L.f).toFixed(0)}`;
+    }
+  }
+
+  // ── the cursor carries the pulse: a trail that spikes on each real beat; a click leaves a ring and one drawn beat ──
+  const tcv = $<HTMLCanvasElement>("[data-trail]"), tctx = tcv.getContext("2d")!;
+  const TRAIL: { x: number; y: number; t: number }[] = [], FX: { x: number; y: number; t: number; kind: "ring" | "beat" }[] = []; let spikeAt = -1e9, trailOn = false;
+  function sizeTrail() { tcv.width = innerWidth; tcv.height = innerHeight; }
+  const QRS = (u: number) => (u < 0.18 ? -0.18 * Math.sin((u / 0.18) * Math.PI) : u < 0.5 ? Math.sin(((u - 0.18) / 0.32) * Math.PI) : u < 0.68 ? -0.35 * Math.sin(((u - 0.5) / 0.18) * Math.PI) : 0);
+  function drawTrail(now: number) {
+    if (!FINE || REDUCED) return;
+    while (TRAIL.length && now - TRAIL[0].t > 720) TRAIL.shift(); while (FX.length && now - FX[0].t > 1100) FX.shift();
+    const busy = TRAIL.length > 1 || FX.length > 0; if (!busy && !trailOn) return; trailOn = busy;
+    const c = tctx; c.clearRect(0, 0, tcv.width, tcv.height); if (!busy) return;
+    const ink = css("--ink"), acc = css("--accent");
+    // the trail, with a QRS travelling down it after each beat
+    if (TRAIL.length > 1) {
+      const sp = (now - spikeAt) / 420; c.lineWidth = 1.8; c.lineJoin = "round"; c.lineCap = "round";
+      for (let i = 1; i < TRAIL.length; i++) {
+        const a = TRAIL[i - 1], b = TRAIL[i], age = (now - b.t) / 720, u = i / (TRAIL.length - 1);
+        const tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l;
+        const ph = (1 - u - sp) / 0.22, k = ph >= 0 && ph <= 1 && sp < 1.2 ? QRS(ph) * 16 : 0;
+        c.globalAlpha = (1 - age) * 0.8; c.strokeStyle = k ? acc : ink; c.beginPath(); c.moveTo(a.x + nx * (i > 1 ? prevK : 0), a.y + ny * (i > 1 ? prevK : 0)); c.lineTo(b.x + nx * k, b.y + ny * k); c.stroke(); prevK = k;
+      }
+    }
+    // clicks: a ring, and one beat drawn from the point you pressed
+    for (const f of FX) {
+      const u = (now - f.t) / 1100; c.globalAlpha = Math.max(0, 1 - u); c.strokeStyle = acc; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(f.x, f.y, 8 + 46 * (1 - (1 - Math.min(1, u * 1.6)) ** 3), 0, 7); c.stroke();
+      if (f.kind === "beat") {
+        const draw = Math.min(1, u * 2.2), W2 = 74; c.strokeStyle = ink; c.lineWidth = 1.6; c.beginPath();
+        for (let i = 0; i <= 60 * draw; i++) { const v = i / 60, x = f.x + v * W2, bump = v < 0.18 ? Math.sin((v / 0.18) * Math.PI) * 3 : 0, q = v > 0.3 && v < 0.5 ? QRS((v - 0.3) / 0.2) * 20 : 0, tw = v > 0.62 && v < 0.9 ? Math.sin(((v - 0.62) / 0.28) * Math.PI) * 6 : 0; const y = f.y - bump - q - tw; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  let prevK = 0;
   function measure() {
     const sy = scrollY;
     G.secs = $$("[data-stage]").map((s) => { const r = s.getBoundingClientRect(); const k = JSON.parse((PHONE() && s.dataset.stageM) || s.dataset.stage!) as Stage; return { id: s.id, y: r.top + sy, h: r.height, k }; });
-    G.docH = document.documentElement.scrollHeight; G.heroH = $(".hero").offsetHeight; G.ok = true; sizeWorld(); dirtyAsk = true;
+    G.docH = document.documentElement.scrollHeight; G.heroH = $(".hero").offsetHeight; G.ok = true; sizeWorld(); dirtyAsk = true; dirtyOut = true;
+    G.seams = $$("[data-seam]").map((el) => { const r = el.getBoundingClientRect(); return { el, y: r.top + sy, h: r.height, w: r.width }; }); buildSeams();
+    G.foot = $("[data-wordmark]").getBoundingClientRect().top + sy; headingsMeasure();
   }
   const P: Stage = { hx: 0.5, hy: 0.5, dist: 12, yaw: 0, pitch: 0, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 };
   let intro = 0, introFrom: Stage | null = null;   // just after the opening, the camera eases from the film's last frame into the page
@@ -109,8 +203,30 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
 
   // ── your view: drag to orbit (it stays where you leave it in "Twelve views", drifts home elsewhere) ──
   const U = { yaw: 0, pitch: 0, vy: 0, tYaw: null as number | null, tPitch: 0, drag: null as null | { x: number; y: number; yaw: number; pitch: number; lx: number; lt: number; v: number }, last: 0, px: 0, py: 0 };
+  const SQ = { v: 1, vel: 0 }; let touchRegion: string | null = null, touchUntil = 0, partTimer = 0;
+  const partEl = $("[data-partlabel]");
+  const PART: Record<string, [string, string]> = {
+    lv: ["Left ventricle", "The main pump. It sends blood to the whole body, squeezing just after the tall spike."],
+    rv: ["Right ventricle", "It pumps blood to the lungs, in step with the left ventricle."],
+    ra: ["Right atrium", "Home of the heart’s own pacemaker. Every normal beat starts here."],
+    la: ["Left atrium", "It collects blood back from the lungs and tops up the left ventricle."],
+    av: ["The middle of the heart", "The signal waits here for a moment: the flat part after the first bump."],
+    ao: ["Aorta", "The big artery that carries each squeeze out to the body."],
+    pa: ["Pulmonary artery", "It carries blood to the lungs to pick up oxygen."],
+    svc: ["Vena cava", "It brings blood back from the body to the right atrium."],
+  };
+  let partY = 0;
+  function hidePart() { partEl.classList.remove("on"); cur.classList.remove("quiet"); }
+  function tapHeart(x: number, y: number) {
+    const g = heart?.pick(x, y, 46); if (!g) return;
+    SQ.vel -= 2.6; touchRegion = g; touchUntil = performance.now() + 2400; FX.push({ x, y, t: performance.now(), kind: "ring" });
+    const [t, d] = PART[g]; partEl.innerHTML = `<b>${t}</b>${d}`; partEl.style.left = `${Math.min(x, innerWidth - 300)}px`; partEl.style.top = `${y}px`; partEl.classList.add("on"); cur.classList.add("quiet"); partY = scrollY;
+    clearTimeout(partTimer); partTimer = window.setTimeout(hidePart, 4200);
+  }
   $$("[data-orbit]").forEach((el) => {
-    on(el, "pointerdown", (e: PointerEvent) => { el.setPointerCapture(e.pointerId); U.drag = { x: e.clientX, y: e.clientY, yaw: U.yaw, pitch: U.pitch, lx: e.clientX, lt: performance.now(), v: 0 }; U.tYaw = null; el.classList.add("dragging"); });
+    let down = { x: 0, y: 0 };
+    on(el, "pointerdown", (e: PointerEvent) => { el.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY }; U.drag = { x: e.clientX, y: e.clientY, yaw: U.yaw, pitch: U.pitch, lx: e.clientX, lt: performance.now(), v: 0 }; U.tYaw = null; el.classList.add("dragging"); });
+    on(el, "click", (e: MouseEvent) => { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) tapHeart(e.clientX, e.clientY); });
     on(el, "pointermove", (e: PointerEvent) => { const d = U.drag; if (!d) return; const now = performance.now(); d.v = (e.clientX - d.lx) / Math.max(1, now - d.lt); d.lx = e.clientX; d.lt = now; U.yaw = d.yaw + (e.clientX - d.x) * 0.009; U.pitch = clamp(d.pitch + (e.clientY - d.y) * 0.006, -1.25, 1.25); U.last = now; });
     const up = () => { if (U.drag) U.vy = clamp(U.drag.v * 7, -5, 5); U.drag = null; el.classList.remove("dragging"); };
     on(el, "pointerup", up); on(el, "pointercancel", up);
@@ -159,10 +275,23 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       drawGlyph(p, glyphs[k], q[0], q[1], size, alpha * (0.45 + 0.55 * near), near > 0.6);
     });
     ctx.globalAlpha = 1;
-    const a = Math.round(s); if (a !== srcActive) { srcActive = a; srcItems.forEach((li, i) => li.classList.toggle("on", i === a)); }
+    if (dirtyOutT) { dirtyOutT = false; dirtyOut = true; }
+    const a = Math.round(s); if (a !== srcActive || dirtyOut) { srcActive = a; dirtyOut = false; srcItems.forEach((li, i) => li.classList.toggle("on", i === a)); drawOut(a); }
   }
 
-  // ── the 71 findings, circling the heart ──
+  const ocv = $<HTMLCanvasElement>("[data-ocv]"); let dirtyOut = true;
+  function drawOut(a: number) {
+    if (!clock) return; const c = ocv.getContext("2d")!, w = ocv.clientWidth, h = ocv.clientHeight; if (!w) return;
+    ocv.width = Math.round(w * DPR); ocv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+    const k = w / clock.T, mm = k * 40;                                         // 25 mm/s: the whole 10 s fits the strip
+    c.lineWidth = 1; c.strokeStyle = css("--gmin"); c.beginPath(); for (let x = 0; x <= w; x += mm / 5 * 5 / 5) { c.moveTo(Math.round(x) + 0.5, 0); c.lineTo(Math.round(x) + 0.5, h); } c.stroke();
+    c.strokeStyle = css("--gmaj"); c.beginPath(); for (let x = 0; x <= w; x += mm * 5 / 5 * 5) { c.moveTo(Math.round(x) + 0.5, 0); c.lineTo(Math.round(x) + 0.5, h); } for (let y = 0; y <= h; y += mm) { c.moveTo(0, Math.round(y) + 0.5); c.lineTo(w, Math.round(y) + 0.5); } c.stroke();
+    const end = clock.T * clamp((a + 1) / 4, 0, 1), base = h * 0.58, mv = k * 400;
+    c.strokeStyle = css("--ink"); c.lineWidth = 1.5; c.lineJoin = "round"; c.beginPath(); for (let t = 0; t <= end; t += 4) { const y = base - sampleAt(II, t) * mv; if (t) c.lineTo(t * k, y); else c.moveTo(0, y); } c.stroke();
+    c.fillStyle = css("--accent"); c.beginPath(); c.arc(end * k, base - sampleAt(II, end) * mv, 4, 0, 7); c.fill();
+  }
+
+  // ── the 71 findings, circling the heart; they drift away from the cursor and settle back ──
   type Star = { name: string; p: string; cls: "l" | "c" | "u"; pos: V3 };
   let stars: Star[] = [], starScreen: { s: Star; x: number; y: number }[] = [], starSpin = 0;
   function buildStars() {
@@ -176,6 +305,9 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     starSpin += dt * (REDUCED ? 0 : 0.06); const c = ctx, ink = css("--ink"), acc = css("--accent"), cs = Math.cos(starSpin), sn = Math.sin(starSpin), centre = cam.project([0, 0, 0]);
     for (const s of stars) {
       const p: V3 = [s.pos[0] * cs - s.pos[2] * sn, s.pos[1], s.pos[0] * sn + s.pos[2] * cs], q = cam.project(p); if (isNaN(q[0])) continue;
+      const o = (s as Star & { o?: number[] }).o ?? ((s as Star & { o?: number[] }).o = [0, 0, 0, 0]), dx = q[0] - CU.x, dy = q[1] - CU.y, dd = Math.hypot(dx, dy) || 1, push = FINE && !REDUCED ? Math.max(0, 120 - dd) * 0.55 : 0;
+      for (const [i, tgt] of [[0, (dx / dd) * push], [1, (dy / dd) * push]] as const) { const acc = -90 * (o[i] - tgt) - 13 * o[i + 2]; o[i + 2] += acc * dt; o[i] += o[i + 2] * dt; }
+      q[0] += o[0]; q[1] += o[1];
       const depth = q[2] - centre[2], a = alpha * (0.35 + 0.65 * clamp(0.5 - depth / 9, 0, 1)) * (1 - 0.8 * noise), r = (s.cls === "l" ? 5.5 : s.cls === "c" ? 4.6 : 3.8) * clamp(q[3] / (cam.h / 14), 0.6, 1.4);
       c.globalAlpha = a; c.lineWidth = 1.3; c.strokeStyle = ink;
       if (s.cls === "l") { c.fillStyle = acc; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); }
@@ -226,7 +358,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   on(hots, "click", (e: MouseEvent) => { const b = (e.target as Element).closest("[data-part]") as HTMLElement | null; if (b) ask(b.dataset.part!); });
 
   // ── reveal once; header, rail ──
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, { threshold: 0.12 });
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(() => { if (alive) headingsMeasure(); }, 1300); } }, { threshold: 0.12 });
   $$(".sec").forEach((s) => io.observe(s)); offs.push(() => io.disconnect());
   const top = $("[data-top]"), rail = $("[data-rail]"), needle = $("[data-needle]");
   let lastY = 0, topSolid: boolean | null = null, topAway: boolean | null = null, railShow: boolean | null = null, railCur = "", needleX = -1;
@@ -261,6 +393,10 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     on(document, "pointerleave", () => cur.classList.remove("on"));
     on(window, "pointerdown", () => cur.classList.add("down")); on(window, "pointerup", () => cur.classList.remove("down"));
   }
+  if (FINE && !REDUCED) {
+    on(window, "pointermove", (e: PointerEvent) => { TRAIL.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (TRAIL.length > 90) TRAIL.shift(); }, { passive: true });
+    on(window, "pointerdown", (e: PointerEvent) => { const t = e.target as Element; if (t.closest?.("[data-orbit],[data-ribbon],input")) return; FX.push({ x: e.clientX, y: e.clientY, t: performance.now(), kind: "beat" }); });
+  }
   function moveCursor(dt: number) { if (!FINE || REDUCED) return; const k = 1 - Math.exp(-dt * 24); CU.rx = lerp(CU.rx, CU.x, k); CU.ry = lerp(CU.ry, CU.y, k); cur.style.transform = `translate3d(${CU.rx.toFixed(1)}px,${CU.ry.toFixed(1)}px,0)`; }
 
   // ── the opening film, in the same world ──
@@ -286,7 +422,8 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     let dist = lerp(112, 80, push), theta = 0;
     if (wristU > 0) { target = v3.add(v3.mul(target, 1 - wristU), v3.mul(g.wrist, wristU)); dist = lerp(dist, 9, wristU * wristU); }
     if (dive > 0) { const e = dive * dive * (3 - 2 * dive); target = v3.add(v3.mul(g.wrist, 1 - e), v3.mul(heartAt, e)); dist = lerp(9, heroDist() * SH, e); theta = e * (Math.PI / 2); }
-    cam.target = target; cam.eye = v3.add(target, [Math.sin(theta) * dist, lerp(1.5, 0, dive), Math.cos(theta) * dist]); cam.up = [0, 1, 0]; cam.cx = 0.5; cam.cy = lerp(0.6, 0.5, dive); cam.w = W; cam.h = H; cam.update();
+    const pb = 0.3 * dive * dive * (3 - 2 * dive);                    // rise a little as we dive, so the slices show their colour
+    cam.target = target; cam.eye = v3.add(target, [Math.sin(theta) * Math.cos(pb) * dist, Math.sin(pb) * dist + (1 - dive) * 1.5, Math.cos(theta) * Math.cos(pb) * dist]); cam.up = [0, 1, 0]; cam.cx = 0.5; cam.cy = lerp(0.6, 0.5, dive); cam.w = W; cam.h = H; cam.update();
     // the ground the pen draws, with the flutter running through it
     const fl = sstep(3050, 3250, t) * (1 - sstep(3900, 4400, t)), drawn = lerp(-80, 80, clamp(t / 2800, 0, 1));
     ctx.strokeStyle = p.ink; ctx.lineWidth = 1.4; ctx.globalAlpha = 1 - dive; ctx.beginPath(); let first = true;
@@ -298,7 +435,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     // their heart, seen through them; at the flutter it flickers (an illustration of a felt flutter, not a recording)
     const flick = fl > 0 ? Math.abs(Math.sin(t * 0.021) * Math.sin(t * 0.0137)) * fl : 0;
     const bb: Beat = flick > 0 ? { ...b, act: { ...b.act, lv: Math.max(b.act.lv, flick), rv: Math.max(b.act.rv, flick * 0.8), ra: Math.max(b.act.ra, flick * 0.6) } } : b;
-    heart!.draw(p, cam, bb, { at: heartAt, scale: SH, alpha: t < 8300 ? 0.6 - 0.48 * sstep(5300, 5800, t) : lerp(0.3, 1, dive), map: toFig }, Q.detail);
+    heart!.draw(p, cam, bb, { at: heartAt, scale: SH, alpha: t < 8300 ? 0.6 - 0.48 * sstep(5300, 5800, t) : lerp(0.3, 1, dive), map: toFig, fill: t < 8300 ? 0.8 : lerp(0.5, 1, dive) }, Q.detail);
   }
   function bootUI(t: number) {
     bar.style.transform = `scaleX(${clamp(t / END, 0, 1).toFixed(3)})`;
@@ -324,7 +461,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     B0.finish = () => {
       if (B0.done) return; B0.done = true; booting = false; html.style.overflow = "";
       root.classList.remove("booting"); root.querySelectorAll(".hero .rv").forEach((el) => el.classList.add("in"));
-      introFrom = { ...P, hx: 0.5, hy: 0.5, dist: heroDist(), yaw: 0, pitch: 0, heart: 1, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 }; intro = REDUCED ? 0 : 1;
+      introFrom = { ...P, hx: 0.5, hy: 0.5, dist: heroDist(), yaw: 0, pitch: 0.3, heart: 1, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 }; intro = REDUCED ? 0 : 1;
       boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REDUCED ? 0 : 400, fill: "forwards" }).onfinish = () => { boot.hidden = true; };
       measure();
     };
@@ -340,7 +477,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     const b = clock!.beatAt(clock!.R[2] + 120);
     Array.from(wrap.querySelectorAll("canvas")).forEach((cc, i) => {
       const w = cc.clientWidth || 280, h = cc.clientHeight || 210; cc.width = w * 2; cc.height = h * 2; const c2 = cc.getContext("2d")!; c2.scale(2, 2);
-      const cm = new Camera(); cm.w = w; cm.h = h; const p = { ctx: c2, ink: css("--ink"), accent: css("--accent"), faint: css("--faint"), dpr: 2 };
+      const cm = new Camera(); cm.w = w; cm.h = h; const p = penFor(c2, 2);
       if (i < 3) {
         const g = figureGeometry({ x: 0, phase: i === 0 ? 0.9 : Math.PI, settle: i === 0 ? 0 : 1, chest: i === 1 ? 1 : 0, raise: i === 2 ? 1 : 0, look: i === 2 ? 1 : 0 });
         cm.target = i === 2 ? [2, 26, 0] : [0, 21, 0]; cm.eye = v3.add(cm.target, [0, 1, i === 2 ? 52 : 92]); cm.update();
@@ -372,7 +509,11 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       if (S.snapTo != null && !drag) { const a = -180 * (S.t - S.snapTo) - 26 * S.vel; S.vel += a * dt; S.t += S.vel * dt; if (Math.abs(S.t - S.snapTo) < 0.2 && Math.abs(S.vel) < 0.5) { S.t = S.snapTo; S.vel = 0; } }
       const bLive = clock.beatAt(S.t), ht = heartTime(), b = S.held ? clock.beatAt(ht) : bLive;
       const n = Math.floor(S.t / clock.T) * clock.R.length + bLive.beatIdx;
-      if (n !== lastBeat && bLive.d1 < 60 && S.playing) { lastBeat = n; if (!REDUCED) $("[data-pacedot]").animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }, { transform: "scale(1)" }], { duration: 380 }); }
+      if (n !== lastBeat && bLive.d1 < 60 && S.playing) {
+        lastBeat = n;
+        if (!REDUCED) { $("[data-pacedot]").animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }, { transform: "scale(1)" }], { duration: 380 }); spikeAt = now; cur.classList.remove("beat"); void cur.offsetWidth; cur.classList.add("beat"); }
+      }
+      { const a = -260 * (SQ.v - 1) - 11 * SQ.vel; SQ.vel += a * dt; SQ.v += SQ.vel * dt; }
       try {
         if (booting && !REDUCED) { const t = now - B0.t0; bootFrame(t, b); bootUI(t); if (t > END) B0.finish(); }
         else if (!booting) {
@@ -391,7 +532,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
           nearestLead();
           const p = pen(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
           drawRibbon(P.ribbon);
-          heart.draw(p, cam, b, { at: [0, 0, 0], scale: 1, alpha: P.heart * (1 - 0.45 * noise), highlight: st.cur === "ask" && askPart ? HL[askPart] : null }, Q.detail);
+          heart.draw(p, cam, b, { at: [0, 0, 0], scale: 1, alpha: P.heart * (1 - 0.45 * noise), highlight: touchRegion && now < touchUntil ? touchRegion : st.cur === "ask" && askPart ? HL[askPart] : null, squash: SQ.v, fill: 1 - 0.7 * noise }, Q.detail);
           // the loop: this beat from its P onset to now, bright; the beat before, faint
           const B = clock.B, start = b.d2 >= B.p_on - 20 ? ht - b.d2 + B.p_on : ht - b.d1 + B.p_on, from = Math.min(start, ht);
           drawLoop(p, cam, noise > 0.5 && vNoisy ? vNoisy : vClean, vFs, from, ht, from - rec.m.rr, { at: [0, 0, 0], scale: 1, alpha: P.loop }, noise > 0.5);
@@ -406,16 +547,18 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
             const k2t = nearAng < 0.26 ? `Recorded lead ${nearLead}` : "Recorded lead, when you line up with one"; if (k2.textContent !== k2t) { k2.textContent = k2t; k2.classList.toggle("off", nearAng >= 0.26); }
           }
           if (st.cur === "ask" && dirtyAsk) drawAsk();
-          chrome(st.cur);
+          chrome(st.cur); updateSeams(); updateWordmark(); updateLetters(dt);
+          if (partEl.classList.contains("on") && Math.abs(scrollY - partY) > 60) hidePart();
         }
       } catch (e) { report(e); }
     }
+    try { drawTrail(now); } catch (e) { report(e); }
     raf = requestAnimationFrame(frame);
   }
 
   // ── start ──
   history.scrollRestoration = "manual";
-  syncTheme(); sizeWorld();
+  syncTheme(); sizeWorld(); sizeTrail(); splitHeadings();
   chat.innerHTML = `<p class="src">Tap P, QRS or T on the beat, or ask:</p>`;
   Promise.all([fetch("/home/recording.json").then((r) => r.json()), fetch("/home/world.json").then((r) => r.json())]).then(([r, wd]) => {
     if (!alive) return;
@@ -427,7 +570,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     runBoot();
   }).catch((e) => { console.error("home: could not load the demo recording", e); boot.hidden = true; root.classList.remove("booting"); });
   const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (alive) measure(); })); ro.observe(document.body); offs.push(() => ro.disconnect());
-  on(window, "resize", () => measure());
+  on(window, "resize", () => { measure(); sizeTrail(); });
   raf = requestAnimationFrame(frame);
   (window as unknown as { __HOME: unknown }).__HOME = { S, P, Q, U, get booting() { return booting; }, finishBoot: () => B0.finish(), selectNear, resume, ask, lead: () => [nearLead, nearAng] };
   return () => { alive = false; cancelAnimationFrame(raf); offs.forEach((f) => f()); html.style.overflow = ""; };
