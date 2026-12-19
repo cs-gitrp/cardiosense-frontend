@@ -104,7 +104,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
               <div data-guide-panel="criteria"><TwoReaders criteria={a.criteria} statements={d.statements} /></div>
             </>
           ) : (
-            <p className="rounded-[14px] border border-line bg-surface px-5 py-4 text-sm text-ink-2">
+            <p className="rounded border border-line bg-surface px-5 py-4 text-sm text-ink-2">
               {d.status === "refused" ? t("reading.noneRefused") : t("reading.noneNoModel")}
             </p>
           )}

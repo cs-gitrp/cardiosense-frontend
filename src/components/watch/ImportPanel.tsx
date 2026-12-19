@@ -102,7 +102,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
 
   return (
     <div className="space-y-5">
-      {fromRead && <p className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.import.fromRead")}</p>}
+      {fromRead && <p className="rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.import.fromRead")}</p>}
 
       <section className="space-y-2" aria-labelledby="wi-who">
         <h2 id="wi-who" className="font-display text-lg font-semibold text-ink">{t("watch.import.who")}</h2>
@@ -116,7 +116,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) add(e.dataTransfer.files); }}
-        className={cn("flex flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-8 text-center transition-colors",
+        className={cn("flex flex-col items-center justify-center rounded border-2 border-dashed px-6 py-8 text-center transition-colors",
           drag ? "border-heart bg-heart-soft" : "border-line-strong bg-surface")}>
         <FileUp size={26} className={cn("mb-2", drag ? "text-heart" : "text-ink-3")} aria-hidden />
         <p className="font-medium text-ink">{drag ? t("watch.import.dropping") : t("watch.import.drop")}</p>

@@ -36,7 +36,7 @@ export function ErrorState({ error, onRetry, children, className }: {
   const c = useErrorText(error);
   const problems = (error as { problems?: string[] })?.problems ?? [];
   return (
-    <div role="alert" className={cn("rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-5", className)}>
+    <div role="alert" className={cn("rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-5", className)}>
       <div className="flex items-start gap-3">
         <CloudOff size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
         <div className="min-w-0 flex-1">

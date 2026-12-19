@@ -30,7 +30,7 @@ export default function ImportWatch() {
       </Link>
       <header className="space-y-3">
         <h1 className="display-l text-ink">{t("watch.import.title")}</h1>
-        {!q.persistent && <p className="rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
+        {!q.persistent && <p className="rounded-sm border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
       </header>
       <ImportPanel profiles={q.data} profileId={current.id} initialFiles={initial} fromRead={!!initial?.length}
         onProfile={(id) => router.replace(`${pathname}?p=${encodeURIComponent(id)}`, { scroll: false })} />

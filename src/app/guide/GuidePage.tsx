@@ -124,7 +124,7 @@ function Picker({ samples, samplesLive, saved, onDemo, onSaved }: {
   onDemo: (name: string) => void; onSaved: (id: string) => void;
 }) {
   const t = useT();
-  const item = "flex w-full items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 text-left hover:border-heart focus-visible:outline focus-visible:outline-2 focus-visible:outline-heart";
+  const item = "flex w-full items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3 text-left hover:border-heart focus-visible:outline focus-visible:outline-2 focus-visible:outline-heart";
   const sorted = useMemo(() => samples ?? [], [samples]);
   return (
     <div className="space-y-6">

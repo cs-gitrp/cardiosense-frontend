@@ -30,7 +30,7 @@ export function ClinicCompareView({ meta, strip, reading, analysis }: { meta: St
         <div className="panel p-4"><p className="label-mono">{t("watch.compare.clinic")} · {tag(!stripLater)}</p><p className="mt-1 font-medium text-ink">{formatDay(reading.recordedAt ?? reading.savedAt)}</p><p className="break-words text-sm text-ink-2">{reading.title}</p></div>
       </div>
 
-      <p data-testid="compare-verdict" className="flex items-start gap-2 rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-ink">
+      <p data-testid="compare-verdict" className="flex items-start gap-2 rounded-sm border border-line bg-surface-2 px-4 py-3 text-ink">
         {c.nothingChanged ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden /> : <Info size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden />}
         {c.nothingChanged ? t("watch.compare.nothing") : t("watch.compare.something")}
       </p>

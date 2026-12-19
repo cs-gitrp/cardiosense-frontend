@@ -91,7 +91,7 @@ export function Trace({ values, fs, seconds, beats = [], noise = [], rows = [5, 
                   <g key={i} data-beat={b.class}>
                     <path d={`M${f(x)} ${MARK_Y + 2.6}V${BASE - 13}`} stroke="var(--unsure-mark)" strokeWidth={0.3} strokeDasharray="0.8 0.8" />
                     <circle cx={f(x)} cy={MARK_Y} r={2.7} fill="var(--unsure-soft)" stroke="var(--unsure-mark)" strokeWidth={0.35} />
-                    <text x={f(x)} y={MARK_Y + 1.25} textAnchor="middle" fontSize={3.6} fontWeight={700} fill="var(--ink)" fontFamily="var(--font-mono), ui-monospace, monospace">{b.class}</text>
+                    <text x={f(x)} y={MARK_Y + 1.25} textAnchor="middle" fontSize={3.6} fontWeight={700} fill="var(--ink)" fontFamily="var(--font-hm), ui-monospace, monospace">{b.class}</text>
                   </g>
                 );
               })}

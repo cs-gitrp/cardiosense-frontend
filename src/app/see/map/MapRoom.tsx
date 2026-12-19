@@ -122,7 +122,7 @@ export default function MapRoom() {
               <MapCanvas
                 map={map} theme={theme} reduced={reduced} you={placement?.position ?? null} glow={glow} shown={shownSet}
                 label={label} keysHint={t("hood.map.keys")} onFps={(f, low) => setFps({ fps: f, low })}
-                className="relative h-[360px] w-full overflow-hidden rounded-[14px] border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart sm:h-[520px]"
+                className="relative h-[360px] w-full overflow-hidden rounded border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart sm:h-[520px]"
               />
               <p className="text-xs text-ink-3">
                 {t("hood.map.keys")} {reduced && t("hood.map.still")}{" "}

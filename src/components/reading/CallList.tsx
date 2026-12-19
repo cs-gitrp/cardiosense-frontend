@@ -91,7 +91,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
           <div id={detailId} hidden={!open} className="mt-1.5 space-y-2">
             <p className="text-[14px] leading-relaxed text-ink-2">{f.me[lang]}</p>
             {lens === "learner" && (
-              <p className="rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+              <p className="rounded-sm border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
                 <span className="label-mono mr-2">{t("reading.howToSpot")}</span>{f.spot}
               </p>
             )}
@@ -123,7 +123,7 @@ function Group({ group, items, open: startOpen, limit, criteria }: { group: Grou
   if (!items.length) return null;
   const shown = all || !limit ? items : items.slice(0, limit);
   return (
-    <section className={cn("rounded-[14px] border bg-surface", tone.ring)}>
+    <section className={cn("rounded border bg-surface", tone.ring)}>
       <button type="button" className="flex w-full items-center gap-3 px-5 py-4 text-left" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", tone.dot)} aria-hidden />
         <span className="font-display text-base font-semibold text-ink">{t(`reading.calls.${group}`)}</span>
@@ -151,7 +151,7 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
   const urgent = urgentLikely(statements.filter((s) => s.call === "likely").map((s) => s.code));
   if (!urgent.length) return null;
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
+    <div role="alert" className="flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
       <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
       <div>
         <p className="font-medium text-ink">{t("reading.emergency.title")}</p>
@@ -174,7 +174,7 @@ export function CallList({ statements, criteria }: { statements: Statement[]; cr
   const nothingLikely = g.likely.length === 0 && g.uncalled.length === 0;
   return (
     <div className="space-y-3">
-      {nothingLikely && <p className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("reading.nothingLikely")}</p>}
+      {nothingLikely && <p className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("reading.nothingLikely")}</p>}
       <Group group="likely" items={g.likely} open criteria={criteria} />
       <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
       <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />

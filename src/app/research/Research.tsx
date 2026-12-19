@@ -41,13 +41,13 @@ function ResearchCard({ c }: { c: Card }) {
         <div><dt className="label-mono">{t("hood.research.result")}</dt><dd className="text-ink">{t(`hood.research.cards.${c.id}.result`, c.slots)}</dd></div>
       </dl>
       {e && (
-        <details className="mt-auto rounded-[10px] border border-line px-3 py-2">
+        <details className="mt-auto rounded-sm border border-line px-3 py-2">
           <summary className="cursor-pointer text-sm font-medium text-heart">{t("hood.research.readEntry")}</summary>
           <div className="mt-3"><Markdown source={e.body} /></div>
         </details>
       )}
       {c.protocol && (
-        <details className="rounded-[10px] border border-line px-3 py-2">
+        <details className="rounded-sm border border-line px-3 py-2">
           <summary className="cursor-pointer text-sm font-medium text-heart">{t("hood.research.protocol")}</summary>
           <div className="mt-3"><Markdown source={PROTOCOL} /></div>
         </details>

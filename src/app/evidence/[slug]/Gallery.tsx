@@ -186,7 +186,7 @@ function ReasonCounts({ d }: { d: FailureEntry }) {
   return (
     <section aria-labelledby="rc-h" className="space-y-2">
       <h2 id="rc-h" className="font-display text-lg font-semibold text-ink">{t("hood.gal.reasonCounts")}</h2>
-      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>

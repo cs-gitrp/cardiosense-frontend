@@ -137,7 +137,7 @@ export function FindingView({ code }: { code: string }) {
           <h2 id="meaning-h" className="sr-only">{t("learn.page.meaning")}</h2>
           <p className="text-[17px] leading-relaxed text-ink">{f.me[lang]}</p>
           {lens !== "me" && (
-            <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-[14px] leading-relaxed text-ink-2">
+            <div className="rounded-sm border border-line bg-surface-2 px-4 py-3 text-[14px] leading-relaxed text-ink-2">
               <p className="label-mono mb-1">{lens === "clinician" ? t("learn.page.criteria") : t("learn.page.spot")}</p>
               <p>{f.spot}</p>
             </div>

@@ -54,7 +54,7 @@ export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true }: {
     return (
       <section className="space-y-3" aria-labelledby="see-title">
         <H id="see-title" className={showTitle ? "font-display text-lg font-semibold text-ink" : "sr-only"}>{t("see.section.title")}</H>
-        <p className="rounded-[14px] border border-line bg-surface px-5 py-4 text-sm text-ink-2">{t(`see.problem.${data.problem}` as Key)}</p>
+        <p className="rounded border border-line bg-surface px-5 py-4 text-sm text-ink-2">{t(`see.problem.${data.problem}` as Key)}</p>
         {data.rhythm && data.rhythm.beats.length > 0 && (
           <Card title={t("see.hear.title")} id="see-hear">
             <HearIt rhythm={data.rhythm} intro={lensText("see.hear")} clinician={lens === "clinician"} reducedMotion={reduced} />
@@ -250,7 +250,7 @@ function StillFrames({ plan, frames, plain, phaseText }: { plan: HeartPlan; fram
       <figcaption className="mb-2 text-xs text-ink-3">{t("see.heart.framesTitle")}</figcaption>
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {frames.map((ms, i) => (
-          <li key={i} className="rounded-[10px] border border-line p-2">
+          <li key={i} className="rounded-sm border border-line p-2">
             <HeartFigure plan={plan} ms={ms} plain={plain} small label={t("see.heart.figure", { phase: phaseText(ms) })} />
             <p className="mt-1 text-xs text-ink-2">
               <span className="mr-1 font-mono text-ink-3">{i + 1} · {t("see.heart.frameAt", { ms: Math.round(ms) })}</span>

@@ -66,7 +66,7 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
           <rect x={x(b.from)} y={4} width={Math.max(1, x(b.to) - x(b.from))} height={H - 8} rx={4}
             fill={b.k === "QRS" ? "var(--heart-soft)" : "var(--surface-2)"} />
           <text x={(x(b.from) + x(b.to)) / 2} y={16} textAnchor="middle" className="fill-[color:var(--ink-3)]"
-            style={{ font: "600 11px var(--font-mono), monospace" }}>{b.k}</text>
+            style={{ font: "600 11px var(--font-hm), monospace" }}>{b.k}</text>
         </g>
       ))}
       <path d={path} fill="none" stroke="var(--trace)" strokeWidth={1.6} strokeLinejoin="round" />

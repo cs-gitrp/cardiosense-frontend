@@ -21,7 +21,7 @@ export function parsePrefs(get: (name: string) => string | undefined): Prefs {
   return {
     theme: pick(THEMES, get(COOKIE.theme), DEFAULT_PREFS.theme),
     lens: pick(LENSES, get(COOKIE.lens), DEFAULT_PREFS.lens),
-    lang: pick(LANGS, get(COOKIE.lang), DEFAULT_PREFS.lang),
+    lang: "en",   // the website is English only (Chandan, 18 Dec 2026); CardioBot answers in the language you write in
   };
 }
 

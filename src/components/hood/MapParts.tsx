@@ -136,7 +136,7 @@ export function FamiliarityLimits({ meta, table = false, titled = true }: { meta
     k: meta.k, n9: int(meta.familiarity.n_calibration), n10: int(meta.familiarity.fold10.n),
   };
   return (
-    <div className="space-y-2 rounded-[14px] border border-line bg-surface-2 px-4 py-3">
+    <div className="space-y-2 rounded border border-line bg-surface-2 px-4 py-3">
       {titled && <p className="text-sm font-medium text-ink">{t("hood.fam.can.title")}</p>}
       <p className="text-sm text-ink-2">{t(`hood.fam.can.${lens}`, slots)}</p>
       {table && <PowerTable meta={meta} />}

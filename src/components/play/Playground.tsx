@@ -34,7 +34,7 @@ function FamiliarityNote({ reasons }: { reasons: Unfamiliar[] }) {
     );
   }
   return (
-    <div role="status" className="rounded-[14px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3">
+    <div role="status" className="rounded border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3">
       <p className="flex items-center gap-2 font-semibold text-unsure"><TriangleAlert size={17} aria-hidden />{t("play.familiar.title")}</p>
       <p className="mt-1 text-[13.5px] text-ink-2">{t("play.familiar.body")}</p>
       <ul className="mt-1.5 list-disc pl-5 text-[13px] text-ink-2">
@@ -106,7 +106,7 @@ export function Playground({ createWorker }: { createWorker?: () => WorkerLike }
             </div>
             <p className="sr-only">{desc}</p>
             {mounted ? <EcgViewer data={ecg} theme={theme} title={t("play.title")} defaultLayout="3x4" maxHeight={520} />
-              : <div className="ecg-paper h-[360px] rounded-[10px]" aria-hidden />}
+              : <div className="ecg-paper h-[360px] rounded-sm" aria-hidden />}
           </section>
           <FamiliarityNote reasons={fam.reasons} />
         </div>

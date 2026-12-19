@@ -58,7 +58,7 @@ export function WorldMap({ markers, label }: { markers: Marker[]; label: string 
           ) : (
             <circle r="3.6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="0.9" />
           )}
-          <text y="1.6" textAnchor="middle" fontSize="4.2" fontFamily="var(--font-mono)" fill={m.kind === "learned" ? "var(--on-heart)" : "var(--ink)"}>{m.n}</text>
+          <text y="1.6" textAnchor="middle" fontSize="4.2" fontFamily="var(--font-hm)" fill={m.kind === "learned" ? "var(--on-heart)" : "var(--ink)"}>{m.n}</text>
         </g>
       ))}
     </svg>

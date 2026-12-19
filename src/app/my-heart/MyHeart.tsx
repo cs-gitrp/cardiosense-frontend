@@ -61,7 +61,7 @@ export default function MyHeart() {
       <header className="max-w-3xl">
         <h1 className="display-l text-ink">{t("keep.title")}</h1>
         <p className="mt-3 text-ink-2">{t("keep.intro")}</p>
-        {!q.persistent && <p className="mt-3 rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
+        {!q.persistent && <p className="mt-3 rounded-sm border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
       </header>
 
       {nobody ? (

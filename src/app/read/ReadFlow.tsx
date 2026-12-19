@@ -240,14 +240,14 @@ export default function ReadFlow() {
           </div>
           {samples === null ? (
             <ul className="grid gap-2 sm:grid-cols-2" aria-hidden>
-              {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-[76px] animate-pulse rounded-[12px] bg-surface-3 motion-reduce:animate-none" />)}
+              {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-[76px] animate-pulse rounded-sm bg-surface-3 motion-reduce:animate-none" />)}
             </ul>
           ) : samples.length === 0 ? (
             <p className="text-sm text-ink-2">{t("demo.noList")}</p>
           ) : (
             <>
               {!samplesLive && (
-                <p className="rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">
+                <p className="rounded-sm border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">
                   {t("demo.unreachable")}{" "}
                   <button type="button" className="font-medium text-ink underline underline-offset-2" onClick={() => void loadSaved()}>
                     {t("demo.openSaved")}

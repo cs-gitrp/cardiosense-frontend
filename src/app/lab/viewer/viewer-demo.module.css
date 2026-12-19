@@ -41,7 +41,7 @@
   display: flex;
   gap: 8px;
   margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -280,7 +280,7 @@
   border-bottom-width: 2px;
   background: var(--demo-surface);
   color: var(--demo-text);
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 12px;
   line-height: 1.5;
   text-align: center;

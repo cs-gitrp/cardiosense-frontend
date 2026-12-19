@@ -27,7 +27,7 @@ export function Popover({ trigger, label, children, align = "end" }: {
         role="dialog"
         aria-label={label}
         hidden={!open}
-        className={cn("absolute top-[calc(100%+8px)] z-50 min-w-[240px] origin-top rounded-[14px] border border-line bg-surface p-3 shadow-3",
+        className={cn("absolute top-[calc(100%+8px)] z-50 min-w-[240px] origin-top rounded border border-line bg-surface p-3 shadow-3",
           align === "end" ? "right-0" : "left-0", open && "fade-in")}
       >
         {children}

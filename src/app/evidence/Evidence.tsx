@@ -116,7 +116,7 @@ function StatementTable({ m }: { m: ModelInfo }) {
           ]} />
         </div>
       </div>
-      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>
@@ -198,7 +198,7 @@ export default function Evidence() {
           </div>
           {selected && <StatementTable m={selected} />}
           {primary && (
-            <section className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+            <section className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
               <p className="font-medium text-ink">{primary.intended_use}</p>
               {primary.limitations && <ul className="mt-2 list-disc space-y-1 pl-5">{primary.limitations.map((l) => <li key={l}>{l}</li>)}</ul>}
             </section>

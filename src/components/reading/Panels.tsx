@@ -53,7 +53,7 @@ export function StatusHeader({ d }: { d: Diagnosis }) {
   const detail = d.status === "ok" ? t("reading.status.okDetail") : d.status === "caution" ? t("reading.status.cautionDetail")
     : s.detail;
   return (
-    <div className={cn("rounded-[14px] border px-5 py-4", st.box)} role="status">
+    <div className={cn("rounded border px-5 py-4", st.box)} role="status">
       <div className="flex items-start gap-3">
         <Icon size={22} className={cn("mt-0.5 shrink-0", st.iconClass)} aria-hidden />
         <div className="min-w-0 flex-1">
@@ -95,7 +95,7 @@ export function RoutingNote({ d }: { d: Diagnosis }) {
   const { routing } = splitNotes(d);
   if (!d.routing || !routing) return null;
   return (
-    <div className="flex items-start gap-3 rounded-[14px] border border-line bg-surface-2 px-5 py-3.5 text-sm text-ink-2">
+    <div className="flex items-start gap-3 rounded border border-line bg-surface-2 px-5 py-3.5 text-sm text-ink-2">
       <Route size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden />
       <p>
         <span className="font-medium text-ink">{t("reading.routed")} </span>
@@ -277,7 +277,7 @@ export function LimitsPanel({ a }: { a: Analysis }) {
   const t = useT();
   const limits = a.diagnosis.limitations ?? [];
   return (
-    <section className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+    <section className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
       <p className="font-medium text-ink">{a.intended_use || "Research demonstration. Not a medical device."}</p>
       {limits.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>

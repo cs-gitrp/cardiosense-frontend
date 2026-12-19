@@ -54,7 +54,7 @@ export default function Diary() {
       <header className="max-w-3xl space-y-3">
         <h1 className="display-l text-ink">{t("watch.title")}</h1>
         <p className="text-ink-2">{t("watch.diary.intro")}</p>
-        {!q.persistent && <p className="rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
+        {!q.persistent && <p className="rounded-sm border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -80,7 +80,7 @@ export default function Diary() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-label={t("watch.title")} className="min-w-0 space-y-4">
             {calm && (
-              <div data-testid="calm-banner" className="flex items-start gap-3 rounded-[14px] border border-line bg-surface-2 px-4 py-3">
+              <div data-testid="calm-banner" className="flex items-start gap-3 rounded border border-line bg-surface-2 px-4 py-3">
                 <Leaf size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden />
                 <div className="min-w-0 text-sm">
                   <p className="font-medium text-ink">{self ? t("watch.calm.bannerSelf") : t("watch.calm.banner", { name: who })}</p>
@@ -113,7 +113,7 @@ export default function Diary() {
                     {d.readings.map((r) => (
                       <li key={r.id}>
                         <Link href={`/my-heart/r/${r.id}`} data-testid="clinic-row"
-                          className="flex items-start gap-3 rounded-[12px] border border-dashed border-line-strong bg-surface-2 px-4 py-3 hover:border-ink-3">
+                          className="flex items-start gap-3 rounded-sm border border-dashed border-line-strong bg-surface-2 px-4 py-3 hover:border-ink-3">
                           <FileHeart size={18} className="mt-0.5 shrink-0 text-heart" aria-hidden />
                           <span className="min-w-0 flex-1">
                             <span className="block break-words font-medium text-ink">{r.title}</span>
