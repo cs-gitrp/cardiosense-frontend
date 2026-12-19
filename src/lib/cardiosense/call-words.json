@@ -1,0 +1,696 @@
+{
+ "from": "cardiosense-backend ml/results/evidence/call_accuracy.json",
+ "minCalls": 10,
+ "overall": {
+  "likely": {
+   "findings": 26,
+   "calls": 1724,
+   "right": 1524,
+   "share": 0.884,
+   "ci95": [
+    0.868,
+    0.8983
+   ]
+  },
+  "possible": {
+   "findings": 45,
+   "calls": 564,
+   "right": 137,
+   "share": 0.2429,
+   "ci95": [
+    0.2093,
+    0.28
+   ]
+  }
+ },
+ "findings": {
+  "1AVB": {
+   "word": "likely",
+   "right": 24,
+   "calls": 34,
+   "share": 0.7059,
+   "ci95": [
+    0.5383,
+    0.8317
+   ]
+  },
+  "2AVB": {
+   "word": "possible",
+   "right": 1,
+   "calls": 8,
+   "share": null,
+   "ci95": null
+  },
+  "3AVB": {
+   "word": "possible",
+   "right": 1,
+   "calls": 19,
+   "share": 0.0526,
+   "ci95": [
+    0.0094,
+    0.2464
+   ]
+  },
+  "ABQRS": {
+   "word": "likely",
+   "right": 26,
+   "calls": 35,
+   "share": 0.7429,
+   "ci95": [
+    0.5793,
+    0.8584
+   ]
+  },
+  "AFIB": {
+   "word": "likely",
+   "right": 131,
+   "calls": 137,
+   "share": 0.9562,
+   "ci95": [
+    0.9077,
+    0.9798
+   ]
+  },
+  "AFLT": {
+   "word": "possible",
+   "right": 4,
+   "calls": 6,
+   "share": null,
+   "ci95": null
+  },
+  "ALMI": {
+   "word": "likely",
+   "right": 13,
+   "calls": 22,
+   "share": 0.5909,
+   "ci95": [
+    0.3873,
+    0.7674
+   ]
+  },
+  "AMI": {
+   "word": "possible",
+   "right": 7,
+   "calls": 12,
+   "share": 0.5833,
+   "ci95": [
+    0.3195,
+    0.8067
+   ]
+  },
+  "ANEUR": {
+   "word": "possible",
+   "right": 4,
+   "calls": 18,
+   "share": 0.2222,
+   "ci95": [
+    0.09,
+    0.4522
+   ]
+  },
+  "ASMI": {
+   "word": "likely",
+   "right": 121,
+   "calls": 131,
+   "share": 0.9237,
+   "ci95": [
+    0.8652,
+    0.958
+   ]
+  },
+  "BIGU": {
+   "word": "possible",
+   "right": 5,
+   "calls": 11,
+   "share": 0.4545,
+   "ci95": [
+    0.2127,
+    0.7199
+   ]
+  },
+  "CLBBB": {
+   "word": "likely",
+   "right": 52,
+   "calls": 59,
+   "share": 0.8814,
+   "ci95": [
+    0.7748,
+    0.9413
+   ]
+  },
+  "CRBBB": {
+   "word": "likely",
+   "right": 49,
+   "calls": 61,
+   "share": 0.8033,
+   "ci95": [
+    0.6869,
+    0.8837
+   ]
+  },
+  "DIG": {
+   "word": "possible",
+   "right": 3,
+   "calls": 11,
+   "share": 0.2727,
+   "ci95": [
+    0.0975,
+    0.5657
+   ]
+  },
+  "EL": {
+   "word": "possible",
+   "right": 2,
+   "calls": 21,
+   "share": 0.0952,
+   "ci95": [
+    0.0265,
+    0.2891
+   ]
+  },
+  "HVOLT": {
+   "word": "possible",
+   "right": 0,
+   "calls": 8,
+   "share": null,
+   "ci95": null
+  },
+  "ILBBB": {
+   "word": "possible",
+   "right": 4,
+   "calls": 15,
+   "share": 0.2667,
+   "ci95": [
+    0.109,
+    0.5195
+   ]
+  },
+  "ILMI": {
+   "word": "likely",
+   "right": 11,
+   "calls": 13,
+   "share": 0.8462,
+   "ci95": [
+    0.5776,
+    0.9567
+   ]
+  },
+  "IMI": {
+   "word": "likely",
+   "right": 50,
+   "calls": 54,
+   "share": 0.9259,
+   "ci95": [
+    0.8245,
+    0.9708
+   ]
+  },
+  "INJAL": {
+   "word": "possible",
+   "right": 7,
+   "calls": 12,
+   "share": 0.5833,
+   "ci95": [
+    0.3195,
+    0.8067
+   ]
+  },
+  "INJAS": {
+   "word": "likely",
+   "right": 11,
+   "calls": 15,
+   "share": 0.7333,
+   "ci95": [
+    0.4805,
+    0.891
+   ]
+  },
+  "INJIL": {
+   "word": "possible",
+   "right": 1,
+   "calls": 18,
+   "share": 0.0556,
+   "ci95": [
+    0.0099,
+    0.2576
+   ]
+  },
+  "INJIN": {
+   "word": "possible",
+   "right": 1,
+   "calls": 6,
+   "share": null,
+   "ci95": null
+  },
+  "INJLA": {
+   "word": "possible",
+   "right": 0,
+   "calls": 10,
+   "share": 0,
+   "ci95": [
+    0,
+    0.2775
+   ]
+  },
+  "INVT": {
+   "word": "possible",
+   "right": 3,
+   "calls": 7,
+   "share": null,
+   "ci95": null
+  },
+  "IPLMI": {
+   "word": "possible",
+   "right": 2,
+   "calls": 16,
+   "share": 0.125,
+   "ci95": [
+    0.035,
+    0.3602
+   ]
+  },
+  "IPMI": {
+   "word": "possible",
+   "right": 0,
+   "calls": 9,
+   "share": null,
+   "ci95": null
+  },
+  "IRBBB": {
+   "word": "likely",
+   "right": 47,
+   "calls": 57,
+   "share": 0.8246,
+   "ci95": [
+    0.7063,
+    0.9018
+   ]
+  },
+  "ISCAL": {
+   "word": "likely",
+   "right": 7,
+   "calls": 15,
+   "share": 0.4667,
+   "ci95": [
+    0.2481,
+    0.6988
+   ]
+  },
+  "ISCAN": {
+   "word": "possible",
+   "right": 0,
+   "calls": 8,
+   "share": null,
+   "ci95": null
+  },
+  "ISCAS": {
+   "word": "possible",
+   "right": 4,
+   "calls": 18,
+   "share": 0.2222,
+   "ci95": [
+    0.09,
+    0.4522
+   ]
+  },
+  "ISCIL": {
+   "word": "possible",
+   "right": 5,
+   "calls": 13,
+   "share": 0.3846,
+   "ci95": [
+    0.1771,
+    0.6448
+   ]
+  },
+  "ISCIN": {
+   "word": "possible",
+   "right": 2,
+   "calls": 10,
+   "share": 0.2,
+   "ci95": [
+    0.0567,
+    0.5098
+   ]
+  },
+  "ISCLA": {
+   "word": "possible",
+   "right": 2,
+   "calls": 8,
+   "share": null,
+   "ci95": null
+  },
+  "ISC_": {
+   "word": "likely",
+   "right": 36,
+   "calls": 44,
+   "share": 0.8182,
+   "ci95": [
+    0.6804,
+    0.9049
+   ]
+  },
+  "IVCD": {
+   "word": "possible",
+   "right": 8,
+   "calls": 15,
+   "share": 0.5333,
+   "ci95": [
+    0.3012,
+    0.7519
+   ]
+  },
+  "LAFB": {
+   "word": "likely",
+   "right": 85,
+   "calls": 94,
+   "share": 0.9043,
+   "ci95": [
+    0.828,
+    0.9488
+   ]
+  },
+  "LAO/LAE": {
+   "word": "possible",
+   "right": 4,
+   "calls": 13,
+   "share": 0.3077,
+   "ci95": [
+    0.1268,
+    0.5763
+   ]
+  },
+  "LMI": {
+   "word": "possible",
+   "right": 2,
+   "calls": 7,
+   "share": null,
+   "ci95": null
+  },
+  "LNGQT": {
+   "word": "possible",
+   "right": 5,
+   "calls": 24,
+   "share": 0.2083,
+   "ci95": [
+    0.0924,
+    0.4047
+   ]
+  },
+  "LOWT": {
+   "word": "possible",
+   "right": 3,
+   "calls": 16,
+   "share": 0.1875,
+   "ci95": [
+    0.0659,
+    0.4301
+   ]
+  },
+  "LPFB": {
+   "word": "likely",
+   "right": 8,
+   "calls": 12,
+   "share": 0.6667,
+   "ci95": [
+    0.3906,
+    0.8619
+   ]
+  },
+  "LPR": {
+   "word": "likely",
+   "right": 8,
+   "calls": 16,
+   "share": 0.5,
+   "ci95": [
+    0.28,
+    0.72
+   ]
+  },
+  "LVH": {
+   "word": "likely",
+   "right": 45,
+   "calls": 50,
+   "share": 0.9,
+   "ci95": [
+    0.7864,
+    0.9565
+   ]
+  },
+  "LVOLT": {
+   "word": "possible",
+   "right": 3,
+   "calls": 12,
+   "share": 0.25,
+   "ci95": [
+    0.0889,
+    0.5323
+   ]
+  },
+  "NDT": {
+   "word": "likely",
+   "right": 34,
+   "calls": 41,
+   "share": 0.8293,
+   "ci95": [
+    0.6874,
+    0.9147
+   ]
+  },
+  "NORM": {
+   "word": "likely",
+   "right": 343,
+   "calls": 352,
+   "share": 0.9744,
+   "ci95": [
+    0.9521,
+    0.9865
+   ]
+  },
+  "NST_": {
+   "word": "possible",
+   "right": 7,
+   "calls": 20,
+   "share": 0.35,
+   "ci95": [
+    0.1812,
+    0.5671
+   ]
+  },
+  "NT_": {
+   "word": "possible",
+   "right": 8,
+   "calls": 21,
+   "share": 0.381,
+   "ci95": [
+    0.2075,
+    0.5912
+   ]
+  },
+  "PAC": {
+   "word": "possible",
+   "right": 4,
+   "calls": 9,
+   "share": null,
+   "ci95": null
+  },
+  "PACE": {
+   "word": "likely",
+   "right": 22,
+   "calls": 32,
+   "share": 0.6875,
+   "ci95": [
+    0.5143,
+    0.8205
+   ]
+  },
+  "PMI": {
+   "word": "possible",
+   "right": 0,
+   "calls": 7,
+   "share": null,
+   "ci95": null
+  },
+  "PRC(S)": {
+   "word": "possible",
+   "right": 1,
+   "calls": 10,
+   "share": 0.1,
+   "ci95": [
+    0.0179,
+    0.4042
+   ]
+  },
+  "PSVT": {
+   "word": "possible",
+   "right": 2,
+   "calls": 14,
+   "share": 0.1429,
+   "ci95": [
+    0.0401,
+    0.3994
+   ]
+  },
+  "PVC": {
+   "word": "likely",
+   "right": 31,
+   "calls": 42,
+   "share": 0.7381,
+   "ci95": [
+    0.5893,
+    0.847
+   ]
+  },
+  "QWAVE": {
+   "word": "possible",
+   "right": 3,
+   "calls": 7,
+   "share": null,
+   "ci95": null
+  },
+  "RAO/RAE": {
+   "word": "possible",
+   "right": 5,
+   "calls": 9,
+   "share": null,
+   "ci95": null
+  },
+  "RVH": {
+   "word": "possible",
+   "right": 4,
+   "calls": 13,
+   "share": 0.3077,
+   "ci95": [
+    0.1268,
+    0.5763
+   ]
+  },
+  "SARRH": {
+   "word": "likely",
+   "right": 34,
+   "calls": 49,
+   "share": 0.6939,
+   "ci95": [
+    0.5547,
+    0.8048
+   ]
+  },
+  "SBRAD": {
+   "word": "likely",
+   "right": 25,
+   "calls": 31,
+   "share": 0.8065,
+   "ci95": [
+    0.6372,
+    0.9081
+   ]
+  },
+  "SEHYP": {
+   "word": "possible",
+   "right": 2,
+   "calls": 12,
+   "share": 0.1667,
+   "ci95": [
+    0.047,
+    0.448
+   ]
+  },
+  "SR": {
+   "word": "likely",
+   "right": 244,
+   "calls": 247,
+   "share": 0.9879,
+   "ci95": [
+    0.9649,
+    0.9959
+   ]
+  },
+  "STACH": {
+   "word": "likely",
+   "right": 60,
+   "calls": 68,
+   "share": 0.8824,
+   "ci95": [
+    0.7846,
+    0.9392
+   ]
+  },
+  "STD_": {
+   "word": "possible",
+   "right": 2,
+   "calls": 11,
+   "share": 0.1818,
+   "ci95": [
+    0.0514,
+    0.477
+   ]
+  },
+  "STE_": {
+   "word": "possible",
+   "right": 0,
+   "calls": 6,
+   "share": null,
+   "ci95": null
+  },
+  "SVARR": {
+   "word": "possible",
+   "right": 7,
+   "calls": 23,
+   "share": 0.3043,
+   "ci95": [
+    0.156,
+    0.5087
+   ]
+  },
+  "SVTAC": {
+   "word": "possible",
+   "right": 3,
+   "calls": 14,
+   "share": 0.2143,
+   "ci95": [
+    0.0757,
+    0.4759
+   ]
+  },
+  "TAB_": {
+   "word": "possible",
+   "right": 0,
+   "calls": 11,
+   "share": 0,
+   "ci95": [
+    0,
+    0.2588
+   ]
+  },
+  "TRIGU": {
+   "word": "possible",
+   "right": 1,
+   "calls": 10,
+   "share": 0.1,
+   "ci95": [
+    0.0179,
+    0.4042
+   ]
+  },
+  "VCLVH": {
+   "word": "likely",
+   "right": 7,
+   "calls": 13,
+   "share": 0.5385,
+   "ci95": [
+    0.2914,
+    0.7679
+   ]
+  },
+  "WPW": {
+   "word": "possible",
+   "right": 5,
+   "calls": 16,
+   "share": 0.3125,
+   "ci95": [
+    0.1416,
+    0.556
+   ]
+  }
+ }
+}
