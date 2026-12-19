@@ -2,11 +2,11 @@
  * finding names go in {slots}, never into the translated text. */
 export const playEn = {
   play: {
-    title: "ECG playground",
+    title: "Bend a heartbeat",
     eyebrow: "Learn · Playground",
     lead: {
-      me: "Move the sliders and watch the heart trace change. A real ECG-reading model reads every version as you go, and you can see when it becomes sure, and when it says it can't tell.",
-      learner: "Each slider sets one interval or direction of a modelled heartbeat. The 12 leads, the loop and the model's calls update as you drag: watch a finding cross from unlikely through can't tell to likely.",
+      me: "Take hold of the wave and pull. A real ECG-reading model reads every version as you go, so you can feel the moment it becomes sure, and the moment it says it can't tell.",
+      learner: "Each grip is one interval or direction of a modelled heartbeat. The 12 leads, the loop and the model's calls update as you drag: watch a finding cross from unlikely through can't tell to likely.",
       clinician: "A vectorcardiographic dipole model projected to 12 leads (Dower), read live by the served PTB-XL light model ({name} {version}) in ONNX Runtime Web, with the server's preprocessing, temperature scaling and conformal calls.",
     },
     teaching: "A teaching model, not a real heart. The traces are drawn from hand-made wave shapes; the model reading them is the real one CardioSense uses.",
@@ -20,7 +20,7 @@ export const playEn = {
       reset: "Back to normal",
     },
     controls: {
-      title: "Settings",
+      title: "The same beat, in numbers",
       hr: { label: "Heart rate", me: "Beats in a minute." },
       pr: { label: "PR interval", me: "The pause between the top and bottom chambers." },
       qrs: { label: "QRS width", me: "How long the main pumping chambers take to switch on." },
@@ -127,7 +127,7 @@ export const playEn = {
     },
     limits: {
       title: "What this playground is not",
-      one: "Not a simulation of a real heart: the waves are hand-made shapes, moved and stretched by the sliders.",
+      one: "Not a simulation of a real heart: the waves are hand-made shapes, moved and stretched by your hands.",
       two: "QT does not follow heart rate by itself, and every beat of a rhythm has the same shape.",
       three: "The irregular rhythm only looks like atrial fibrillation on paper; the early beats are always from the lower chambers.",
       four: "The model was trained on real ECGs from one German hospital study (PTB-XL). On drawn ECGs its answers show where its lines are, not what a real heart has.",
