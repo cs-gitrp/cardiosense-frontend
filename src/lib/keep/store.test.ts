@@ -109,10 +109,13 @@ describe("symptom notes", () => {
     expect(cleanNote([], "x".repeat(2000), new Date())!.text).toHaveLength(1000);
   });
 
-  it("asks for emergency help first for chest pain or fainting only", () => {
+  it("asks for emergency help first for chest pain, fainting or trouble breathing, tapped or typed", () => {
     expect(needsEmergency(["chestPain"])).toBe(true);
     expect(needsEmergency(["fainting", "tiredness"])).toBe(true);
-    expect(needsEmergency(["palpitations", "dizziness", "tiredness", "breathlessness"])).toBe(false);
+    expect(needsEmergency(["breathlessness"])).toBe(true);
+    expect(needsEmergency(["palpitations", "dizziness", "tiredness"])).toBe(false);
+    expect(needsEmergency([], "pain in my chest since lunch")).toBe(true);
+    expect(needsEmergency(["tiredness"], "tired but no chest pain")).toBe(false);
     expect(needsEmergency(null)).toBe(false);
   });
 });
