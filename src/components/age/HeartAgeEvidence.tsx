@@ -1,3 +1,4 @@
+import { int } from "@/lib/cardiosense/hood/format";
 import { Numbers } from "./HeartAge";
 import { heartAgeData as D, pct, years } from "./age-data";
 
@@ -10,8 +11,8 @@ export function HeartAgeEvidence() {
       <div className="max-w-3xl space-y-2 text-ink-2">
         <h2 id="heart-age-h" className="font-display text-xl font-semibold text-ink">Heart age</h2>
         <p>
-          Heart age gives a range meant to hold the person&apos;s real age 9 times in 10. On {D.test.overall.n.toLocaleString("en-IN")} ECGs
-          it had never seen, it did: {pct(D.test.overall.coverage)}. It learned from {D.trainedOn.toLocaleString("en-IN")} ECGs recorded in
+          Heart age gives a range meant to hold the person&apos;s real age 9 times in 10. On {int(D.test.overall.n)} ECGs
+          it had never seen, it did: {pct(D.test.overall.coverage)}. It learned from {int(D.trainedOn)} ECGs recorded in
           Brazilian primary care.
         </p>
         <p>

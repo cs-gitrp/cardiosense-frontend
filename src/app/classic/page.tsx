@@ -11,7 +11,7 @@ const calls = groupCalls(reading.diagnosis.statements);
 const ABILITIES = [
   {
     title: "Reads the files ECG machines write",
-    body: "WFDB, CSV, EDF, JSON, NumPy and Apple Watch exports, at any sampling rate. Nothing is guessed silently: every assumption is written on the reading.",
+    body: "Hospital files (GE MUSE, Philips, HL7 aECG, DICOM), WFDB, CSV, EDF, JSON, NumPy and Apple Watch exports, at any sampling rate. Nothing is guessed silently: every assumption is written on the reading.",
     href: "/read",
     cta: "Upload one",
   },

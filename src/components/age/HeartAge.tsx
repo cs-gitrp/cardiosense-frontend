@@ -2,6 +2,7 @@
 /** Heart age: the ages whose ECGs usually look like this one, as a 90% range, never a single number on its own.
  * Off by default in the Me lens (one tap to see it). Renders nothing for a reading without it. The person's age, when
  * typed here, stays in this component: it is not stored or sent. Words are English only, kept here. */
+import { int } from "@/lib/cardiosense/hood/format";
 import Link from "next/link";
 import { useId, useState } from "react";
 import type { Analysis } from "@/lib/cardiosense/types";
@@ -138,7 +139,7 @@ function Compare({ h, age }: { h: HeartAgeReading; age: number }) {
       {lens !== "me" && (
         <p>
           Gap {gap > 0 ? "+" : ""}{gap} years. At this age the middle 90% of gaps ran from {years(row.gap.p5)} to
-          +{years(row.gap.p95)} (median {years(lean)}, {row.n.toLocaleString("en-IN")} ECGs), and the range held for {pct(row.coverage)}.
+          +{years(row.gap.p95)} (median {years(lean)}, {int(row.n)} ECGs), and the range held for {pct(row.coverage)}.
         </p>
       )}
     </div>
@@ -180,6 +181,7 @@ const SITES: Record<string, string> = { ptbxl_fold10: "Germany (PTB-XL)", georgi
 
 /** Test and external results. Shown in the Clinician lens and on the evidence page. */
 export function Numbers() {
+  const note = useId();
   const rows = [
     { name: "Test, all (Brazil)", r: D.test.overall },
     { name: "Test, men", r: D.test.bySex.male },
@@ -188,12 +190,13 @@ export function Numbers() {
     ...Object.entries(D.external).map(([k, v]) => ({ name: SITES[k] ?? k, r: v.overall })),
   ];
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Heart age test results">
-      <table className="w-full min-w-[520px] text-left text-sm">
-        <caption className="pb-2 text-left text-sm text-ink-2">
-          How often the 90% range held, and how far off the middle estimate was. The target, set before training, was 88% to
-          92% for the whole test, for men and for women.
-        </caption>
+    <div className="space-y-2">
+      <p id={note} className="max-w-3xl text-sm text-ink-2">
+        How often the 90% range held, and how far off the middle estimate was. The target, set before training, was 88% to
+        92% for the whole test, for men and for women.
+      </p>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Heart age test results">
+      <table className="w-full min-w-[520px] text-left text-sm" aria-describedby={note}>
         <thead>
           <tr className="border-b border-line text-ink-3">
             {["People", "ECGs", "Range held", "Average error", "Median gap"].map((c) => <th key={c} scope="col" className="py-2 pr-4 font-medium">{c}</th>)}
@@ -203,7 +206,7 @@ export function Numbers() {
           {rows.map(({ name, r }) => (
             <tr key={name} className="border-b border-line">
               <th scope="row" className="py-2 pr-4 font-medium text-ink">{name}</th>
-              <td className="py-2 pr-4">{r.n.toLocaleString("en-IN")}</td>
+              <td className="py-2 pr-4">{int(r.n)}</td>
               <td className="py-2 pr-4">{pct(r.coverage)}</td>
               <td className="py-2 pr-4">{years(r.mae)} years</td>
               <td className="py-2 pr-4">{r.gap.median > 0 ? "+" : ""}{years(r.gap.median)}</td>
@@ -211,6 +214,7 @@ export function Numbers() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

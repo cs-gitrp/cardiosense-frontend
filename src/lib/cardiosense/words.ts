@@ -5,7 +5,8 @@
  * ECGs; the rest say "possible". The call itself never changes. Readings since 19 Dec 2026 carry this (`in_testing`);
  * saved, offline and older ones get it from the same results file, so a finding has one word on every page. */
 import data from "./call-words.json";
-import type { Call } from "./types";
+import { testingLine } from "./reading";
+import type { Call, Statement } from "./types";
 
 export type LikelyWord = "likely" | "possible";
 export interface InTesting {
@@ -39,14 +40,9 @@ export function splitLikely<T extends Called>(statements: readonly T[]): { likel
   return { likely: called.filter((s) => inTesting(s).word === "likely"), possible: called.filter((s) => inTesting(s).word === "possible") };
 }
 
-/** How sure, in plain words with the real counts. null when there is nothing measured to say. */
+/** How sure, in the same words as the reading page, from the reading or the stored table. null when not measured. */
 export function howSure(s: { code: string; in_testing?: InTesting | null }, measured = true): string | null {
-  const { word, right, calls, share } = inTesting(s, measured);
-  if (right === null || calls === null) return null;
-  if (share === null) return calls === 0 ? "It was never called in testing, so there is nothing to judge it by." : `Too few test examples to judge it (${calls}).`;
-  if (word === "likely") return `In testing, this call was right ${right} times out of ${calls}.`;
-  return share < 0.5 ? `Usually a false alarm: in testing it was right ${right} ${right === 1 ? "time" : "times"} out of ${calls}.`
-    : `Not reliable enough to call likely: in testing it was right ${right} times out of ${calls}.`;
+  return testingLine({ in_testing: inTesting(s, measured) } as Statement);
 }
 
 export const wordTotals = data.overall;

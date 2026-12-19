@@ -174,7 +174,7 @@ export function measurementRows(m: Measurements, sex?: string | null): Measureme
 
 // ── Uploads ──────────────────────────────────────────────────────
 
-export const ACCEPTED = [".hea", ".dat", ".mat", ".zip", ".csv", ".tsv", ".txt", ".json", ".npy", ".edf"] as const;
+export const ACCEPTED = [".hea", ".dat", ".mat", ".zip", ".csv", ".tsv", ".txt", ".json", ".npy", ".edf", ".xml", ".dcm"] as const;
 const IMAGE = [".png", ".jpg", ".jpeg", ".heic", ".heif", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".pdf"];
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -205,7 +205,7 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
     return {
       ok: false,
       kind: "unsupported",
-      message: `${bad.map((f) => f.name).join(", ")}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy or EDF.`,
+      message: `${bad.map((f) => f.name).join(", ")}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy, EDF, or a hospital file: GE MUSE, Philips or HL7 aECG (.xml), DICOM (.dcm).`,
       names: bad.map((f) => f.name),
     };
   }
@@ -262,6 +262,10 @@ export const SOURCE_COPY: Record<string, string> = {
   npy: "NumPy array",
   edf: "EDF",
   "apple-watch": "Apple Watch export",
+  "muse-xml": "GE MUSE file",
+  "philips-xml": "Philips ECG file",
+  "hl7-aecg": "HL7 aECG file",
+  dicom: "DICOM ECG",
 };
 
 export function recordingFacts(a: Analysis | Omit<Analysis, "diagnosis" | "measured_findings" | "intended_use">) {

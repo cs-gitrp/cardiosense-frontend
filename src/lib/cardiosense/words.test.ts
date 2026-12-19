@@ -24,13 +24,13 @@ describe("likely or possible", () => {
   it("trusts what the reading itself carries over the stored table", () => {
     const own = { word: "likely" as const, right: 9, calls: 10, share: 0.9, ci95: [0.6, 0.98] as [number, number] };
     expect(callWord({ ...st("3AVB"), in_testing: own })).toBe("likely");
-    expect(howSure({ code: "3AVB", in_testing: own })).toBe("In testing, this call was right 9 times out of 10.");
+    expect(howSure({ code: "3AVB", in_testing: own })).toBe("When we said likely in testing, it was right 9 times out of 10.");
   });
 
   it("says how sure in real counts, and nothing where it was not measured", () => {
-    expect(howSure(st("3AVB"))).toBe("Usually a false alarm: in testing it was right 1 time out of 19.");
-    expect(howSure(st("AFIB"))).toBe("In testing, this call was right 131 times out of 137.");
-    expect(howSure(st("2AVB"))).toBe("Too few test examples to judge it (8).");
+    expect(howSure(st("3AVB"))).toBe("In testing this was usually a false alarm: right 1 time in 19. Worth asking a doctor about.");
+    expect(howSure(st("AFIB"))).toBe("When we said likely in testing, it was right 131 times out of 137.");
+    expect(howSure(st("2AVB"))).toBe("Too few examples to judge: it was called 8 times in testing and was right 1 time.");
     expect(howSure(st("AFIB"), false)).toBeNull();
     expect(inTesting(st("AFIB"), false)).toMatchObject({ word: "likely", calls: null });
   });
