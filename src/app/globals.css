@@ -133,6 +133,8 @@
 }
 
 /* night */
+/* also worn by a stage that is dark in both themes (.night), and by the header while it stands over one */
+.night, body:has(.night-under) .cs-top:not([data-solid]):not([data-open]),
 :root[data-theme="dark"] {
   color-scheme: dark;
   --pen: #ff6a4a;
@@ -224,6 +226,8 @@ body {
 ::selection { background: var(--heart-soft); color: var(--ink); }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.night { background-color: var(--bg); color: var(--ink); }
 
 /* ---------------- type ---------------- */
 .font-display { font-family: var(--font-display); font-weight: 640; font-variation-settings: "wdth" 110; letter-spacing: -0.022em; }

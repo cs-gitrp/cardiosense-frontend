@@ -42,7 +42,7 @@ export const hoodEn = {
       failed: "The map's files could not be loaded.",
       canvas: "A 3D map of {n} ECGs from PTB-XL, coloured by their main finding group.",
       canvasYou: "The ring is the chosen ECG; lines join it to its {k} nearest ECGs.",
-      keys: "Drag or use the arrow keys to turn it; scroll, pinch or press + and - to zoom; 0 resets the view.",
+      keys: "Drag or use the arrow keys to turn it; pinch, Ctrl and scroll, or press + and - to zoom; 0 resets the view.",
       still: "Reduced motion is on: the map stays still unless you move it.",
       fps: "Drawing at {fps} frames per second.",
       fpsLow: "Drawing at {fps} frames per second, in a lighter quality to stay smooth.",

@@ -1,4 +1,5 @@
 "use client";
+import "./hood.css";
 /** "Where your ECG lands": the reading's compact view of the model's map, when the API placed the ECG (`map` in
  * readings of full 12-lead ECGs since 17 Dec 2026). Renders nothing for readings without it. */
 import Link from "next/link";
