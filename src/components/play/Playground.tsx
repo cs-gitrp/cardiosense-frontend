@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
 import { EcgViewer } from "@/components/ecg";
 import type { EcgData } from "@/components/ecg";
 import { DEFAULTS, generate, toRows, type PlayParams } from "@/lib/play/generator";
@@ -11,7 +10,9 @@ import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import { useLens } from "@/lib/prefs/useLens";
+import "./play.css";
 import { BeatViews } from "./BeatViews";
+import { Bench } from "./Bench";
 import { Controls, Presets } from "./Controls";
 import { TopFindings, WatchCard } from "./Findings";
 import { useModelReader, type WorkerLike } from "./useModelReader";
@@ -28,19 +29,19 @@ function FamiliarityNote({ reasons }: { reasons: Unfamiliar[] }) {
   const rule = t("play.familiar.rule", { n: RANGES.ranges.qrs_ms.n.toLocaleString("en-US") });
   if (!reasons.length) {
     return (
-      <p className="text-[12.5px] text-ink-3" role="status">
-        <span className="font-medium text-ink-2">{t("play.familiar.ok")}</span> {rule}
+      <p className="pg-fam" role="status">
+        <span>{t("play.familiar.ok")}</span> {rule}
       </p>
     );
   }
   return (
-    <div role="status" className="rounded border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3">
-      <p className="flex items-center gap-2 font-semibold text-unsure"><TriangleAlert size={17} aria-hidden />{t("play.familiar.title")}</p>
-      <p className="mt-1 text-[13.5px] text-ink-2">{t("play.familiar.body")}</p>
-      <ul className="mt-1.5 list-disc pl-5 text-[13px] text-ink-2">
+    <div role="status" id="beyond" className="pg-strange">
+      <p className="display-m">{t("play.familiar.title")}</p>
+      <p>{t("play.familiar.body")}</p>
+      <ul>
         {reasons.map((r) => <li key={r.key}>{fmt(r)}</li>)}
       </ul>
-      <p className="mt-1.5 text-[12px] text-ink-3">{rule}</p>
+      <p className="pg-rule">{rule}</p>
     </div>
   );
 }
@@ -78,73 +79,60 @@ export function Playground({ createWorker }: { createWorker?: () => WorkerLike }
   });
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-3xl">
-        <Link href="/learn" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-heart">
-          <ArrowLeft size={14} aria-hidden /> {t("learn.index.title")}
-        </Link>
-        <p className="label-mono mt-3">{t("play.eyebrow")}</p>
-        <h1 className="display-l mt-1 text-ink">{t("play.title")}</h1>
-        <p className="mt-3 text-ink-2">
-          {t(`play.lead.${lens}` as Key, { name: bundle?.name ?? "ptbxl71-light", version: bundle?.version ?? "" })}
-        </p>
-        <p className="mt-2 text-[13px] text-ink-3">{t("play.teaching")}</p>
+    <div className="pg">
+      <header className="pg-head">
+        <div>
+          <Link href="/learn" className="pg-back">{t("learn.index.title")}</Link>
+          <h1 className="display-xl">{t("play.title")}</h1>
+        </div>
+        <div>
+          <p className="lede">{t(`play.lead.${lens}` as Key, { name: bundle?.name ?? "ptbxl71-light", version: bundle?.version ?? "" })}</p>
+          <p className="pg-teach">{t("play.teaching")}</p>
+        </div>
       </header>
 
-      <Presets params={params} onPick={pick} />
-
-      <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <div className="order-2 min-w-0 space-y-5 lg:order-none">
-          <Controls params={params} set={set} onDrag={setDragging} />
-        </div>
-        {/* on a phone the trace comes first, so it stays in view above the sliders */}
-        <div className="order-1 min-w-0 space-y-4 lg:order-none">
-          <section className="panel min-w-0 p-4 sm:p-5" aria-labelledby="play-trace">
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="play-trace" className="font-display text-[15px] font-semibold text-ink">{t("play.trace.title")}</h2>
-              <p className="text-[12px] text-ink-3">{t("play.trace.note")}</p>
-            </div>
-            <p className="sr-only">{desc}</p>
-            {mounted ? <EcgViewer data={ecg} theme={theme} title={t("play.title")} defaultLayout="3x4" maxHeight={520} />
-              : <div className="ecg-paper h-[360px] rounded-sm" aria-hidden />}
-          </section>
-          <FamiliarityNote reasons={fam.reasons} />
-        </div>
+      <div className="pg-start">
+        <Presets params={params} onPick={pick} />
       </div>
+      {/* its spoken description is the one under "The 12 leads"; the sliders set the same numbers */}
+      <Bench params={params} set={set} onDrag={setDragging} />
+      <WatchCard code={watch} onWatch={setWatch} reading={statements} bundle={bundle} dim={dim}
+        status={load.status === "loading" ? (
+          <div role="status" className="pg-load">
+            <p>{load.total ? t("play.model.progress", { done: MB(load.loaded), total: MB(load.total) }) : t("play.model.loading", { mb: "11.4" })} {t("play.model.firstWait")}</p>
+            <div aria-hidden><i style={{ transform: `scaleX(${load.total ? load.loaded / load.total : 0.04})` }} /></div>
+          </div>
+        ) : load.status === "error" ? <p role="alert" className="pg-load">{t("play.model.error", { message: load.message })}</p>
+          : !statements ? <p role="status" className="pg-load">{t("play.model.reading")}</p> : null} />
+      <FamiliarityNote reasons={fam.reasons} />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="panel min-w-0 p-5" aria-labelledby="play-model" aria-busy={load.status === "loading" || busy}>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="play-model" className="font-display text-[15px] font-semibold text-ink">{t("play.model.title")}</h2>
-            <span className="text-[12px] text-ink-3" aria-hidden>{busy && load.status === "ready" ? t("play.model.stale") : reading ? t("play.model.took", { ms: Math.round(reading.ms) }) : ""}</span>
-          </div>
-          <p className="mt-1 text-[13px] text-ink-2">{t(`play.model.${lens}` as Key, { alpha: bundle?.conformal.alpha ?? "" })}</p>
-          <div className="mt-3">
-            {load.status === "loading" && (
-              <div role="status">
-                <p className="text-[13.5px] text-ink-2">
-                  {load.total ? t("play.model.progress", { done: MB(load.loaded), total: MB(load.total) }) : t("play.model.loading", { mb: "11.4" })}
-                </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-                  <div className="h-full rounded-full bg-heart" style={{ width: `${load.total ? (100 * load.loaded) / load.total : 4}%`, transition: "width var(--t) var(--ease-out)" }} />
-                </div>
-                <p className="mt-2 text-[12.5px] text-ink-3">{t("play.model.firstWait")}</p>
-              </div>
-            )}
-            {load.status === "error" && <p role="alert" className="text-[13.5px] text-ink-2">{t("play.model.error", { message: load.message })}</p>}
-            {load.status === "ready" && !statements && <p role="status" className="text-[13.5px] text-ink-2">{t("play.model.reading")}</p>}
-            {statements && <TopFindings statements={statements} watch={watch} onWatch={setWatch} dim={dim} />}
-            {bundle && <p className="mt-3 text-[12px] text-ink-3">{t("play.model.ready", { name: bundle.name, version: bundle.version })}</p>}
-          </div>
-        </section>
-        <WatchCard code={watch} onWatch={setWatch} reading={statements} bundle={bundle} dim={dim} />
-      </div>
+      <Controls params={params} set={set} onDrag={setDragging} />
+
+      <section className="pg-model" aria-labelledby="play-model" aria-busy={load.status === "loading" || busy}>
+        <div>
+          <h2 id="play-model" className="display-l">{t("play.model.title")}</h2>
+          <p className="lede">{t(`play.model.${lens}` as Key, { alpha: bundle?.conformal.alpha ?? "" })}</p>
+          {bundle && <p className="pg-teach">{t("play.model.ready", { name: bundle.name, version: bundle.version })}</p>}
+          <p className="pg-teach" aria-hidden>{busy && load.status === "ready" ? t("play.model.stale") : reading ? t("play.model.took", { ms: Math.round(reading.ms) }) : ""}</p>
+        </div>
+        {statements && <TopFindings statements={statements} watch={watch} onWatch={setWatch} dim={dim} />}
+      </section>
+
+      <section className="pg-leads" aria-labelledby="play-trace">
+        <div className="pg-leads-head">
+          <h2 id="play-trace" className="display-l">{t("play.trace.title")}</h2>
+          <p>{t("play.trace.note")}</p>
+        </div>
+        <p className="sr-only">{desc}</p>
+        {mounted ? <EcgViewer data={ecg} theme={theme} title={t("play.title")} defaultLayout="3x4" maxHeight={620} />
+          : <div className="paper-bg h-[420px]" aria-hidden />}
+      </section>
 
       <BeatViews params={shown} paused={dragging} />
 
-      <section className="panel p-5" aria-labelledby="play-limits">
-        <h2 id="play-limits" className="font-display text-[15px] font-semibold text-ink">{t("play.limits.title")}</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[13.5px] text-ink-2">
+      <section className="pg-not" aria-labelledby="play-limits">
+        <h2 id="play-limits" className="display-m">{t("play.limits.title")}</h2>
+        <ul>
           <li>{t("play.limits.one")}</li>
           <li>{t("play.limits.two")}</li>
           <li>{t("play.limits.three")}</li>

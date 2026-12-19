@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
@@ -9,8 +10,11 @@ import { en, hinglish } from "@/lib/i18n";
 import { StatementRow } from "@/components/reading/CallList";
 import type { Statement } from "@/lib/cardiosense/types";
 import { AtlasIndex } from "./AtlasIndex";
+import { specimenFor } from "./beats";
 import { FindingView } from "./FindingView";
 import { Habits } from "./Habits";
+import { Specimen } from "./Specimen";
+import { Trace } from "./Trace";
 
 function renderIn(lens: Lens, ui: React.ReactElement, lang: Lang = "en") {
   return render(<PrefsProvider initial={{ theme: "light", lens, lang }}>{ui}</PrefsProvider>);
@@ -28,7 +32,8 @@ afterEach(() => {
 describe("atlas index", () => {
   it("lists all 71 findings by section, each linking to its page", () => {
     renderIn("me", <AtlasIndex />);
-    expect(screen.getByRole("heading", { level: 1, name: "The heart atlas" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "A field guide to 71 heartbeats" })).toBeTruthy();
+    expect(screen.getByText("The heart atlas")).toBeTruthy();
     const links = screen.getAllByRole("link").filter((a) => /^\/learn\/[a-z0-9-]+$/.test(a.getAttribute("href") ?? "") && !["/learn/habits", "/learn/playground"].includes(a.getAttribute("href") ?? ""));
     expect(links).toHaveLength(71);
     expect(screen.getByRole("heading", { level: 2, name: /Conduction/ })).toBeTruthy();
@@ -61,9 +66,61 @@ describe("atlas index", () => {
   });
   it("speaks Hinglish, keeping finding names as they are", () => {
     renderIn("me", <AtlasIndex />, "hinglish");
-    expect(screen.getByRole("heading", { level: 1, name: "Dil ka atlas" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "71 dhadkanon ki field guide" })).toBeTruthy();
+    expect(screen.getByText("Dil ka atlas")).toBeTruthy();
     expect(screen.getByText("71 mein se 71 findings")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Atrial fibrillation/ }).textContent).toMatch(/kaanp/);
+  });
+});
+
+describe("the atlas's traces", () => {
+  it("has a real strip for every finding, from one of its own labelled examples, and nothing else", () => {
+    const { strips } = JSON.parse(readFileSync("public/home/atlas-beats.json", "utf8")) as { strips: Record<string, { r: number; y: number[] }> };
+    expect(Object.keys(strips).sort()).toEqual(FINDINGS.map((f) => f.code).sort());
+    for (const f of FINDINGS) {
+      const s = specimenFor(f.code)!, ex = EXAMPLES.statements[f.code].find((e) => e.ecg_id === s.id)!;
+      expect(ex, f.code).toBeTruthy();
+      const { ecg } = JSON.parse(readFileSync(`public${ex.path}`, "utf8")) as { ecg: { leads: string[]; signal: number[][] } };
+      const lead = ecg.signal.map((row) => Math.round(row[ecg.leads.indexOf(s.lead)] * 100)), y = strips[f.code].y, steps = y.slice(1).map((v, i) => v - y[i]);
+      // the strip is a stretch of that lead with one constant taken off: the same steps from sample to sample (to a rounding)
+      const at = lead.findIndex((_, i) => i + y.length <= lead.length && steps.every((d, k) => Math.abs(lead[i + k + 1] - lead[i + k] - d) <= 1));
+      expect(at, f.code).toBeGreaterThanOrEqual(0);
+    }
+  });
+  it("falls back to honest words, not a drawn stand-in, for a finding without one", () => {
+    renderIn("me", <Trace code="NOT-THERE" beat={undefined} on={false} />);
+    expect(screen.getByText("No example yet")).toBeTruthy();
+  });
+  it("keeps what a search leaves out from the keyboard and screen readers while it fades", () => {
+    const { container } = renderIn("me", <AtlasIndex />);
+    fireEvent.change(screen.getByLabelText("Search the findings"), { target: { value: "fibrillation" } });
+    const out = container.querySelector("[data-code='SR']")!;
+    expect(out.getAttribute("aria-hidden")).toBe("true");
+    expect(out.querySelector("a")!.tabIndex).toBe(-1);
+  });
+});
+
+/** Two made-up recordings: a steady one, and one whose spikes are wider. */
+const recording = (width: number) => ({ fs: 100, leads: ["I", "II", "V1"], signal: Array.from({ length: 1000 }, (_, i) => { const d = (i % 80) - 40, v = Math.exp(-((d / width) ** 2)); return [0.6 * v, v, -0.8 * v]; }) });
+
+describe("the specimen", () => {
+  beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async (path: string) => new Response(JSON.stringify({ ecg: recording(path === "/atlas/norm/57.json" ? 2 : 5) })))); });
+  it("lays a one-beat finding over a usual beat, slid apart by a real slider, and says they are two people", async () => {
+    renderIn("me", <Specimen code="CRBBB" />);
+    const slider = await screen.findByRole("slider", { name: "Slide the two beats apart" });
+    fireEvent.change(slider, { target: { value: "0" } });
+    expect(slider.getAttribute("aria-valuetext")).toBe("Together");
+    fireEvent.change(slider, { target: { value: "100" } });
+    expect(slider.getAttribute("aria-valuetext")).toBe("Apart");
+    expect(screen.getByText(/not one person before and after/)).toBeTruthy();
+    expect(screen.getByText(/PTB-XL record 5212, lead V1/)).toBeTruthy();
+  });
+  it("runs a rhythm as two strips with the gaps measured, and can be held", async () => {
+    const { container } = renderIn("me", <Specimen code="AFIB" />);
+    fireEvent.change(await screen.findByRole("slider", { name: "Move through both recordings" }), { target: { value: "30" } });
+    expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("3.0 seconds in");
+    expect(screen.getByRole("button", { name: "Run the paper" })).toBeTruthy();
+    expect(container.querySelector(".sp-gaps")!.textContent).toContain("0.80");
   });
 });
 
@@ -137,8 +194,12 @@ describe("finding page", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderIn("me", <FindingView code="NORM" />);
     expect(await screen.findByText(/couldn't be loaded/)).toBeTruthy();
+    const before = fetchMock.mock.calls.length;   // the viewer's example, and the two recordings of the specimen above it
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(before + 1);
+    expect(fetchMock).toHaveBeenLastCalledWith(EXAMPLES.statements.NORM[0].path, expect.anything());
+    fireEvent.click(screen.getByRole("button", { name: "Load them again" }));
+    expect(fetchMock).toHaveBeenCalledTimes(before + 3);
   });
 });
 

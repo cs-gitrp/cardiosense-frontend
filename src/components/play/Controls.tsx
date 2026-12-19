@@ -6,7 +6,6 @@ import { PRESET_ORDER, presetOf, type PresetId } from "@/lib/play/presets";
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
-import { cn } from "@/lib/utils";
 
 type SliderKey = keyof typeof LIMITS;
 const UNIT: Record<SliderKey, Key> = {
@@ -24,12 +23,12 @@ function Slider({ k, value, onChange, disabled, note, onDrag }: {
   const [min, max, step] = LIMITS[k];
   const shown = t(UNIT[k], { v: fmt(k, value) });
   return (
-    <div className={cn("py-2.5", disabled && "opacity-60")}>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-[14px] font-medium text-ink">{t(`play.controls.${k}.label` as Key)}</label>
-        <output htmlFor={id} className="font-mono text-[13px] tabular-nums text-ink">{shown}</output>
+    <div className="pg-slider" data-off={disabled ? "" : undefined}>
+      <div>
+        <label htmlFor={id} >{t(`play.controls.${k}.label` as Key)}</label>
+        <output htmlFor={id}>{shown}</output>
       </div>
-      {lens === "me" && <p className="text-[12.5px] text-ink-3">{t(`play.controls.${k}.me` as Key)}</p>}
+      {lens === "me" && <p>{t(`play.controls.${k}.me` as Key)}</p>}
       <input
         id={id}
         type="range"
@@ -44,9 +43,9 @@ function Slider({ k, value, onChange, disabled, note, onDrag }: {
         onPointerUp={() => onDrag(false)}
         onPointerCancel={() => onDrag(false)}
         onBlur={() => onDrag(false)}
-        className="mt-1.5 block h-6 w-full cursor-pointer accent-[var(--heart)] disabled:cursor-not-allowed"
+        style={{ ["--at" as string]: `${((value - min) / (max - min)) * 100}%` }}
       />
-      {note && <p className="mt-0.5 text-[12px] text-ink-3">{note}</p>}
+      {note && <p>{note}</p>}
     </div>
   );
 }
@@ -55,12 +54,11 @@ export function Presets({ params, onPick }: { params: PlayParams; onPick: (id: P
   const t = useT();
   const current = presetOf(params);
   return (
-    <div role="group" aria-label={t("play.presets.title")} className="flex flex-wrap items-center gap-2">
-      <span className="label-mono mr-1">{t("play.presets.title")}</span>
+    <div role="group" aria-label={t("play.presets.title")} className="pg-presets">
+      <span>{t("play.presets.title")}</span>
       {PRESET_ORDER.map((id) => (
         <button key={id} type="button" aria-pressed={current === id} onClick={() => onPick(id)}
-          className={cn("chip min-h-[32px] cursor-pointer px-3 text-[13px] transition-colors hover:border-line-strong hover:text-ink",
-            current === id && "border-[color:var(--heart-line)] bg-heart-soft text-ink")}>
+          className="pg-preset">
           {t(`play.presets.${id}` as Key)}
         </button>
       ))}
@@ -76,10 +74,10 @@ export function Controls({ params, set, onDrag }: { params: PlayParams; set: (p:
     <Slider k={k} value={params[k]} onChange={(v) => set({ [k]: v })} note={note} disabled={disabled} onDrag={onDrag} />
   );
   return (
-    <section className="panel p-5" aria-labelledby="play-controls">
-      <h2 id="play-controls" className="font-display text-[15px] font-semibold text-ink">{t("play.controls.title")}</h2>
-      <div className="mt-3">
-        <p className="mb-1.5 text-[13px] font-medium text-ink-2">{t("play.controls.rhythm")}</p>
+    <section className="pg-exact" aria-labelledby="play-controls">
+      <h2 id="play-controls" className="display-m">{t("play.controls.title")}</h2>
+      <div className="pg-choice">
+        <p>{t("play.controls.rhythm")}</p>
         <Segmented<Rhythm> label={t("play.controls.rhythm")} size="sm" value={params.rhythm} onChange={(rhythm) => set({ rhythm })}
           options={[
             { value: "sinus", label: t("play.controls.sinus") },
@@ -87,7 +85,7 @@ export function Controls({ params, set, onDrag }: { params: PlayParams; set: (p:
             { value: "early", label: t("play.controls.early") },
           ]} />
       </div>
-      <div className="mt-2 divide-y divide-line">
+      <div className="pg-sliders">
         {slider("hr")}
         {slider("pr", noP ? t("play.controls.noP") : undefined, noP)}
         {slider("qrs")}
@@ -95,15 +93,15 @@ export function Controls({ params, set, onDrag }: { params: PlayParams; set: (p:
         {slider("st")}
         {slider("axis")}
       </div>
-      <div className="mt-3 border-t border-line pt-3">
-        <p className="mb-1.5 text-[13px] font-medium text-ink-2">{t("play.controls.bundle")}</p>
+      <div className="pg-choice">
+        <p>{t("play.controls.bundle")}</p>
         <Segmented<Bundle> label={t("play.controls.bundle")} size="sm" value={params.bundle} onChange={(bundle) => set({ bundle })}
           options={[
             { value: "right", label: t("play.controls.right") },
             { value: "left", label: t("play.controls.left") },
             { value: "none", label: t("play.controls.none") },
           ]} />
-        <p className="mt-1.5 text-[12px] text-ink-3">{t("play.controls.bundleHint")}</p>
+        <p className="pg-hint">{t("play.controls.bundleHint")}</p>
       </div>
     </section>
   );

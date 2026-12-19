@@ -75,11 +75,13 @@ export function BeatViews({ params, paused }: { params: PlayParams; paused: bool
 
   const axis = v.loop.limbAxisDeg ?? params.axis;
   return (
-    <section ref={root} className="panel min-w-0 p-5" aria-labelledby="play-beat">
-      <h2 id="play-beat" className="font-display text-[15px] font-semibold text-ink">{t("play.loop.title")}</h2>
-      <p className="mt-1 text-[13px] text-ink-2">{t(`play.loop.${lens}` as Key)}</p>
-      <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-start">
-        <div className="mx-auto w-full max-w-[200px]">
+    <section ref={root} className="pg-loop" aria-labelledby="play-beat">
+      <div>
+        <h2 id="play-beat" className="display-l">{t("play.loop.title")}</h2>
+        <p className="lede">{t(`play.loop.${lens}` as Key)}</p>
+      </div>
+      <div className="pg-loop-two">
+        <div>
           <HeartFigure plan={v.plan} ms={ms} plain={lens === "me"} label={t("play.loop.heartLabel")} />
         </div>
         <VectorLoop vcg={v.vcg} mb={v.mb} timings={v.timings} loop={v.loop} clock={clock} axisDeg={axis}
