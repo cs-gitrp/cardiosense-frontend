@@ -14,6 +14,9 @@ export interface Statement {
   threshold: number | null;
   flagged: boolean;
   test_auc: number | null;
+  /** For likely calls: how often this call was right on test ECGs, and the word it has earned. Counts are null when
+   *  that wasn't measured for this kind of recording; share and ci95 under 10 calls. */
+  in_testing?: { word: "likely" | "possible"; right: number | null; calls: number | null; share: number | null; ci95: [number, number] | null } | null;
 }
 
 export interface Routing {

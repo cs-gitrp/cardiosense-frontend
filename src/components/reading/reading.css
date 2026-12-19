@@ -62,6 +62,10 @@
 .rd-counts i, .call-head i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--ink); flex: none; }
 .rd-counts [data-call="likely"] i, .call[data-call="likely"] .call-head i { background: var(--pen); box-shadow: none; }
 .rd-counts [data-call="cantTell"] i, .call[data-call="cantTell"] .call-head i { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.rd-counts [data-call="possible"] i, .call[data-call="possible"] .call-head i { box-shadow: none; border: 1.8px dashed var(--pen); }
+.rd-sure, .finding-sure { color: var(--ink-2); font-size: 15.5px; margin-top: 10px; padding-left: 14px; border-left: 2px solid var(--pen); max-width: 56ch; }
+.rd-also a { text-decoration: underline; text-underline-offset: 3px; }
+.call[data-call="possible"] .finding-sure { border-left-style: dashed; }
 .call[data-call="uncalled"] .call-head i { border-radius: 0; }
 .rd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .rd-heart { position: relative; align-self: stretch; min-height: 520px; display: flex; flex-direction: column; }

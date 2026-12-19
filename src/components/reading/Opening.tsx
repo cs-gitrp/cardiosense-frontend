@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { buildSee } from "@/lib/see";
 import { answerOf } from "@/lib/cardiosense/answer";
 import { findingFor } from "@/lib/cardiosense/findings";
-import { pct } from "@/lib/cardiosense/reading";
+import { pct, testingLine } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { createBeatClock } from "@/components/see/clock";
 import { useReducedMotion } from "@/components/see/hooks";
@@ -22,7 +22,7 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
   const see = useMemo(() => buildSee(a), [a]);
   const f = ans.lead ? findingFor(ans.lead.code) : null;
   const line = ans.line ?? (ans.kind === "refused" ? t("reading.noneRefused") : ans.kind === "unavailable" ? t("reading.noneNoModel") : f && lens !== "clinician" ? f.me[lang] : null);
-  const c = ans.counts, shown = c.likely + c.cantTell + c.unlikely > 0;
+  const c = ans.counts, shown = c.likely + c.possible + c.cantTell + c.unlikely > 0;
   return (
     <header className="rd-open" data-kind={ans.kind}>
       <div className="rd-say">
@@ -32,11 +32,13 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
         {demo ? <p className="rd-file">Its cardiologists reported: <b>{title.charAt(0).toLowerCase() + title.slice(1)}</b></p> : title !== ans.head && <p className="rd-file">{title}</p>}
         {lens === "clinician" && ans.lead && <p className="rd-prob font-mono">{ans.lead.code} {pct(ans.lead.probability, 1)}{ans.lead.threshold != null && `, cut-off ${pct(ans.lead.threshold, 1)}`}</p>}
         {line && <p className="lede">{line}</p>}
+        {ans.lead && testingLine(ans.lead) && <p className="rd-sure">{testingLine(ans.lead)}</p>}
         {ans.also.length > 0 && <p className="rd-also">Also likely: {ans.also.map((s) => s.name).join(", ")}.</p>}
+        {ans.possible.length > 0 && <p className="rd-also">Possible, but weaker: {ans.possible.map((s) => s.name).join(", ")}. <a href="#findings">Why weaker</a></p>}
         {shown && (
           <dl className="rd-counts">
-            {([["likely", c.likely], ["cantTell", c.cantTell], ["unlikely", c.unlikely]] as const).map(([k, n]) => (
-              <div key={k} data-call={k}><dd>{n}</dd><dt><i aria-hidden />{t(`reading.calls.${k}`)}</dt></div>
+            {([["likely", c.likely], ...(c.possible ? [["possible", c.possible] as const] : []), ["cantTell", c.cantTell], ["unlikely", c.unlikely]] as const).map(([k, n]) => (
+              <div key={k} data-call={k}><dd>{n}</dd><dt><i aria-hidden />{k === "possible" ? "Possible" : t(`reading.calls.${k}`)}</dt></div>
             ))}
           </dl>
         )}

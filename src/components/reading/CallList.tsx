@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
+import { auc, groupCalls, pct, testingLine } from "@/lib/cardiosense/reading";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import type { Criteria, Statement } from "@/lib/cardiosense/types";
@@ -10,10 +10,11 @@ import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 import { cn } from "@/lib/utils";
 
-type GroupKey = "likely" | "cantTell" | "unlikely" | "uncalled";
+type GroupKey = "likely" | "possible" | "cantTell" | "unlikely" | "uncalled";
 
 const TONE: Record<GroupKey, { bar: string; text: string }> = {
   likely: { bar: "bg-likely-mark", text: "text-likely" },
+  possible: { bar: "bg-unsure-mark", text: "text-unsure" },
   cantTell: { bar: "bg-unsure-mark", text: "text-unsure" },
   unlikely: { bar: "bg-unlikely-mark", text: "text-unlikely" },
   uncalled: { bar: "bg-ink-3", text: "text-ink-2" },
@@ -50,7 +51,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
   const lang = useLang();
   const t = useT();
   const f = findingFor(s.code);
-  const [open, setOpen] = useState(group === "likely" && lens !== "clinician");
+  const [open, setOpen] = useState((group === "likely" || group === "possible") && lens !== "clinician");
   const detailId = useId();
   const showPlain = lens !== "clinician" && f;
 
@@ -64,7 +65,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
             {f && <Link href={learnHref(s.code)} className="text-[12.5px] font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">{t("learn.learnAbout")}</Link>}
           </div>
         </div>
-        {group === "likely" && f && lens !== "clinician" && <CareChip care={f.care} />}
+        {(group === "likely" || group === "possible") && f && lens !== "clinician" && <CareChip care={f.care} />}
         {lens !== "me" && <span className={cn("font-mono text-sm tabular-nums", TONE[group].text)}>{pct(s.probability, lens === "clinician" ? 1 : 0)}</span>}
       </div>
 
@@ -80,6 +81,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
         </div>
       )}
 
+      {testingLine(s) && <p className="finding-sure">{testingLine(s)}{lens === "clinician" && s.in_testing?.ci95 && <span className="font-mono"> PPV {pct(s.in_testing.share ?? 0, 0)} (95% CI {pct(s.in_testing.ci95[0], 0)} to {pct(s.in_testing.ci95[1], 0)})</span>}</p>}
       {f && (showPlain ? (
         <>
           {!open && (
@@ -124,12 +126,12 @@ function Group({ group, items, open: startOpen, limit, criteria }: { group: Grou
     <section className="call" data-call={group} data-open={open ? "" : undefined}>
       <button type="button" className="call-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         <i aria-hidden />
-        <span>{t(`reading.calls.${group}`)}</span>
+        <span>{group === "possible" ? "Possible" : t(`reading.calls.${group}`)}</span>
         <b>{items.length}</b>
         <svg viewBox="0 0 24 12" width="24" height="12" aria-hidden><path d={open ? "M2 9 L12 2 L22 9" : "M2 3 L12 10 L22 3"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div id={id} hidden={!open} className="call-body">
-        <p className="call-hint">{t(`reading.calls.${group}Hint`)}</p>
+        <p className="call-hint">{group === "possible" ? "The models flagged these, but on test ECGs a flag like this was mostly a false alarm. They are shown because a rare finding can still matter: ask, don't worry." : t(`reading.calls.${group}Hint`)}</p>
         <ul>
           {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} />)}
         </ul>
@@ -144,6 +146,7 @@ function Group({ group, items, open: startOpen, limit, criteria }: { group: Grou
 }
 
 /** Shown first when a likely finding can be a sign of reduced blood flow or a blocked heart signal. */
+// any "likely" call counts here, "possible" ones too: 112 advice is never weakened by how rare a finding is
 export function EmergencyBanner({ statements }: { statements: Statement[] }) {
   const t = useT();
   const urgent = urgentLikely(statements.filter((s) => s.call === "likely").map((s) => s.code));
@@ -166,11 +169,12 @@ export function CallList({ statements, criteria }: { statements: Statement[]; cr
     const rank = (s: Statement) => CARE_ORDER[findingFor(s.code)?.care ?? "calm"];
     g.likely = [...g.likely].sort((a, b) => rank(a) - rank(b) || b.probability - a.probability);
   }
-  const nothingLikely = g.likely.length === 0 && g.uncalled.length === 0;
+  const nothingLikely = g.likely.length === 0 && g.possible.length === 0 && g.uncalled.length === 0;
   return (
     <div className="calls">
       {nothingLikely && <p className="lede">{t("reading.nothingLikely")}</p>}
       <Group group="likely" items={g.likely} open criteria={criteria} />
+      <Group group="possible" items={g.possible} open criteria={criteria} />
       <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
       <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />
       <Group group="unlikely" items={g.unlikely} open={false} limit={12} criteria={criteria} />
