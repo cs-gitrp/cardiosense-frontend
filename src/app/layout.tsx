@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
+import "@/components/layout/shell.css";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
 import SiteShell from "@/components/layout/SiteShell";
-import { fontVars, homeFontVars } from "./fonts";
+import { fontVars } from "./fonts";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import { parsePrefs, THEME_SCRIPT } from "@/lib/prefs/prefs";
-import { translate } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "CardioSense: a study lab for your heart",
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f6f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0f15" },
+    { media: "(prefers-color-scheme: light)", color: "#f7ede8" },
+    { media: "(prefers-color-scheme: dark)", color: "#170f0e" },
   ],
 };
 
@@ -28,8 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const fixed = prefs.theme === "system" ? undefined : prefs.theme;
   return (
     <html
-      lang={prefs.lang === "hinglish" ? "hi-Latn" : "en"}
-      className={`${fontVars} ${homeFontVars}`}
+      lang="en"
+      className={fontVars}
       data-theme-pref={prefs.theme}
       data-theme={fixed}
       data-lens={prefs.lens}
@@ -41,10 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-screen flex-col">
         <PrefsProvider initial={prefs}>
-          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-[var(--bg)]">
-            {translate(prefs.lang, "shell.skip")}
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-[var(--bg)]">
+            Skip to the page
           </a>
-          <SiteShell nav={<Nav />} footer={<Footer lang={prefs.lang} />}>
+          <SiteShell nav={<Nav />} footer={<Footer />}>
             {children}
           </SiteShell>
         </PrefsProvider>

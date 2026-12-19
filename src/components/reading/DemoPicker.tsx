@@ -39,7 +39,7 @@ export function DemoPicker({ samples, onPick, disabled }: {
               type="button"
               disabled={disabled}
               onClick={() => onPick(s)}
-              className="group flex h-full w-full items-start gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-1 disabled:opacity-50"
+              className="group flex h-full w-full items-start gap-3 rounded-sm border border-line bg-surface px-4 py-3 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-1 disabled:opacity-50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-medium leading-snug text-ink">

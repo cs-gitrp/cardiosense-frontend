@@ -76,7 +76,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
               const on = pick === l;
               return (
                 <button key={l} type="button" role="radio" aria-checked={on} onClick={() => setPick(l)}
-                  className={cn("flex items-center gap-3 rounded-[12px] border px-3 py-2 text-left transition-colors",
+                  className={cn("flex items-center gap-3 rounded-sm border px-3 py-2 text-left transition-colors",
                     on ? "border-ink bg-surface-2" : "border-line hover:border-line-strong")}>
                   <LayoutPicture layout={l} />
                   <span className="min-w-0">

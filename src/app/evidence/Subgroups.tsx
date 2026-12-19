@@ -74,7 +74,7 @@ export function SubgroupsBody({ s }: { s: Subgroups }) {
           c: f3(age["age:60-74"]?.macro_auc), d: f3(age["age:75+"]?.macro_auc),
         })}
       </p>
-      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>
@@ -149,7 +149,7 @@ function PerFinding({ s }: { s: Subgroups }) {
             options={[{ value: "sex", label: t("hood.ev.sub.bySex") }, { value: "age", label: t("hood.ev.sub.byAge") }]} />
         </div>
       </div>
-      <div className="relative max-h-[560px] overflow-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative max-h-[560px] overflow-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="sticky top-0 border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>
@@ -208,7 +208,7 @@ function Calibration({ s }: { s: Subgroups }) {
                 <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(0)} stroke="var(--line-strong)" />
                 <line x1={x(0)} y1={y(0)} x2={x(0)} y2={y(1)} stroke="var(--line-strong)" />
                 {[0, 0.5, 1].map((v) => (
-                  <g key={v} fill="var(--ink-3)" fontSize="9" fontFamily="var(--font-mono)">
+                  <g key={v} fill="var(--ink-3)" fontSize="9" fontFamily="var(--font-hm)">
                     <text x={x(v)} y={W - 10} textAnchor="middle">{v}</text>
                     <text x={P - 6} y={y(v) + 3} textAnchor="end">{v}</text>
                   </g>

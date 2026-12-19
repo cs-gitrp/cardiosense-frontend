@@ -17,7 +17,7 @@ const num = (v: number | null | undefined, unit = "") => (v == null || !Number.i
 export function UrgentPrint() {
   const t = useT();
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
+    <div role="alert" className="flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
       <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
       <div>
         <p className="font-medium text-ink">{t("photo.tr.urgentTitle")}</p>
@@ -56,7 +56,7 @@ function Row({ r, nested = false }: { r: TranslatorRow; nested?: boolean }) {
   const t = useT();
   const hasParts = r.parts.length > 0;
   return (
-    <li className={cn(nested ? "border-l-2 border-line pl-3" : "rounded-[12px] border border-line bg-surface px-4 py-3")}>
+    <li className={cn(nested ? "border-l-2 border-line pl-3" : "rounded-sm border border-line bg-surface px-4 py-3")}>
       <p className="flex flex-wrap items-center gap-2">
         {!nested && <span className="label-mono">{t("photo.tr.printed")}</span>}
         <span className="break-all font-mono text-sm text-ink" lang="en">{r.text}</span>
@@ -90,14 +90,14 @@ export function Translator({ p, showUrgent = true }: { p: Printout | null | unde
       </div>
       {showUrgent && anyUrgent(rows) && <UrgentPrint />}
       {!p.available || !rows.length ? (
-        <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">
+        <div className="rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">
           <p>{t("photo.tr.none")}</p>
           {p.reason && <p className="mt-1 text-xs text-ink-3">{t("photo.tr.noneReason", { msg: p.reason })}</p>}
         </div>
       ) : (
         <>
           {p.general_overrule && (
-            <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3">
+            <div className="rounded-sm border border-line bg-surface-2 px-4 py-3">
               <p className="text-sm font-medium text-ink">{t("photo.tr.generalTitle")}</p>
               <p className="mt-0.5 text-sm text-ink-2">{p.general_overrule.says}</p>
               <p className="mt-0.5 text-xs text-ink-3">{t("photo.tr.secondary")}</p>

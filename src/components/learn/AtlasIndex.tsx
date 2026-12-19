@@ -33,7 +33,7 @@ function Card({ f }: { f: Finding }) {
     <li>
       <Link
         href={learnHref(f.code)}
-        className="group flex h-full flex-col rounded-[14px] border border-line bg-surface px-4 py-3.5 transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--heart)]"
+        className="group flex h-full flex-col rounded border border-line bg-surface px-4 py-3.5 transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--heart)]"
       >
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium text-ink group-hover:text-heart">{nameFor(f.code)}</span>
@@ -95,7 +95,7 @@ export function AtlasIndex() {
       </div>
 
       {groups.length === 0 && (
-        <div className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+        <div className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
           <p>{t("learn.index.noMatch", { q })}</p>
           <button type="button" className="btn-secondary mt-3" onClick={() => setQ("")}>{t("learn.index.clear")}</button>
         </div>

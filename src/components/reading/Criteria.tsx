@@ -50,7 +50,7 @@ export function CriteriaNote({ code, criteria }: { code: string; criteria?: Crit
   if (!line && lens === "me") return null;
   const tone = st.agreement === "agree" ? "text-ok" : st.agreement === "rules_only" || st.agreement === "model_only" ? "text-unsure" : "text-ink-3";
   return (
-    <div className="mt-2 rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px]">
+    <div className="mt-2 rounded-sm border border-line bg-surface-2 px-3 py-2 text-[13px]">
       <p className="flex items-start gap-2 text-ink-2">
         <BookCheck size={14} className={cn("mt-0.5 shrink-0", tone)} aria-hidden />
         <span><span className="label-mono mr-1.5">{t("criteria.label")}</span>{line ?? t("criteria.notMet")}</span>

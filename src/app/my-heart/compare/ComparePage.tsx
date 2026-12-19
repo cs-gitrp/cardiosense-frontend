@@ -26,7 +26,7 @@ function Picker({ note }: { note?: string }) {
   const current = able.find((p) => p.id === who) ?? able[0];
   return (
     <div className="space-y-4">
-      {note && <p role="alert" className="rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{note}</p>}
+      {note && <p role="alert" className="rounded-sm border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{note}</p>}
       {!current ? (
         <div className="panel p-6">
           <p className="text-ink-2">{t("keep.compare.pickNone")}</p>

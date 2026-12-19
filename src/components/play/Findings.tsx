@@ -50,7 +50,7 @@ export function TopFindings({ statements, watch, onWatch, dim }: {
       {lens === "me" && <p className="text-[12.5px] text-ink-3">{t("play.model.topMe")}</p>}
       <ul className="mt-1 divide-y divide-line" aria-label={t("play.model.top")}>
         {shown.map((s) => (
-          <li key={s.code} className={cn("flex items-center gap-3 py-2", s.code === watch && "rounded-[10px] bg-heart-soft px-2")}>
+          <li key={s.code} className={cn("flex items-center gap-3 py-2", s.code === watch && "rounded-sm bg-heart-soft px-2")}>
             <div className="min-w-0 flex-1">
               <span className="text-[14px] leading-snug text-ink">{s.name}</span>
               {lens === "clinician" && <span className="ml-2 font-mono text-[11px] text-ink-3">{s.code}</span>}
@@ -174,7 +174,7 @@ export function WatchCard({ code, onWatch, reading, bundle, dim }: {
         )}
 
         {hasHint && (
-          <p className="mt-3 rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+          <p className="mt-3 rounded-sm border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
             <span className="label-mono mr-2">{t("play.watch.tryLabel")}</span>{hint}
           </p>
         )}

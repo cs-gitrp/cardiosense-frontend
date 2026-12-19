@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function EmergencyHelp({ className }: { className?: string }) {
   const t = useT();
   return (
-    <div role="alert" data-testid="emergency" className={cn("flex items-start gap-3 rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4", className)}>
+    <div role="alert" data-testid="emergency" className={cn("flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4", className)}>
       <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
       <div className="min-w-0">
         <p className="font-medium text-ink">{t("keep.symptoms.emergencyTitle")}</p>

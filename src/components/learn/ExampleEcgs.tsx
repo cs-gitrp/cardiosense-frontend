@@ -63,18 +63,18 @@ export function ExampleEcgs({ code }: { code: string }) {
       </div>
 
       {!ex ? (
-        <p className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("learn.examples.none")}</p>
+        <p className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("learn.examples.none")}</p>
       ) : (
         <>
           {load.k === "ok" ? (
             <EcgViewer data={load.data} title={t("learn.examples.record", { id: ex.ecg_id })} theme={dark ? "dark" : "light"} maxHeight={560} />
           ) : load.k === "error" ? (
-            <div role="alert" className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+            <div role="alert" className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
               <p>{t("learn.examples.failed")}</p>
               <button type="button" className="btn-secondary mt-3" onClick={() => setAttempt((a) => a + 1)}>{t("learn.examples.retry")}</button>
             </div>
           ) : (
-            <div className="flex h-[280px] items-center justify-center rounded-[14px] border border-line bg-surface-2 text-sm text-ink-3" role="status">
+            <div className="flex h-[280px] items-center justify-center rounded border border-line bg-surface-2 text-sm text-ink-3" role="status">
               {t("learn.examples.loading")}
             </div>
           )}

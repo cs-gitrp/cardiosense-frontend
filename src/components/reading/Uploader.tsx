@@ -93,7 +93,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
         className={cn(
-          "relative flex flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-10 text-center transition-colors",
+          "relative flex flex-col items-center justify-center rounded border-2 border-dashed px-6 py-10 text-center transition-colors",
           drag ? "border-heart bg-heart-soft" : "border-line-strong bg-surface hover:border-ink-3",
         )}
       >
@@ -129,12 +129,12 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
       )}
 
       {askPdf && (
-        <div className="space-y-2 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+        <div className="space-y-2 rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm">
           <p className="font-medium text-ink" id={ids.pdf}>{t("photo.upload.pdfWhich")}</p>
           <div role="radiogroup" aria-labelledby={ids.pdf} className="flex flex-wrap gap-2">
             {(["paper", "watch"] as const).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={pdfAs === k} onClick={() => setPdfAs(k)}
-                className={cn("rounded-[10px] border px-3 py-1.5 text-sm font-medium transition-colors",
+                className={cn("rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors",
                   pdfAs === k ? "border-ink bg-surface text-ink" : "border-line-strong text-ink-2 hover:text-ink")}>
                 {t(k === "paper" ? "photo.upload.pdfPaper" : "photo.upload.pdfWatch")}
               </button>
@@ -142,28 +142,28 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
           </div>
         </div>
       )}
-      {watchMode && <p role="status" className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
+      {watchMode && <p role="status" className="rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
       {photoMode && photoCheck && (
         photoCheck.ok ? (
-          <div role="status" className="space-y-1 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+          <div role="status" className="space-y-1 rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm">
             <p className="text-ink">{files.some(isPdf) ? t("photo.upload.detectedPdf") : t("photo.upload.detected")}</p>
             <p className="text-ink-2">{t("photo.upload.honest")}</p>
           </div>
         ) : (
-          <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
+          <p role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
             {t(photoCheck.kind === "many" ? "photo.upload.many" : photoCheck.kind === "mixed" ? "photo.upload.mixed" : photoCheck.kind === "too_large" ? "photo.upload.tooLarge" : "upload.image")}
           </p>
         )
       )}
       {check && !check.ok && (
-        <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
           {say(check)}
         </p>
       )}
       {check?.ok && check.lonely?.length ? <p className="text-sm text-unsure">{say(check)}</p> : null}
 
       {showMore && !photoMode && (
-        <div className="grid gap-4 rounded-[14px] border border-line bg-surface p-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded border border-line bg-surface p-4 sm:grid-cols-2">
           {askRate && rateMessage && <p className="text-sm text-unsure sm:col-span-2">{rateMessage}</p>}
           <div>
             <label htmlFor={ids.rate} className="mb-1.5 block text-sm font-medium text-ink">{t("upload.rate")}</label>

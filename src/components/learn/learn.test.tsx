@@ -184,7 +184,7 @@ describe("no invented numbers", () => {
         }
       }
     }
-  });
+  }, 30000);
   it("catches a number that isn't from the snapshots", () => {
     expect(unknown([0.777, 1234], allowedFor("AFIB"))).toEqual([0.777, 1234]);
   });

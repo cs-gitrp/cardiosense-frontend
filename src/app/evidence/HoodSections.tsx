@@ -26,7 +26,7 @@ export function ExternalSection() {
     <section aria-labelledby="ext-h" className="space-y-4">
       <h2 id="ext-h" className="display-m text-ink">{t("hood.ev.ext.title")}</h2>
       <p className="max-w-3xl text-ink-2">{t("hood.ev.ext.lead")}</p>
-      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[620px] text-left text-sm">
           <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>
@@ -81,7 +81,7 @@ export function CriteriaSection() {
       <p className="max-w-3xl text-ink-2">
         {t(`hood.ev.crit.lead.${lens}`, { n: int(criteria.folds["10"].n_records), boot: int(criteria.bootstrap) })}
       </p>
-      <div className="relative max-h-[560px] overflow-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+      <div className="relative max-h-[560px] overflow-auto rounded border border-line bg-surface" tabIndex={0}>
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="sticky top-0 border-b border-line bg-surface-2 text-xs text-ink-3">
             <tr>

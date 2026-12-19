@@ -318,7 +318,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
       aria-label={`${label} ${keysHint}`}
       tabIndex={0}
       title={keysHint}
-      className={className ?? "relative h-[420px] w-full overflow-hidden rounded-[14px] border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart"}
+      className={className ?? "relative h-[420px] w-full overflow-hidden rounded border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart"}
       data-testid="map-canvas"
     >
       {failed && <p className="p-5 text-sm text-ink-2">{label}</p>}

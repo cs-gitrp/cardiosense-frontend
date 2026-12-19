@@ -36,7 +36,7 @@ export function PhotoProgress({ name, upload, onCancel }: {
       <ol className="mt-4 space-y-2" aria-live="polite">
         <Step state={uploading ? "working" : "done"} label={uploading && upload! > 0 ? t("photo.steps.uploadPct", { pct: Math.round(upload! * 100) }) : t("photo.steps.upload")} />
         <li>
-          <ol className={cn("space-y-2 rounded-[10px] border px-3 py-2", uploading ? "border-line" : "border-line-strong bg-surface-2")}>
+          <ol className={cn("space-y-2 rounded-sm border px-3 py-2", uploading ? "border-line" : "border-line-strong bg-surface-2")}>
             {server.map(([k, label]) => <Step key={k} state={uploading ? "waiting" : "working"} label={label} />)}
           </ol>
           <p className="mt-1.5 text-xs text-ink-3">{t("photo.steps.server")}</p>

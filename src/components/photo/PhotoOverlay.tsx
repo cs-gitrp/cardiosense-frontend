@@ -32,7 +32,7 @@ export function PhotoOverlay({ image, src, turn, showTraces, leads }: {
   const showPicture = !!src && !failed;
   return (
     <figure className="space-y-2">
-      <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+      <div className="overflow-hidden rounded-sm border border-line bg-paper">
         <svg viewBox={`0 0 ${size.w} ${size.h}`} className="block h-auto w-full" role="img" aria-label={t("photo.panel.figure")}>
           <g transform={turnTransform(v)}>
             {showPicture ? (
@@ -57,7 +57,7 @@ export function PhotoOverlay({ image, src, turn, showTraces, leads }: {
             return (
               <g key={`${p.lead}-l`} transform={`translate(${at[0] + unit * 3} ${at[1] + unit * 3})`}>
                 <rect width={fs * (0.62 * p.lead.length + 0.7)} height={fs * 1.35} rx={unit * 3} fill="var(--surface)" fillOpacity={0.92} stroke="var(--line-strong)" strokeWidth={unit * 0.6} />
-                <text x={fs * 0.35} y={fs * 1.02} fontSize={fs} fontFamily="var(--font-mono, monospace)" fill="var(--ink)">{p.lead}</text>
+                <text x={fs * 0.35} y={fs * 1.02} fontSize={fs} fontFamily="var(--font-hm, monospace)" fill="var(--ink)">{p.lead}</text>
               </g>
             );
           })}

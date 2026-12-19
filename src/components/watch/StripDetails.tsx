@@ -38,7 +38,7 @@ export function StripTrace({ strip }: { strip: WatchStrip }) {
         {noisy.length > 0 && <li className="inline-flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm bg-ink-3 opacity-30" aria-hidden />{t("watch.trace.legendNoise")}</li>}
       </ul>
       {lens === "learner" && (
-        <div className="rounded-[12px] border border-line bg-surface-2 p-4 text-sm" data-testid="learner-howto">
+        <div className="rounded-sm border border-line bg-surface-2 p-4 text-sm" data-testid="learner-howto">
           <h3 className="font-display font-semibold text-ink">{t("watch.learner.title")}</h3>
           <ul className="mt-2 space-y-1.5 text-ink-2">
             <li>{t("watch.learner.pvc")}</li>
@@ -289,7 +289,7 @@ export function CalmPanel({ calm, meta }: { calm: Calm; meta: StripMeta }) {
   ].filter(Boolean) as string[];
   const gap = Math.round((Date.parse(meta.recorded ?? meta.savedAt) - Date.parse(p.recorded ?? p.savedAt)) / 60_000);
   const Side = ({ m, head }: { m: StripMeta; head: string }) => (
-    <div className="min-w-0 rounded-[12px] border border-line bg-surface p-3 text-sm">
+    <div className="min-w-0 rounded-sm border border-line bg-surface p-3 text-sm">
       <p className="label-mono">{head}</p>
       <p className="mt-1 font-medium text-ink">{said(m)}</p>
       <p className="text-ink-2">{early(m)}</p>
@@ -297,7 +297,7 @@ export function CalmPanel({ calm, meta }: { calm: Calm; meta: StripMeta }) {
     </div>
   );
   return (
-    <section className={cn("space-y-3 rounded-[14px] border px-4 py-4 sm:px-5", c.unchanged ? "border-line bg-surface-2" : "border-line bg-surface")} data-testid="calm" aria-labelledby="ws-calm">
+    <section className={cn("space-y-3 rounded border px-4 py-4 sm:px-5", c.unchanged ? "border-line bg-surface-2" : "border-line bg-surface")} data-testid="calm" aria-labelledby="ws-calm">
       <h2 id="ws-calm" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
         <Leaf size={18} className="shrink-0 text-ok" aria-hidden />
         {c.unchanged ? t("watch.calm.sameTitle") : t("watch.calm.changedTitle", { m: gap })}

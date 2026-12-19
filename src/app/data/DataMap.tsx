@@ -68,7 +68,7 @@ export default function DataMap() {
 
       <section aria-labelledby="tested-h" className="space-y-3">
         <h2 id="tested-h" className="display-m text-ink">{t("hood.data.tested")}</h2>
-        <div className="relative overflow-x-auto rounded-[14px] border border-line bg-surface" tabIndex={0}>
+        <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
               <tr>

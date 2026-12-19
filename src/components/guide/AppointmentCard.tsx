@@ -111,7 +111,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
       <div className="mt-3" aria-live="polite">
         {state.k === "loading" && <p className="text-sm text-ink-3" role="status">{t("guide.appt.loading")}</p>}
         {state.k === "error" && (
-          <div role="alert" className="rounded-[12px] border border-[color:var(--heart-line)] bg-heart-soft px-3.5 py-3 text-sm text-ink">
+          <div role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-3.5 py-3 text-sm text-ink">
             <p>{errorText}</p>
             <button type="button" className="btn-secondary mt-2 !py-1.5" onClick={() => fetchSuggested()}><RotateCw size={14} aria-hidden /> {t("guide.errors.retry")}</button>
           </div>

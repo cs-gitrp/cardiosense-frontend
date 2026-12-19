@@ -55,7 +55,7 @@ function Field({ f, value, onChange, problem }: {
             return (
               <button key={o.code} type="button" role="radio" aria-checked={on}
                 onClick={() => onChange(on && !required ? "" : o.label)}
-                className={cn("rounded-[10px] border px-3.5 py-2.5 text-left text-sm transition-colors",
+                className={cn("rounded-sm border px-3.5 py-2.5 text-left text-sm transition-colors",
                   on ? "border-heart bg-heart-soft text-ink" : "border-line-strong bg-surface text-ink hover:bg-surface-2")}>
                 {optionText(t, f.form_field, o.code, o.label)}
               </button>
@@ -284,7 +284,7 @@ export default function ClinicalLab() {
                 <WhatIf key={JSON.stringify(result.at)} used={used} base={result.at} baseResult={r} />
               </>
             ) : (
-              <section className="rounded-[14px] border border-dashed border-line-strong bg-surface-2 p-6 text-sm text-ink-2">{t("risk.empty")}</section>
+              <section className="rounded border border-dashed border-line-strong bg-surface-2 p-6 text-sm text-ink-2">{t("risk.empty")}</section>
             )}
           </div>
         </div>

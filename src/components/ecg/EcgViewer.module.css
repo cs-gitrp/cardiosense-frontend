@@ -92,7 +92,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 14px;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 12px;
   color: var(--ecg-text-muted);
   font-variant-numeric: tabular-nums;
@@ -255,7 +255,7 @@
   border: 1px solid var(--ecg-line);
   background: var(--ecg-surface);
   color: var(--ecg-text);
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -357,12 +357,12 @@
   border-radius: 6px;
   background: var(--ecg-surface);
   border: 1px solid var(--ecg-line);
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 12px;
   font-weight: 700;
 }
 .readValue {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
@@ -425,7 +425,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-hm, ui-monospace, monospace);
   font-size: 11px;
 }
 .legendBar {

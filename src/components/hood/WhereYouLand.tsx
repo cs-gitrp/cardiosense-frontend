@@ -68,15 +68,15 @@ function Section({ placement, title }: { placement: MapPlacement; title: string 
               glow={glow}
               label={`${t("hood.map.canvas", { n: int(state.map.n) })} ${t("hood.map.canvasYou", { k: placement.glow })}`}
               keysHint={t("hood.map.keys")}
-              className="relative h-[300px] w-full overflow-hidden rounded-[14px] border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart"
+              className="relative h-[300px] w-full overflow-hidden rounded border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart"
             />
           ) : state.k === "error" ? (
-            <div role="alert" className="rounded-[14px] border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+            <div role="alert" className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
               <p>{t("hood.map.failed")}</p>
               <button type="button" className="btn-secondary mt-3" onClick={retry}>{t("hood.common.retry")}</button>
             </div>
           ) : (
-            <div role="status" className="flex h-[300px] items-center justify-center rounded-[14px] border border-line bg-surface-2 text-sm text-ink-3">
+            <div role="status" className="flex h-[300px] items-center justify-center rounded border border-line bg-surface-2 text-sm text-ink-3">
               {t("hood.map.loadingPlain")}
             </div>
           )}

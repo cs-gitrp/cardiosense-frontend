@@ -72,7 +72,7 @@ export function StripRow({ m, compact = false }: { m: StripMeta; compact?: boole
   const r = rate(m);
   return (
     <Link href={`/my-heart/watch/s/${encodeURIComponent(m.id)}`} data-testid="strip-row"
-      className="group flex items-start gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
+      className="group flex items-start gap-3 rounded-sm border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
       <Activity size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />
       <span className="min-w-0 flex-1 space-y-1">
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">

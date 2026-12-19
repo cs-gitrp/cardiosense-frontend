@@ -183,7 +183,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
     <div className="space-y-3">
       {!frontalOnly && (
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label={t("see.loop.view")} className="inline-flex rounded-[11px] border border-line bg-surface-2 p-[3px]">
+          <div role="group" aria-label={t("see.loop.view")} className="inline-flex rounded-sm border border-line bg-surface-2 p-[3px]">
             {(["frontal", "horizontal", "sagittal"] as LoopView[]).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setCam(VIEWS[v])}
                 className={cn("h-7 rounded-[8px] px-2.5 text-xs font-medium transition-colors",
@@ -215,7 +215,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
           }}
           onPointerUp={() => { drag.current = null; }}
           onPointerCancel={() => { drag.current = null; }}
-          className="block touch-none rounded-[10px] border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--heart)]"
+          className="block touch-none rounded-sm border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--heart)]"
           style={{ width: size, height: size, cursor: frontalOnly ? "default" : "grab" }}
         />
       </div>
