@@ -193,7 +193,7 @@ export function HearIt({ rhythm, intro, clinician, reducedMotion }: { rhythm: Rh
       {!supported && <p className="text-sm text-ink-3">{t("see.hear.noAudio")}</p>}
       {supported && muted && <p className="text-sm text-ink-3">{t("see.hear.muted")}</p>}
 
-      <div className="relative h-12 rounded-sm border border-line bg-surface-2" role="list" aria-label={t("see.hear.beatsLabel", { s: Math.round(seconds) })}>
+      <div className="hear-line" role="list" aria-label={t("see.hear.beatsLabel", { s: Math.round(seconds) })}>
         {rhythm.beats.map((b, i) => {
           const kind = beatKind(b);
           const label = t(kind === "early" ? "see.hear.beatEarly" : kind === "different" ? "see.hear.beatDifferent" : "see.hear.beat",

@@ -1,0 +1,39 @@
+/* One beat, large: the trace on time paper, its intervals as brackets, a coral pen at the moment you are looking at. */
+.see { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; }
+.see-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 60px; align-items: end; }
+.see-head > .sr-only + .lede { grid-column: 1 / -1; }
+.see-made, .see-note { color: var(--ink-2); font-size: 15.5px; max-width: 64ch; }
+.see-made { margin-bottom: 18px; }
+.see-note { margin: 8px 0 18px; }
+
+.beat { position: relative; }
+.beat svg { display: block; width: 100%; overflow: visible; }
+.beat-fine { stroke: var(--grid-minor); fill: none; }
+.beat-bold { stroke: var(--grid-major); fill: none; }
+.beat-line { fill: none; stroke: var(--trace); stroke-width: 2; stroke-linejoin: round; opacity: .32; }
+.beat-run { fill: none; stroke: var(--trace); stroke-width: 2.8; stroke-linejoin: round; }
+.beat-now { stroke: var(--pen); stroke-width: 1; opacity: .55; }
+.beat-dot { fill: var(--pen); }
+.beat-name { font: 640 17px var(--font-display); font-variation-settings: "wdth" 110; fill: var(--ink-3); }
+.beat-zone { fill: var(--pen); opacity: 0; transition: opacity .25s; }
+.beat[data-hot="pr"] .beat-zone[data-k="pr"], .beat[data-hot="qrs"] .beat-zone[data-k="qrs"], .beat[data-hot="qt"] .beat-zone[data-k="qt"] { opacity: .1; }
+.beat-bracket path { stroke: var(--ink); stroke-width: 1.5; fill: none; transition: stroke .25s, stroke-width .25s; }
+.beat-bracket text { font: 600 14px var(--font-hm); fill: var(--ink); transition: fill .25s; }
+.beat[data-hot="pr"] .beat-bracket[data-k="pr"] path, .beat[data-hot="qrs"] .beat-bracket[data-k="qrs"] path, .beat[data-hot="qt"] .beat-bracket[data-k="qt"] path { stroke: var(--pen); stroke-width: 2.6; }
+.beat[data-hot="pr"] .beat-bracket[data-k="pr"] text, .beat[data-hot="qrs"] .beat-bracket[data-k="qrs"] text, .beat[data-hot="qt"] .beat-bracket[data-k="qt"] text { fill: var(--heart); }
+.beat input { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - 92px); margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.beat:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 6px; }
+.beat-bar { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 14px; }
+.beat-phase { flex: 1 1 340px; font: 620 20px/1.25 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.02em; min-height: 26px; }
+.beat-phase span { display: inline-block; min-width: 74px; font: 500 14px var(--font-hm); letter-spacing: 0; color: var(--ink-3); }
+.beat-slow { font-size: 14px; color: var(--ink-3); }
+
+.see-measures { margin-top: 44px; }
+.see-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 60px; }
+.see-part { border-top: 1px solid var(--line-strong); padding-top: 20px; min-width: 0; }
+.hear-line { position: relative; height: 84px; border-block: 1px solid var(--line-strong); background-image: linear-gradient(90deg, var(--grid-major) 1px, transparent 1px); background-size: 10% 100%; }
+
+@media (max-width: 900px) {
+  .see-head, .see-two { grid-template-columns: minmax(0, 1fr); }
+  .beat-phase { flex-basis: 100%; }
+}

@@ -48,8 +48,11 @@
 .cs-foot .wm-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
 .cs-foot .wm-heart { position: absolute; left: 0; top: 0; fill: var(--pen); overflow: visible; transform-origin: 50% 50%; will-change: transform; }
 
+.guide-launch { position: fixed; right: 22px; bottom: 22px; z-index: 40; box-shadow: var(--shadow-3); white-space: nowrap; }
+
 @media (max-width: 1180px) { .cs-nav { display: none; } }
 @media (max-width: 760px) {
+  .btn-primary.guide-launch { width: 54px; height: 54px; padding: 0; } .guide-launch svg { width: 22px; height: 22px; } .guide-launch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cs-main { padding-top: 100px; } .cs-top { height: 66px; }
   .cs-wide { display: none; } .cs-rooms-set { display: flex; }
   .cs-rooms-in { padding-top: 84px; }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { FileUp, X } from "lucide-react";
+import { X } from "lucide-react";
+import { PaperTrace } from "./PaperTrace";
 import { ACCEPTED, checkUpload, type UploadCheck } from "@/lib/cardiosense/reading";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
@@ -87,20 +88,19 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4" aria-describedby={ids.help}>
+    <form onSubmit={submit} className="feed" aria-describedby={ids.help} data-drag={drag ? "" : undefined} data-has={files.length ? "" : undefined}>
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={cn(
-          "relative flex flex-col items-center justify-center rounded border-2 border-dashed px-6 py-10 text-center transition-colors",
-          drag ? "border-heart bg-heart-soft" : "border-line-strong bg-surface hover:border-ink-3",
-        )}
+        className="feed-paper"
       >
-        <FileUp size={28} className={cn("mb-3", drag ? "text-heart" : "text-ink-3")} aria-hidden />
-        <p className="font-medium text-ink">{drag ? t("upload.dropping") : t("upload.drop")}</p>
-        <p id={ids.help} className="mt-1 max-w-md text-sm text-ink-2">{t("upload.formats")}</p>
-        <button type="button" className="btn-secondary mt-4" onClick={() => input.current?.click()}>{t("upload.choose")}</button>
+        <PaperTrace name="ptbxl00057_norm" quiet={drag || busy} base={0.74} className="feed-trace" />
+        <div className="feed-say">
+          <p className="feed-drop">{drag ? t("upload.dropping") : t("upload.drop")}</p>
+          <p id={ids.help} className="feed-help">{t("upload.formats")}</p>
+          <button type="button" className={files.length ? "btn-secondary" : "btn-primary"} onClick={() => input.current?.click()}>{files.length ? "Choose more files" : t("upload.choose")}</button>
+        </div>
         <input
           ref={input}
           type="file"
@@ -113,6 +113,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
         />
       </div>
 
+      <div className="feed-set">
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("upload.chosen")}>
           {files.map((f) => (
@@ -193,9 +194,10 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
           </button>
         ) : <span />}
-        <button type="submit" className="btn-primary" disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
+        <button type="submit" className="btn-primary" hidden={!files.length && !askRate && !showMore} disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
           {busy ? t("upload.reading") : watchMode ? t("watch.read.go") : photoMode ? t("photo.upload.go") : t("upload.read")}
         </button>
+      </div>
       </div>
     </form>
   );

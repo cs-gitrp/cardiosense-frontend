@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { ApiError, analyzeFiles, getSampleAnalysis, getSamples } from "@/lib/cardiosense/client";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
+import "@/components/reading/reading.css";
 import { DemoPicker, sampleTitle } from "@/components/reading/DemoPicker";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
@@ -82,6 +83,7 @@ export default function ReadFlow() {
       const r = await fetch(SAVED_EXAMPLE.url);
       if (!r.ok) throw new Error(String(r.status));
       setPhase({ k: "result", analysis: await r.json(), title: "Normal ECG", saved: true });
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setPhase({ k: "error", error: e, retry: () => void loadSaved(), from: "demo" });
     }
@@ -90,6 +92,7 @@ export default function ReadFlow() {
   const loadDemo = useCallback(async (name: string) => {
     const signal = start();
     setPhase({ k: "working", label: t("demo.readingDemo") });
+    window.scrollTo({ top: 0 });
     try {
       const a = await getSampleAnalysis(name, { signal });
       const s = samples?.find((x) => x.name === name);
@@ -206,13 +209,13 @@ export default function ReadFlow() {
 
   const busy = phase.k === "working" || phase.k === "photo";
   return (
-    <div className="space-y-8">
-      <header className="max-w-3xl">
-        <h1 className="display-l text-ink">{t("upload.title")}</h1>
-        <p className="mt-3 text-ink-2">{t("upload.intro")}</p>
+    <div className="rd-in">
+      <header className="rd-head">
+        <h1 className="display-xl">{t("upload.title")}</h1>
+        <p className="lede">{t("upload.intro")}</p>
       </header>
 
-      {phase.k === "working" && <Working label={phase.label} />}
+      {phase.k === "working" && <Working label={phase.label} strip={demo ?? undefined} />}
       {phase.k === "photo" && <PhotoProgress name={phase.file.name} upload={phase.upload} onCancel={again} />}
       {phase.k === "refused" && (
         <PhotoRefusalPanel r={phase.refusal} onAnother={again}
@@ -228,19 +231,19 @@ export default function ReadFlow() {
         </ErrorState>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-labelledby="up-h" className="space-y-4">
-          <h2 id="up-h" className="font-display text-lg font-semibold text-ink">{t("upload.yours")}</h2>
+      <div hidden={busy}>
+        <section aria-labelledby="up-h">
+          <h2 id="up-h" className="sr-only">{t("upload.yours")}</h2>
           <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} onPhoto={(f) => void readPhotoFile(f)} />
         </section>
-        <section aria-labelledby="demo-h" className="space-y-4">
-          <div>
-            <h2 id="demo-h" className="font-display text-lg font-semibold text-ink">{t("demo.title")}</h2>
-            <p className="mt-1 text-sm text-ink-2">{t("demo.intro")}</p>
+        <section aria-labelledby="demo-h" className="rd-demos">
+          <div className="rd-demos-head">
+            <h2 id="demo-h" className="display-m">{t("demo.title")}</h2>
+            <p>{t("demo.intro")}</p>
           </div>
           {samples === null ? (
-            <ul className="grid gap-2 sm:grid-cols-2" aria-hidden>
-              {Array.from({ length: 6 }, (_, i) => <li key={i} className="h-[76px] animate-pulse rounded-sm bg-surface-3 motion-reduce:animate-none" />)}
+            <ul className="strips strips-wait" aria-hidden>
+              {Array.from({ length: 6 }, (_, i) => <li key={i} />)}
             </ul>
           ) : samples.length === 0 ? (
             <p className="text-sm text-ink-2">{t("demo.noList")}</p>

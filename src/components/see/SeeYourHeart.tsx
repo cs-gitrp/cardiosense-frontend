@@ -15,7 +15,8 @@ import {
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
-import { BeatStrip, type BeatSpeed } from "./BeatStrip";
+import "./see.css";
+import { BeatStrip, type BeatPart, type BeatSpeed } from "./BeatStrip";
 import { advance, createBeatClock, type BeatClock } from "./clock";
 import { HearIt } from "./HearIt";
 import { useClockTime, useReducedMotion } from "./hooks";
@@ -26,19 +27,21 @@ type Analysisish = Pick<Analysis, "display" | "measurements"> & { diagnosis?: An
 
 function Card({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
-    <section className="panel min-w-0 p-5" aria-labelledby={id}>
-      <h3 id={id} className="mb-3 font-display text-[15px] font-semibold text-ink">{title}</h3>
+    <section className="see-part" aria-labelledby={id}>
+      <h3 id={id} className="display-m">{title}</h3>
       {children}
     </section>
   );
 }
 
 /** The See tools for one reading: the typical beat, the living heart, the 3D loop and the sound. */
-export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true }: {
+export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true, measures }: {
   analysis: Analysisish;
   headingLevel?: 2 | 3;
   /** Off where the page title already says "See your heart" (the heading stays for screen readers). */
   showTitle?: boolean;
+  /** The reading's measurements, shown under the beat they were taken from; pointing at one lights its bracket. */
+  measures?: React.ReactNode;
 }) {
   const t = useT();
   const lens = useLens();
@@ -52,9 +55,10 @@ export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true }: {
 
   if (!data.ok) {
     return (
-      <section className="space-y-3" aria-labelledby="see-title">
-        <H id="see-title" className={showTitle ? "font-display text-lg font-semibold text-ink" : "sr-only"}>{t("see.section.title")}</H>
-        <p className="rounded border border-line bg-surface px-5 py-4 text-sm text-ink-2">{t(`see.problem.${data.problem}` as Key)}</p>
+      <section className="see" aria-labelledby="see-title">
+        <H id="see-title" className={showTitle ? "display-l" : "sr-only"}>{t("see.section.title")}</H>
+        <p className="lede">{t(`see.problem.${data.problem}` as Key)}</p>
+        {measures}
         {data.rhythm && data.rhythm.beats.length > 0 && (
           <Card title={t("see.hear.title")} id="see-hear">
             <HearIt rhythm={data.rhythm} intro={lensText("see.hear")} clinician={lens === "clinician"} reducedMotion={reduced} />
@@ -63,14 +67,14 @@ export function SeeYourHeart({ analysis, headingLevel = 2, showTitle = true }: {
       </section>
     );
   }
-  return <SeeTools data={data} H={H} lensText={lensText} plain={plain} reduced={reduced} showTitle={showTitle} />;
+  return <SeeTools data={data} H={H} lensText={lensText} plain={plain} reduced={reduced} showTitle={showTitle} measures={measures} />;
 }
 
 type Ok = Extract<ReturnType<typeof buildSee>, { ok: true }>;
 
-function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
+function SeeTools({ data, H, lensText, plain, reduced, showTitle, measures }: {
   data: Ok; H: "h2" | "h3"; lensText: (base: string, slots?: Record<string, string | number>) => string; plain: boolean; reduced: boolean;
-  showTitle: boolean;
+  showTitle: boolean; measures?: React.ReactNode;
 }) {
   const t = useT();
   const lens = useLens();
@@ -79,6 +83,7 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<BeatSpeed>("0.25");
   const [scene, setScene] = useState<"usual" | "early">("usual");
+  const [hot, setHot] = useState<BeatPart | null>(null);
   const visible = useRef(true);
   const root = useRef<HTMLElement | null>(null);
   const autoplayed = useRef(false);
@@ -158,14 +163,15 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
   };
 
   return (
-    <section ref={root} className="space-y-4" aria-labelledby="see-title" data-testid="see-your-heart">
-      <div className="space-y-1">
-        <H id="see-title" className={showTitle ? "font-display text-lg font-semibold text-ink" : "sr-only"}>{t("see.section.title")}</H>
-        <p className="max-w-3xl text-sm text-ink-2">{intro}</p>
+    <section ref={root} className="see" aria-labelledby="see-title" data-testid="see-your-heart">
+      <div className="see-head">
+        <H id="see-title" className={showTitle ? "display-l" : "sr-only"}>{t("see.section.title")}</H>
+        <p className="lede">{intro}</p>
       </div>
 
-      <Card title={t("see.beat.title")} id="see-beat">
-        <p className="mb-3 text-sm text-ink-2">
+      <section className="see-beat" aria-labelledby="see-beat">
+        <h3 id="see-beat" className="sr-only">{t("see.beat.title")}</h3>
+        <p className="see-made">
           {lensText("see.beat", { n: mb.nBeats, lead: stripLead, from: -mb.preMs, to: mb.postMs })}
         </p>
         <BeatStrip
@@ -179,16 +185,28 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
           speed={speed}
           onSpeed={setSpeed}
           caption={`${t("see.beat.title")}, ${stripLead}`}
+          hot={hot}
+          onHot={setHot}
         />
-      </Card>
+        {measures && (
+          <div className="see-measures" data-hot={hot ?? undefined}
+            onPointerOver={(e) => {
+              const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]")?.dataset.k;
+              setHot(k === "pr" || k === "qrs" ? k : k?.startsWith("qt") ? "qt" : null);
+            }}
+            onPointerLeave={() => setHot(null)}>
+            {measures}
+          </div>
+        )}
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="see-two">
         <Card title={t("see.heart.title")} id="see-heart">
-          <p className="mb-3 text-xs font-medium text-ink-3">{t("see.heart.label")}</p>
+          <p className="see-note">{t("see.heart.label")}</p>
           {reduced ? (
             <StillFrames plan={plan} frames={frames} plain={plain} phaseText={phaseText} />
           ) : (
-            <div className="mx-auto max-w-[340px]">
+            <div className="mx-auto max-w-[380px]">
               <LiveHeart plan={plan} clock={clock} plain={plain} phaseText={phaseText} />
             </div>
           )}
@@ -208,7 +226,7 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle }: {
         </Card>
 
         <Card title={t("see.loop.title")} id="see-loop">
-          <p className="mb-3 text-sm text-ink-2">{lensText("see.loop")}</p>
+          <p className="see-note">{lensText("see.loop")}</p>
           {vcg && loop ? (
             <>
               {vcg.mode === "frontal" && <p className="mb-3 text-sm text-ink-3">{t("see.loop.frontalOnly")}</p>}

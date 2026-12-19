@@ -77,9 +77,9 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
       line: cssVar(c, "--line-strong", "#c9d0d9"),
       ink: cssVar(c, "--ink", "#0e141b"),
       ink3: cssVar(c, "--ink-3", "#636d7b"),
-      heart: cssVar(c, "--heart", "#c1123f"),
+      heart: cssVar(c, "--pen", "#cf4430"),
       trace: cssVar(c, "--trace", "#111820"),
-      surface: cssVar(c, "--surface", "#ffffff"),
+      surface: cssVar(c, "--bg", "#f7ede8"),
     };
     const half = size / 2;
     const scale = (0.36 * size) / Math.max(0.05, loop.qrsPeakMv);
@@ -87,7 +87,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
       const [x, y] = project(p, cam.yaw, cam.pitch);
       return [half + x * scale, half + y * scale] as const;
     };
-    ctx.font = "11px system-ui, sans-serif";
+    ctx.font = "13px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     // body axes, labelled at both ends
@@ -139,7 +139,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
         ctx.lineTo(x - 9 * Math.cos(ang + 0.4), y - 9 * Math.sin(ang + 0.4));
         ctx.closePath(); ctx.fill();
         if (showAxisLabel) {
-          ctx.font = "600 11px system-ui, sans-serif";
+          ctx.font = "600 13px system-ui, sans-serif";
           const lx = x + 18 * Math.cos(ang);
           // nearly level arrows: lift the label off the body axis and its name
           const ly = y + 18 * Math.sin(ang) - (Math.abs(Math.sin(ang)) < 0.5 ? 14 : 0);
@@ -183,11 +183,11 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
     <div className="space-y-3">
       {!frontalOnly && (
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label={t("see.loop.view")} className="inline-flex rounded-sm border border-line bg-surface-2 p-[3px]">
+          <div role="group" aria-label={t("see.loop.view")} className="inline-flex rounded-full p-[3px] shadow-[inset_0_0_0_1px_var(--line-strong)]">
             {(["frontal", "horizontal", "sagittal"] as LoopView[]).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setCam(VIEWS[v])}
-                className={cn("h-7 rounded-[8px] px-2.5 text-xs font-medium transition-colors",
-                  view === v ? "bg-surface text-ink shadow-1" : "text-ink-3 hover:text-ink")}>
+                className={cn("h-7 rounded-full px-3 text-xs font-medium transition-colors",
+                  view === v ? "bg-ink text-[var(--bg)]" : "text-ink-3 hover:text-ink")}>
                 {t(`see.loop.${v}`)}
               </button>
             ))}
@@ -215,7 +215,7 @@ export function VectorLoop({ vcg, mb, timings, loop, clock, axisDeg, showAxisLab
           }}
           onPointerUp={() => { drag.current = null; }}
           onPointerCancel={() => { drag.current = null; }}
-          className="block touch-none rounded-sm border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--heart)]"
+          className="block touch-none outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--heart)]"
           style={{ width: size, height: size, cursor: frontalOnly ? "default" : "grab" }}
         />
       </div>

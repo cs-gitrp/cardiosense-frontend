@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Check, ClipboardList, Copy, Pencil, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { ApiError } from "@/lib/cardiosense/client";
 import { guideAppointment, type GuideSource } from "@/lib/guide/client";
 import { cleanQuestions, loadQuestions, MAX_QUESTION_CHARS, MAX_QUESTIONS, saveQuestions, forgetQuestions, suggested } from "@/lib/guide/questions";
@@ -88,16 +88,16 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
     : state.kind === "unreachable" ? t("guide.errors.unreachable") : t("guide.errors.server");
 
   return (
-    <section className="panel p-5" aria-labelledby={headId} data-testid="appointment-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 max-w-xl">
-          <h2 id={headId} className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-            <ClipboardList size={19} className="text-heart" aria-hidden /> {t("guide.appt.title")}
+    <section className="appt" aria-labelledby={headId} data-testid="appointment-card">
+      <div>
+        <div>
+          <h2 id={headId} className="display-l">
+            {t("guide.appt.title")}
           </h2>
-          <p className="mt-0.5 text-sm text-ink-2">{t("guide.appt.intro")}</p>
+          <p className="lede mt-4">{t("guide.appt.intro")}</p>
         </div>
         {state.k === "ready" && !editing && (
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             {items.length > 0 && (
               <button type="button" className="btn-secondary !py-2" onClick={copy}>
                 {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {copied ? t("guide.appt.copied") : t("guide.appt.copy")}
@@ -108,7 +108,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
         )}
       </div>
 
-      <div className="mt-3" aria-live="polite">
+      <div><div aria-live="polite">
         {state.k === "loading" && <p className="text-sm text-ink-3" role="status">{t("guide.appt.loading")}</p>}
         {state.k === "error" && (
           <div role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-3.5 py-3 text-sm text-ink">
@@ -118,8 +118,8 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
         )}
         {state.k === "ready" && !editing && (
           items.length ? (
-            <ol className="list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-ink marker:font-mono marker:text-ink-3">
-              {items.map((q, i) => <li key={i} className="pl-1">{q}</li>)}
+            <ol className="appt-list">
+              {items.map((q, i) => <li key={i}>{q}</li>)}
             </ol>
           ) : <p className="text-sm text-ink-2">{t("guide.appt.empty")}</p>
         )}
@@ -146,13 +146,14 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] text-ink-3">
         <p>{savedId ? t("guide.appt.kept") : t("guide.appt.notKept")}</p>
         {edited && !editing && (
           <button type="button" className="inline-flex items-center gap-1 font-medium hover:text-heart" onClick={reset}>
             <RotateCcw size={12} aria-hidden /> {t("guide.appt.reset")}
           </button>
         )}
+      </div>
       </div>
     </section>
   );

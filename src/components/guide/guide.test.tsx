@@ -265,7 +265,7 @@ describe("on a reading", () => {
     const launcher = screen.getByTestId("guide-launcher");
     act(() => launcher.focus());
     fireEvent.click(launcher);
-    const dialog = await screen.findByRole("dialog", { name: /Guide/ });
+    const dialog = await screen.findByRole("dialog", { name: /CardioBot/ });
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(await within(dialog).findByText(/I have your reading/)).toBeTruthy();
     expect(dialog.contains(document.activeElement)).toBe(true);
@@ -275,11 +275,11 @@ describe("on a reading", () => {
     fireEvent.keyDown(document, { key: "Tab" });
     expect(dialog.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: /Guide/ })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: /CardioBot/ })).toBeNull();
     expect(document.activeElement).toBe(launcher);
     // the conversation is kept: reopening asks for no new greeting
     fireEvent.click(launcher);
-    await screen.findByRole("dialog", { name: /Guide/ });
+    await screen.findByRole("dialog", { name: /CardioBot/ });
     expect(chatCalls()).toHaveLength(1);
   });
 

@@ -47,17 +47,17 @@ function Section({ placement, title }: { placement: MapPlacement; title: string 
     [map, placement],
   );
   return (
-    <section aria-labelledby="land-h" className="panel space-y-4 p-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl space-y-1">
-          <h2 id="land-h" className="font-display text-lg font-semibold text-ink">{t("hood.where.title")}</h2>
-          <p className="text-sm text-ink-2">{t(`hood.where.lead.${lens}`, { n: int(map?.meta.n ?? 21799), k: placement.k })}</p>
+    <section aria-labelledby="land-h" className="land">
+      <div className="land-head">
+        <div>
+          <h2 id="land-h" className="display-l">{t("hood.where.title")}</h2>
+          <p className="lede mt-4">{t(`hood.where.lead.${lens}`, { n: int(map?.meta.n ?? 21799), k: placement.k })}</p>
         </div>
         <Link href="/see/map?from=reading" onClick={() => rememberPlacement(placement, title)} className="btn-secondary">
           {t("hood.where.open")} <ArrowRight size={15} aria-hidden />
         </Link>
       </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="land-body">
         <div>
           {state.k === "ready" ? (
             <MapCanvas
@@ -68,7 +68,7 @@ function Section({ placement, title }: { placement: MapPlacement; title: string 
               glow={glow}
               label={`${t("hood.map.canvas", { n: int(state.map.n) })} ${t("hood.map.canvasYou", { k: placement.glow })}`}
               keysHint={t("hood.map.keys")}
-              className="relative h-[300px] w-full overflow-hidden rounded border border-line bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-heart"
+              className="relative h-[min(560px,72vw)] w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-heart"
             />
           ) : state.k === "error" ? (
             <div role="alert" className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
@@ -76,7 +76,7 @@ function Section({ placement, title }: { placement: MapPlacement; title: string 
               <button type="button" className="btn-secondary mt-3" onClick={retry}>{t("hood.common.retry")}</button>
             </div>
           ) : (
-            <div role="status" className="flex h-[300px] items-center justify-center rounded border border-line bg-surface-2 text-sm text-ink-3">
+            <div role="status" className="flex h-[min(560px,72vw)] items-center justify-center text-sm text-ink-3">
               {t("hood.map.loadingPlain")}
             </div>
           )}
