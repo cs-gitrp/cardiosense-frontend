@@ -48,7 +48,7 @@ export const labEn = {
       treatment: {
         title: "No treatment or medicine advice",
         body: "It never tells you to start, stop or change a medicine, or what dose to take.",
-        why: "Treatment depends on far more than one recording. The guide refuses these questions, and the habits page gives general, cited guidance only.",
+        why: "Treatment depends on far more than one recording. CardioBot refuses these questions, and the habits page gives general, cited guidance only.",
       },
       keeping: {
         title: "It doesn't keep your ECG unless you ask",

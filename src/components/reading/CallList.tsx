@@ -1,7 +1,6 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Siren } from "lucide-react";
 import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
@@ -13,11 +12,11 @@ import { cn } from "@/lib/utils";
 
 type GroupKey = "likely" | "cantTell" | "unlikely" | "uncalled";
 
-const TONE: Record<GroupKey, { dot: string; bar: string; text: string; ring: string }> = {
-  likely: { dot: "bg-likely-mark", bar: "bg-likely-mark", text: "text-likely", ring: "border-[color:var(--heart-line)]" },
-  cantTell: { dot: "bg-unsure-mark", bar: "bg-unsure-mark", text: "text-unsure", ring: "border-[color:var(--call-unsure-line)]" },
-  unlikely: { dot: "bg-unlikely-mark", bar: "bg-unlikely-mark", text: "text-unlikely", ring: "border-line-strong" },
-  uncalled: { dot: "bg-ink-3", bar: "bg-ink-3", text: "text-ink-2", ring: "border-line-strong" },
+const TONE: Record<GroupKey, { bar: string; text: string }> = {
+  likely: { bar: "bg-likely-mark", text: "text-likely" },
+  cantTell: { bar: "bg-unsure-mark", text: "text-unsure" },
+  unlikely: { bar: "bg-unlikely-mark", text: "text-unlikely" },
+  uncalled: { bar: "bg-ink-3", text: "text-ink-2" },
 };
 
 const CARE_STYLE: Record<Care, string> = {
@@ -56,11 +55,11 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
   const showPlain = lens !== "clinician" && f;
 
   return (
-    <li className="py-3" data-guide-field={`diagnosis.statements.${s.code}`}>
+    <li className="finding" data-guide-field={`diagnosis.statements.${s.code}`}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-[15px] leading-snug text-ink">{s.name}</span>
+            <span className="finding-name">{s.name}</span>
             {lens === "clinician" && <span className="font-mono text-[11px] text-ink-3">{s.code}</span>}
             {f && <Link href={learnHref(s.code)} className="text-[12.5px] font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">{t("learn.learnAbout")}</Link>}
           </div>
@@ -119,24 +118,23 @@ function Group({ group, items, open: startOpen, limit, criteria }: { group: Grou
   const [open, setOpen] = useState(startOpen);
   const [all, setAll] = useState(false);
   const id = useId();
-  const tone = TONE[group];
   if (!items.length) return null;
   const shown = all || !limit ? items : items.slice(0, limit);
   return (
-    <section className={cn("rounded border bg-surface", tone.ring)}>
-      <button type="button" className="flex w-full items-center gap-3 px-5 py-4 text-left" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", tone.dot)} aria-hidden />
-        <span className="font-display text-base font-semibold text-ink">{t(`reading.calls.${group}`)}</span>
-        <span className="font-mono text-sm text-ink-3">{items.length}</span>
-        <ChevronDown size={18} className={cn("ml-auto text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
+    <section className="call" data-call={group} data-open={open ? "" : undefined}>
+      <button type="button" className="call-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <i aria-hidden />
+        <span>{t(`reading.calls.${group}`)}</span>
+        <b>{items.length}</b>
+        <svg viewBox="0 0 24 12" width="24" height="12" aria-hidden><path d={open ? "M2 9 L12 2 L22 9" : "M2 3 L12 10 L22 3"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      <div id={id} hidden={!open} className="px-5 pb-4">
-        <p className="mb-1 text-sm text-ink-2">{t(`reading.calls.${group}Hint`)}</p>
-        <ul className="divide-y divide-line">
+      <div id={id} hidden={!open} className="call-body">
+        <p className="call-hint">{t(`reading.calls.${group}Hint`)}</p>
+        <ul>
           {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} />)}
         </ul>
         {limit && items.length > limit && (
-          <button type="button" className="mt-2 text-sm font-medium text-heart hover:underline" onClick={() => setAll((a) => !a)}>
+          <button type="button" className="pen-link mt-4" onClick={() => setAll((a) => !a)}>
             {all ? t("reading.showFewer") : t("reading.showAll", { n: items.length })}
           </button>
         )}
@@ -151,12 +149,9 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
   const urgent = urgentLikely(statements.filter((s) => s.call === "likely").map((s) => s.code));
   if (!urgent.length) return null;
   return (
-    <div role="alert" className="flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
-      <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
-      <div>
-        <p className="font-medium text-ink">{t("reading.emergency.title")}</p>
-        <p className="mt-0.5 text-sm text-ink-2">{t("reading.emergency.body")}</p>
-      </div>
+    <div role="alert" className="rd-urgent">
+      <p>{t("reading.emergency.title")}</p>
+      <p>{t("reading.emergency.body")}</p>
     </div>
   );
 }
@@ -173,8 +168,8 @@ export function CallList({ statements, criteria }: { statements: Statement[]; cr
   }
   const nothingLikely = g.likely.length === 0 && g.uncalled.length === 0;
   return (
-    <div className="space-y-3">
-      {nothingLikely && <p className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">{t("reading.nothingLikely")}</p>}
+    <div className="calls">
+      {nothingLikely && <p className="lede">{t("reading.nothingLikely")}</p>}
       <Group group="likely" items={g.likely} open criteria={criteria} />
       <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
       <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />

@@ -5,6 +5,9 @@ import { SeeYourHeart } from "@/components/see";
 import { WhereYouLand } from "@/components/hood/WhereYouLand";
 import { splitNotes } from "@/lib/cardiosense/reading";
 import type { Analysis } from "@/lib/cardiosense/types";
+import "./reading.css";
+import { Opening } from "./Opening";
+import { Rail, type Stop } from "./Rail";
 import { CallList, EmergencyBanner } from "./CallList";
 import { WhyPanel } from "./WhyPanel";
 import { TwoReaders } from "./Criteria";
@@ -28,6 +31,10 @@ import {
   StatusHeader,
 } from "./Panels";
 
+const STOPS: Stop[] = [
+  { id: "answer", name: "Answer" }, { id: "trace", name: "Trace" }, { id: "findings", name: "Findings" }, { id: "beat", name: "One beat" }, { id: "alike", name: "ECGs like it" }, { id: "doctor", name: "For your doctor" },
+];
+
 export interface ReadingViewProps {
   analysis: Analysis;
   /** What was read: "Demo: atrial fibrillation", a file name... */
@@ -42,7 +49,8 @@ export interface ReadingViewProps {
   photoSrc?: string | null;
 }
 
-/** Everything the API says about one ECG, in reading order: verdict, the trace, the calls, then the details. */
+/** Everything the API says about one ECG, answer first: what was found, the trace it came from, every
+ * call, one beat measured, ECGs like it, and questions for the doctor. */
 export function ReadingView({ analysis: a, title, badge, actions, guide, photoSrc = null }: ReadingViewProps) {
   const d = a.diagnosis;
   const t = useT();
@@ -67,60 +75,55 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
       onAsk={dock.openWith} askLabel={askLabel} />
   );
   return (
-    <article className="space-y-5 pb-16" aria-label={t("reading.readingOf", { title })}>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          {badge}
-          <h1 className="display-m break-words text-ink">{title}</h1>
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </header>
-
+    <article className="rd" aria-label={t("reading.readingOf", { title })}>
       {printUrgent && <UrgentPrint />}
       {read && <EmergencyBanner statements={d.statements} />}
-      <div data-guide-panel="status"><StatusHeader d={d} /></div>
-      <RoutingNote d={d} />
-      <NotesPanel notes={notes} title={d.status === "caution" ? t("reading.whyCaution") : t("reading.notes")} />
 
-      <WhyPanel a={a} problems={problems} />
-
-      {photo ? (
-        <>
-          <PhotoPanel a={photo} src={photoSrc} signal={viewer} />
-          <Translator p={photo.printout} showUrgent={false} />
-        </>
-      ) : (
-        <div data-guide-panel="trace">{viewer}</div>
+      <div id="answer">
+        <Opening a={a} title={title} demo={!!demoId} badge={badge} actions={actions}>
+          <div data-guide-panel="status"><StatusHeader d={d} /></div>
+          <RoutingNote d={d} />
+        </Opening>
+      </div>
+      {(notes.length > 0 || problems.length > 0) && (
+        <div className="rd-why">
+          <NotesPanel notes={notes} title={d.status === "caution" ? t("reading.whyCaution") : t("reading.notes")} />
+          <WhyPanel a={a} problems={problems} />
+        </div>
       )}
-      <SeeYourHeart analysis={a} />
-      <WhereYouLand analysis={a} title={title} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="space-y-3" data-guide-panel="calls">
-          <h2 className="font-display text-lg font-semibold text-ink">{t("reading.whatRead")}</h2>
-          {read ? (
-            <>
-              <CallList statements={d.statements} criteria={a.criteria} />
-              <div data-guide-panel="criteria"><TwoReaders criteria={a.criteria} statements={d.statements} /></div>
-            </>
-          ) : (
-            <p className="rounded border border-line bg-surface px-5 py-4 text-sm text-ink-2">
-              {d.status === "refused" ? t("reading.noneRefused") : t("reading.noneNoModel")}
-            </p>
-          )}
-        </div>
-        <div className="space-y-5">
-          <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
-          <FindingsPanel findings={a.measured_findings} />
-          <div data-guide-panel="quality"><QualityPanel q={a.quality} /></div>
-          <RecordingPanel a={a} />
-        </div>
+      <div id="trace" className="rd-trace">
+        {photo ? (
+          <>
+            <PhotoPanel a={photo} src={photoSrc} signal={viewer} />
+            <Translator p={photo.printout} showUrgent={false} />
+          </>
+        ) : (
+          <div data-guide-panel="trace">{viewer}</div>
+        )}
       </div>
 
-      <AppointmentCard source={source} savedId={guide?.savedId} />
+      {read && <section id="findings" className="rd-calls" data-guide-panel="calls" aria-labelledby="calls-h">
+        <h2 id="calls-h" className="display-l">{t("reading.whatRead")}</h2>
+        <CallList statements={d.statements} criteria={a.criteria} />
+        <div data-guide-panel="criteria"><TwoReaders criteria={a.criteria} statements={d.statements} /></div>
+      </section>}
 
-      <LimitsPanel a={a} />
-      {dock.launcher}
+      <div id="beat">
+        <SeeYourHeart analysis={a} measures={
+          <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
+        } />
+      </div>
+      <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
+      <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div>
+
+      <div className="rd-small">
+        <FindingsPanel findings={a.measured_findings} />
+        <div data-guide-panel="quality"><QualityPanel q={a.quality} /></div>
+        <RecordingPanel a={a} />
+        <LimitsPanel a={a} />
+      </div>
+      <Rail stops={STOPS}>{dock.launcher}</Rail>
       {dock.panel}
     </article>
   );

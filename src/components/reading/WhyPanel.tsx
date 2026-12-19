@@ -1,5 +1,4 @@
 "use client";
-import { Wrench } from "lucide-react";
 import { TIPS, cleanLeads, type Problem } from "@/lib/cardiosense/explain";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
@@ -43,9 +42,8 @@ export function WhyPanel({ a, problems }: { a: Analysis; problems: Problem[] }) 
   const clean = cleanLeads(a, problems);
   const refused = a.diagnosis.status === "refused";
   return (
-    <section className="panel p-5" aria-labelledby="why-h">
-      <h2 id="why-h" className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
-        <Wrench size={16} className="text-ink-2" aria-hidden />
+    <section className="rd-panel" aria-labelledby="why-h">
+      <h2 id="why-h" className="rd-why-h">
         {refused ? t("why.titleRefused") : t("why.titleCaution")}
       </h2>
       <ul className="mt-3 space-y-4">

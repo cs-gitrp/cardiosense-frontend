@@ -1,5 +1,4 @@
 "use client";
-import { AlertTriangle, CheckCircle2, Info, Route, ShieldOff } from "lucide-react";
 import {
   SCENARIO_COPY,
   auc,
@@ -8,7 +7,6 @@ import {
   recordingFacts,
   splitNotes,
   statusCopy,
-  type Tone,
 } from "@/lib/cardiosense/reading";
 import type { Analysis, Diagnosis, Inspection, MeasuredFinding, Measurements, Quality } from "@/lib/cardiosense/types";
 import type { MeasurementRow } from "@/lib/cardiosense/reading";
@@ -22,9 +20,9 @@ export function Panel({ title, aside, children, className }: {
   title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={cn("panel p-5", className)}>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="font-display text-[15px] font-semibold text-ink">{title}</h3>
+    <section className={cn("rd-panel", className)}>
+      <div className="rd-panel-head">
+        <h3>{title}</h3>
         {aside}
       </div>
       {children}
@@ -32,20 +30,11 @@ export function Panel({ title, aside, children, className }: {
   );
 }
 
-const TONE_STYLE: Record<Tone, { box: string; icon: React.ElementType; iconClass: string }> = {
-  ok: { box: "border-line bg-ok-soft", icon: CheckCircle2, iconClass: "text-ok" },
-  caution: { box: "border-[color:var(--call-unsure-line)] bg-unsure-soft", icon: AlertTriangle, iconClass: "text-unsure" },
-  refused: { box: "border-[color:var(--heart-line)] bg-heart-soft", icon: ShieldOff, iconClass: "text-heart" },
-  neutral: { box: "border-line-strong bg-surface-2", icon: Info, iconClass: "text-ink-2" },
-};
-
 /** What happened to this ECG: read, read with cautions, or not read, and by which model, told by the lens. */
 export function StatusHeader({ d }: { d: Diagnosis }) {
   const t = useT();
   const lens = useLens();
   const s = statusCopy(d);
-  const st = TONE_STYLE[s.tone];
-  const Icon = st.icon;
   const expected = d.leads?.test_macro_auc;
   const title = d.status === "ok" ? t("reading.status.ok") : d.status === "caution" ? t("reading.status.caution")
     : d.status === "refused" ? t("reading.status.refused") : s.title;
@@ -53,14 +42,13 @@ export function StatusHeader({ d }: { d: Diagnosis }) {
   const detail = d.status === "ok" ? t("reading.status.okDetail") : d.status === "caution" ? t("reading.status.cautionDetail")
     : s.detail;
   return (
-    <div className={cn("rounded border px-5 py-4", st.box)} role="status">
-      <div className="flex items-start gap-3">
-        <Icon size={22} className={cn("mt-0.5 shrink-0", st.iconClass)} aria-hidden />
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-semibold text-ink">{title}</p>
-          <p className="text-sm text-ink-2">{detail}</p>
-          {d.model && (
-            <p className="mt-2 text-sm text-ink-2">
+    <div className="rd-verdict" data-tone={s.tone} role="status">
+      <div>
+        <div>
+          <p className="rd-verdict-title">{title}</p>
+          <p>{detail}</p>
+          {d.model && d.status !== "refused" && (
+            <p>
               {t("reading.status.readBy")} <span className="font-medium text-ink">{modelLabel(d.model.name)}</span>
               {lens === "clinician" ? (
                 <>
@@ -95,8 +83,7 @@ export function RoutingNote({ d }: { d: Diagnosis }) {
   const { routing } = splitNotes(d);
   if (!d.routing || !routing) return null;
   return (
-    <div className="flex items-start gap-3 rounded border border-line bg-surface-2 px-5 py-3.5 text-sm text-ink-2">
-      <Route size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden />
+    <div className="rd-routed">
       <p>
         <span className="font-medium text-ink">{t("reading.routed")} </span>
         {routing}
@@ -146,22 +133,22 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
   const label = (r: MeasurementRow) => (lens === "clinician" && r.key === "qtcf" ? r.label : t(`measure.${r.key as "hr"}.label`));
   return (
     <Panel title={t("measure.title")} aside={m.beats != null && <span className="text-xs text-ink-3">{t("measure.beats", { n: m.beats })}</span>}>
-      <dl className={cn("grid gap-x-4 gap-y-3", lens === "me" ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
+      <dl className="rd-nums" data-n={rows.length}>
         {rows.map((r) => (
-          <div key={r.key} className="min-w-0" data-guide-field={MEASURE_FIELD[r.key]}>
-            <dt className="text-xs text-ink-3">{label(r)}</dt>
-            <dd className="flex items-baseline gap-1">
-              <span className={cn("font-mono text-xl tabular-nums", r.outside ? "text-unsure" : "text-ink")}>{r.value}</span>
-              <span className="text-xs text-ink-2">{r.unit}</span>
+          <div key={r.key} data-guide-field={MEASURE_FIELD[r.key]} data-k={r.key} data-out={r.outside ? "" : undefined}>
+            <dt>{label(r)}</dt>
+            <dd className="rd-num">
+              <span>{r.value}</span>
+              <i>{r.unit}</i>
               {lens === "clinician" && r.plusMinus && <span className="font-mono text-[11px] text-ink-3" title="Spread of the wave boundaries between beats">{r.plusMinus}</span>}
             </dd>
             {lens === "me" ? (
-              <dd className="text-[12px] leading-snug text-ink-3">
+              <dd className="rd-range">
                 <span className={r.outside ? "text-unsure" : undefined}>{r.range.kind === "rate" ? usual(r) : r.outside ? t("measure.outRange") : t("measure.inRange")}</span>
                 <span className="block">{t(`measure.${r.key as "hr"}.meaning`)}</span>
               </dd>
             ) : (
-              <dd className="text-[11px] text-ink-3">
+              <dd className="rd-range">
                 {usual(r)}
                 {lens === "clinician" && r.source && ` · ${r.source === "learned" ? t("measure.learned") : t("measure.classical")}`}
               </dd>
@@ -277,7 +264,7 @@ export function LimitsPanel({ a }: { a: Analysis }) {
   const t = useT();
   const limits = a.diagnosis.limitations ?? [];
   return (
-    <section className="rounded border border-line bg-surface-2 px-5 py-4 text-sm text-ink-2">
+    <section className="rd-panel">
       <p className="font-medium text-ink">{a.intended_use || "Research demonstration. Not a medical device."}</p>
       {limits.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>

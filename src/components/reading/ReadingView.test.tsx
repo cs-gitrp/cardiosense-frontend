@@ -116,7 +116,7 @@ describe("<ReadingView> lenses", () => {
   it("Hinglish: the plain words and labels switch, the numbers and names do not", () => {
     renderIn("me", <ReadingView analysis={A(norm)} title="Normal ECG" />, "hinglish");
     expect(screen.getByText("Padh liya")).toBeTruthy();
-    expect(screen.getByText(/Is recording mein koi abnormality nahi dikhi/)).toBeTruthy();
+    expect(screen.getAllByText(/Is recording mein koi abnormality nahi dikhi/).length).toBeGreaterThan(0);
     expect(screen.getByText("Normal ECG", { selector: "span" })).toBeTruthy();
   });
 

@@ -58,7 +58,7 @@ export function GuidePanel({ open, onClose, title, children }: { open: boolean; 
         aria-modal="true"
         aria-labelledby={id}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 flex h-[88dvh] flex-col rounded-t-[18px] border border-line bg-surface shadow-3 outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[440px] sm:rounded-none sm:rounded-l-[18px]"
+        className="absolute inset-x-0 bottom-0 flex h-[88dvh] flex-col rounded-t-[14px] border border-line bg-surface shadow-3 outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[440px] sm:rounded-none "
       >
         <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden />
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4 py-3">
@@ -114,8 +114,8 @@ export function useGuideDock(src: GuideSource, title: string) {
   }, []);
   const launcher = (
     <button type="button" onClick={() => openWith()} data-testid="guide-launcher"
-      className="btn-primary fixed bottom-4 right-4 z-40 !rounded-full !px-4 !py-3 shadow-3 sm:bottom-6 sm:right-6">
-      <MessageCircleQuestion size={18} aria-hidden /> {t("guide.open")}
+      className="btn-primary guide-launch">
+      <MessageCircleQuestion size={17} aria-hidden /> <span>{t("guide.open")}</span>
     </button>
   );
   const panel = (
