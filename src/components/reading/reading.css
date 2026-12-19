@@ -59,8 +59,6 @@
 .call[data-call="uncalled"] .call-head i { border-radius: 0; }
 .rd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .rd-heart { position: relative; align-self: stretch; min-height: 520px; display: flex; flex-direction: column; }
-.cs-heart { display: block; width: 100%; flex: 1; min-height: 340px; cursor: grab; touch-action: pan-y; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%); }
-.cs-heart:active { cursor: grabbing; }
 .rd-bpm { text-align: center; font-size: 16px; color: var(--ink-2); }
 .rd-bpm b { display: inline-block; font: 640 clamp(44px, 4.4vw, 70px)/1 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.05em; color: var(--ink); margin-right: 6px; }
 .rd-bpm.lub b { animation: rd-lub .5s var(--ease-out); }

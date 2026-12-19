@@ -3,7 +3,8 @@
  *  timings (and its likely conduction findings) say they do, and the coral line is the recording's own electrical
  *  loop. An illustration of shape, driven by measured time. Drag it, or use the arrow keys, to walk around it. */
 import { useEffect, useRef } from "react";
-import { heartStateAt, type SeeData } from "@/lib/see";
+import "./heart.css";
+import { heartStateAt, type HeartPlan, type SeeData } from "@/lib/see";
 import type { Beat } from "@/components/home/beat";
 import { sstep } from "@/components/home/beat";
 import { Camera, ContourHeart, drawLoop, type Pen, type WorldData } from "@/components/home/world";
@@ -21,9 +22,9 @@ export function loadWorld(): Promise<WorldData> {
 }
 
 /** Where the heart is at `ms` from the R peak, from this reading's own plan. */
-export function beatFrom(d: Ok, ms: number): Beat {
-  const s = heartStateAt(d.plan, ms), t = d.timings;
-  const sinus = d.plan.atria === "sinus";
+export function beatFrom(d: Ok, ms: number, plan: HeartPlan = d.plan): Beat {
+  const s = heartStateAt(plan, ms), t = d.timings;
+  const sinus = plan.atria === "sinus" && !!(plan.spans.ra || plan.spans.la);
   return {
     d1: ms, d2: ms, key: ms < t.qrsOn ? "pr" : ms <= t.qrsOff ? "qrs" : ms <= t.tOff ? "stt" : "rest", beatIdx: 0,
     // the squeeze follows the electricity; fibrillating atria only shiver
@@ -33,11 +34,15 @@ export function beatFrom(d: Ok, ms: number): Beat {
   };
 }
 
-export function HeartStage({ data, clock, label, className, size = 1, autoTurn = true, loop = true }: {
+export function HeartStage({ data, clock, label, className, size = 1, autoTurn = true, loop = true, heart: ink = 1, planAt }: {
   data: Ok; clock: BeatClock; label: string; className?: string; size?: number; autoTurn?: boolean; loop?: boolean;
+  /** how strongly the heart is drawn, 0 to 1 */ heart?: number;
+  /** the plan of the beat being drawn, when beats differ (an early one starts elsewhere) */ planAt?: () => HeartPlan;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
+  const look = useRef({ ink, planAt });
+  look.current = { ink, planAt };
   const view = useRef({ yaw: -0.5, pitch: 0.3, vy: 0, vp: 0, held: false });
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export function HeartStage({ data, clock, label, className, size = 1, autoTurn =
     const span = (n / fs) * 1000, k = data.loop ? Math.min(2.2, Math.max(0.5, 1.5 / Math.max(0.1, data.loop.qrsPeakMv))) : 1;
     let pen: Pen | null = null, penTheme = "";
     const readPen = (): Pen => {
-      const th = document.documentElement.getAttribute("data-theme") ?? "light";
+      const th = cv.closest(".night") ? "dark" : document.documentElement.getAttribute("data-theme") ?? "light";
       if (pen && penTheme === th) return pen;
       penTheme = th;
       const c = (name: string, f: string) => cssVar(cv, name, f);
@@ -72,14 +77,14 @@ export function HeartStage({ data, clock, label, className, size = 1, autoTurn =
         const s = view.current;
         if (!s.held) { s.yaw += s.vy; s.pitch += s.vp; s.vy *= 0.94; s.vp *= 0.94; if (autoTurn && !reduced) s.yaw += dt * 0.00009; }
         s.pitch = Math.max(-1.2, Math.min(1.35, s.pitch));
-        const dist = (9.2 / size) * Math.max(1, 1.02 / Math.max(0.2, W / H));
+        const dist = (9.2 / (size * (W < 520 ? 1.3 : 1))) * Math.max(1, 1.02 / Math.max(0.2, W / H));
         cam.w = W; cam.h = H; cam.cx = 0.5; cam.cy = 0.5;
         cam.eye = [Math.sin(s.yaw) * Math.cos(s.pitch) * dist, Math.sin(s.pitch) * dist, Math.cos(s.yaw) * Math.cos(s.pitch) * dist]; cam.update();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
         const t0 = performance.now(), ms = clock.get(), P = readPen(); if (!born) born = now;
         const a = reduced ? 1 : sstep(0, 900, now - born);
-        heart.draw(P, cam, beatFrom(data, ms), { at: [0, 0, 0], scale: 1, alpha: a }, detail);
-        if (arr && loop) { const to = ms - clock.start; drawLoop(P, cam, arr, fs, 0, Math.max(1, to), -(span - to), { at: [0, 0, 0], scale: k, alpha: a }); }
+        heart.draw(P, cam, beatFrom(data, ms, look.current.planAt?.()), { at: [0, 0, 0], scale: 1, alpha: a * look.current.ink }, detail);
+        if (arr && loop) { const to = ms - clock.start; drawLoop(P, cam, arr, fs, 0, Math.max(1, to), -(span - to), { at: [0, 0, 0], scale: k * (look.current.ink < 0.5 ? 1.8 : 1), alpha: a }); }
         // a slow machine gets fewer lines, never a slower page
         slow = slow * 0.9 + (performance.now() - t0) * 0.1; if (slow > 9 && detail === 1) detail = 0.6;
       }

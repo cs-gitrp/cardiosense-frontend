@@ -1,0 +1,47 @@
+/* The theatre: always night, whatever the rest of the site wears. One heart, its whole recording at its feet. */
+.stage { position: relative; min-height: max(100svh, 720px); margin-top: -124px; display: flex; flex-direction: column; overflow: hidden; }
+.stage .cs-heart { position: absolute; inset: 0 0 auto 11%; width: 100%; height: calc(100% - 96px); min-height: 0; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+.stage-in { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; gap: 20px 40px; width: 100%; max-width: 1640px; margin-inline: auto; padding: 132px var(--m) 0; pointer-events: none; }
+.stage-in button, .stage-in a, .stage-in [role="radiogroup"] { pointer-events: auto; }
+.stage-say { max-width: 560px; }
+.stage-say .lede { margin-top: 22px; max-width: 38ch; }
+.stage-who { justify-self: end; text-align: right; }
+.stage-who > p { font-size: 14.5px; color: var(--ink-3); margin-bottom: 8px; }
+.stage-who li button { padding: 5px 0; font-size: 16px; color: var(--ink-3); transition: color .25s; }
+.stage-who li button:hover { color: var(--ink); }
+.stage-who li button[aria-pressed="true"] { color: var(--ink); font: 640 18px/1.3 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.02em; }
+.stage-who li button[aria-pressed="true"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--pen); }
+.stage-who li button:disabled { cursor: progress; }
+.stage-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; }
+.stage-phase { font: 620 clamp(21px, 2vw, 30px)/1.15 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.03em; max-width: 27ch; min-height: 2.3em; display: flex; align-items: end; }
+.stage-bpm { margin-top: 6px; font-size: 15.5px; color: var(--ink-2); }
+.stage-bpm b { font-weight: 650; color: var(--ink); }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.stage-strip { position: relative; height: 176px; margin-top: 10px; }
+.stage-strip canvas { display: block; width: 100%; height: 100%; }
+.stage-strip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.stage-strip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -4px; }
+.stage-strip p { position: absolute; right: var(--m); bottom: 12px; font: 500 14px var(--font-hm); color: var(--ink-3); pointer-events: none; }
+
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 50px; margin: 70px 0 100px; }
+.three li { border-top: 1.5px solid var(--ink); padding-top: 14px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.see-own { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-top: 110px; border-top: 1px solid var(--line-strong); padding-top: 28px; }
+.stage-wait { display: grid; place-content: center; justify-items: start; gap: 18px; padding-inline: var(--m); }
+
+@media (max-width: 900px) {
+  .stage { min-height: 0; margin-top: -100px; }
+  .stage .cs-heart { position: relative; inset: auto; left: 0; order: 1; height: 92vw; max-height: 460px; margin-top: -14px; }
+  .stage-in { display: contents; }
+  .stage-say { padding: 112px var(--m) 0; order: 0; }
+  .stage-who { order: 2; text-align: left; width: 100%; padding: 8px 0 0; }
+  .stage-who > p { padding-inline: var(--m); margin-bottom: 2px; }
+  .stage-who ul { display: flex; gap: 20px; overflow-x: auto; padding-inline: var(--m); scrollbar-width: none; align-items: center; min-height: 48px; }
+  .stage-who li { flex: none; }
+  .stage-who li button { min-height: 44px; }
+  .stage-foot { order: 4; padding: 0 var(--m) 26px; }
+  .stage-strip { order: 3; height: 130px; }
+  .stage-strip p { bottom: 4px; }
+  .three { grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 50px 0 70px; }
+}
+/* on /see the three lines above already say what the section's own introduction would */
+.three + .see .see-head .lede { display: none; }

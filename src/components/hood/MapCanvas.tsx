@@ -26,9 +26,12 @@ export interface MapCanvasProps {
   keysHint: string;
   className?: string;
   onFps?: (fps: number, lowered: boolean) => void;
+  /** where the middle of the map sits in the canvas, 0 to 1 across and down (words may stand beside it) */
+  centre?: [number, number];
 }
 
 const SCALE = 10;
+const MIDDLE: [number, number] = [0.5, 0.5];
 
 function discTexture(): THREE.Texture {
   const c = document.createElement("canvas");
@@ -68,7 +71,7 @@ function webglAvailable(): boolean {
   }
 }
 
-export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, label, keysHint, className, onFps }: MapCanvasProps) {
+export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, label, keysHint, className, onFps, centre = MIDDLE }: MapCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ draw: () => void; recolour: (shown: Set<string> | null) => void } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -93,18 +96,24 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
     renderer.setPixelRatio(dpr);
     renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.style.display = "block";
-    renderer.domElement.style.touchAction = "none";
+    renderer.domElement.style.touchAction = "pan-y";
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-    const HOME = new THREE.Vector3(10, 6, 15);
-    camera.position.copy(HOME);
 
     // the cloud
     const n = map.n;
     const pos = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) pos[i] = map.coords[i] * SCALE;
+    // stand far enough back to see nearly all of it (95 in 100 points), looking at its middle
+    const mid = new THREE.Vector3();
+    for (let i = 0; i < n; i++) mid.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]));
+    mid.divideScalar(Math.max(1, n));
+    const far = Array.from({ length: n }, (_, i) => Math.hypot(pos[i * 3] - mid.x, pos[i * 3 + 1] - mid.y, pos[i * 3 + 2] - mid.z)).sort((a, b) => a - b);
+    const reach = far[Math.floor(n * 0.95)] || 8;
+    const HOME = mid.clone().add(new THREE.Vector3(10, 4, 15).normalize().multiplyScalar(reach * 2.4));
+    camera.position.copy(HOME);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     const col = new Float32Array(n * 3);
@@ -117,7 +126,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
 
     const tmp = new THREE.Color();
     const recolour = (only: Set<string> | null) => {
-      const faint = new THREE.Color(theme === "dark" ? "#1b2530" : "#e6e9ee");
+      const faint = new THREE.Color(theme === "dark" ? "#2b1e1b" : "#e9dcd4");
       for (let i = 0; i < n; i++) {
         const s = map.superclass[i] === 255 ? null : map.meta.superclasses[map.superclass[i]];
         const visible = !only || (s ? only.has(s) : only.has("none"));
@@ -132,8 +141,8 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
     recolour(shown);
 
     // the neighbours and you
-    const heart = getComputedStyle(el).getPropertyValue("--heart").trim() || (theme === "dark" ? "#ff5a7e" : "#c1123f");
-    const ink = getComputedStyle(el).getPropertyValue("--ink").trim() || (theme === "dark" ? "#e8edf3" : "#0e141b");
+    const heart = getComputedStyle(el).getPropertyValue("--pen").trim() || (theme === "dark" ? "#ff6a4a" : "#cf4430");
+    const ink = getComputedStyle(el).getPropertyValue("--ink").trim() || (theme === "dark" ? "#f2e6da" : "#241c1a");
     const extras: THREE.Object3D[] = [];
     let marker: THREE.Sprite | null = null;
     const target = you ? new THREE.Vector3(you[0] * SCALE, you[1] * SCALE, you[2] * SCALE) : null;
@@ -174,7 +183,10 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
     controls.minDistance = 4;
     controls.maxDistance = 60;
     controls.enablePan = false;
-    if (target) controls.target.copy(target).multiplyScalar(0.5);
+    const ctrlZoom = (e: WheelEvent) => { controls.enableZoom = e.ctrlKey || e.metaKey; };
+    el.addEventListener("wheel", ctrlZoom, { capture: true, passive: true });
+    const rest = target ? mid.clone().lerp(target, 0.45) : mid;
+    controls.target.copy(rest);
     controls.update();
 
     // render on demand; animate only while something moves
@@ -195,6 +207,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
       renderer.domElement.style.width = `${w}px`;
       renderer.domElement.style.height = `${h}px`;
       camera.aspect = w / h;
+      camera.setViewOffset(w, h, (0.5 - centre[0]) * w, (0.5 - centre[1]) * h, w, h);
       camera.updateProjectionMatrix();
       draw();
     };
@@ -264,8 +277,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
       else if (e.key === "-" || e.key === "_") sph.radius = Math.min(controls.maxDistance, sph.radius / 0.88);
       else if (e.key === "0") {
         camera.position.copy(HOME);
-        controls.target.set(0, 0, 0);
-        if (target) controls.target.copy(target).multiplyScalar(0.5);
+        controls.target.copy(rest);
         controls.update();
         stopAuto();
         draw();
@@ -289,6 +301,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
       if (raf > 0) cancelAnimationFrame(raf);
       ro.disconnect();
       el.removeEventListener("keydown", key);
+      el.removeEventListener("wheel", ctrlZoom, { capture: true });
       controls.dispose();
       geo.dispose();
       mat.dispose();
@@ -304,7 +317,7 @@ export function MapCanvas({ map, theme, reduced, you, glow = [], shown = null, l
     };
     // the scene is rebuilt when what it shows changes; `shown` only recolours (below)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, theme, reduced, you?.[0], you?.[1], you?.[2], glow.join(",")]);
+  }, [map, theme, reduced, you?.[0], you?.[1], you?.[2], glow.join(","), centre[0], centre[1]]);
 
   useEffect(() => {
     api.current?.recolour(shown);

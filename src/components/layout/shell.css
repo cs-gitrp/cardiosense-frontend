@@ -6,6 +6,8 @@
 .cs-top { position: fixed; inset: 0 0 auto; z-index: 50; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-inline: var(--m); color: var(--ink);
   transition: transform .6s var(--ease-out), background-color .4s; }
 .cs-top[data-solid] { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+/* over a stage that is always dark, the header brings its own dark with it */
+body:has(.night-under) .cs-top:not([data-solid]):not([data-open]) { background: linear-gradient(var(--bg) 30%, transparent); }
 .cs-top[data-away] { transform: translateY(-100%); }
 .cs-mark { display: flex; align-items: center; gap: 10px; font: 680 20px/1 var(--font-display); font-variation-settings: "wdth" 115; letter-spacing: -.03em; padding: 8px 0; }
 .cs-mark svg { transition: transform .9s var(--ease-spring); } .cs-mark:hover svg { transform: rotate(180deg); }
