@@ -1,15 +1,17 @@
 "use client";
 import { useRef, useState } from "react";
-import { Plus, User } from "lucide-react";
+import { Plus } from "lucide-react";
 import { KeepError, MAX_NAME } from "@/lib/keep/store";
 import type { Profile } from "@/lib/keep/types";
 import { useT } from "@/lib/i18n/useT";
-import { cn } from "@/lib/utils";
 import { useProfileName } from "./useKeep";
+import "./keep.css";
 
 /** Pick one person. A radio group of buttons that wraps on a phone; arrow keys move the choice. */
-export function ProfileChoice({ profiles, value, onChange, label, counts }: {
+export function ProfileChoice({ profiles, value, onChange, label, counts, large = false }: {
   profiles: Profile[]; value: string | null; onChange: (id: string) => void; label: string; counts?: Record<string, number>;
+  /** The names as a page's own heading line, not a small choice in a form. */
+  large?: boolean;
 }) {
   const name = useProfileName();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -23,17 +25,14 @@ export function ProfileChoice({ profiles, value, onChange, label, counts }: {
     refs.current[n]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={key} className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={label} onKeyDown={key} className={large ? "kp-who" : "kp-picks"}>
       {profiles.map((p, i) => {
         const on = i === idx;
         return (
           <button key={p.id} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
-            onClick={() => onChange(p.id)}
-            className={cn("inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-              on ? "border-[color:var(--heart-line)] bg-heart-soft text-ink" : "border-line bg-surface text-ink-2 hover:text-ink")}>
-            <User size={14} aria-hidden className={on ? "text-heart" : "text-ink-3"} />
-            <span className="truncate">{name(p)}</span>
-            {counts && <span className="font-mono text-xs text-ink-3">{counts[p.id] ?? 0}</span>}
+            onClick={() => onChange(p.id)} className={large ? "kp-name" : "kp-pick"} title={name(p)}>
+            <span>{name(p)}</span>
+            {counts && <sup>{counts[p.id] ?? 0}</sup>}
           </button>
         );
       })}
@@ -70,7 +69,7 @@ export function NameForm({ initial = "", submitLabel, onSubmit, onCancel }: {
         placeholder={t("keep.profiles.namePlaceholder")} onChange={(e) => setV(e.target.value)}
         aria-invalid={!!err} aria-describedby={err ? "keep-name-err" : undefined} />
       {err && <p id="keep-name-err" role="alert" className="text-sm text-heart">{err}</p>}
-      <div className="flex flex-wrap justify-end gap-2 pt-1">
+      <div className="kp-dialog-acts">
         {onCancel && <button type="button" className="btn-secondary" onClick={onCancel}>{t("keep.profiles.cancel")}</button>}
         <button type="submit" className="btn-primary" disabled={busy}><Plus size={15} aria-hidden className={initial ? "hidden" : undefined} />{submitLabel}</button>
       </div>

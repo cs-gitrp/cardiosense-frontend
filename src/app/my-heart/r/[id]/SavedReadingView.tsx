@@ -2,60 +2,95 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, FileDown, GitCompare, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileDown, GitCompare, PencilLine, Trash2 } from "lucide-react";
 import { Dialog } from "@/components/keep/Dialog";
 import { ProfileChoice } from "@/components/keep/Profiles";
 import { EmergencyHelp, SymptomChips, SymptomEditor } from "@/components/keep/Symptoms";
-import { useWhen } from "@/components/keep/Timeline";
-import { formatDay, mutate, todayIso, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
+import { useOwnName, useWhen } from "@/components/keep/Timeline";
+import { WhenForm } from "@/components/keep/WhenForm";
+import { gapText } from "@/components/keep/ago";
+import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Working } from "@/components/system/States";
-import { needsEmergency } from "@/lib/keep/store";
+import { dateKey, needsEmergency } from "@/lib/keep/store";
+import type { ReadingMeta, ReadingSource } from "@/lib/keep/types";
 import { forgetQuestions } from "@/lib/guide/questions";
+import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { photoBytesLabel } from "@/lib/cardiosense/photo";
+import "@/components/keep/keep.css";
+import "@/components/keep/saved.css";
+
+const FROM: Record<ReadingSource["kind"], Key> = {
+  demo: "keep.reading.fromDemo", upload: "keep.reading.fromUpload", photo: "keep.reading.fromPhoto", example: "keep.reading.fromExample", import: "keep.reading.fromImport",
+};
+
+/** The readings before and after this one on the person's strip. */
+function Along({ me, older, newer }: { me: ReadingMeta; older?: ReadingMeta; newer?: ReadingMeta }) {
+  const t = useT();
+  const gap = (x: ReadingMeta, k: "before" | "after") => (me.recordedAt && x.recordedAt ? t(`keep.reading.${k}`, { gap: gapText(t, dateKey(me) - dateKey(x)) }) : t(`keep.reading.${k}Plain`));
+  const step = (x: ReadingMeta, k: "before" | "after") => (
+    <Link href={`/my-heart/r/${encodeURIComponent(x.id)}`} data-step={k} title={x.title}>
+      {k === "before" && <ArrowLeft size={16} aria-hidden />}<span>{gap(x, k)}<b>{formatDay(x.recordedAt ?? x.savedAt)}</b></span>{k === "after" && <ArrowRight size={16} aria-hidden />}
+    </Link>
+  );
+  return (
+    <div className="sv-along">
+      {older ? step(older, "before") : <span>{t("keep.reading.isFirst")}</span>}
+      <i aria-hidden />
+      {newer ? step(newer, "after") : <span>{t("keep.reading.isLast")}</span>}
+    </div>
+  );
+}
 
 export default function SavedReadingView({ id }: { id: string }) {
   const t = useT();
   const name = useProfileName();
+  const own = useOwnName();
   const when = useWhen();
   const router = useRouter();
   const q = useKeepQuery(async (s) => {
     const r = await s.reading(id);
     if (!r) return null;
-    return { ...r, profiles: await s.profiles(), others: (await s.readings(r.meta.profileId)).filter((x) => x.id !== id) };
+    return { ...r, profiles: await s.profiles(), strip: await s.readings(r.meta.profileId) };
   }, [id]);
-  const [ask, setAsk] = useState(false);
+  const [ask, setAsk] = useState<null | "delete" | "note" | "date">(null);
+  const close = () => setAsk(null);
 
   if (q.state === "loading") return <Working label={t("keep.reading.loading")} />;
   if (q.state === "error" || !q.data) {
     return (
-      <div className="panel mx-auto max-w-2xl p-8">
-        <h1 className="display-m text-ink">{t("keep.reading.notFound")}</h1>
-        <p className="mt-2 text-ink-2">{t("keep.reading.notFoundBody")}</p>
-        <Link href="/my-heart" className="btn-primary mt-5"><ArrowLeft size={15} aria-hidden /> {t("keep.reading.back")}</Link>
+      <div className="sv-none">
+        <h1 className="display-l">{t("keep.reading.notFound")}</h1>
+        <p className="lede">{t("keep.reading.notFoundBody")}</p>
+        <Link href="/my-heart" className="btn-primary"><ArrowLeft size={15} aria-hidden /> {t("keep.reading.back")}</Link>
       </div>
     );
   }
-  const { meta, analysis, profiles, others, photo } = q.data;
-  const profile = profiles.find((p) => p.id === meta.profileId);
+  const { meta, analysis, profiles, strip, photo } = q.data;
+  const profile = profiles.find((p) => p.id === meta.profileId), who = name(profile), self = profile?.self && profile.name === "Me";
+  const others = strip.filter((x) => x.id !== meta.id), at = strip.findIndex((x) => x.id === meta.id);
+  const home = `/my-heart?p=${encodeURIComponent(meta.profileId)}`;
 
   return (
-    <div className="space-y-6">
+    <div className="sv">
       {needsEmergency(meta.note?.tags) && <EmergencyHelp />}
-      <Link href={`/my-heart?p=${meta.profileId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-heart">
-        <ArrowLeft size={15} aria-hidden /> {t("keep.reading.back")}
-      </Link>
+      <nav className="sv-top" aria-label={t("keep.title")}>
+        <Link href={home} className="kp-back"><ArrowLeft size={16} aria-hidden /> {t("keep.reading.back")}</Link>
+        {others.length > 0 && <Along me={meta} older={strip[at + 1]} newer={strip[at - 1]} />}
+      </nav>
 
       <ReadingView
         analysis={analysis}
-        title={meta.title}
+        title={own(meta)}
         guide={{ savedId: meta.id }}
         photoSrc={photo && !photo.type.includes("pdf") ? photo.dataUrl : null}
         badge={
-          <div className="mb-2 space-y-1.5">
-            <p className="text-sm text-ink-2">{t("keep.reading.savedIn", { name: name(profile), date: formatDay(meta.savedAt) })}{meta.recordedAt ? ` · ${when(meta)}` : ""}</p>
+          <div className="sv-where">
+            <p><b>{self ? t("keep.reading.onYours") : t("keep.reading.on", { name: who })}</b>, {meta.recordedAt ? formatDay(meta.recordedAt) : when(meta).toLowerCase()}</p>
+            <p>{meta.recordedAt && `${t("keep.reading.savedDay", { date: formatDay(meta.savedAt) })} `}{t(FROM[meta.source.kind] ?? "keep.reading.fromImport")}. {t("keep.reading.here")}.</p>
             <SymptomChips note={meta.note} />
+            <button type="button" className="kp-plain" onClick={() => setAsk("note")}><PencilLine size={15} aria-hidden /> {t(meta.note ? "keep.reading.editNote" : "keep.reading.addNote")}</button>
           </div>
         }
         actions={
@@ -64,71 +99,66 @@ export default function SavedReadingView({ id }: { id: string }) {
             {others.length > 0 && (
               <Link href={`/my-heart/compare?a=${others[0].id}&b=${meta.id}`} className="btn-secondary"><GitCompare size={15} aria-hidden /> {t("keep.reading.compare")}</Link>
             )}
-            <button type="button" className="btn-secondary" onClick={() => setAsk(true)}><Trash2 size={15} aria-hidden /> {t("keep.reading.delete")}</button>
+            <button type="button" className="btn-secondary" onClick={() => setAsk("delete")}><Trash2 size={15} aria-hidden /> {t("keep.reading.delete")}</button>
           </>
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="panel p-5" aria-label={t("keep.symptoms.title")}>
-          <SymptomEditor key={meta.id} note={meta.note} emergencyAtStart={false} onSave={(tags, text) => mutate((s) => s.setNote(meta.id, tags, text))} />
-        </section>
-        <section className="panel space-y-5 p-5">
-          <div className="space-y-1.5">
-            <label htmlFor="keep-rec" className="block font-display text-lg font-semibold text-ink">{t("keep.reading.recordedLabel")}</label>
-            <p className="text-sm text-ink-2">{t("keep.reading.recordedHint")}</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <input id="keep-rec" type="date" className="field max-w-[12rem]" max={todayIso()} defaultValue={meta.recordedAt ?? ""}
-                onChange={(e) => { if (!e.target.value || /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) void mutate((s) => s.setRecordedAt(meta.id, e.target.value || null)); }} />
-              {meta.recordedAt && (
-                <button type="button" className="btn-ghost" onClick={() => {
-                  const el = document.getElementById("keep-rec") as HTMLInputElement | null;
-                  if (el) el.value = "";
-                  void mutate((s) => s.setRecordedAt(meta.id, null));
-                }}>{t("keep.reading.clearDate")}</button>
-              )}
-            </div>
+      <section className="sv-kept" aria-labelledby="sv-kept-h">
+        <h2 id="sv-kept-h" className="display-m">{t("keep.reading.about")}</h2>
+        <dl>
+          <div>
+            <dt>{t("keep.reading.recordedLabel")}</dt>
+            <dd className="sv-big">{meta.recordedAt ? formatDay(meta.recordedAt) : t("keep.strip.noDate")}</dd>
+            <dd>{t("keep.reading.recordedHint")}</dd>
+            <dd><button type="button" className="kp-plain" onClick={() => setAsk("date")}><PencilLine size={15} aria-hidden /> {t(meta.recordedAt ? "keep.strip.changeDate" : "keep.strip.askDate")}</button></dd>
           </div>
-          {meta.photoBytes != null && photo && (
-            <div className="space-y-1.5">
-              <p className="font-display text-lg font-semibold text-ink">{t("photo.keep.kept")}</p>
-              <p className="text-sm text-ink-2">{photo.name} · {photoBytesLabel(meta.photoBytes)}. {t("photo.keep.notInExport")}</p>
-              <button type="button" className="btn-ghost" onClick={() => void mutate((s) => s.forgetPhoto(meta.id))}>{t("photo.keep.remove")}</button>
-            </div>
-          )}
           {profiles.length > 1 && (
-            <div className="space-y-1.5">
-              <p className="font-display text-lg font-semibold text-ink">{t("keep.reading.move")}</p>
-              <ProfileChoice profiles={profiles} value={meta.profileId} label={t("keep.reading.move")} onChange={(p) => void mutate((s) => s.moveReading(meta.id, p))} />
+            <div>
+              <dt>{t("keep.reading.move")}</dt>
+              <dd><ProfileChoice profiles={profiles} value={meta.profileId} label={t("keep.reading.move")} onChange={(p) => void mutate((s) => s.moveReading(meta.id, p))} /></dd>
             </div>
           )}
-          <div className="space-y-1.5">
-            <p className="font-display text-lg font-semibold text-ink">{t("keep.reading.compareWith")}</p>
-            {others.length === 0 ? (
-              <p className="text-sm text-ink-2">{t("keep.reading.compareNone", { name: name(profile) })}</p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {others.slice(0, 6).map((o) => (
-                  <li key={o.id}>
-                    <Link href={`/my-heart/compare?a=${o.id}&b=${meta.id}`} className="flex items-baseline justify-between gap-3 py-2 text-sm hover:text-heart">
-                      <span className="min-w-0 truncate text-ink">{o.title}</span>
-                      <span className="shrink-0 text-xs text-ink-3">{when(o)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          {meta.photoBytes != null && photo && (
+            <div>
+              <dt>{t("photo.keep.kept")}</dt>
+              <dd>{photo.name}, {photoBytesLabel(meta.photoBytes)}. {t("photo.keep.notInExport")}</dd>
+              <dd><button type="button" className="kp-plain" onClick={() => void mutate((s) => s.forgetPhoto(meta.id))}>{t("photo.keep.remove")}</button></dd>
+            </div>
+          )}
+          <div data-wide>
+            <dt>{t("keep.reading.compareWith")}</dt>
+            {others.length === 0 ? <dd>{t("keep.reading.compareNone", { name: who })}</dd> : (
+              <dd>
+                <ul>
+                  {others.slice(0, 6).map((o) => (
+                    <li key={o.id}><Link href={`/my-heart/compare?a=${o.id}&b=${meta.id}`}><b>{own(o)}</b><span>{when(o)}</span></Link></li>
+                  ))}
+                </ul>
+              </dd>
             )}
           </div>
-        </section>
-      </div>
+        </dl>
+      </section>
 
-      {ask && (
-        <Dialog title={t("keep.reading.deleteTitle")} onClose={() => setAsk(false)}>
-          <p className="text-sm text-ink-2">{t("keep.reading.deleteBody", { title: meta.title })}</p>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn-secondary" data-autofocus onClick={() => setAsk(false)}>{t("keep.profiles.cancel")}</button>
+      {ask === "note" && (
+        <Dialog title={t("keep.reading.noteTitle")} onClose={close} className="kp-dialog-wide">
+          <SymptomEditor heading={false} note={meta.note} onSave={(tags, text) => mutate((s) => s.setNote(meta.id, tags, text))} />
+          <div className="kp-dialog-acts"><button type="button" className="btn-primary" onClick={close}>{t("keep.save.close")}</button></div>
+        </Dialog>
+      )}
+      {ask === "date" && (
+        <Dialog title={t("keep.strip.dateTitle")} onClose={close}>
+          <WhenForm value={meta.recordedAt} onCancel={close} onSave={async (d) => { await mutate((s) => s.setRecordedAt(meta.id, d)); close(); }} />
+        </Dialog>
+      )}
+      {ask === "delete" && (
+        <Dialog title={t("keep.reading.deleteTitle")} onClose={close}>
+          <p>{t("keep.reading.deleteBody", { title: meta.title })}</p>
+          <div className="kp-dialog-acts">
+            <button type="button" className="btn-secondary" data-autofocus onClick={close}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {
-              router.push(`/my-heart?p=${meta.profileId}`);
+              router.push(home);
               await mutate((s) => s.deleteReading(meta.id));
               forgetQuestions(meta.id);
             }}>{t("keep.reading.delete")}</button>

@@ -152,7 +152,7 @@ export function SaveToKeep({ analysis, title, source, photo }: {
             </div>
             <SymptomEditor key={step.meta.id} heading={false} note={step.meta.note}
               onSave={(tags, text) => mutate((s) => s.setNote(step.meta.id, tags, text))} />
-            <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+            <div className="kp-dialog-acts">
               <Link href={`/my-heart/r/${step.meta.id}`} className="btn-secondary">{t("keep.save.open")}</Link>
               <button type="button" className="btn-primary" onClick={() => setStep({ k: "closed" })}>{t("keep.save.close")}</button>
             </div>

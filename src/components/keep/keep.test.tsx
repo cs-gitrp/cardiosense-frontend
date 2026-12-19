@@ -9,11 +9,13 @@ import { KeepStore } from "@/lib/keep/store";
 import type { ReadingMeta } from "@/lib/keep/types";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import type { Lang, Lens } from "@/lib/prefs/prefs";
+import { gapText } from "./ago";
+import { cutTrace } from "./beats";
 import { CompareView } from "./CompareView";
 import { PrintSheet } from "./PrintSheet";
 import { SaveToKeep } from "./SaveToKeep";
 import { SymptomEditor } from "./Symptoms";
-import { ReadingCard } from "./Timeline";
+import { LifeStrip } from "./LifeStrip";
 
 const params = new URLSearchParams();
 vi.mock("next/navigation", () => ({
@@ -103,24 +105,52 @@ describe("save to My heart", () => {
   });
 });
 
-describe("timeline card, by lens", () => {
-  it("Me shows the heart rate; Clinician adds QRS, QTc and the model", async () => {
-    const { meta } = await saved(clone(norm), { note: { tags: ["chestPain"], text: "on stairs", updatedAt: "2026-12-01T00:00:00Z" } });
-    const props = { r: meta, onDelete: () => {}, selecting: false, selected: false, onSelect: () => {} };
-    renderIn("me", <ul><ReadingCard {...props} /></ul>);
+describe("a reading on the strip, by lens", () => {
+  it("Me shows the answer and the heart rate; Clinician adds QRS, QTc and the model", async () => {
+    const { meta } = await saved(clone(norm));
+    const note = { tags: ["chestPain" as const], text: "on stairs", updatedAt: "2026-12-01T00:00:00Z" };
+    const strip = () => <LifeStrip name="Me" readings={[{ ...meta, note }]} onDelete={() => {}} />;
+    renderIn("me", strip());
+    // the same headline /read opens with, and its other likely finding counted under it
+    const open = await screen.findByRole("link", { name: "Normal ECG" });
+    expect(open.getAttribute("href")).toBe(`/my-heart/r/${meta.id}`);
+    expect(screen.getByText("1 more likely")).toBeTruthy();
     expect(screen.getByText("Heart rate 65 bpm")).toBeTruthy();
-    expect(screen.getByText("2 likely findings")).toBeTruthy();
     expect(screen.getByText("Chest pain")).toBeTruthy();
-    expect(screen.getByText("“on stairs”")).toBeTruthy();
+    expect(screen.getByText("on stairs")).toBeTruthy();
     expect(screen.queryByText(/QRS/)).toBeNull();
     cleanup();
-    renderIn("clinician", <ul><ReadingCard {...props} /></ul>);
-    expect(screen.getByText(/QRS 87 ms · QTc/)).toBeTruthy();
+    renderIn("clinician", strip());
+    expect(await screen.findByText(/QRS 87 ms · QTc/)).toBeTruthy();
     expect(screen.getByText(/1\.1\.0/)).toBeTruthy();
     cleanup();
-    renderIn("me", <ul><ReadingCard {...props} /></ul>, "hinglish");
+    renderIn("me", strip(), "hinglish");
     expect(screen.getByText("Seene mein dard")).toBeTruthy();
     expect(screen.getByText(/Save hua/)).toBeTruthy();
+  });
+
+  it("measures the gap between two dated readings and opens their comparison; an undated one claims no gap", async () => {
+    const [me] = await store.profiles();
+    const save = (recordedAt: string | null) => store.save({ analysis: clone(norm), title: "ECG", source: { kind: "upload", name: "x" }, profileId: me.id, recordedAt });
+    const a = await save("2026-01-10"), b = await save("2026-05-10"), c = await save(null);
+    renderIn("me", <LifeStrip name="Me" readings={[c, b, a]} />);
+    const gap = screen.getByRole("link", { name: /^4 months\. Compare/ });
+    expect(gap.getAttribute("href")).toBe(`/my-heart/compare?a=${a.id}&b=${b.id}`);
+    expect(screen.getByRole("link", { name: /^No date\. Compare/ })).toBeTruthy();
+  });
+
+  it("says a gap in plain words", () => {
+    const t = (k: string, s?: Record<string, string | number>) => `${k.split(".").pop()}${s ? `:${s.n}` : ""}`;
+    const day = 86_400_000;
+    expect([0, 1, 13, 21, 120, 365, 500].map((d) => gapText(t as never, d * day))).toEqual(["sameDay", "day", "days:13", "weeks:3", "months:4", "year", "year months:4"]);
+  });
+
+  it("cuts a trace at true proportions: 25 mm a second, 10 mm a millivolt", () => {
+    const signal = Array.from({ length: 200 }, (_, i) => [i === 100 ? 1 : 0]);   // one second, a 1 mV spike in the middle
+    const cut = cutTrace({ display: { fs: 200, units: "mV", leads: ["II"], signal } }, 2)!;
+    expect(cut.widthMm).toBeCloseTo(24.9, 1);
+    expect(Math.min(...cut.points.map((p) => p[1]))).toBe(-10);
+    expect(cut.half).toBe(false);
   });
 });
 

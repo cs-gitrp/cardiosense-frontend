@@ -5,17 +5,18 @@ import { SYMPTOM_TAGS, needsEmergency } from "@/lib/keep/store";
 import type { SymptomNote, SymptomTag } from "@/lib/keep/types";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
+import "./keep.css";
 
 /** Chest pain or fainting: the 112 advice comes before anything else on the screen. */
 export function EmergencyHelp({ className }: { className?: string }) {
   const t = useT();
   return (
-    <div role="alert" data-testid="emergency" className={cn("flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4", className)}>
-      <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
-      <div className="min-w-0">
-        <p className="font-medium text-ink">{t("keep.symptoms.emergencyTitle")}</p>
-        <p className="mt-0.5 text-sm text-ink-2">{t("keep.symptoms.emergencyBody")}</p>
-        <a href="tel:112" className="btn-primary mt-3"><Phone size={15} aria-hidden /> {t("keep.symptoms.call")}</a>
+    <div role="alert" data-testid="emergency" className={cn("kp-112", className)}>
+      <Siren size={26} aria-hidden />
+      <div>
+        <p className="kp-112-h">{t("keep.symptoms.emergencyTitle")}</p>
+        <p>{t("keep.symptoms.emergencyBody")}</p>
+        <a href="tel:112" className="kp-112-call"><Phone size={16} aria-hidden /> {t("keep.symptoms.call")}</a>
       </div>
     </div>
   );
@@ -26,13 +27,9 @@ export function SymptomChips({ note }: { note: SymptomNote | null }) {
   const t = useT();
   if (!note || (!note.tags.length && !note.text)) return null;
   return (
-    <span className="flex flex-wrap items-center gap-1.5">
-      {note.tags.map((tag) => (
-        <span key={tag} className={cn("chip", (tag === "chestPain" || tag === "fainting") && "border-[color:var(--heart-line)] text-ink")}>
-          {t(`keep.symptoms.${tag}`)}
-        </span>
-      ))}
-      {note.text && <span className="min-w-0 break-words text-xs italic text-ink-2">“{note.text}”</span>}
+    <span className="kp-felt">
+      {note.tags.map((tag) => <span key={tag} data-strong={tag === "chestPain" || tag === "fainting" || undefined}>{t(`keep.symptoms.${tag}`)}</span>)}
+      {note.text && <q>{note.text}</q>}
     </span>
   );
 }
@@ -70,14 +67,13 @@ export function SymptomEditor({ note, onSave, heading = true, emergencyAtStart =
       {needsEmergency(tags) && (touched || emergencyAtStart) && <EmergencyHelp />}
       {heading && <h2 className="font-display text-lg font-semibold text-ink">{t("keep.symptoms.title")}</h2>}
       <p className="text-sm text-ink-2" id={`${id}-hint`}>{t("keep.symptoms.hint")}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-describedby={`${id}-hint`}>
+      <div className="kp-tags" role="group" aria-describedby={`${id}-hint`}>
         {SYMPTOM_TAGS.map((tag) => {
           const on = tags.includes(tag);
           return (
             <button key={tag} type="button" aria-pressed={on} onClick={() => toggle(tag)}
-              className={cn("inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-                on ? "border-[color:var(--heart-line)] bg-heart-soft text-ink" : "border-line bg-surface text-ink-2 hover:text-ink")}>
-              {on && <Check size={14} aria-hidden className="text-heart" />}
+              className="kp-pick">
+              {on && <Check size={15} aria-hidden />}
               {t(`keep.symptoms.${tag}`)}
             </button>
           );

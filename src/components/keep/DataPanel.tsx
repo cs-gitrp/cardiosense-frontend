@@ -1,18 +1,43 @@
 "use client";
 import { useRef, useState } from "react";
-import { Download, Trash2, Upload } from "lucide-react";
 import { KeepError, formatBytes } from "@/lib/keep/store";
 import { useT } from "@/lib/i18n/useT";
 import { Dialog } from "./Dialog";
 import { mutate, todayIso, useKeepQuery } from "./useKeep";
 
+/** Bringing an exported file back in, from the data panel or from an empty strip. */
+export function useBackup(onMessage: (m: string) => void) {
+  const t = useT();
+  const file = useRef<HTMLInputElement>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const take = async (f: File | undefined) => {
+    if (!f) return;
+    setErr(null);
+    try {
+      const json = JSON.parse(await f.text());
+      const r = await mutate((s) => s.importAll(json));
+      const n = r.readings + r.strips, got = n === 1 ? t("keep.data.reading") : t("keep.data.readings", { n });
+      const added = r.profiles === 0 ? t("keep.data.imported", { r: got }) : t("keep.data.importedWith", { r: got, p: r.profiles === 1 ? t("keep.data.person") : t("keep.data.people", { n: r.profiles }) });
+      onMessage(r.skipped ? `${added} ${t("keep.data.skipped", { s: r.skipped })}` : added);
+    } catch (e) {
+      setErr(e instanceof KeepError && e.code === "newerFile" ? t("keep.data.newerFile") : t("keep.data.badFile"));
+    } finally {
+      if (file.current) file.current.value = "";
+    }
+  };
+  return {
+    open: () => file.current?.click(),
+    problem: err && <p role="alert" className="kp-problem">{err}</p>,
+    input: <input ref={file} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void take(e.target.files?.[0])} />,
+  };
+}
+
 /** Export, import and delete-all, with how much this browser holds. */
 export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
   const t = useT();
   const usage = useKeepQuery((s) => s.usage(), []);
-  const file = useRef<HTMLInputElement>(null);
+  const backup = useBackup(onMessage);
   const [confirm, setConfirm] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
 
   const exportAll = async () => {
     const data = await mutate((s) => s.exportAll());
@@ -26,56 +51,34 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const importFile = async (f: File | undefined) => {
-    if (!f) return;
-    setErr(null);
-    try {
-      const json = JSON.parse(await f.text());
-      const r = await mutate((s) => s.importAll(json));
-      onMessage(`${t("keep.data.imported", { p: r.profiles, r: r.readings + r.strips })}${r.skipped ? ` ${t("keep.data.skipped", { s: r.skipped })}` : ""}`);
-    } catch (e) {
-      setErr(e instanceof KeepError && e.code === "newerFile" ? t("keep.data.newerFile") : t("keep.data.badFile"));
-    } finally {
-      if (file.current) file.current.value = "";
-    }
-  };
-
   const u = usage.state === "ready" ? usage.data : null;
   const line = !u ? "" : u.readings === 0 ? t("keep.data.usageNone")
     : u.readings === 1 ? t("keep.data.usageOne", { size: formatBytes(u.bytes) }) : t("keep.data.usage", { n: u.readings, size: formatBytes(u.bytes) });
 
   return (
-    <section aria-labelledby="keep-data-h" className="panel space-y-4 p-5">
-      <div>
-        <h2 id="keep-data-h" className="font-display text-lg font-semibold text-ink">{t("keep.data.title")}</h2>
-        <p className="mt-1 text-sm text-ink-2" data-testid="usage">{line}</p>
-      </div>
-      <div className="grid gap-3">
-        <div className="space-y-1.5">
-          <button type="button" className="btn-secondary w-full" onClick={() => void exportAll()} disabled={!u || (u.readings === 0 && u.strips === 0)}>
-            <Download size={15} aria-hidden /> {t("keep.data.export")}
-          </button>
-          <p className="text-xs text-ink-3">{t("keep.data.exportHint")}</p>
-        </div>
-        <div className="space-y-1.5">
-          <button type="button" className="btn-secondary w-full" onClick={() => file.current?.click()}>
-            <Upload size={15} aria-hidden /> {t("keep.data.import")}
-          </button>
-          <input ref={file} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden
-            onChange={(e) => void importFile(e.target.files?.[0])} />
-          <p className="text-xs text-ink-3">{t("keep.data.importHint")}</p>
-        </div>
-        <div className="space-y-1.5">
-          <button type="button" className="btn-secondary w-full" onClick={() => setConfirm(true)}>
-            <Trash2 size={15} aria-hidden /> {t("keep.data.deleteAll")}
-          </button>
-        </div>
-      </div>
-      {err && <p role="alert" className="text-sm text-heart">{err}</p>}
+    <section aria-labelledby="keep-data-h" className="kp-part">
+      <h2 id="keep-data-h" className="display-m">{t("keep.data.title")}</h2>
+      <p className="kp-part-say" data-testid="usage">{line}</p>
+      <ul className="kp-acts">
+        <li>
+          <button type="button" className="kp-act" onClick={() => void exportAll()} disabled={!u || (u.readings === 0 && u.strips === 0)}>{t("keep.data.export")}</button>
+          <p>{t("keep.data.exportHint")}</p>
+        </li>
+        <li>
+          <button type="button" className="kp-act" onClick={backup.open}>{t("keep.data.import")}</button>
+          <p>{t("keep.data.importHint")}</p>
+          {backup.input}
+          {backup.problem}
+        </li>
+        <li>
+          <button type="button" className="kp-act" onClick={() => setConfirm(true)}>{t("keep.data.deleteAll")}</button>
+          <p>{t("keep.data.deleteAllHint")}</p>
+        </li>
+      </ul>
       {confirm && (
         <Dialog title={t("keep.data.deleteAllTitle")} onClose={() => setConfirm(false)}>
-          <p className="text-sm text-ink-2">{t("keep.data.deleteAllBody")}</p>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <p>{t("keep.data.deleteAllBody")}</p>
+          <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={() => setConfirm(false)}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {
               await mutate((s) => s.deleteAll());

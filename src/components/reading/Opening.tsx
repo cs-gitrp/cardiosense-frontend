@@ -44,7 +44,8 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
         )}
         {actions && <div className="rd-actions">{actions}</div>}
       </div>
-      {see.ok && <Beating a={a} see={see} />}
+      {/* a heart and a rate drawn from a signal too poor to read would mislead */}
+      {see.ok && ans.kind !== "refused" && <Beating a={a} see={see} />}
       <div className="rd-status">{children}</div>
     </header>
   );

@@ -211,3 +211,11 @@ describe("upload screen in other lenses and Hinglish", () => {
   });
 });
 
+
+describe("a refused recording", () => {
+  it("gives no heart rate at the top: the signal it would come from couldn't be read", () => {
+    const { container } = renderIn("me", <ReadingView analysis={A(refused)} title="noisy.csv" />);
+    expect(container.querySelector(".rd-bpm")).toBeNull();
+    expect(container.querySelector(".cs-heart")).toBeNull();
+  });
+});
