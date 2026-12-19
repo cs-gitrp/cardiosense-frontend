@@ -206,6 +206,8 @@ export function conformalCalls(p: ArrayLike<number>, fit: ConformalFit): Call[] 
       const missNeg = p[j] - qn;
       out[j] = missPos < missNeg ? PRESENT : missNeg < missPos ? ABSENT : UNSURE;
     }
+    // never "unlikely" above one half, whatever the fit allows (the backend's conformal.spoken, 19 Dec 2026)
+    if (out[j] === ABSENT && p[j] > 0.5) out[j] = UNSURE;
   }
   return out;
 }
@@ -233,14 +235,14 @@ export function readLogits(logits: ArrayLike<number>, b: LightBundle): Statement
  * Read off the conformal fit: "present" stays in the set while p >= 1 - q_pos, "absent" while p <= q_neg. An
  * infinite q means that label is never ruled out (lo = 0: never unlikely; hi = 1: never likely). When the two
  * classes separate (1 - q_pos > q_neg) the sets are empty between them and the call goes to the nearer label, so the
- * boundary is the midpoint and there is no can't-tell band.
+ * boundary is the midpoint and there is no can't-tell band. "Unlikely" is never said above one half, so `lo` stops
+ * there: a common finding like sinus rhythm then has a can't-tell band from one half up.
  */
 export function callZones(fit: ConformalFit, j: number): { lo: number; hi: number } {
   const a = Math.max(0, 1 - qv(fit.q_pos[j]));
   const b = Math.min(1, qv(fit.q_neg[j]));
-  if (a <= b) return { lo: a, hi: b };
-  const m = (a + b) / 2;
-  return { lo: m, hi: m };
+  const zones = a <= b ? { lo: a, hi: b } : { lo: (a + b) / 2, hi: (a + b) / 2 };
+  return { ...zones, lo: Math.min(zones.lo, 0.5) };
 }
 
 /** The call a probability would get, from the zones (matches conformalCalls up to ties at the edges). */
