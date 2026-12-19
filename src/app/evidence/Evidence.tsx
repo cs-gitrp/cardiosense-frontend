@@ -1,4 +1,5 @@
 "use client";
+import { HeartAgeEvidence } from "@/components/age/HeartAgeEvidence";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { getModels } from "@/lib/cardiosense/client";
@@ -208,6 +209,7 @@ export default function Evidence() {
       <SubgroupsSection />
       <ExternalSection />
       <CriteriaSection />
+      <HeartAgeEvidence />
       <GallerySection />
     </div>
   );

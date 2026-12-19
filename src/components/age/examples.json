@@ -1,0 +1,87 @@
+{
+ "ptbxl00057_norm": {
+  "estimate_years": 29,
+  "interval_90": [
+   17,
+   42
+  ],
+  "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+  "coverage_test": 0.9011827546737886,
+  "coverage_external": [
+   0.8382451440053583,
+   0.8653401203146691
+  ],
+  "for_your_age": null,
+  "model": {
+   "name": "heart-age",
+   "version": "1.0.0"
+  },
+  "note": "A range, not a diagnosis: the ages whose ECGs usually look like this one. A heart age above your age is a risk marker studied in large groups of people, not a finding about you; it moves with many things (medicines, the electrode placement, the device) and is not a reason to worry on its own."
+ },
+ "ptbxl00172_crbbb": {
+  "estimate_years": 71,
+  "interval_90": [
+   51,
+   84
+  ],
+  "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+  "coverage_test": 0.9011827546737886,
+  "coverage_external": [
+   0.8382451440053583,
+   0.8653401203146691
+  ],
+  "for_your_age": null,
+  "model": {
+   "name": "heart-age",
+   "version": "1.0.0"
+  },
+  "note": "A range, not a diagnosis: the ages whose ECGs usually look like this one. A heart age above your age is a risk marker studied in large groups of people, not a finding about you; it moves with many things (medicines, the electrode placement, the device) and is not a reason to worry on its own."
+ },
+ "ptbxl08215_afib": {
+  "estimate_years": 57,
+  "interval_90": [
+   33,
+   78
+  ],
+  "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+  "coverage_test": 0.9011827546737886,
+  "coverage_external": [
+   0.8382451440053583,
+   0.8653401203146691
+  ],
+  "for_your_age": null,
+  "model": {
+   "name": "heart-age",
+   "version": "1.0.0"
+  },
+  "note": "A range, not a diagnosis: the ages whose ECGs usually look like this one. A heart age above your age is a risk marker studied in large groups of people, not a finding about you; it moves with many things (medicines, the electrode placement, the device) and is not a reason to worry on its own."
+ },
+ "ptbxl00172_crbbb, age 80 in the file": {
+  "estimate_years": 71,
+  "interval_90": [
+   51,
+   84
+  ],
+  "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+  "coverage_test": 0.9011827546737886,
+  "coverage_external": [
+   0.8382451440053583,
+   0.8653401203146691
+  ],
+  "for_your_age": {
+   "band": "75+",
+   "coverage_test": 0.8475395430579965,
+   "usual_gap_years": -6.200084686279297,
+   "middle_90_gap_years": [
+    -18.46695899963379,
+    1.9677791595458984
+   ],
+   "n": 2276
+  },
+  "model": {
+   "name": "heart-age",
+   "version": "1.0.0"
+  },
+  "note": "A range, not a diagnosis: the ages whose ECGs usually look like this one. A heart age above your age is a risk marker studied in large groups of people, not a finding about you; it moves with many things (medicines, the electrode placement, the device) and is not a reason to worry on its own."
+ }
+}
