@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
 import "./keep.css";
 
-/** Chest pain or fainting: the 112 advice comes before anything else on the screen. */
+/** Chest pain, fainting or trouble breathing: the 112 advice comes before anything else on the screen. */
 export function EmergencyHelp({ className }: { className?: string }) {
   const t = useT();
   return (
@@ -28,7 +28,7 @@ export function SymptomChips({ note }: { note: SymptomNote | null }) {
   if (!note || (!note.tags.length && !note.text)) return null;
   return (
     <span className="kp-felt">
-      {note.tags.map((tag) => <span key={tag} data-strong={tag === "chestPain" || tag === "fainting" || undefined}>{t(`keep.symptoms.${tag}`)}</span>)}
+      {note.tags.map((tag) => <span key={tag} data-strong={needsEmergency([tag]) || undefined}>{t(`keep.symptoms.${tag}`)}</span>)}
       {note.text && <q>{note.text}</q>}
     </span>
   );
@@ -64,7 +64,7 @@ export function SymptomEditor({ note, onSave, heading = true, emergencyAtStart =
 
   return (
     <div className="space-y-3">
-      {needsEmergency(tags) && (touched || emergencyAtStart) && <EmergencyHelp />}
+      {needsEmergency(tags, text) && (touched || emergencyAtStart) && <EmergencyHelp />}
       {heading && <h2 className="font-display text-lg font-semibold text-ink">{t("keep.symptoms.title")}</h2>}
       <p className="text-sm text-ink-2" id={`${id}-hint`}>{t("keep.symptoms.hint")}</p>
       <div className="kp-tags" role="group" aria-describedby={`${id}-hint`}>
@@ -82,7 +82,7 @@ export function SymptomEditor({ note, onSave, heading = true, emergencyAtStart =
       <div className="space-y-2">
         <label htmlFor={`${id}-text`} className="block text-sm font-medium text-ink">{t("keep.symptoms.noteLabel")}</label>
         <textarea id={`${id}-text`} className="field min-h-[72px]" maxLength={1000} value={text} placeholder={t("keep.symptoms.notePlaceholder")}
-          onChange={(e) => setText(e.target.value)} />
+          onChange={(e) => { setText(e.target.value); setTouched(true); }} />
         <div className="flex items-center gap-3">
           <button type="button" className="btn-secondary" disabled={text === savedText} onClick={() => void saveText()}>{t("keep.symptoms.saveNote")}</button>
           <span aria-live="polite" className="text-sm text-ink-3">{flash ? t("keep.symptoms.saved") : ""}</span>

@@ -1,0 +1,38 @@
+{
+ "source": "cardiosense-backend ml/cardiosense_ml/guide/redflags.py (ml/tools/export_redflags.py)",
+ "patterns": [
+  [
+   "chest_pain",
+   "(?:chest|chst|ches|chet|cheast|chesst)\\s+(?:[\\p{L}\\p{N}_]+\\s+)?(?:pain[\\p{L}\\p{N}_]*|pian|discomfort|pn|hurt[\\p{L}\\p{N}_]*|ache[\\p{L}\\p{N}_]*|aching|tight[\\p{L}\\p{N}_]*|presure|pressure|heavy|heavines|squez[\\p{L}\\p{N}_]*|squeez[\\p{L}\\p{N}_]*|burn[\\p{L}\\p{N}_]*|dard|drd|dukh[\\p{L}\\p{N}_]*|jalan|bhari[\\p{L}\\p{N}_]*|dabav|dbav|dabaw|chubhan)|(?:heavy|tight|painful|burning|sore|aching|hurting)\\s+(?:chest|chst|ches|chet|cheast|chesst)(?=\\s)|(?:pain[\\p{L}\\p{N}_]*|pian|discomfort|pn|hurt[\\p{L}\\p{N}_]*|ache[\\p{L}\\p{N}_]*|aching|tight[\\p{L}\\p{N}_]*|presure|pressure|heavy|heavines|squez[\\p{L}\\p{N}_]*|squeez[\\p{L}\\p{N}_]*|burn[\\p{L}\\p{N}_]*|dard|drd|dukh[\\p{L}\\p{N}_]*|jalan|bhari[\\p{L}\\p{N}_]*|dabav|dbav|dabaw|chubhan)\\s+(?:in|on|at)\\s+(?:my\\s+|the\\s+)?(?:chest|chst|ches|chet|cheast|chesst)|\\s(?:sena|sene|seny|sine|sina|seina|chati|chatti|chaati|chhati|dil|heart|hart)\\s+(?:me|mein|mai|men|m|mai|main|par|pe)?\\s*(?:[\\p{L}\\p{N}_]+\\s+){0,2}(?:pain[\\p{L}\\p{N}_]*|pian|discomfort|pn|hurt[\\p{L}\\p{N}_]*|ache[\\p{L}\\p{N}_]*|aching|tight[\\p{L}\\p{N}_]*|presure|pressure|heavy|heavines|squez[\\p{L}\\p{N}_]*|squeez[\\p{L}\\p{N}_]*|burn[\\p{L}\\p{N}_]*|dard|drd|dukh[\\p{L}\\p{N}_]*|jalan|bhari[\\p{L}\\p{N}_]*|dabav|dbav|dabaw|chubhan)|(?:(?:pain[\\p{L}\\p{N}_]*|pian|discomfort|pn|hurt[\\p{L}\\p{N}_]*|ache[\\p{L}\\p{N}_]*|aching|tight[\\p{L}\\p{N}_]*|presure|pressure|heavy|heavines|squez[\\p{L}\\p{N}_]*|squeez[\\p{L}\\p{N}_]*|burn[\\p{L}\\p{N}_]*|dard|drd|dukh[\\p{L}\\p{N}_]*|jalan|bhari[\\p{L}\\p{N}_]*|dabav|dbav|dabaw|chubhan))\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,4}(?:left arm|jaw|jabde)|(?:left arm|jaw) (?:and|or|aur) (?:jaw|left arm|neck)|\\scp(?=\\s+(?:since|from|ho|hai|h|for|and|with|aur|\\|))|\\s(?:dard|drd|dukh|pain|jalan)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,3}(?:sena|sene|seny|sine|sina|chati|chest)(?=\\s)"
+  ],
+  [
+   "fainting",
+   "\\s(?:faint[\\p{L}\\p{N}_]*|fainted|pas+ed out|pas+ out|pasing out|black\\s?out|blacked out|colaps[\\p{L}\\p{N}_]*|unconscious[\\p{L}\\p{N}_]*|behos[\\p{L}\\p{N}_]*|behosh[\\p{L}\\p{N}_]*|bahosh[\\p{L}\\p{N}_]*|behoshi|beho?shi|gir gay[\\p{L}\\p{N}_]*|gir pad[\\p{L}\\p{N}_]*|gir gya|hosh (?:nahi|nhi|kho)[\\p{L}\\p{N}_]*)"
+  ],
+  [
+   "breathless",
+   "(?:breath[\\p{L}\\p{N}_]* (?:dificult[\\p{L}\\p{N}_]*|problem[\\p{L}\\p{N}_]*|trouble|isue[\\p{L}\\p{N}_]*)|(?:sans|sas|swas|shwas) (?:ruk|rok|band)[\\p{L}\\p{N}_]*|(?:can'?t|cant|can ?not|canot|couldn'?t|could not|unable to|not able to|dificult[\\p{L}\\p{N}_]*|dificulty|trouble|hard to|strugl[\\p{L}\\p{N}_]* to|strugling)\\s+(?:[\\p{L}\\p{N}_]+\\s+)?breath[\\p{L}\\p{N}_]*|short[\\p{L}\\p{N}_]* of breath|breathles[\\p{L}\\p{N}_]*|out of breath|gasping|sufocat[\\p{L}\\p{N}_]*|choking|(?:sans|sas|swas|shwas|sanse)\\s+(?:[\\p{L}\\p{N}_]+\\s+)?(?:nahi|nhi|nai|ni|na)\\s+(?:a|aa|aa?y|le|l)[\\p{L}\\p{N}_]*|(?:sans|sas|swas|shwas)\\s+(?:fo|fu|pho|phu)l[\\p{L}\\p{N}_]*|(?:sans|sas|swas|shwas)\\s+(?:lene|leney|lena)\\s+(?:me|mein|mai|m)?\\s*(?:dik+at|dikat|takl[\\p{L}\\p{N}_]*|problem|pareshani|muskil|mushkil)|dam\\s+(?:ghut|gut)[\\p{L}\\p{N}_]*|ghutan)"
+  ],
+  [
+   "heart_attack_now",
+   "(?:having an? (?:heart )?atack|heart atack (?:ho raha|ho rha|ho rahi|a raha|a rha|right now|now|abhi)|(?:i think|maybe|mujhe lagta) (?:i'm|i am|hai)? ?having|atack (?:a|ho) (?:raha|rha|gaya|gya)|dil ka daura (?:pad|a))"
+  ]
+ ],
+ "devanagari": [
+  [
+   "chest_pain",
+   "(?:सीन|सिन|छाती|दिल)\\S*\\s*(?:में|मे)?\\s*(?:\\S+\\s+){0,2}(?:दर्द|दबाव|जलन|भारीपन)"
+  ],
+  [
+   "fainting",
+   "बेहोश|होश\\s*(?:खो|नहीं)|गिर\\s*(?:गया|गई|गयी|पड़ा|पड़ी)"
+  ],
+  [
+   "breathless",
+   "(?:सांस|साँस|श्वास)\\S*\\s*(?:नहीं|नही|फूल|रुक|लेने\\s*में\\s*(?:दिक्कत|तकलीफ))"
+  ]
+ ],
+ "neg_before": "(?:^|\\s)(?:no|not|never|without|dont|don't|do not|didn't|did not|haven't|have not|zero|koi)\\s+(?:(?:any|a|the|have|having|had|get|getting|got|felt|feel|feeling|real|ever|experienced)\\s+){0,2}$",
+ "neg_after": "^\\s*(?:[\\p{L}\\p{N}_]+\\s+)?(?:nahi|nhi|nai|ni|nahin|na)(?!\\s+(?:ja|jaa|ruk|rook|ho rha kam|ho raha kam|ja rha|ja raha))(?:\\s|$)",
+ "neg_devanagari": "^\\s*(?:नहीं|नही)\\s*(?:है|हुआ|हो)"
+}

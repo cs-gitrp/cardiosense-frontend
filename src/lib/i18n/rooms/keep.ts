@@ -202,7 +202,7 @@ export const keepEn = {
       saveNote: "Save note",
       saved: "Saved",
       none: "No symptoms noted.",
-      emergencyTitle: "Chest pain or fainting can be an emergency",
+      emergencyTitle: "Chest pain, fainting or trouble breathing can be an emergency",
       emergencyBody: "If it is happening now, or came on suddenly, call 112 now. Don't wait for this reading, and don't drive yourself.",
       call: "Call 112",
     },

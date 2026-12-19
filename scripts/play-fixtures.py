@@ -5,7 +5,7 @@
 Writes src/lib/play/fixtures/python-reference.json:
   resample:  scipy.signal.resample_poly (the call io.ecg.resample makes) on fixed signals at several rates
   window:    io.ecg.model_window on a 12-lead 500 Hz ECG longer than 10 s (resampled, cut to 10 s, float32)
-  conformal: cardiosense_ml.conformal.predict with the light bundle's default fit, on probabilities that hit every
+  conformal: cardiosense_ml.conformal.predict, then .spoken, with the light bundle's default fit, on probabilities that hit every
              branch (present, absent, can't tell, empty sets filled each way, ties, rare statements with q = inf)
   model:     the light ONNX member (onnxruntime, graph optimisations off as served) on one fixed input: logits and
              calibrated probabilities sigmoid(logit / T)
@@ -81,7 +81,7 @@ def main() -> None:
                     for j in range(71)])
     rows += [mid, np.clip(mid + 0.01, 0, 1), np.clip(mid - 0.01, 0, 1)]
     p = np.stack(rows)
-    calls = conformal.predict(p, fit)
+    calls = conformal.spoken(p, conformal.predict(p, fit))
     keep_pos, keep_neg = conformal.sets(p, fit)
     out["conformal"] = {"p": p.tolist(), "calls": calls.astype(int).tolist(),
                         "empty_sets": int((~keep_pos & ~keep_neg).sum())}
@@ -90,7 +90,7 @@ def main() -> None:
     syn = {"q_pos": [0.3, 0.3, 0.3, 0.3, None, 0.2, 0.25], "q_neg": [0.2, 0.2, 0.2, 0.2, 0.2, None, 0.25]}
     sp = np.array([[0.5, 0.6, 0.45, 0.75, 0.5, 0.9, 0.5], [0.7, 0.8, 0.1, 0.25, 0.1, 0.1, 0.6], [0.2, 0.71, 0.19, 0.2, 0.99, 0.0, 0.75]])
     sk_pos, sk_neg = conformal.sets(sp, syn)
-    out["conformal_synthetic"] = {"fit": syn, "p": sp.tolist(), "calls": conformal.predict(sp, syn).astype(int).tolist(),
+    out["conformal_synthetic"] = {"fit": syn, "p": sp.tolist(), "calls": conformal.spoken(sp, conformal.predict(sp, syn)).astype(int).tolist(),
                                   "empty_sets": int((~sk_pos & ~sk_neg).sum())}
 
     m = b["models"][0]
@@ -99,7 +99,7 @@ def main() -> None:
     logits = s.run(None, {s.get_inputs()[0].name: x.T[None].astype(np.float32)})[0][0]
     probs = 1 / (1 + np.exp(-(logits / np.asarray(m["temperatures"], float))))
     out["model"] = {"input": "signal(1000, 100, k) * 0.7 per lead k, float32", "logits": logits.astype(float).tolist(),
-                    "probabilities": probs.tolist(), "calls": conformal.predict(probs[None], fit)[0].astype(int).tolist()}
+                    "probabilities": probs.tolist(), "calls": conformal.spoken(probs, conformal.predict(probs[None], fit)[0]).astype(int).tolist()}
 
     dst = ROOT / "src" / "lib" / "play" / "fixtures" / "python-reference.json"
     dst.parent.mkdir(parents=True, exist_ok=True)

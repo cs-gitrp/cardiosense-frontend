@@ -74,7 +74,7 @@ export default function SavedReadingView({ id }: { id: string }) {
 
   return (
     <div className="sv">
-      {needsEmergency(meta.note?.tags) && <EmergencyHelp />}
+      {needsEmergency(meta.note?.tags, meta.note?.text) && <EmergencyHelp />}
       <nav className="sv-top" aria-label={t("keep.title")}>
         <Link href={home} className="kp-back"><ArrowLeft size={16} aria-hidden /> {t("keep.reading.back")}</Link>
         {others.length > 0 && <Along me={meta} older={strip[at + 1]} newer={strip[at - 1]} />}

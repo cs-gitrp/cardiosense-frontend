@@ -49,7 +49,7 @@ export default function StripView({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      {needsEmergency(meta.note?.tags) && <EmergencyHelp />}
+      {needsEmergency(meta.note?.tags, meta.note?.text) && <EmergencyHelp />}
       <Link href={`/my-heart/watch?p=${encodeURIComponent(meta.profileId)}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-heart">
         <ArrowLeft size={15} aria-hidden /> {t("watch.back")}
       </Link>

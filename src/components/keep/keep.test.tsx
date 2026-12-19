@@ -66,6 +66,19 @@ describe("symptom notes: emergency first", () => {
     expect(screen.getByTestId("emergency")).toBeTruthy();
   });
 
+  it("shows 112 help while chest pain is being typed, before anything is saved", () => {
+    const onSave = vi.fn(async () => undefined);
+    renderIn("me", <SymptomEditor note={null} onSave={onSave} emergencyAtStart={false} />);
+    const note = screen.getByLabelText(/Anything else/);
+    fireEvent.change(note, { target: { value: "after climbing stairs" } });
+    expect(screen.queryByTestId("emergency")).toBeNull();
+    fireEvent.change(note, { target: { value: "pain in my chest after climbing stairs" } });
+    expect(screen.getByTestId("emergency")).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.change(note, { target: { value: "no chest pain" } });
+    expect(screen.queryByTestId("emergency")).toBeNull();
+  });
+
   it("speaks Hinglish, with 112 kept as it is", () => {
     renderIn("me", <SymptomEditor note={{ tags: ["fainting"], text: "", updatedAt: "2026-12-01T00:00:00Z" }} onSave={async () => undefined} />, "hinglish");
     expect(screen.getByRole("button", { name: /Behoshi/ }).getAttribute("aria-pressed")).toBe("true");
