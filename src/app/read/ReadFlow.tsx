@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import { ApiError, analyzeFiles, getSampleAnalysis, getSamples } from "@/lib/cardiosense/client";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import "@/components/reading/reading.css";
+import { loadWorld } from "@/components/heart/HeartStage";
 import { DemoPicker, sampleTitle } from "@/components/reading/DemoPicker";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
@@ -113,6 +114,8 @@ export default function ReadFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo]);
 
+  // the drawn heart is fetched while people choose and wait, so it is ready when the answer is
+  useEffect(() => { loadWorld().catch(() => { /* the reading stands without it */ }); }, []);
   useEffect(() => () => run.current?.abort(), []);
 
   const upload = async (r: UploadRequest) => {
