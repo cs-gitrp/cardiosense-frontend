@@ -7,6 +7,8 @@ import type { Analysis, Call, ClinicalField, Diagnosis, Measurements, Statement 
 
 export interface CallGroups {
   likely: Statement[];
+  /** Called likely, but mostly a false alarm in testing: shown as weaker, never hidden. */
+  possible: Statement[];
   cantTell: Statement[];
   unlikely: Statement[];
   /** No call: cut-offs were not calibrated for this kind of recording. */
@@ -16,15 +18,16 @@ export interface CallGroups {
 const byProbability = (a: Statement, b: Statement) => b.probability - a.probability;
 
 export function groupCalls(statements: Statement[]): CallGroups {
-  const g: CallGroups = { likely: [], cantTell: [], unlikely: [], uncalled: [] };
+  const g: CallGroups = { likely: [], possible: [], cantTell: [], unlikely: [], uncalled: [] };
   for (const s of statements) {
     const c: Call | null = s.call;
-    if (c === "likely") g.likely.push(s);
+    if (c === "likely") (s.in_testing?.word === "possible" ? g.possible : g.likely).push(s);
     else if (c === "can't tell") g.cantTell.push(s);
     else if (c === "unlikely") g.unlikely.push(s);
     else g.uncalled.push(s);
   }
   g.likely.sort(byProbability);
+  g.possible.sort(byProbability);
   g.cantTell.sort(byProbability);
   g.unlikely.sort(byProbability);
   g.uncalled.sort(byProbability);
@@ -269,4 +272,14 @@ export function recordingFacts(a: Analysis | Omit<Analysis, "diagnosis" | "measu
     fs: `${s.fs % 1 ? s.fs.toFixed(1) : s.fs} Hz`,
     leads: `${s.leads_present.length} of 12`,
   };
+}
+
+/** "When we said likely in testing, it was right 24 times out of 34." Null when it wasn't measured. */
+export function testingLine(s: Statement): string | null {
+  const x = s.in_testing;
+  if (!x || x.right == null || x.calls == null) return null;
+  const times = (n: number) => (n === 1 ? "1 time" : `${n} times`);
+  if (x.share == null) return `Too few examples to judge: it was called ${times(x.calls)} in testing and was right ${times(x.right)}.`;
+  if (x.word === "possible") return `${x.share < 0.5 ? "In testing this was usually a false alarm" : "In testing this was often a false alarm"}: right ${times(x.right)} in ${x.calls}. Worth asking a doctor about.`;
+  return `When we said likely in testing, it was right ${times(x.right)} out of ${x.calls}.`;
 }

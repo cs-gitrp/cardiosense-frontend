@@ -48,10 +48,24 @@
 .cs-foot .wm-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
 .cs-foot .wm-heart { position: absolute; left: 0; top: 0; fill: var(--pen); overflow: visible; transform-origin: 50% 50%; will-change: transform; }
 
+/* edge to edge, ECG paper (only under real traces), and the wait while something is read */
+.bleed, .cs-working { margin-inline: calc(50% - 50vw); width: 100vw; }
+.paper-bg, .feed-paper, .cs-working {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 25px 25px, 25px 25px, 5px 5px, 5px 5px;
+}
+
+.cs-working { min-height: 420px; margin-block: 10px 60px; padding: 36px var(--m) 0; border-block: 1px solid var(--line-strong); position: relative; overflow: hidden; }
+.cs-working canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-working > div { position: relative; z-index: 1; }
+.cs-working p + p { color: var(--ink-2); margin-top: 6px; }
+
 .guide-launch { position: fixed; right: 22px; bottom: 22px; z-index: 40; box-shadow: var(--shadow-3); white-space: nowrap; }
 
 @media (max-width: 1180px) { .cs-nav { display: none; } }
 @media (max-width: 760px) {
+  .cs-working { min-height: 340px; }
   .btn-primary.guide-launch { width: 54px; height: 54px; padding: 0; } .guide-launch svg { width: 22px; height: 22px; } .guide-launch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cs-main { padding-top: 100px; } .cs-top { height: 66px; }
   .cs-wide { display: none; } .cs-rooms-set { display: flex; }
