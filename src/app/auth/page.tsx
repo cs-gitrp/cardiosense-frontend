@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: "Sign in | CardioSense", robots: { in
 export default function SignInPage() {
   return (
     <PlannedScreen
-      title="Accounts are planned"
-      what="Signing in, so you can keep your readings and come back to them, is planned for a later version. Everything works without an account today, and nothing you upload is kept."
-      today={[TODAY.read, TODAY.lab, TODAY.evidence]}
+      title="No account needed."
+      what="Everything works without one. Readings you choose to keep stay on this device, in My heart. Signing in, so they can follow you to another device, is planned."
+      today={[TODAY.read, TODAY.keep, TODAY.evidence]}
     />
   );
 }

@@ -1,22 +1,24 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Unplugged } from "@/components/system/Unplugged";
 
 export default function ErrorBoundary({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
   return (
-    <div role="alert" className="mx-auto flex min-h-[60vh] max-w-lg flex-col justify-center py-10">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-text">This page ran into a problem</h1>
-      <p className="mt-3 text-text-muted">
-        It&apos;s a fault in the page, not in your file. Try again; if it happens again, reload, or start over from Read an ECG.
-      </p>
-      {error.digest && <p className="mt-3 font-mono text-xs text-text-subtle">Reference {error.digest}</p>}
-      <div className="mt-6 flex flex-wrap gap-2">
-        <button type="button" onClick={reset} className="btn-primary">Try again</button>
-        <Link href="/read" className="btn-secondary">Read an ECG</Link>
+    <div role="alert">
+      <div className="sys">
+        <h1 className="display-xl">This page lost its signal.</h1>
+        <p className="lede">It&rsquo;s a fault in the page, not in your file or your heart. Try again; if it happens twice, reload, or start over from Read.</p>
+        <div className="sys-acts">
+          <button type="button" onClick={reset} className="btn-primary">Try again</button>
+          <Link href="/read" className="btn-secondary">Read a recording</Link>
+        </div>
+        {error.digest && <p className="sys-ref">Reference {error.digest}</p>}
       </div>
+      <Unplugged onPlug={reset} hint="Or plug it back in" />
     </div>
   );
 }

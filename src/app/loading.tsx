@@ -1,9 +1,10 @@
+import "@/components/system/system.css";
+
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading" className="flex min-h-[40vh] items-center justify-center">
-      <svg width="120" height="40" viewBox="0 0 120 40" aria-hidden className="text-accent">
-        <path d="M0 22h34l5-12 7 24 6-18 4 6h64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-          strokeLinejoin="round" strokeDasharray="160" className="animate-[trace_1.4s_ease-in-out_infinite] motion-reduce:animate-none" />
+    <div role="status" aria-label="Loading" className="cs-loading">
+      <svg viewBox="0 0 1000 50" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 30H300C315 30 318 22 330 22C342 22 345 30 360 30H385L392 36L406 2L420 48L428 30H455C478 30 486 14 506 14C526 14 532 30 552 30H1000" pathLength={100} vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );

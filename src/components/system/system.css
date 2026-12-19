@@ -1,0 +1,35 @@
+/* Pages for when something is missing. A lead came off; nothing worse. */
+.sys { display: grid; gap: 26px; justify-items: start; }
+.sys .lede { max-width: 54ch; }
+.sys-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.sys-ref { font: 500 14px var(--font-hm); color: var(--ink-3); }
+.up { position: relative; height: clamp(280px, 40vh, 380px); margin-top: 30px; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.up svg { display: block; overflow: visible; }
+.up-cord { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.up-cord[data-far] { stroke-dasharray: 2 12; stroke: var(--ink-3); transition: opacity .3s; }
+.up[data-on] .up-cord[data-far] { opacity: 0; }
+.up-socket { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.up[data-held] .up-socket { stroke: var(--pen); }
+.up-beat { fill: none; stroke: var(--pen); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; animation: up-run .55s linear both; }
+@keyframes up-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.up-plug { position: absolute; left: -46px; top: -40px; padding: 20px 0; cursor: grab; touch-action: none; }
+.up[data-held] .up-plug { cursor: grabbing; }
+.up:not([data-held]) .up-plug { transition: transform .6s var(--ease-spring); }
+.up-plug svg path { fill: var(--bg); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; transition: fill .2s; }
+.up-plug:hover svg path:first-child, .up[data-held] .up-plug svg path:first-child { fill: var(--pen); }
+.up-hint { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 15px; color: var(--ink-3); transition: opacity .3s; }
+.up[data-held] .up-hint, .up[data-on] .up-hint { opacity: 0; }
+
+.today { width: 100%; margin-top: 40px; }
+.today li { border-top: 1px solid var(--line-strong); }
+.today li:last-child { border-bottom: 1px solid var(--line-strong); }
+.today a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 40px; align-items: baseline; padding: 22px 0; }
+.today b { font: 630 clamp(22px, 2.2vw, 33px)/1.1 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.032em; transition: transform .6s var(--ease-spring), color .3s; }
+.today a:hover b { transform: translateX(10px); color: var(--heart); }
+.today span { font-size: 17px; color: var(--ink-2); }
+
+.cs-loading { min-height: 46vh; display: grid; align-content: center; }
+.cs-loading svg { display: block; width: 100vw; margin-inline: calc(50% - 50vw); height: 90px; }
+.cs-loading path { fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 26 400; animation: cs-run 1.5s cubic-bezier(.55, .1, .35, 1) infinite; }
+@media (max-width: 760px) { .today a { grid-template-columns: minmax(0, 1fr); padding: 18px 0; } }
+@media (prefers-reduced-motion: reduce) { .cs-loading path { animation: none; stroke-dasharray: none; } .up-beat { animation: none; stroke-dashoffset: 0; } }
