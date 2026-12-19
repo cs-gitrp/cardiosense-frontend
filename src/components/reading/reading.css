@@ -1,10 +1,5 @@
 /* /read: bring a recording, then the recording explains itself. */
-.bleed, .feed-paper, .cs-working, .rd-trace, .rd-urgent { margin-inline: calc(50% - 50vw); width: 100vw; }
-.paper-bg, .feed-paper, .cs-working {
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: 25px 25px, 25px 25px, 5px 5px, 5px 5px;
-}
+.feed-paper, .rd-trace, .rd-urgent { margin-inline: calc(50% - 50vw); width: 100vw; }
 
 /* ── bring one ── */
 .rd-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 20px 60px; margin-bottom: 46px; }
@@ -36,11 +31,6 @@
 .strip-run i { position: absolute; left: calc(100% + 8px); top: 50%; translate: 0 -50%; font-style: normal; font-size: 13px; color: var(--ink-3); }
 .strip-who { font-size: 14px; color: var(--ink-3); text-align: right; }
 .strip-who span { display: block; line-height: 1.4; }
-
-.cs-working { min-height: 420px; margin-block: 10px 60px; padding: 36px var(--m) 0; border-block: 1px solid var(--line-strong); position: relative; overflow: hidden; }
-.cs-working canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cs-working > div { position: relative; z-index: 1; }
-.cs-working p + p { color: var(--ink-2); margin-top: 6px; }
 
 /* ── the answer ── */
 .rd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 120px; }
@@ -190,6 +180,5 @@
   .rd-trace { padding-inline: 12px; }
   .rd-urgent { margin-bottom: -40px; padding-block: 24px; }
   .rd-why { margin-top: -30px; }
-  .cs-working { min-height: 340px; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-rail { transition: none; } }
