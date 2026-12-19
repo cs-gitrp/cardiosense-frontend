@@ -1,6 +1,7 @@
 /**
  * Pure helpers that turn API answers into what the screens say. No React here, so every rule is unit-tested.
  */
+import { inTesting } from "./words";
 import type { Analysis, Call, ClinicalField, Diagnosis, Measurements, Statement } from "./types";
 
 // ── Calls ────────────────────────────────────────────────────────
@@ -21,7 +22,7 @@ export function groupCalls(statements: Statement[]): CallGroups {
   const g: CallGroups = { likely: [], possible: [], cantTell: [], unlikely: [], uncalled: [] };
   for (const s of statements) {
     const c: Call | null = s.call;
-    if (c === "likely") (s.in_testing?.word === "possible" ? g.possible : g.likely).push(s);
+    if (c === "likely") (inTesting(s).word === "possible" ? g.possible : g.likely).push(s);
     else if (c === "can't tell") g.cantTell.push(s);
     else if (c === "unlikely") g.unlikely.push(s);
     else g.uncalled.push(s);

@@ -4,12 +4,14 @@ import { EcgViewer } from "@/components/ecg";
 import { SeeYourHeart } from "@/components/see";
 import { WhereYouLand } from "@/components/hood/WhereYouLand";
 import { splitNotes } from "@/lib/cardiosense/reading";
+import { fullyMeasured } from "@/lib/cardiosense/words";
 import type { Analysis } from "@/lib/cardiosense/types";
 import "./reading.css";
 import { Opening } from "./Opening";
 import { Rail, type Stop } from "./Rail";
 import { CallList, EmergencyBanner } from "./CallList";
 import { WhyPanel } from "./WhyPanel";
+import { HeartAge } from "@/components/age/HeartAge";
 import { TwoReaders } from "./Criteria";
 import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
@@ -105,7 +107,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
 
       {read && <section id="findings" className="rd-calls" data-guide-panel="calls" aria-labelledby="calls-h">
         <h2 id="calls-h" className="display-l">{t("reading.whatRead")}</h2>
-        <CallList statements={d.statements} criteria={a.criteria} />
+        <CallList statements={d.statements} criteria={a.criteria} measured={fullyMeasured(d)} />
         <div data-guide-panel="criteria"><TwoReaders criteria={a.criteria} statements={d.statements} /></div>
       </section>}
 
@@ -114,6 +116,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
           <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
         } />
       </div>
+      <HeartAge analysis={a} />
       <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
       <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div>
 

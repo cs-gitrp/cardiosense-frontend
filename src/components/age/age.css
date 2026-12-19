@@ -1,0 +1,40 @@
+/* Heart age: a range, so the range is the picture. Every age is a mark; the typical ones stand tall. */
+.ha { border-top: 1px solid var(--line-strong); padding-top: 34px; }
+.ha-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 60px; align-items: end; }
+.ha > .btn-secondary { margin-top: 24px; }
+.ha-body { display: grid; gap: 34px; margin-top: 44px; }
+.ha-range { font-size: 20px; color: var(--ink-2); }
+.ha-range b { display: block; margin-top: 4px; font: 640 clamp(52px, 8.4vw, 132px)/.92 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.06em; color: var(--ink); }
+.ha-mid { margin-top: 16px; font-size: 17px; color: var(--ink-2); }
+.ha-line { padding-top: 30px; }
+.ha-marks { position: relative; display: flex; align-items: flex-end; gap: clamp(1px, .28vw, 5px); height: clamp(90px, 11vw, 150px); border-bottom: 2px solid var(--ink); }
+.ha-marks i { flex: 1; height: 100%; background: var(--unlikely-mark); transform: scaleY(.12); transform-origin: bottom; }
+.ha-marks i[data-in] { background: var(--pen); transform: scaleY(.82); animation: ha-up .8s var(--ease-spring) var(--d) both; }
+@keyframes ha-up { from { transform: scaleY(.12); } to { transform: scaleY(.82); } }
+.ha-marks b { position: absolute; bottom: -2px; top: -26px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.ha-marks b span { position: absolute; left: 10px; top: -6px; font: 640 26px/1 var(--font-display); letter-spacing: -.03em; background: var(--bg); padding: 0 6px 2px 0; }
+.ha-ages { position: relative; height: 26px; margin-top: 8px; font: 500 14px var(--font-hm); color: var(--ink-3); }
+.ha-ages span { position: absolute; transform: translateX(-50%); }
+.ha-ask { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 18px; align-items: baseline; }
+.ha-ask label { font-size: 17px; }
+.ha-ask input { width: 3.4ch; background: none; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; font: 640 36px/1.1 var(--font-display); letter-spacing: -.04em; color: var(--ink); }
+.ha-ask input:focus { outline: none; border-color: var(--pen); }
+.ha-ask input[aria-invalid="true"] { border-color: var(--danger); }
+.ha-ask p { font-size: 15px; color: var(--ink-3); }
+.ha-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 60px; }
+.ha-say { font-size: 16.5px; line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.ha-say + .ha-say { margin-top: 28px; }
+.ha-say p + p { margin-top: 10px; }
+.ha-say li { padding: 12px 0; border-top: 1px solid var(--line); }
+.ha-h { margin-bottom: 8px; font: 640 21px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.025em; color: var(--ink); }
+.ha-cannot { padding-left: 18px; border-left: 3px solid var(--pen); }
+.ha-src { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ha-src:hover { color: var(--heart); }
+.ha-table { font-size: 15.5px; color: var(--ink-2); }
+.ha-table > p { max-width: 76ch; margin-bottom: 10px; }
+@media (max-width: 900px) {
+  .ha-head, .ha-two { grid-template-columns: minmax(0, 1fr); }
+  .ha-ask { grid-template-columns: auto 1fr; }
+  .ha-ask p { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .ha-marks i[data-in] { animation: none; } }

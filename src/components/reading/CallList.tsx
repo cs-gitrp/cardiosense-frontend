@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { auc, groupCalls, pct, testingLine } from "@/lib/cardiosense/reading";
+import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
+import { howSure, inTesting } from "@/lib/cardiosense/words";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import type { Criteria, Statement } from "@/lib/cardiosense/types";
@@ -46,13 +47,14 @@ function Bar({ s, group }: { s: Statement; group: GroupKey }) {
 }
 
 /** One finding, told by the current lens. */
-export function StatementRow({ s, group, criteria }: { s: Statement; group: GroupKey; criteria?: Criteria | null }) {
+export function StatementRow({ s, group, criteria, measured = true }: { s: Statement; group: GroupKey; criteria?: Criteria | null; /** false: how often it was right wasn't measured for this kind of recording */ measured?: boolean }) {
   const lens = useLens();
   const lang = useLang();
   const t = useT();
   const f = findingFor(s.code);
   const [open, setOpen] = useState((group === "likely" || group === "possible") && lens !== "clinician");
   const detailId = useId();
+  const called = group === "likely" || group === "possible", test = called ? inTesting(s, measured) : null, sure = called ? howSure(s, measured) : null;
   const showPlain = lens !== "clinician" && f;
 
   return (
@@ -81,7 +83,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
         </div>
       )}
 
-      {testingLine(s) && <p className="finding-sure">{testingLine(s)}{lens === "clinician" && s.in_testing?.ci95 && <span className="font-mono"> PPV {pct(s.in_testing.share ?? 0, 0)} (95% CI {pct(s.in_testing.ci95[0], 0)} to {pct(s.in_testing.ci95[1], 0)})</span>}</p>}
+      {sure && <p className="finding-sure">{sure}{lens === "clinician" && test?.ci95 && <span className="font-mono"> PPV {pct(test.share ?? 0, 0)} (95% CI {pct(test.ci95[0], 0)} to {pct(test.ci95[1], 0)})</span>}</p>}
       {f && (showPlain ? (
         <>
           {!open && (
@@ -115,7 +117,7 @@ export function StatementRow({ s, group, criteria }: { s: Statement; group: Grou
   );
 }
 
-function Group({ group, items, open: startOpen, limit, criteria }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number; criteria?: Criteria | null }) {
+function Group({ group, items, open: startOpen, limit, criteria, measured }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number; criteria?: Criteria | null; measured?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(startOpen);
   const [all, setAll] = useState(false);
@@ -133,7 +135,7 @@ function Group({ group, items, open: startOpen, limit, criteria }: { group: Grou
       <div id={id} hidden={!open} className="call-body">
         <p className="call-hint">{group === "possible" ? "The models flagged these, but on test ECGs a flag like this was mostly a false alarm. They are shown because a rare finding can still matter: ask, don't worry." : t(`reading.calls.${group}Hint`)}</p>
         <ul>
-          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} />)}
+          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} measured={measured} />)}
         </ul>
         {limit && items.length > limit && (
           <button type="button" className="pen-link mt-4" onClick={() => setAll((a) => !a)}>
@@ -161,7 +163,7 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
 
 /** The 71 findings in three honest groups, told by the current lens. Likely first (most important first in Me and
  * Learner), the rest a click away. */
-export function CallList({ statements, criteria }: { statements: Statement[]; criteria?: Criteria | null }) {
+export function CallList({ statements, criteria, measured }: { statements: Statement[]; criteria?: Criteria | null; measured?: boolean }) {
   const t = useT();
   const lens = useLens();
   const g = groupCalls(statements);
@@ -173,8 +175,8 @@ export function CallList({ statements, criteria }: { statements: Statement[]; cr
   return (
     <div className="calls">
       {nothingLikely && <p className="lede">{t("reading.nothingLikely")}</p>}
-      <Group group="likely" items={g.likely} open criteria={criteria} />
-      <Group group="possible" items={g.possible} open criteria={criteria} />
+      <Group group="likely" items={g.likely} open criteria={criteria} measured={measured} />
+      <Group group="possible" items={g.possible} open criteria={criteria} measured={measured} />
       <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
       <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />
       <Group group="unlikely" items={g.unlikely} open={false} limit={12} criteria={criteria} />

@@ -2,6 +2,7 @@
 /** What changed between two readings of one person, answer first: the verdict, the two days' typical beats laid over each
  *  other, every measurement on one ruler, and the findings as they moved from one date to the other. What may be called
  *  a change is decided in lib/keep/compare.ts; nothing here says good or bad. */
+import { callWord } from "@/lib/cardiosense/words";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Info, Minus } from "lucide-react";
@@ -89,16 +90,16 @@ function Moves({ title, hint, items, kind, dates }: {
 }) {
   const t = useT(), lens = useLens();
   if (!items.length) return null;
-  const word = (x: Call | null) => (x === "likely" ? t("keep.compare.likely") : x === "unlikely" ? t("keep.compare.unlikely") : x === "can't tell" ? t("keep.compare.cantTell") : t("keep.compare.noCall"));
+  const word = (x: Call | null, code: string) => (x === "likely" && callWord({ code, call: x }) === "possible" ? "possible" : x === "likely" ? t("keep.compare.likely") : x === "unlikely" ? t("keep.compare.unlikely") : x === "can't tell" ? t("keep.compare.cantTell") : t("keep.compare.noCall"));
   const list = (
     <ul>
       {items.map((s) => (
         <li key={s.code} data-kind={kind}>
           <p className="cm-found"><span>{s.name}</span>{lens === "clinician" && <em className="font-mono">{s.code}</em>}</p>
           <div className="cm-way">
-            <span><span className="sr-only">{dates[0]}: </span>{word(s.from)}{lens !== "me" && <em className="font-mono"> {pct(s.pa)}</em>}</span>
+            <span><span className="sr-only">{dates[0]}: </span>{word(s.from, s.code)}{lens !== "me" && <em className="font-mono"> {pct(s.pa)}</em>}</span>
             <i data-end={END[s.from ?? ""] ?? "none"} aria-hidden /><b aria-hidden /><i data-end={END[s.to ?? ""] ?? "none"} aria-hidden />
-            <span><span className="sr-only">{dates[1]}: </span>{word(s.to)}{lens !== "me" && <em className="font-mono"> {pct(s.pb)}</em>}</span>
+            <span><span className="sr-only">{dates[1]}: </span>{word(s.to, s.code)}{lens !== "me" && <em className="font-mono"> {pct(s.pb)}</em>}</span>
           </div>
         </li>
       ))}

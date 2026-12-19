@@ -11,6 +11,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { getSamples, perturbDemo, type Damage } from "@/lib/cardiosense/client";
 import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { modelLabel } from "@/lib/cardiosense/reading";
+import { callWord, splitLikely } from "@/lib/cardiosense/words";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
@@ -179,9 +180,9 @@ export default function BreakIt() {
                 <ul>
                   {held.map((x) => {
                     const c = callNow.get(x.code), kept = c === "likely";
-                    return <li key={x.code} data-gone={kept ? undefined : ""}><b>{x.name}</b>{!kept && <span>{c ?? "not read"}</span>}</li>;
+                    return <li key={x.code} data-gone={kept ? undefined : ""}><b>{x.name}</b>{!kept ? <span>{c ?? "not read"}</span> : callWord(x) === "possible" && <span className="bk-soft">only possible: often a false alarm</span>}</li>;
                   })}
-                  {fresh.map((x) => <li key={x.code} data-fresh=""><b>{x.name}</b><span>new, from the damage</span></li>)}
+                  {fresh.map((x) => <li key={x.code} data-fresh=""><b>{x.name}</b><span>{callWord(x) === "possible" ? "possible, and new: likely a false alarm from the damage" : "new, from the damage"}</span></li>)}
                   {!held.length && !fresh.length && <li><b>&ndash;</b></li>}
                 </ul>
               </div>
@@ -241,11 +242,11 @@ function Harm({ kind, level }: { kind: keyof Levels; level: number }) {
 
 /** All 71 calls at a glance, always in the same order: tall for likely, half for can't tell, low for unlikely. */
 function Calls({ a, order }: { a: Analysis; order: string[] }) {
-  const call = new Map(a.diagnosis.statements.map((x) => [x.code, x.call])), st = a.diagnosis.statements, n = (c: string) => st.filter((x) => x.call === c).length;
+  const call = new Map(a.diagnosis.statements.map((x) => [x.code, callWord(x)])), weak = splitLikely(a.diagnosis.statements).possible.length, st = a.diagnosis.statements, n = (c: string) => st.filter((x) => x.call === c).length;
   return (
     <figure className="bk-calls">
       <div aria-hidden>{order.map((code, i) => <i key={code} data-call={call.get(code) ?? "none"} style={{ transitionDelay: `${i * 6}ms` }} />)}</div>
-      <figcaption>{st.length ? `${n("likely")} likely, ${n("can't tell")} can't tell, ${n("unlikely")} unlikely` : "No findings given, so nothing here can mislead."}</figcaption>
+      <figcaption>{st.length ? `${n("likely") - weak} likely, ${weak ? `${weak} possible, ` : ""}${n("can't tell")} can't tell, ${n("unlikely")} unlikely` : "No findings given, so nothing here can mislead."}</figcaption>
     </figure>
   );
 }

@@ -37,6 +37,7 @@
 .bk-calls > div { display: flex; align-items: flex-end; gap: 2.5px; height: 74px; border-bottom: 1.5px solid var(--ink); }
 .bk-calls i { flex: 1; height: 100%; background: var(--ink); transform: scaleY(.1); transform-origin: bottom; transition: transform .7s var(--ease-spring), background-color .4s, opacity .4s; }
 .bk-calls i[data-call="likely"] { transform: none; background: var(--pen); }
+.bk-calls i[data-call="possible"] { transform: scaleY(.8); background: none; box-shadow: inset 0 0 0 1.5px var(--pen); }
 .bk-calls i[data-call="can't tell"] { transform: scaleY(.46); background: var(--unlikely-mark); }
 .bk-calls i[data-call="none"] { transform: scaleY(.02); opacity: .4; }
 .bk-calls figcaption { margin-top: 10px; font-size: 15.5px; color: var(--ink-2); }
@@ -46,6 +47,7 @@
 .bk-held b { display: inline-block; font: 620 clamp(22px, 2.1vw, 31px)/1.1 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.03em; transform-origin: 0 100%; transition: transform .8s var(--ease-spring), color .4s; }
 .bk-held li[data-gone] b { transform: rotate(3deg) translateY(7px); color: var(--ink-3); }
 .bk-held li[data-gone] span { margin-left: auto; font-weight: 600; color: var(--unsure); }
+.bk-held .bk-soft { margin-left: auto; font-size: 15px; color: var(--ink-2); }
 .bk-held li[data-fresh] b { color: var(--heart); }
 .bk-held li[data-fresh] span { margin-left: auto; font-size: 15px; color: var(--ink-2); }
 .bk-did .rd-verdict { margin-top: 26px; border-top: 1px solid var(--line-strong); padding-top: 16px; font-size: 16px; color: var(--ink-2); }

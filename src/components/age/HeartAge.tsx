@@ -2,6 +2,7 @@
 /** Heart age: the ages whose ECGs usually look like this one, as a 90% range, never a single number on its own.
  * Off by default in the Me lens (one tap to see it). Renders nothing for a reading without it. The person's age, when
  * typed here, stays in this component: it is not stored or sent. Words are English only, kept here. */
+import "./age.css";
 import { int } from "@/lib/cardiosense/hood/format";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -25,10 +26,10 @@ export function HeartAge({ analysis }: { analysis: Analysis }) {
   if (!h) return null;
   const open = lens !== "me" || asked;
   return (
-    <section aria-labelledby={`${id}-h`} className="panel space-y-4 p-5" data-testid="heart-age">
-      <div className="max-w-2xl space-y-1">
-        <h2 id={`${id}-h`} className="font-display text-lg font-semibold text-ink">Heart age</h2>
-        <p className="text-sm text-ink-2">
+    <section aria-labelledby={`${id}-h`} className="ha" data-testid="heart-age">
+      <div className="ha-head">
+        <h2 id={`${id}-h`} className="display-l">Heart age</h2>
+        <p className="lede">
           The ages whose ECGs usually look like this one. It is a wide range, and it is not a test of your health.
         </p>
       </div>
@@ -50,57 +51,55 @@ function Body({ h, fileAge }: { h: HeartAgeReading; fileAge: number | null }) {
   const bad = fileAge === null && typed.trim() !== "" && age === null;
   const [lo, hi] = h.interval_90;
   return (
-    <div className="space-y-5">
-      <div aria-live="polite" className="space-y-1">
-        <p className="font-display text-2xl font-semibold text-ink" data-testid="heart-age-range">
-          This ECG looks typical for ages {lo} to {hi}
+    <div className="ha-body">
+      <div aria-live="polite">
+        <p className="ha-range" data-testid="heart-age-range">
+          This ECG looks typical for <b>ages {lo} to {hi}</b>
         </p>
         {lens !== "me" && (
-          <p className="text-sm text-ink-2">
+          <p className="ha-mid">
             Middle estimate {h.estimate_years}. In testing it was {years(D.test.overall.mae)} years off on average.
           </p>
         )}
       </div>
       <RangeBar range={h.interval_90} age={age} />
       {fileAge === null ? (
-        <div className="space-y-1">
-          <label htmlFor={`${id}-age`} className="block text-sm font-medium text-ink">Age when this was recorded (optional)</label>
-          <input id={`${id}-age`} className="field w-28" inputMode="numeric" autoComplete="off" maxLength={3} value={typed}
+        <div className="ha-ask">
+          <label htmlFor={`${id}-age`}>Age when this was recorded (optional)</label>
+          <input id={`${id}-age`} inputMode="numeric" autoComplete="off" maxLength={3} value={typed}
             aria-invalid={bad} aria-describedby={`${id}-hint`} onChange={(e) => setTyped(e.target.value)} />
-          <p id={`${id}-hint`} className="text-sm text-ink-3">
+          <p id={`${id}-hint`}>
             {bad ? `Type an age from ${MIN_AGE} to ${MAX_AGE}. Heart age was never tested on anyone younger than ${MIN_AGE}.`
               : "To compare with the range. It isn't saved or sent."}
           </p>
         </div>
       ) : null}
-      {age !== null && <Compare h={h} age={age} />}
-      <Moves h={h} />
+      <div className="ha-two">
+        <Moves h={h} />
+        <div>
+          {age !== null && <Compare h={h} age={age} />}
+          <Cannot />
+        </div>
+      </div>
       {lens === "clinician" && <Numbers />}
-      <p className="text-sm text-ink-2"><Link href="/evidence#heart-age" className="font-medium text-heart underline-offset-2 hover:underline">How well heart age was tested</Link></p>
+      <p><Link href="/evidence#heart-age" className="pen-link">How well heart age was tested</Link></p>
     </div>
   );
 }
 
-/** The range on a line of ages, with the person's own age marked when known. The sentence above says the same. */
+/** Every age as a mark; the ones this ECG is typical of stand tall. The person's own age, when known, is the pen. The
+ *  sentence above says the same. */
 function RangeBar({ range: [lo, hi], age }: { range: [number, number]; age: number | null }) {
-  const from = 16;
-  const to = Math.max(100, hi, age ?? 0);
-  const at = (v: number) => ((v - from) / (to - from)) * 100;
+  const from = MIN_AGE, to = Math.max(100, hi, age ?? 0), at = (v: number) => ((v - from + 0.5) / (to - from + 1)) * 100;
   return (
-    <div aria-hidden className="max-w-2xl pt-5">
-      <div className="relative h-3 rounded-full bg-surface-2">
-        <div className="absolute inset-y-0 rounded-full bg-heart" style={{ left: `${at(lo)}%`, width: `${at(hi) - at(lo)}%` }} />
-        {age !== null && (
-          <div className="absolute -top-5 bottom-[-4px] w-0.5 bg-ink" style={{ left: `${at(age)}%` }}>
-            <span className="absolute -top-0.5 left-1.5 whitespace-nowrap text-xs font-medium text-ink">{age}</span>
-          </div>
-        )}
-      </div>
-      <div className="relative mt-1.5 h-4 text-xs text-ink-3">
-        {[20, 40, 60, 80, 100].map((v) => (
-          <span key={v} className="absolute -translate-x-1/2" style={{ left: `${at(v)}%` }}>{v}</span>
+    <div aria-hidden className="ha-line">
+      <div className="ha-marks">
+        {Array.from({ length: to - from + 1 }, (_, k) => from + k).map((v) => (
+          <i key={v} data-in={v >= lo && v <= hi ? "" : undefined} style={{ ["--d" as string]: `${Math.abs(v - (lo + hi) / 2) * 12}ms` }} />
         ))}
+        {age !== null && <b style={{ left: `${at(age)}%` }}><span>{age}</span></b>}
       </div>
+      <div className="ha-ages">{[20, 40, 60, 80, 100].map((v) => <span key={v} style={{ left: `${at(v)}%` }}>{v}</span>)}</div>
     </div>
   );
 }
@@ -114,8 +113,8 @@ function Compare({ h, age }: { h: HeartAgeReading; age: number }) {
   const outsideTest = Math.round((1 - D.test.overall.coverage) * 100);
   const outsideElsewhere = h.coverage_external ? Math.round((1 - h.coverage_external[0]) * 100) : null;
   return (
-    <div className="max-w-2xl space-y-2 text-sm text-ink-2" data-testid="heart-age-compare">
-      <p className="font-medium text-ink">
+    <div className="ha-say" data-testid="heart-age-compare">
+      <p className="ha-h">
         {place === "inside" ? `${age} is inside the range.`
           : place === "above" ? `The range starts above ${age}: this ECG looks like those of older people.`
           : `The range ends below ${age}: this ECG looks like those of younger people.`}
@@ -149,9 +148,9 @@ function Compare({ h, age }: { h: HeartAgeReading; age: number }) {
 function Moves({ h }: { h: HeartAgeReading }) {
   const r = D.repeat;
   return (
-    <div className="max-w-2xl space-y-2 text-sm text-ink-2">
-      <h3 className="font-medium text-ink">What moves it</h3>
-      <ul className="list-disc space-y-1.5 pl-5">
+    <div className="ha-say">
+      <h3 className="ha-h">What moves it</h3>
+      <ul>
         <li>
           Just recording again. The same person, twice within a week, read about {Math.round(r.median_change_years)} years
           apart ({r.people} hospital patients), and 1 in 10 moved by more than {Math.floor(r.p90_change_years)}. A small change between
@@ -167,14 +166,21 @@ function Moves({ h }: { h: HeartAgeReading }) {
           and they describe groups, not one person.
         </li>
       </ul>
-      <h3 className="pt-1 font-medium text-ink">What it can&apos;t tell you</h3>
+    </div>
+  );
+}
+
+function Cannot() {
+  return (
+    <div className="ha-say ha-cannot">
+      <h3 className="ha-h">What it can&apos;t tell you</h3>
       <p>Whether your heart is healthy, how long you will live, or whether a habit is working. Don&apos;t use it to track progress.</p>
     </div>
   );
 }
 
 function Source({ s }: { s: { label: string; url: string } }) {
-  return <a href={s.url} target="_blank" rel="noreferrer" className="font-medium text-heart underline-offset-2 hover:underline">{s.label}</a>;
+  return <a href={s.url} target="_blank" rel="noreferrer" className="ha-src">{s.label}</a>;
 }
 
 const SITES: Record<string, string> = { ptbxl_fold10: "Germany (PTB-XL)", georgia: "USA (Georgia)", shaoxing: "China (Shaoxing)" };
@@ -190,13 +196,13 @@ export function Numbers() {
     ...Object.entries(D.external).map(([k, v]) => ({ name: SITES[k] ?? k, r: v.overall })),
   ];
   return (
-    <div className="space-y-2">
-      <p id={note} className="max-w-3xl text-sm text-ink-2">
+    <div className="ha-table">
+      <p id={note}>
         How often the 90% range held, and how far off the middle estimate was. The target, set before training, was 88% to
         92% for the whole test, for men and for women.
       </p>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Heart age test results">
-      <table className="w-full min-w-[520px] text-left text-sm" aria-describedby={note}>
+      <table className="w-full min-w-[520px] text-left" aria-describedby={note}>
         <thead>
           <tr className="border-b border-line text-ink-3">
             {["People", "ECGs", "Range held", "Average error", "Median gap"].map((c) => <th key={c} scope="col" className="py-2 pr-4 font-medium">{c}</th>)}

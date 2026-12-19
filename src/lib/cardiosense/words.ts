@@ -45,4 +45,9 @@ export function howSure(s: { code: string; in_testing?: InTesting | null }, meas
   return testingLine({ in_testing: inTesting(s, measured) } as Statement);
 }
 
+/** Whether the counts apply: they were measured on full 12-lead readings by the full models. */
+export function fullyMeasured(d: { leads?: { scenario: string } | null; model?: { name: string } | null }): boolean {
+  return d.leads?.scenario === "full" && /^ptbxl71-combined/.test(d.model?.name ?? "");
+}
+
 export const wordTotals = data.overall;
