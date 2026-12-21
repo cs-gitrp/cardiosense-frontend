@@ -1,6 +1,6 @@
 "use client";
+import "./watch.css";
 import Link from "next/link";
-import { Activity, ChevronRight, MessageSquareText } from "lucide-react";
 import { formatDay } from "@/components/keep/useKeep";
 import { SymptomChips } from "@/components/keep/Symptoms";
 import { useT } from "@/lib/i18n/useT";
@@ -63,31 +63,20 @@ export const stripWhen = (m: Pick<StripMeta, "day" | "recorded">) => {
   return time ? `${formatDay(m.day)}, ${time}` : formatDay(m.day);
 };
 
-/** One strip in a list: time, the watch's words, our status, early beats and rate. The whole card opens the strip. */
-export function StripRow({ m, compact = false }: { m: StripMeta; compact?: boolean }) {
-  const t = useT();
+/** One strip in a list: its time, the watch's words, our status, early beats and rate. The whole line opens the strip. */
+export function StripRow({ m, compact = false }: { m: StripMeta; /** in a small list: only what the watch said and our status */ compact?: boolean }) {
   const said = useSaid();
   const early = useEarlyText();
   const rate = useRateText();
   const r = rate(m);
   return (
-    <Link href={`/my-heart/watch/s/${encodeURIComponent(m.id)}`} data-testid="strip-row"
-      className="group flex items-start gap-3 rounded-sm border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
-      <Activity size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />
-      <span className="min-w-0 flex-1 space-y-1">
-        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="font-mono text-sm tabular-nums text-ink">{stripTime(m.recorded) || formatDay(m.day)}</span>
-          <span className="break-words font-medium text-ink">{said(m)}</span>
-        </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <StatusDot m={m} />
-          {!compact && <span className="text-sm text-ink-2">{early(m)}</span>}
-          {!compact && r && <span className="font-mono text-xs tabular-nums text-ink-2">{r}</span>}
-          {m.note && (m.note.tags.length > 0 || m.note.text) && compact && <MessageSquareText size={14} className="text-ink-3" aria-hidden />}
-        </span>
+    <Link href={`/my-heart/watch/s/${encodeURIComponent(m.id)}`} data-testid="strip-row" className="wt-row">
+      <span className="wt-time">{stripTime(m.recorded) || formatDay(m.day)}</span>
+      <span>
+        <b>{said(m)}</b>
+        <span className="wt-facts"><StatusDot m={m} />{!compact && <small>{early(m)}</small>}{!compact && r && <small className="n">{r}</small>}</span>
         {!compact && <SymptomChips note={m.note} />}
       </span>
-      <ChevronRight size={16} className="mt-1 shrink-0 text-ink-3 group-hover:text-ink" aria-hidden />
     </Link>
   );
 }

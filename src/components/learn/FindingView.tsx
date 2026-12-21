@@ -7,8 +7,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SOURCES, findingFor, type Finding } from "@/lib/cardiosense/findings";
 import { GROUPS } from "@/lib/cardiosense/findings/library";
 import {
-  MODEL_TEST, PREVALENCE, auc3, caught, count, modelTestFor, nameFor, per100, prevalenceFor, share,
+  MODEL_TEST, PREVALENCE, auc3, count, modelTestFor, nameFor, per100, prevalenceFor, share,
 } from "@/lib/cardiosense/findings/atlas";
+import { inTesting } from "@/lib/cardiosense/words";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
@@ -61,7 +62,7 @@ function Common({ code }: { code: string }) {
 function Model({ code }: { code: string }) {
   const t = useT(), lens = useLens(), m = modelTestFor(code);
   if (!m) return null;
-  const c = caught(m), pct1 = (v: number | null) => (v == null ? "–" : share(v));
+  const said = inTesting({ code }), c = said.right, sure = said.right != null && said.calls ? Math.round((said.right / said.calls) * 100) : null, pct1 = (v: number | null) => (v == null ? "–" : share(v));
   const rates = [["sensitivity", m.sensitivity], ["specificity", m.specificity], ["ppv", m.ppv]] as const;
   return (
     <section aria-labelledby="model-h" className="sp-model">
@@ -82,13 +83,13 @@ function Model({ code }: { code: string }) {
         <Figure big={m.positives} unit={t("learn.page.testEcgs")} marks={<Marks of={m.positives} on={0} />}>
           <p>{t("learn.page.tooFew", { n: m.positives })}</p>
         </Figure>
-      ) : c != null && m.ppv != null ? (
+      ) : c != null && sure != null ? (
         <div className="sp-two">
           <Figure big={c} unit={t("learn.page.of", { n: m.positives })} marks={<Marks of={m.positives} on={c} />}>
-            <p>{t("learn.page.meCaught", { positives: m.positives, caught: c })}</p>
+            <p>{t("learn.page.meCaught", { positives: m.positives, caught: c, word: said.word })}</p>
           </Figure>{" "}
-          <Figure big={Math.round(m.ppv * 100)} unit={t("learn.page.in100")} marks={<Marks of={100} on={Math.round(m.ppv * 100)} />}>
-            <p>{t("learn.page.mePpv", { ppv: Math.round(m.ppv * 100) })}</p>
+          <Figure big={sure} unit={t("learn.page.in100")} marks={<Marks of={100} on={sure} />}>
+            <p>{t("learn.page.mePpv", { ppv: sure, word: said.word })}</p>
           </Figure>
         </div>
       ) : (

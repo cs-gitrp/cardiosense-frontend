@@ -12,7 +12,7 @@ import { Rail, type Stop } from "./Rail";
 import { CallList, EmergencyBanner } from "./CallList";
 import { WhyPanel } from "./WhyPanel";
 import { HeartAge } from "@/components/age/HeartAge";
-import { TwoReaders } from "./Criteria";
+import { Council } from "./Council";
 import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
@@ -108,7 +108,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
       {read && <section id="findings" className="rd-calls" data-guide-panel="calls" aria-labelledby="calls-h">
         <h2 id="calls-h" className="display-l">{t("reading.whatRead")}</h2>
         <CallList statements={d.statements} criteria={a.criteria} measured={fullyMeasured(d)} />
-        <div data-guide-panel="criteria"><TwoReaders criteria={a.criteria} statements={d.statements} /></div>
+        <div data-guide-panel="criteria"><Council council={a.council} criteria={a.criteria} statements={d.statements} /></div>
       </section>}
 
       <div id="beat">

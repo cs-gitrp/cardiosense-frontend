@@ -70,6 +70,7 @@
 .co-sheet > header { display: flex; align-items: center; gap: 4px; padding: 16px 12px 14px 22px; border-bottom: 1px solid var(--line); }
 .co-sheet > header > div { flex: 1; min-width: 0; } .co-sheet > header p + p { font-size: 13px; color: var(--ink-3); }
 .co-sheet > header > :is(a, button) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink-2); transition: background-color .2s, color .2s; } .co-sheet > header > :is(a, button):hover { background: var(--surface-2); color: var(--ink); }
+@media (max-width: 760px) { .co-face { transition: transform .5s var(--ease-out), opacity .3s; } .co[data-low] .co-face:not(:focus-visible) { transform: translateY(90px); opacity: 0; pointer-events: none; } }
 /* a reading brings its own CardioBot, and the opening film has no interruptions */
 body:has(.rd-rail) .co, body:has(.hp.booting) .co, body:has(.cs-rooms[data-open]) .co { display: none; }
 

@@ -1,0 +1,3109 @@
+{
+"available": true,
+"reason": null,
+"version": "1",
+"findings": [
+{
+"code": "SR",
+"name": "Sinus rhythm",
+"model": {
+"call": "can't tell",
+"probability": 0.9295337288440555
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "called it wrongly in 1.2% of ECGs without it on the test fold",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "CRBBB",
+"name": "Complete right bundle branch block",
+"model": {
+"call": "likely",
+"probability": 0.9211156141452999
+},
+"classical": {
+"call": "likely",
+"probability": 0.8796656131744385,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_net_V1_mv",
+"words": "net QRS direction in V1",
+"value": 0.33,
+"unit": "mV",
+"usual": [
+-0.4,
+-0.06
+],
+"effect": "raised",
+"contribution": 2.586,
+"text": "net QRS direction in V1 0.33 mV raised it"
+},
+{
+"measurement": "rs_ratio_V1",
+"words": "R to S ratio in V1",
+"value": 20.0,
+"unit": "",
+"usual": [
+0.0,
+0.59
+],
+"effect": "raised",
+"contribution": 1.103,
+"text": "R to S ratio in V1 20 raised it"
+},
+{
+"measurement": "st_slope_V1_mv",
+"words": "ST slope in V1",
+"value": -0.13,
+"unit": "mV over 60 ms",
+"usual": [
+-0.02,
+0.08
+],
+"effect": "raised",
+"contribution": 0.674,
+"text": "ST slope in V1 -0.13 mV over 60 ms raised it"
+}
+]
+},
+"rules": {
+"verdict": "met",
+"call": "likely",
+"rules": [
+"complete_rbbb"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 3,
+"no": 0,
+"none": 0
+},
+"meaning": {
+"model_right": 0.8571,
+"ci95": [
+0.725,
+0.9706
+],
+"calls": 42,
+"scope": "this finding"
+}
+},
+{
+"code": "ASMI",
+"name": "Anteroseptal myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.36728649953377035
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.5872406363487244,
+"reason": null,
+"reasons": [
+{
+"measurement": "rs_ratio_V1",
+"words": "R to S ratio in V1",
+"value": 20.0,
+"unit": "",
+"usual": [
+0.0,
+0.59
+],
+"effect": "raised",
+"contribution": 0.476,
+"text": "R to S ratio in V1 20 raised it"
+},
+{
+"measurement": "t_min_V3_mv",
+"words": "lowest part of the T wave in V3",
+"value": -0.42,
+"unit": "mV",
+"usual": [
+-0.03,
+0.08
+],
+"effect": "raised",
+"contribution": 0.457,
+"text": "lowest part of the T wave in V3 -0.42 mV raised it"
+},
+{
+"measurement": "qrs_net_V1_mv",
+"words": "net QRS direction in V1",
+"value": 0.33,
+"unit": "mV",
+"usual": [
+-0.4,
+-0.06
+],
+"effect": "raised",
+"contribution": 0.413,
+"text": "net QRS direction in V1 0.33 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_anterior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "IMI",
+"name": "Inferior myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.3592711968075505
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.1587924063205719,
+"reason": null,
+"reasons": [
+{
+"measurement": "r_III_mv",
+"words": "R wave in III",
+"value": 0.07,
+"unit": "mV",
+"usual": [
+0.04,
+1.09
+],
+"effect": "raised",
+"contribution": 0.893,
+"text": "R wave in III 0.07 mV raised it"
+},
+{
+"measurement": "r_aVF_mv",
+"words": "R wave in aVF",
+"value": 0.07,
+"unit": "mV",
+"usual": [
+0.07,
+1.25
+],
+"effect": "raised",
+"contribution": 0.512,
+"text": "R wave in aVF 0.07 mV raised it"
+},
+{
+"measurement": "qrs_p2p_II_mv",
+"words": "QRS height in II",
+"value": 0.26,
+"unit": "mV",
+"usual": [
+0.5,
+1.64
+],
+"effect": "raised",
+"contribution": 0.286,
+"text": "QRS height in II 0.26 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_inferior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "ABQRS",
+"name": "Abnormal QRS",
+"model": {
+"call": "can't tell",
+"probability": 0.2577180689627457
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.21128949522972107,
+"reason": null,
+"reasons": [
+{
+"measurement": "r_II_mv",
+"words": "R wave in II",
+"value": 0.1,
+"unit": "mV",
+"usual": [
+0.39,
+1.5
+],
+"effect": "raised",
+"contribution": 0.184,
+"text": "R wave in II 0.1 mV raised it"
+},
+{
+"measurement": "q_leads",
+"words": "leads with a Q wave of 30 ms or more",
+"value": 0.0,
+"unit": "of 10",
+"usual": [
+0.0,
+1.0
+],
+"effect": "lowered",
+"contribution": -0.168,
+"text": "leads with a Q wave of 30 ms or more 0 of 10 lowered it"
+},
+{
+"measurement": "spike_mv",
+"words": "sharpest spike just before the QRS",
+"value": 0.13,
+"unit": "mV",
+"usual": [
+0.12,
+0.4
+],
+"effect": "raised",
+"contribution": 0.141,
+"text": "sharpest spike just before the QRS 0.13 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "LAFB",
+"name": "Left anterior fascicular block",
+"model": {
+"call": "unlikely",
+"probability": 0.1724523055333536
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.23965606093406677,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_axis_deg",
+"words": "QRS axis",
+"value": -86.0,
+"unit": "degrees",
+"usual": [
+-20.0,
+80.0
+],
+"effect": "raised",
+"contribution": 1.215,
+"text": "QRS axis -86 degrees raised it"
+},
+{
+"measurement": "qrs_net_II_mv",
+"words": "net QRS direction in II",
+"value": -0.05,
+"unit": "mV",
+"usual": [
+0.03,
+0.38
+],
+"effect": "raised",
+"contribution": 1.177,
+"text": "net QRS direction in II -0.05 mV raised it"
+},
+{
+"measurement": "r_II_mv",
+"words": "R wave in II",
+"value": 0.1,
+"unit": "mV",
+"usual": [
+0.39,
+1.5
+],
+"effect": "raised",
+"contribution": 0.477,
+"text": "R wave in II 0.1 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"lafb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "LPFB",
+"name": "Left posterior fascicular block",
+"model": {
+"call": "can't tell",
+"probability": 0.10369918062202915
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.015283763408660889,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_net_I_mv",
+"words": "net QRS direction in I",
+"value": -0.01,
+"unit": "mV",
+"usual": [
+0.03,
+0.35
+],
+"effect": "raised",
+"contribution": 0.493,
+"text": "net QRS direction in I -0.01 mV raised it"
+},
+{
+"measurement": "terminal_s_I_ms",
+"words": "last S wave width in I",
+"value": 76.0,
+"unit": "ms",
+"usual": [
+0.0,
+48.0
+],
+"effect": "raised",
+"contribution": 0.362,
+"text": "last S wave width in I 76 ms raised it"
+},
+{
+"measurement": "s_V1_mv",
+"words": "S wave in V1",
+"value": 0.0,
+"unit": "mV",
+"usual": [
+0.37,
+1.44
+],
+"effect": "raised",
+"contribution": 0.206,
+"text": "S wave in V1 0 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"lpfb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "ILMI",
+"name": "Inferolateral myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.05981482289636751
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.03086760640144348,
+"reason": null,
+"reasons": [
+{
+"measurement": "r_V6_mv",
+"words": "R wave in V6",
+"value": 0.57,
+"unit": "mV",
+"usual": [
+0.6,
+1.78
+],
+"effect": "raised",
+"contribution": 0.586,
+"text": "R wave in V6 0.57 mV raised it"
+},
+{
+"measurement": "r_aVF_mv",
+"words": "R wave in aVF",
+"value": 0.07,
+"unit": "mV",
+"usual": [
+0.07,
+1.25
+],
+"effect": "raised",
+"contribution": 0.246,
+"text": "R wave in aVF 0.07 mV raised it"
+},
+{
+"measurement": "qrs_net_V6_mv",
+"words": "net QRS direction in V6",
+"value": -0.04,
+"unit": "mV",
+"usual": [
+0.1,
+0.44
+],
+"effect": "raised",
+"contribution": 0.21,
+"text": "net QRS direction in V6 -0.04 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_inferior",
+"q_waves_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "LAO/LAE",
+"name": "Left atrial overload/enlargement",
+"model": {
+"call": "can't tell",
+"probability": 0.04302650691909568
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.018592268228530884,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_t_spatial_deg",
+"words": "angle between QRS and T (3D)",
+"value": 156.0,
+"unit": "degrees",
+"usual": [
+18.0,
+90.0
+],
+"effect": "raised",
+"contribution": 0.306,
+"text": "angle between QRS and T (3D) 156 degrees raised it"
+},
+{
+"measurement": "p_min_V1_mv",
+"words": "P wave dip in V1",
+"value": -0.03,
+"unit": "mV",
+"usual": [
+-0.1,
+-0.01
+],
+"effect": "lowered",
+"contribution": -0.292,
+"text": "P wave dip in V1 -0.03 mV lowered it"
+},
+{
+"measurement": "pr_ms",
+"words": "PR interval",
+"value": 144.0,
+"unit": "ms",
+"usual": [
+127.0,
+200.0
+],
+"effect": "lowered",
+"contribution": -0.274,
+"text": "PR interval 144 ms lowered it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "RVH",
+"name": "Right ventricular hypertrophy",
+"model": {
+"call": "can't tell",
+"probability": 0.03580930226476457
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.0343041718006134,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_net_V1_mv",
+"words": "net QRS direction in V1",
+"value": 0.33,
+"unit": "mV",
+"usual": [
+-0.4,
+-0.06
+],
+"effect": "raised",
+"contribution": 1.22,
+"text": "net QRS direction in V1 0.33 mV raised it"
+},
+{
+"measurement": "qrs_net_V6_mv",
+"words": "net QRS direction in V6",
+"value": -0.04,
+"unit": "mV",
+"usual": [
+0.1,
+0.44
+],
+"effect": "raised",
+"contribution": 0.381,
+"text": "net QRS direction in V6 -0.04 mV raised it"
+},
+{
+"measurement": "s_I_ms",
+"words": "S wave width in I",
+"value": 76.0,
+"unit": "ms",
+"usual": [
+0.0,
+48.0
+],
+"effect": "raised",
+"contribution": 0.343,
+"text": "S wave width in I 76 ms raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"rvh"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "QWAVE",
+"name": "Q waves present",
+"model": {
+"call": "can't tell",
+"probability": 0.030052204774948476
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.007474184036254883,
+"reason": null,
+"reasons": [
+{
+"measurement": "s_V2_mv",
+"words": "S wave in V2",
+"value": 0.0,
+"unit": "mV",
+"usual": [
+0.42,
+2.13
+],
+"effect": "raised",
+"contribution": 0.247,
+"text": "S wave in V2 0 mV raised it"
+},
+{
+"measurement": "q_leads",
+"words": "leads with a Q wave of 30 ms or more",
+"value": 0.0,
+"unit": "of 10",
+"usual": [
+0.0,
+1.0
+],
+"effect": "lowered",
+"contribution": -0.218,
+"text": "leads with a Q wave of 30 ms or more 0 of 10 lowered it"
+},
+{
+"measurement": "q_aVF_ms",
+"words": "Q wave width in aVF",
+"value": 0.0,
+"unit": "ms",
+"usual": [
+0.0,
+26.0
+],
+"effect": "lowered",
+"contribution": -0.182,
+"text": "Q wave width in aVF 0 ms lowered it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_any"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": null
+},
+{
+"code": "IRBBB",
+"name": "Incomplete right bundle branch block",
+"model": {
+"call": "unlikely",
+"probability": 0.025817504786981624
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0508878231048584,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"incomplete_rbbb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "1AVB",
+"name": "First degree AV block",
+"model": {
+"call": "unlikely",
+"probability": 0.02417964417638275
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.027503132820129395,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": "unlikely",
+"rules": [
+"first_degree_av_block"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 3,
+"none": 0
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "ISCAL",
+"name": "Ischemic in anterolateral leads",
+"model": {
+"call": "can't tell",
+"probability": 0.022303612227828104
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.20320656895637512,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_max_I_mv",
+"words": "highest part of the T wave in I",
+"value": 0.06,
+"unit": "mV",
+"usual": [
+0.1,
+0.39
+],
+"effect": "raised",
+"contribution": 0.856,
+"text": "highest part of the T wave in I 0.06 mV raised it"
+},
+{
+"measurement": "t_min_V5_mv",
+"words": "lowest part of the T wave in V5",
+"value": -0.19,
+"unit": "mV",
+"usual": [
+-0.04,
+0.05
+],
+"effect": "raised",
+"contribution": 0.835,
+"text": "lowest part of the T wave in V5 -0.19 mV raised it"
+},
+{
+"measurement": "t_lateral_mv",
+"words": "T wave, lateral leads",
+"value": -0.11,
+"unit": "mV",
+"usual": [
+0.1,
+0.4
+],
+"effect": "raised",
+"contribution": 0.553,
+"text": "T wave, lateral leads -0.11 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_anterior",
+"st_depression_lateral"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "STD_",
+"name": "Non-specific ST depression",
+"model": {
+"call": "unlikely",
+"probability": 0.021591640929682746
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.01911771297454834,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_any"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "IVCD",
+"name": "Non-specific intraventricular conduction disturbance (block)",
+"model": {
+"call": "can't tell",
+"probability": 0.021069405115616467
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "missed 20% of the cases on the test fold",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"ivcd"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "PVC",
+"name": "Ventricular premature complex",
+"model": {
+"call": "unlikely",
+"probability": 0.019574201561300106
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.17303362488746643,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "PAC",
+"name": "Atrial premature complex",
+"model": {
+"call": "unlikely",
+"probability": 0.018230816860808415
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.014209359884262085,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "INJAL",
+"name": "Subendocardial injury in anterolateral leads",
+"model": {
+"call": "can't tell",
+"probability": 0.017078460600049132
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.03342244029045105,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_min_V5_mv",
+"words": "lowest part of the T wave in V5",
+"value": -0.19,
+"unit": "mV",
+"usual": [
+-0.04,
+0.05
+],
+"effect": "raised",
+"contribution": 0.987,
+"text": "lowest part of the T wave in V5 -0.19 mV raised it"
+},
+{
+"measurement": "t_min_V4_mv",
+"words": "lowest part of the T wave in V4",
+"value": -0.35,
+"unit": "mV",
+"usual": [
+-0.04,
+0.07
+],
+"effect": "raised",
+"contribution": 0.728,
+"text": "lowest part of the T wave in V4 -0.35 mV raised it"
+},
+{
+"measurement": "t_inverted_leads",
+"words": "leads with an upside-down T wave",
+"value": 5.0,
+"unit": "of 10",
+"usual": [
+0.0,
+1.0
+],
+"effect": "raised",
+"contribution": 0.22,
+"text": "leads with an upside-down T wave 5 of 10 raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_anterior",
+"st_elevation_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "ISC_",
+"name": "Non-specific ischemic",
+"model": {
+"call": "unlikely",
+"probability": 0.016162957067529547
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.017997026443481445,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_any"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "STACH",
+"name": "Sinus tachycardia",
+"model": {
+"call": "unlikely",
+"probability": 0.014108431657917237
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.004158616065979004,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "AMI",
+"name": "Anterior myocardial infarction",
+"model": {
+"call": "unlikely",
+"probability": 0.013524460287970368
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.014270305633544922,
+"reason": null,
+"reasons": [
+{
+"measurement": "s_V1_mv",
+"words": "S wave in V1",
+"value": 0.0,
+"unit": "mV",
+"usual": [
+0.37,
+1.44
+],
+"effect": "raised",
+"contribution": 0.409,
+"text": "S wave in V1 0 mV raised it"
+},
+{
+"measurement": "s_V2_mv",
+"words": "S wave in V2",
+"value": 0.0,
+"unit": "mV",
+"usual": [
+0.42,
+2.13
+],
+"effect": "raised",
+"contribution": 0.407,
+"text": "S wave in V2 0 mV raised it"
+},
+{
+"measurement": "rs_ratio_V1",
+"words": "R to S ratio in V1",
+"value": 20.0,
+"unit": "",
+"usual": [
+0.0,
+0.59
+],
+"effect": "raised",
+"contribution": 0.247,
+"text": "R to S ratio in V1 20 raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_anterior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "SARRH",
+"name": "Sinus arrhythmia",
+"model": {
+"call": "unlikely",
+"probability": 0.011544863959690435
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.04926133155822754,
+"reason": null,
+"reasons": [
+{
+"measurement": "rr_cv_pct",
+"words": "beat-to-beat variation",
+"value": 11.0,
+"unit": "%",
+"usual": [
+1.0,
+17.0
+],
+"effect": "raised",
+"contribution": 1.738,
+"text": "beat-to-beat variation 11% raised it"
+},
+{
+"measurement": "rr_max_pct",
+"words": "longest gap between beats",
+"value": 118.0,
+"unit": "% of the usual gap",
+"usual": [
+101.0,
+125.0
+],
+"effect": "raised",
+"contribution": 0.56,
+"text": "longest gap between beats 118% of the usual gap raised it"
+},
+{
+"measurement": "rr_min_pct",
+"words": "shortest gap between beats",
+"value": 85.0,
+"unit": "% of the usual gap",
+"usual": [
+66.0,
+99.0
+],
+"effect": "raised",
+"contribution": 0.484,
+"text": "shortest gap between beats 85% of the usual gap raised it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "INVT",
+"name": "Inverted T-waves",
+"model": {
+"call": "unlikely",
+"probability": 0.010217455601309237
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.011087357997894287,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "NST_",
+"name": "Non-specific ST changes",
+"model": {
+"call": "unlikely",
+"probability": 0.009936375835946379
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.03943830728530884,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_aVR_mv",
+"words": "T wave in aVR",
+"value": -0.07,
+"unit": "mV",
+"usual": [
+-0.4,
+-0.14
+],
+"effect": "raised",
+"contribution": 0.23,
+"text": "T wave in aVR -0.07 mV raised it"
+},
+{
+"measurement": "st60_V5_mv",
+"words": "ST level in V5",
+"value": -0.1,
+"unit": "mV",
+"usual": [
+-0.03,
+0.09
+],
+"effect": "raised",
+"contribution": 0.192,
+"text": "ST level in V5 -0.1 mV raised it"
+},
+{
+"measurement": "st60_V6_mv",
+"words": "ST level in V6",
+"value": -0.07,
+"unit": "mV",
+"usual": [
+-0.03,
+0.06
+],
+"effect": "raised",
+"contribution": 0.152,
+"text": "ST level in V6 -0.07 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "LVH",
+"name": "Left ventricular hypertrophy",
+"model": {
+"call": "unlikely",
+"probability": 0.008159399985531307
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.01798725128173828,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": "unlikely",
+"rules": [
+"lvh_voltage"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 3,
+"none": 0
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "DIG",
+"name": "Digitalis-effect",
+"model": {
+"call": "can't tell",
+"probability": 0.00809906450647183
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.011999756097793579,
+"reason": null,
+"reasons": [
+{
+"measurement": "st_low_leads",
+"words": "leads with a lowered ST segment",
+"value": 6.0,
+"unit": "of 12",
+"usual": [
+0.0,
+1.0
+],
+"effect": "raised",
+"contribution": 0.339,
+"text": "leads with a lowered ST segment 6 of 12 raised it"
+},
+{
+"measurement": "st60_V4_mv",
+"words": "ST level in V4",
+"value": -0.12,
+"unit": "mV",
+"usual": [
+-0.02,
+0.15
+],
+"effect": "raised",
+"contribution": 0.284,
+"text": "ST level in V4 -0.12 mV raised it"
+},
+{
+"measurement": "t_max_aVR_mv",
+"words": "highest part of the T wave in aVR",
+"value": 0.05,
+"unit": "mV",
+"usual": [
+-0.04,
+0.03
+],
+"effect": "raised",
+"contribution": 0.231,
+"text": "highest part of the T wave in aVR 0.05 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "ALMI",
+"name": "Anterolateral myocardial infarction",
+"model": {
+"call": "unlikely",
+"probability": 0.007325008390112679
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.009036749601364136,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": "unlikely",
+"rules": [
+"q_waves_anterior",
+"q_waves_lateral"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 3,
+"none": 0
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "INJAS",
+"name": "Subendocardial injury in anteroseptal leads",
+"model": {
+"call": "unlikely",
+"probability": 0.007090722124945487
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.07565981149673462,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_min_V3_mv",
+"words": "lowest part of the T wave in V3",
+"value": -0.42,
+"unit": "mV",
+"usual": [
+-0.03,
+0.08
+],
+"effect": "raised",
+"contribution": 1.494,
+"text": "lowest part of the T wave in V3 -0.42 mV raised it"
+},
+{
+"measurement": "t_min_V4_mv",
+"words": "lowest part of the T wave in V4",
+"value": -0.35,
+"unit": "mV",
+"usual": [
+-0.04,
+0.07
+],
+"effect": "raised",
+"contribution": 1.168,
+"text": "lowest part of the T wave in V4 -0.35 mV raised it"
+},
+{
+"measurement": "t_min_V2_mv",
+"words": "lowest part of the T wave in V2",
+"value": -0.47,
+"unit": "mV",
+"usual": [
+-0.03,
+0.07
+],
+"effect": "raised",
+"contribution": 0.659,
+"text": "lowest part of the T wave in V2 -0.47 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_anterior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "CLBBB",
+"name": "Complete left bundle branch block",
+"model": {
+"call": "unlikely",
+"probability": 0.0063698410150784465
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.007066220045089722,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"complete_lbbb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "LMI",
+"name": "Lateral myocardial infarction",
+"model": {
+"call": "unlikely",
+"probability": 0.005969729956706332
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0037421882152557373,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "LPR",
+"name": "Prolonged PR interval",
+"model": {
+"call": "unlikely",
+"probability": 0.005966697167984039
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0042708516120910645,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": "unlikely",
+"rules": [
+"first_degree_av_block"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 3,
+"none": 0
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "AFIB",
+"name": "Atrial fibrillation",
+"model": {
+"call": "unlikely",
+"probability": 0.0058695961543196945
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.00602489709854126,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "SVARR",
+"name": "Supraventricular arrhythmia",
+"model": {
+"call": "unlikely",
+"probability": 0.004304410364138092
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.0025690197944641113,
+"reason": null,
+"reasons": [
+{
+"measurement": "qrs_sum_mv",
+"words": "QRS heights of all 12 leads added up",
+"value": 8.38,
+"unit": "mV",
+"usual": [
+9.57,
+19.6
+],
+"effect": "raised",
+"contribution": 0.326,
+"text": "QRS heights of all 12 leads added up 8.38 mV raised it"
+},
+{
+"measurement": "p_min_aVF_mv",
+"words": "P wave dip in aVF",
+"value": -0.01,
+"unit": "mV",
+"usual": [
+-0.03,
+0.0
+],
+"effect": "lowered",
+"contribution": -0.179,
+"text": "P wave dip in aVF -0.01 mV lowered it"
+},
+{
+"measurement": "p_min_aVR_mv",
+"words": "P wave dip in aVR",
+"value": -0.09,
+"unit": "mV",
+"usual": [
+-0.17,
+-0.06
+],
+"effect": "lowered",
+"contribution": -0.118,
+"text": "P wave dip in aVR -0.09 mV lowered it"
+}
+]
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "ISCIN",
+"name": "Ischemic in inferior leads",
+"model": {
+"call": "unlikely",
+"probability": 0.0037590986151890236
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.002893209457397461,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_depression_inferior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "ANEUR",
+"name": "ST-T changes compatible with ventricular aneurysm",
+"model": {
+"call": "unlikely",
+"probability": 0.003600239751774153
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0007351338863372803,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "IPLMI",
+"name": "Inferoposterolateral myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.003168949190882263
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_inferior",
+"q_waves_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "RAO/RAE",
+"name": "Right atrial overload/enlargement",
+"model": {
+"call": "unlikely",
+"probability": 0.00299011494864484
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0024135708808898926,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "BIGU",
+"name": "Bigeminal pattern (unknown origin, SV or Ventricular)",
+"model": {
+"call": "can't tell",
+"probability": 0.0029012370585820456
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "only 8 calibration cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "ISCLA",
+"name": "Ischemic in lateral leads",
+"model": {
+"call": "can't tell",
+"probability": 0.002830823160060124
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.025681614875793457,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_V6_mv",
+"words": "T wave in V6",
+"value": -0.11,
+"unit": "mV",
+"usual": [
+0.11,
+0.47
+],
+"effect": "raised",
+"contribution": 1.431,
+"text": "T wave in V6 -0.11 mV raised it"
+},
+{
+"measurement": "t_min_V5_mv",
+"words": "lowest part of the T wave in V5",
+"value": -0.19,
+"unit": "mV",
+"usual": [
+-0.04,
+0.05
+],
+"effect": "raised",
+"contribution": 0.38,
+"text": "lowest part of the T wave in V5 -0.19 mV raised it"
+},
+{
+"measurement": "t_min_aVR_mv",
+"words": "lowest part of the T wave in aVR",
+"value": -0.07,
+"unit": "mV",
+"usual": [
+-0.4,
+-0.14
+],
+"effect": "raised",
+"contribution": 0.209,
+"text": "lowest part of the T wave in aVR -0.07 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_lateral"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 0,
+"none": 3
+},
+"meaning": null
+},
+{
+"code": "PACE",
+"name": "Normal functioning artificial pacemaker",
+"model": {
+"call": "unlikely",
+"probability": 0.002608351399237005
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0015333890914916992,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9989,
+"ci95": [
+0.9973,
+1.0
+],
+"calls": 1858,
+"scope": "this finding"
+}
+},
+{
+"code": "VCLVH",
+"name": "Voltage criteria (QRS) for left ventricular hypertrophy",
+"model": {
+"call": "unlikely",
+"probability": 0.0024784802590992164
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0016311109066009521,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": "unlikely",
+"rules": [
+"lvh_voltage"
+],
+"reason": null
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 3,
+"none": 0
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "ISCAN",
+"name": "Ischemic in anterior leads",
+"model": {
+"call": "can't tell",
+"probability": 0.0023135901789000384
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_anterior"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "INJIL",
+"name": "Subendocardial injury in inferolateral leads",
+"model": {
+"call": "can't tell",
+"probability": 0.0020664709395049876
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_inferior",
+"st_elevation_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "ISCAS",
+"name": "Ischemic in anteroseptal leads",
+"model": {
+"call": "unlikely",
+"probability": 0.0019624396082505904
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.01918521523475647,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_min_V3_mv",
+"words": "lowest part of the T wave in V3",
+"value": -0.42,
+"unit": "mV",
+"usual": [
+-0.03,
+0.08
+],
+"effect": "raised",
+"contribution": 1.556,
+"text": "lowest part of the T wave in V3 -0.42 mV raised it"
+},
+{
+"measurement": "t_min_V4_mv",
+"words": "lowest part of the T wave in V4",
+"value": -0.35,
+"unit": "mV",
+"usual": [
+-0.04,
+0.07
+],
+"effect": "raised",
+"contribution": 0.475,
+"text": "lowest part of the T wave in V4 -0.35 mV raised it"
+},
+{
+"measurement": "t_min_V2_mv",
+"words": "lowest part of the T wave in V2",
+"value": -0.47,
+"unit": "mV",
+"usual": [
+-0.03,
+0.07
+],
+"effect": "raised",
+"contribution": 0.395,
+"text": "lowest part of the T wave in V2 -0.47 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_anterior"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "SBRAD",
+"name": "Sinus bradycardia",
+"model": {
+"call": "unlikely",
+"probability": 0.0015248370783435211
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.002433568239212036,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "NORM",
+"name": "Normal ECG",
+"model": {
+"call": "unlikely",
+"probability": 0.0014697274822080813
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0036622285842895508,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "INJIN",
+"name": "Subendocardial injury in inferior leads",
+"model": {
+"call": "can't tell",
+"probability": 0.0013823586741543712
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_inferior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "NDT",
+"name": "Non-diagnostic T abnormalities",
+"model": {
+"call": "unlikely",
+"probability": 0.0012144141019527395
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.002289116382598877,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "IPMI",
+"name": "Inferoposterior myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.0011439621836094635
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"q_waves_inferior"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "LVOLT",
+"name": "Low QRS voltages in the frontal and horizontal leads",
+"model": {
+"call": "unlikely",
+"probability": 0.0010725000255273746
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.03626081347465515,
+"reason": null,
+"reasons": [
+{
+"measurement": "limb_height_mv",
+"words": "tallest QRS in the limb leads",
+"value": 0.59,
+"unit": "mV",
+"usual": [
+0.69,
+1.7
+],
+"effect": "raised",
+"contribution": 1.412,
+"text": "tallest QRS in the limb leads 0.59 mV raised it"
+},
+{
+"measurement": "qrs_p2p_III_mv",
+"words": "QRS height in III",
+"value": 0.39,
+"unit": "mV",
+"usual": [
+0.24,
+1.32
+],
+"effect": "raised",
+"contribution": 0.47,
+"text": "QRS height in III 0.39 mV raised it"
+},
+{
+"measurement": "qrs_p2p_aVR_mv",
+"words": "QRS height in aVR",
+"value": 0.41,
+"unit": "mV",
+"usual": [
+0.55,
+1.27
+],
+"effect": "raised",
+"contribution": 0.376,
+"text": "QRS height in aVR 0.41 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"low_voltage_limb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "LNGQT",
+"name": "Long QT-interval",
+"model": {
+"call": "unlikely",
+"probability": 0.0008910887093287179
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "missed 36% of the cases on the test fold",
+"reasons": []
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"long_qtc"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "INJLA",
+"name": "Subendocardial injury in lateral leads",
+"model": {
+"call": "can't tell",
+"probability": 0.0008003629693735338
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_lateral"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "PRC(S)",
+"name": "Premature complex(es)",
+"model": {
+"call": "can't tell",
+"probability": 0.0007509266290409693
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "TAB_",
+"name": "T-wave abnormality",
+"model": {
+"call": "can't tell",
+"probability": 0.0007094922169296544
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "ISCIL",
+"name": "Ischemic in inferolateral leads",
+"model": {
+"call": "unlikely",
+"probability": 0.0006769936730567043
+},
+"classical": {
+"call": "can't tell",
+"probability": 0.002106189727783203,
+"reason": null,
+"reasons": [
+{
+"measurement": "t_min_aVF_mv",
+"words": "lowest part of the T wave in aVF",
+"value": 0.01,
+"unit": "mV",
+"usual": [
+-0.03,
+0.04
+],
+"effect": "lowered",
+"contribution": -0.29,
+"text": "lowest part of the T wave in aVF 0.01 mV lowered it"
+},
+{
+"measurement": "t_min_V6_mv",
+"words": "lowest part of the T wave in V6",
+"value": -0.11,
+"unit": "mV",
+"usual": [
+-0.04,
+0.04
+],
+"effect": "raised",
+"contribution": 0.184,
+"text": "lowest part of the T wave in V6 -0.11 mV raised it"
+},
+{
+"measurement": "st60_V5_mv",
+"words": "ST level in V5",
+"value": -0.1,
+"unit": "mV",
+"usual": [
+-0.03,
+0.09
+],
+"effect": "raised",
+"contribution": 0.179,
+"text": "ST level in V5 -0.1 mV raised it"
+}
+]
+},
+"rules": {
+"verdict": "met",
+"call": null,
+"rules": [
+"st_depression_inferior",
+"st_depression_lateral"
+],
+"reason": "this rule is often met without the finding, so it does not count as a vote"
+},
+"agreement": "can't tell",
+"votes": {
+"yes": 0,
+"no": 1,
+"none": 2
+},
+"meaning": {
+"model_right": 0.9768,
+"ci95": [
+0.9731,
+0.9804
+],
+"calls": 6854,
+"scope": "all findings"
+}
+},
+{
+"code": "WPW",
+"name": "Wolf-Parkinson-White syndrome",
+"model": {
+"call": "can't tell",
+"probability": 0.000609893679659248
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "only 7 calibration cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "PMI",
+"name": "Posterior myocardial infarction",
+"model": {
+"call": "can't tell",
+"probability": 0.0006086730623428267
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "ILBBB",
+"name": "Incomplete left bundle branch block",
+"model": {
+"call": "can't tell",
+"probability": 0.0005800133040136971
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "only 7 calibration cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"incomplete_lbbb"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "LOWT",
+"name": "Low amplitude T-waves",
+"model": {
+"call": "unlikely",
+"probability": 0.0005666170572693678
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.009349673986434937,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "SEHYP",
+"name": "Septal hypertrophy",
+"model": {
+"call": "can't tell",
+"probability": 0.00045878518504880264
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "SVTAC",
+"name": "Supraventricular tachycardia",
+"model": {
+"call": "can't tell",
+"probability": 0.0004460935475474833
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "NT_",
+"name": "Non-specific T-wave changes",
+"model": {
+"call": "unlikely",
+"probability": 0.00044010259099060584
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0011216402053833008,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "TRIGU",
+"name": "Trigeminal pattern (unknown origin, SV or Ventricular)",
+"model": {
+"call": "can't tell",
+"probability": 0.00037605591819996325
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "EL",
+"name": "Electrolytic disturbance or drug (former EDIS)",
+"model": {
+"call": "unlikely",
+"probability": 0.00035063540964065177
+},
+"classical": {
+"call": "unlikely",
+"probability": 0.0015787482261657715,
+"reason": null,
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": "agree",
+"votes": {
+"yes": 0,
+"no": 2,
+"none": 1
+},
+"meaning": {
+"model_right": 0.9972,
+"ci95": [
+0.9969,
+0.9976
+],
+"calls": 77264,
+"scope": "all findings"
+}
+},
+{
+"code": "3AVB",
+"name": "Third degree AV block",
+"model": {
+"call": "can't tell",
+"probability": 0.0003123560284197181
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "2AVB",
+"name": "Second degree AV block",
+"model": {
+"call": "can't tell",
+"probability": 0.00023846631672662722
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "AFLT",
+"name": "Atrial flutter",
+"model": {
+"call": "can't tell",
+"probability": 0.00019540929469830023
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "only 7 calibration cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "STE_",
+"name": "Non-specific ST elevation",
+"model": {
+"call": "can't tell",
+"probability": 0.00010921838282866312
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": "not_met",
+"call": null,
+"rules": [
+"st_elevation_any"
+],
+"reason": "this rule misses most cases of the finding, so not meeting it does not count as a vote"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "HVOLT",
+"name": "High QRS voltage",
+"model": {
+"call": "can't tell",
+"probability": 7.415172346183989e-05
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+},
+{
+"code": "PSVT",
+"name": "Paroxysmal supraventricular tachycardia",
+"model": {
+"call": "can't tell",
+"probability": 3.658178207397387e-05
+},
+"classical": {
+"call": null,
+"probability": null,
+"reason": "fewer than 50 training cases",
+"reasons": []
+},
+"rules": {
+"verdict": null,
+"call": null,
+"rules": [],
+"reason": "no textbook rule in use stands for this finding"
+},
+"agreement": null,
+"votes": null,
+"meaning": null
+}
+],
+"summary": {
+"agree_present": [
+"CRBBB"
+],
+"disagree": [],
+"cant_tell": [
+"ASMI",
+"IMI",
+"ABQRS",
+"LAFB",
+"LPFB",
+"ILMI",
+"LAO/LAE",
+"RVH",
+"QWAVE",
+"ISCAL",
+"INJAL",
+"AMI",
+"SARRH",
+"NST_",
+"DIG",
+"INJAS",
+"SVARR",
+"ISCLA",
+"ISCAS",
+"LVOLT",
+"ISCIL"
+],
+"agree_absent": 25,
+"not_compared": 24
+},
+"disagreement_carries_information": {
+"likely": true,
+"unlikely": true
+},
+"reader": {
+"name": "classical-reader",
+"version": "1"
+},
+"note": "Three readers of one ECG: the deep model, a classical model on our own measurements, and textbook rules. The two models learned from the same labelled ECGs, so their agreement is not independent evidence."
+}

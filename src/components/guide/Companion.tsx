@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Maximize2, X } from "lucide-react";
 import { ROOMS } from "@/components/layout/links";
+import { scrollIntent } from "@/lib/scrollIntent";
 import { useGuideChat } from "@/lib/guide/useGuideChat";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 import { Bot, type Mood } from "./Bot";
@@ -23,6 +24,7 @@ export function Companion() {
   const [open, setOpen] = useState(false), [started, setStarted] = useState(false), [mood, setMood] = useState<Mood>("idle");
   const chat = useGuideChat(started ? "general" : null, lens, lang, path);
   const button = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
+  const [low, setLow] = useState(false);
   const away = path === "/guide" || path.endsWith("/print");
 
   useEffect(() => { if (away) setOpen(false); }, [away]);
@@ -34,10 +36,18 @@ export function Companion() {
     return () => document.removeEventListener("keydown", key);
   }, [open]);
 
+  // while you read down it slips out of the way, like the header; turning back, or stopping at the end, brings it back
+  useEffect(() => {
+    const intent = scrollIntent(24);
+    const on = () => { const d = intent(), end = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 80; if (end || window.scrollY < 80 || d < 0) setLow(false); else if (d > 0) setLow(true); };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
   if (away) return null;
   const name = placeName(path);
   return (
-    <div className="co" data-open={open || undefined}>
+    <div className="co" data-open={open || undefined} data-low={(low && !open) || undefined}>
       {open && (
         <div ref={box} id="companion" role="dialog" aria-label="CardioBot" className="co-sheet">
           <header>
