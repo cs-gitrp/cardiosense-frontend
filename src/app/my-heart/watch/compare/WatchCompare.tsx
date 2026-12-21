@@ -1,7 +1,8 @@
 "use client";
+import "@/components/watch/watch.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, GitCompare } from "lucide-react";
+import { GitCompare } from "lucide-react";
 import { formatDay, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
 import { Working } from "@/components/system/States";
 import { ClinicCompareView } from "@/components/watch/ClinicCompareView";
@@ -23,24 +24,23 @@ export default function WatchCompare() {
   if (q.state === "loading") return <Working label={t("watch.loading")} />;
   const back = sid ? `/my-heart/watch/s/${encodeURIComponent(sid)}` : "/my-heart/watch";
   return (
-    <div className="space-y-6">
-      <Link href={back} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-heart">
-        <ArrowLeft size={15} aria-hidden /> {t("watch.back")}
+    <div className="wt">
+      <Link href={back} className="wt-back">{t("watch.back")}
       </Link>
-      <header className="max-w-3xl space-y-2">
+      <header className="space-y-4">
         <h1 className="display-l text-ink">{t("watch.compare.title")}</h1>
         <p className="text-ink-2">{t("watch.compare.intro")}</p>
       </header>
       {q.state === "error" || !q.data ? (
-        <p role="alert" className="panel p-5 text-ink-2">{t("watch.compare.missing")}</p>
+        <p role="alert" className="cal">{t("watch.compare.missing")}</p>
       ) : q.data.reading ? (
         <ClinicCompareView meta={q.data.st.meta} strip={q.data.st.strip} reading={q.data.reading.meta} analysis={q.data.reading.analysis} />
       ) : rid ? (
-        <p role="alert" className="panel p-5 text-ink-2">{t("watch.compare.missing")}</p>
+        <p role="alert" className="cal">{t("watch.compare.missing")}</p>
       ) : q.data.clinic.length === 0 ? (
-        <p className="panel p-5 text-ink-2">{t("watch.compare.pickNone", { name: name(q.data.profile) })}</p>
+        <p className="cal">{t("watch.compare.pickNone", { name: name(q.data.profile) })}</p>
       ) : (
-        <section className="panel space-y-2 p-5">
+        <section className="wt-pick">
           <h2 className="font-display text-lg font-semibold text-ink">{t("watch.compare.pick")}</h2>
           <ul className="divide-y divide-line">
             {q.data.clinic.map((r) => (

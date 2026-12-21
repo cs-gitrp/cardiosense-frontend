@@ -10,6 +10,9 @@ import type { AppointmentResult, ChatRequest, GuideAnswer, GuideMessage, GuideSt
 /** What the guide reads: a demo the server has (sent by id), or the reading itself (an upload, a saved reading). */
 export type GuideSource = { kind: "demo"; id: string; analysis: Analysis } | { kind: "reading"; analysis: Analysis };
 
+/** No reading attached: a conversation about hearts, habits and this site. */
+export type GuideTopic = GuideSource | "general";
+
 export const MAX_MESSAGES = 30;
 export const MAX_CHARS = 2000;
 
@@ -28,13 +31,14 @@ function sourceFields(src: GuideSource): Pick<ChatRequest, "reading_id" | "readi
 
 /** The request for one turn. `lang` is the site's language: the server answers in the language the person wrote in
  * and falls back to this when it cannot tell (a chip, "ok"). */
-export function buildChatBody(src: GuideSource, messages: GuideMessage[], lens: Lens, lang: Lang, tapped?: Tapped | null): ChatRequest {
+export function buildChatBody(src: GuideTopic, messages: GuideMessage[], lens: Lens, lang: Lang, tapped?: Tapped | null, page?: string): ChatRequest {
   const clean = messages
     .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_CHARS) }))
     .filter((m) => m.content)
     .slice(-MAX_MESSAGES);
-  const body: ChatRequest = { ...sourceFields(src), messages: clean, lens, language: lang };
-  if (tapped) {
+  const body: ChatRequest = { ...(src === "general" ? {} : sourceFields(src)), messages: clean, lens, language: lang };
+  if (src === "general" && page) body.page = page.slice(0, 80);
+  if (tapped && src !== "general") {
     body.tapped = {
       lead: tapped.lead.slice(0, 4),
       t_ms: tapped.t_ms == null || !Number.isFinite(tapped.t_ms) ? null : Math.max(0, Math.min(600_000, Math.round(tapped.t_ms))),

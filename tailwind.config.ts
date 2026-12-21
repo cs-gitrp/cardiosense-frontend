@@ -3,6 +3,10 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
+    // the site's one type scale (globals.css): note, small, text, lead, item, sub, section
+    fontSize: {
+      xs: ["13px", "1.45"], sm: ["15px", "1.5"], base: ["17px", "1.55"], lg: ["20px", "1.4"], xl: ["23px", "1.25"], "2xl": ["27px", "1.2"], "3xl": ["34px", "1.08"],
+    },
     extend: {
       colors: {
         ink: { DEFAULT: "var(--ink)", 2: "var(--ink-2)", 3: "var(--ink-3)" },

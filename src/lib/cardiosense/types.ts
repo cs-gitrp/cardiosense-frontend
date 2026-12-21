@@ -1,3 +1,4 @@
+import type { Council } from "./council/types";
 /**
  * The CardioSense API (backend `api/main.py`, rebuild 2.0), as it answers today.
  * Written from real responses; numbers can be null wherever the API sends NaN/inf.
@@ -127,6 +128,8 @@ export interface Analysis extends Inspection {
   intended_use: string | null;
   /** Textbook criteria on the measurements (absent in readings saved before 17 Dec 2026). */
   criteria?: Criteria | null;
+  /** Three readers of the same ECG (absent in readings saved before 21 Dec 2026). */
+  council?: Council | null;
 }
 
 export type RuleStatus = "met" | "not_met" | "not_measurable";

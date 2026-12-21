@@ -2,9 +2,10 @@
 /** /evidence/<slug>: the failure gallery for one finding (GET /v1/failures/{code}): confident misses, false alarms
  * and can't-tell positives, chosen by the backend's pre-registered rule; the first cases of each list carry the real
  * fold-10 trace (public/failures, scripts/make-failure-traces.mjs). */
+import "../evidence.css";
+import "@/components/hood/rooms.css";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { EcgViewer, type EcgData } from "@/components/ecg";
 import { ErrorState, Working } from "@/components/system/States";
 import traces from "@/lib/cardiosense/hood/data/failure-traces.json";
@@ -36,21 +37,48 @@ export default function Gallery({ code }: { code: string }) {
   useEffect(load, [load]);
   const name = nameFor(code);
   return (
-    <div className="space-y-8">
-      <header className="max-w-3xl space-y-3">
-        <Link href="/evidence#gallery" className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-heart">
-          <ArrowLeft size={14} aria-hidden /> {t("hood.gal.back")}
-        </Link>
-        <p className="label-mono">{t("hood.gal.eyebrow")}</p>
-        <h1 className="display-l text-ink">{t("hood.gal.title", { name })}</h1>
+    <div className="hr">
+      <header className="gl-open">
+        <Link href="/evidence#gallery" className="sky-back">{t("hood.gal.back")}</Link>
+        <h1 className="display-l">{t("hood.gal.title", { name })}</h1>
         {data && <Lead d={data} />}
-        <p className="text-sm text-ink-3">{t("hood.gal.rule")}</p>
-        {findingFor(code) && (
-          <p><Link href={learnHref(code)} className="text-sm font-medium text-heart hover:underline">{t("hood.gal.atlas", { name })}</Link></p>
-        )}
+        <p className="hr-note">{t("hood.gal.rule")}</p>
+        {findingFor(code) && <p><Link href={learnHref(code)} className="pen-link">{t("hood.gal.atlas", { name })}</Link></p>}
       </header>
-      {error ? <ErrorState error={error} onRetry={load} /> : !data ? <Working label={t("hood.gal.loading")} /> : <Body d={data} />}
+      {error ? <ErrorState error={error} onRetry={load} /> : !data ? <Working label={t("hood.gal.loading")} /> : <><WorstOne d={data} name={name} /><Body d={data} /></>}
     </div>
+  );
+}
+
+/** A finding's name inside a sentence; names that start with an abbreviation keep it. */
+const lower = (n: string) => (/^[A-Z][a-z]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n);
+
+/** The mistake itself, large: ten seconds of the first missed (or wrongly called) ECG that has a stored trace. */
+function WorstOne({ d, name }: { d: FailureEntry; name: string }) {
+  const pick = useMemo(() => {
+    for (const k of ["missed", "false_alarms", "cant_tell_positives"] as const) { const c = d.cases[k]?.find((x) => hasTrace(d.code, k, x.ecg_id)); if (c) return { k, c }; }
+    return null;
+  }, [d]);
+  const [path, setPath] = useState("");
+  useEffect(() => {
+    if (!pick) return;
+    let on = true;
+    fetch(tracePath(d.code, pick.c.ecg_id)).then((r) => (r.ok ? r.json() : null)).then((doc: { ecg?: EcgData } | null) => {
+      const e = doc?.ecg, col = e ? e.leads.indexOf("II") : -1;
+      if (!on || !e || col < 0) return;
+      const v = e.signal.map((row) => Number((row as (number | null)[])[col] ?? 0)), mid = [...v].sort((a, b) => a - b)[v.length >> 1];
+      // 25 mm a second and 10 mm a millivolt, like the paper
+      setPath(v.map((y, i) => `${i ? "L" : "M"}${((i / e.fs) * 25).toFixed(2)} ${(16 - (y - mid) * 10).toFixed(2)}`).join(""));
+    }).catch(() => {});
+    return () => { on = false; };
+  }, [d.code, pick]);
+  if (!pick || !path) return null;
+  const { k } = pick;
+  return (
+    <figure className="gl-worst bleed">
+      <svg viewBox="0 0 250 30" preserveAspectRatio="xMinYMid slice" role="img" aria-label={`Lead II of test ECG ${pick.c.ecg_id}`}><path d={path} pathLength={1} /></svg>
+      <figcaption><b>{k === "missed" ? `Cardiologists labelled this ${lower(name)}. The reader said unlikely.` : k === "false_alarms" ? `Cardiologists did not label this ${lower(name)}. The reader said likely.` : `Cardiologists labelled this ${lower(name)}. The reader couldn’t tell.`}</b><small>ECG {pick.c.ecg_id}, lead II</small></figcaption>
+    </figure>
   );
 }
 
@@ -58,7 +86,7 @@ function Lead({ d }: { d: FailureEntry }) {
   const t = useT();
   const lens = useLens();
   return (
-    <p className="text-ink-2">
+    <p className="lede">
       {t(`hood.gal.lead.${lens}`, { dataset: d.dataset, calls: d.calls, show: d.show, pre: REASONS.map((r) => t(`hood.gal.reasons.${r}`)).join(", ") })}
     </p>
   );
@@ -67,19 +95,24 @@ function Lead({ d }: { d: FailureEntry }) {
 function Body({ d }: { d: FailureEntry }) {
   const t = useT();
   const lens = useLens();
-  if (d.no_test_positives && !d.counts.false_alarms) return <p className="panel px-5 py-4 text-ink-2">{t("hood.gal.noPositives")}</p>;
-  if (!d.has_calls) return <p className="panel px-5 py-4 text-ink-2">{t("hood.gal.noCalls")}</p>;
+  if (d.no_test_positives && !d.counts.false_alarms) return <p className="cal">{t("hood.gal.noPositives")}</p>;
+  if (!d.has_calls) return <p className="cal">{t("hood.gal.noCalls")}</p>;
   return (
-    <div className="space-y-10">
-      <p className="panel px-5 py-4 text-sm text-ink-2" data-testid="gal-stats">
-        {t("hood.gal.stats", {
-          pos: int(d.positives), m: int(d.counts.missed), c: int(d.counts.cant_tell_positives), f: int(d.counts.false_alarms),
-          neg: int(d.negatives_answered ?? d.n - d.positives),
-        })}
-      </p>
+    <>
+      <section className="gl-sum">
+        <div className="ev-share" aria-hidden>
+          {([["caught", (d.positives_answered ?? d.positives) - d.counts.missed - d.counts.cant_tell_positives], ["cant", d.counts.cant_tell_positives], ["missed", d.counts.missed]] as const).map(([k, v]) => v > 0 && <i key={k} data-k={k} style={{ flexGrow: v }} />)}
+        </div>
+        <p data-testid="gal-stats">
+          {t("hood.gal.stats", {
+            pos: int(d.positives), m: int(d.counts.missed), c: int(d.counts.cant_tell_positives), f: int(d.counts.false_alarms),
+            neg: int(d.negatives_answered ?? d.n - d.positives),
+          })}
+        </p>
+      </section>
       {FAILURE_KINDS.map((k) => <KindList key={k} d={d} kind={k} />)}
       {lens !== "me" && <ReasonCounts d={d} />}
-    </div>
+    </>
   );
 }
 
@@ -88,19 +121,16 @@ function KindList({ d, kind }: { d: FailureEntry; kind: FailureKind }) {
   const cases = d.cases[kind] ?? [];
   const total = d.counts[kind];
   return (
-    <section aria-labelledby={`k-${kind}`} className="space-y-3">
-      <div>
-        <h2 id={`k-${kind}`} className="display-m text-ink">{t(`hood.gal.kind.${kind}.title`)} <span className="font-mono text-base text-ink-3">{int(total)}</span></h2>
-        <p className="text-sm text-ink-2">{t(`hood.gal.kind.${kind}.about`)}</p>
+    <section aria-labelledby={`h-${kind}`} id={`k-${kind}`}>
+      <div className="gl-kind">
+        <span className="figure" aria-hidden>{int(total)}</span>
+        <div><h2 id={`h-${kind}`} className="display-m">{t(`hood.gal.kind.${kind}.title`)}</h2><p className="hr-text">{t(`hood.gal.kind.${kind}.about`)}</p></div>
       </div>
-      {cases.length === 0 ? (
-        <p className="text-sm text-ink-3">{t("hood.gal.empty")}</p>
-      ) : (
+      {cases.length === 0 ? <p className="hr-note">{t("hood.gal.empty")}</p> : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {cases.map((c) => <CaseCard key={c.ecg_id} code={d.code} kind={kind} c={c} rare={d.rare_below_train_positives} />)}
-          </ul>
-          {total > cases.length && <p className="text-xs text-ink-3">{t("hood.gal.shown", { shown: cases.length, total: int(total) })}</p>}
+          <ul className="gl-cases">{cases.map((c) => <CaseCard key={c.ecg_id} code={d.code} kind={kind} c={c} rare={d.rare_below_train_positives} />)}</ul>
+          {cases.some((c) => !hasTrace(d.code, kind, c.ecg_id)) && <p className="hr-note">{t("hood.gal.noTrace")}</p>}
+          {total > cases.length && <p className="hr-note">{t("hood.gal.shown", { shown: cases.length, total: int(total) })}</p>}
         </>
       )}
     </section>
@@ -128,38 +158,31 @@ function CaseCard({ code, kind, c, rare }: { code: string; kind: FailureKind; c:
   const call = c.call === "likely" ? "likely" : c.call === "unlikely" ? "unlikely" : "cant";
   const labels = Object.entries(c.labels).sort((a, b) => b[1] - a[1]);
   return (
-    <li className={cn("panel space-y-2 p-4 text-sm", open && "md:col-span-2")}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-mono text-xs text-ink-3">{t("hood.gal.record", { id: c.ecg_id })} · {t("hood.gal.who", { sex, age: c.age == null ? "–" : t("hood.gal.years", { age: c.age }) })}</p>
-        <span className="chip">{t(`hood.gal.call.${call}`)}</span>
+    <li className="slip gl-case" data-open={open || undefined}>
+      <div className="gl-top">
+        <p className="title-item">{t("hood.gal.who", { sex, age: c.age == null ? "–" : t("hood.gal.years", { age: c.age }) })}</p>
+        <span>{t("hood.gal.record", { id: c.ecg_id })}</span>
       </div>
-      <p className="text-ink">
-        <span className="text-ink-3">{t("hood.gal.reason")}: </span>
+      <p className="gl-why"><span className="sr-only">{t("hood.gal.reason")}: </span>
         <span title={t(`hood.gal.reasonHelp.${c.reason}`, { n: rare })}>{t(`hood.gal.reasons.${c.reason}`)}</span>
-        {lens !== "me" && c.reasons.length > 1 && <span className="text-ink-3"> (+ {c.reasons.slice(1).map((r) => t(`hood.gal.reasons.${r}`)).join(", ")})</span>}
+        {lens !== "me" && c.reasons.length > 1 && <> (+ {c.reasons.slice(1).map((r) => t(`hood.gal.reasons.${r}`)).join(", ")})</>}
       </p>
-      {lens !== "me" && <p className="text-xs text-ink-3">{t(`hood.gal.reasonHelp.${c.reason}`, { n: rare })}</p>}
-      <p className="font-mono text-xs text-ink-2">{t("hood.gal.p", { p: f3(c.p), c: f3(c.cutoff) })}</p>
-      <div>
-        <p className="text-xs text-ink-3">{t("hood.gal.labels")}</p>
-        <p className="text-ink-2">
+      {lens !== "me" && <p className="gl-help">{t(`hood.gal.reasonHelp.${c.reason}`, { n: rare })}</p>}
+      <dl>
+        <div><dt>{t(`hood.gal.call.${call}`)}</dt><dd className="n">{t("hood.gal.p", { p: f3(c.p), c: f3(c.cutoff) })}</dd></div>
+        <div><dt>{t("hood.gal.labels")}</dt><dd>
           {labels.map(([l, lik], i) => (
             <span key={l}>
               {i ? ", " : ""}
-              {findingFor(l) ? <Link href={learnHref(l)} className={cn("underline decoration-line-strong underline-offset-2 hover:text-heart", l === code && "font-medium text-ink")}>{nameFor(l)}</Link> : nameFor(l)}
-              {lens === "clinician" && lik > 0 && <span className="font-mono text-[11px] text-ink-3"> {t("hood.gal.likelihood", { l: lik })}</span>}
+              {findingFor(l) ? <Link href={learnHref(l)} className={cn("ev-go", l === code && "font-semibold")}>{nameFor(l)}</Link> : nameFor(l)}
+              {lens === "clinician" && lik > 0 && <small> {t("hood.gal.likelihood", { l: lik })}</small>}
             </span>
           ))}
-        </p>
-      </div>
-      {lens !== "me" && (
-        <p className="text-xs text-ink-3">
-          {t("hood.gal.quality", { v: c.quality.verdict ?? "–" })}
-          {c.routed_mV != null && <> · {t("hood.gal.routed", { mv: f2(c.routed_mV) })}</>}
-        </p>
-      )}
+        </dd></div>
+      </dl>
+      {lens !== "me" && <p className="gl-help">{t("hood.gal.quality", { v: c.quality.verdict ?? "–" })}{c.routed_mV != null && <> · {t("hood.gal.routed", { mv: f2(c.routed_mV) })}</>}</p>}
       {traced ? (
-        <div className="space-y-2 pt-1">
+        <div className="gl-trace">
           <button type="button" className="btn-secondary" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? t("hood.gal.hideTrace") : t("hood.gal.trace")}
           </button>
@@ -171,12 +194,10 @@ function CaseCard({ code, kind, c, rare }: { code: string; kind: FailureKind; c:
               <button type="button" className="btn-secondary mt-2" onClick={fetchTrace}>{t("hood.common.retry")}</button>
             </div>
           ) : (
-            <p role="status" className="text-ink-3">{t("hood.gal.traceLoading")}</p>
+            <p role="status" className="hr-note">{t("hood.gal.traceLoading")}</p>
           ))}
         </div>
-      ) : (
-        <p className="text-[11px] text-ink-3">{t("hood.gal.noTrace")}</p>
-      )}
+      ) : null}
     </li>
   );
 }
@@ -184,23 +205,13 @@ function CaseCard({ code, kind, c, rare }: { code: string; kind: FailureKind; c:
 function ReasonCounts({ d }: { d: FailureEntry }) {
   const t = useT();
   return (
-    <section aria-labelledby="rc-h" className="space-y-2">
-      <h2 id="rc-h" className="font-display text-lg font-semibold text-ink">{t("hood.gal.reasonCounts")}</h2>
-      <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
-        <table className="w-full min-w-[520px] text-left text-sm">
-          <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
-            <tr>
-              <th scope="col" className="px-4 py-2 font-medium">{t("hood.gal.reason")}</th>
-              {FAILURE_KINDS.map((k) => <th key={k} scope="col" className="px-3 py-2 font-medium">{t(`hood.gal.kind.${k}.title`)}</th>)}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {REASONS.map((r) => (
-              <tr key={r}>
-                <th scope="row" className="px-4 py-2 font-normal text-ink">{t(`hood.gal.reasons.${r}`)}</th>
-                {FAILURE_KINDS.map((k) => <td key={k} className="px-3 py-2 font-mono tabular-nums text-ink-2">{d.reason_counts[k]?.[r] ?? 0}</td>)}
-              </tr>
-            ))}
+    <section aria-labelledby="rc-h">
+      <h2 id="rc-h" className="display-m">{t("hood.gal.reasonCounts")}</h2>
+      <div className="tbl hr-gap" tabIndex={0} role="region" aria-label={t("hood.gal.reasonCounts")}>
+        <table style={{ minWidth: 560 }}>
+          <thead><tr><th scope="col">{t("hood.gal.reason")}</th>{FAILURE_KINDS.map((k) => <th key={k} scope="col">{t(`hood.gal.kind.${k}.title`)}</th>)}</tr></thead>
+          <tbody>
+            {REASONS.map((r) => <tr key={r}><th scope="row">{t(`hood.gal.reasons.${r}`)}</th>{FAILURE_KINDS.map((k) => <td key={k} className="n">{d.reason_counts[k]?.[r] ?? 0}</td>)}</tr>)}
           </tbody>
         </table>
       </div>

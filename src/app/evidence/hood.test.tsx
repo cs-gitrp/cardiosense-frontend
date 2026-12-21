@@ -10,6 +10,11 @@ import { inventedNumbers, pageText } from "@/lib/cardiosense/hood/testFacts";
 import { SubgroupsSection } from "./Subgroups";
 import { CriteriaSection, ExternalSection, GallerySection } from "./HoodSections";
 import Gallery from "./[slug]/Gallery";
+import type { FailureIndex, FailureSummary } from "@/lib/cardiosense/hood/api";
+import type { ModelInfo } from "@/lib/cardiosense/types";
+import { layoutPiles, pilesOf } from "./Field";
+import { swarm } from "./Ladder";
+import { readerFor } from "./Readers";
 
 const { statement, codes, ...head } = failuresFx as unknown as { statement: Record<string, unknown>; codes: string[] } & Record<string, unknown>;
 const afib = { ...head, ...statement };
@@ -52,6 +57,7 @@ describe("evidence by sex and age", () => {
     const text = container.textContent!;
     expect(text).toContain("1,066");
     expect(text).toContain("0.949 (0.944–0.953)");
+    fireEvent.click(screen.getByRole("button", { name: /Show all \d+ findings/ }));
     expect(screen.getAllByText(/too few examples/).length).toBeGreaterThan(10);
     expect(text).toMatch(/sens 0\.73 · spec 0\.98/); // 1AVB at its cut-off, clinician only
     fireEvent.click(screen.getByRole("radio", { name: "Age" }));
@@ -92,6 +98,7 @@ describe("external hospitals and the textbook criteria (snapshots)", () => {
     const text = container.textContent!;
     expect(text).toContain("Complete right bundle branch block");
     expect(text).toContain("0.70 (0.58–0.82)");
+    fireEvent.click(screen.getByRole("button", { name: /Show all \d+ rules/ }));
     expect(screen.getAllByText("read with care").length).toBeGreaterThan(3);
     expect(inventedNumbers(pageText(container), criteria)).toEqual([]);
   });
@@ -102,18 +109,17 @@ describe("external hospitals and the textbook criteria (snapshots)", () => {
 });
 
 describe("failure gallery", () => {
-  it("index: a link per finding, from the API", async () => {
-    replies["/v1/failures"] = { status: 200, body: index };
-    ui(<GallerySection />);
+  it("index: a link per finding, from the API", () => {
+    const { unmount } = ui(<GallerySection index={null} />);
     expect(screen.getByRole("status")).toBeTruthy();
-    const link = await screen.findByRole("link", { name: /Atrial fibrillation/ });
-    expect(link.getAttribute("href")).toBe("/evidence/afib");
+    unmount();
+    ui(<GallerySection index={index as unknown as FailureIndex} />);
+    expect(screen.getByRole("link", { name: /Atrial fibrillation/ }).getAttribute("href")).toBe("/evidence/afib");
     expect(screen.getAllByRole("link")).toHaveLength(71);
   });
-  it("index: offline", async () => {
-    replies["/v1/failures"] = "offline";
-    ui(<GallerySection />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+  it("index: offline", () => {
+    ui(<GallerySection index={null} failed={new TypeError("Failed to fetch")} />);
+    expect(screen.getByRole("alert")).toBeTruthy();
   });
   it("a finding: every list, counts, reasons, the trace button where a trace exists", async () => {
     replies["/v1/failures/AFIB"] = { status: 200, body: afib };
@@ -156,5 +162,28 @@ describe("failure gallery", () => {
     ui(<Gallery code="AFIB" />, "me", "hinglish");
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("mein humne kahan galti ki");
+  });
+});
+
+describe("the field, the ladder and the relay", () => {
+  const one = (positives: number, missed: number, alarms: number, cant: number) => ({ positives, counts: { missed, false_alarms: alarms, cant_tell_positives: cant } }) as FailureSummary;
+  it("five piles that always add up to every test ECG", () => {
+    const p = pilesOf(one(152, 19, 6, 2), 2198);
+    expect(p).toEqual({ caught: 131, cant: 2, missed: 19, alarm: 6, rest: 2040 });
+    expect(Object.values(p).reduce((a, b) => a + b, 0)).toBe(2198);
+  });
+  it("piles fit any stage without touching", () => {
+    for (const [w, h] of [[1300, 560], [900, 430], [760, 420], [350, 560], [320, 560]]) for (const p of [pilesOf(one(152, 19, 6, 2), 2198), pilesOf(one(963, 80, 60, 300), 2198), pilesOf(one(1, 0, 0, 0), 2198)]) {
+      const { at } = layoutPiles(p, w, h), ds = Object.values(at);
+      for (const a of ds) { expect(a.x - a.r).toBeGreaterThanOrEqual(-1); expect(a.x + a.r).toBeLessThanOrEqual(w + 1); expect(a.y - a.r).toBeGreaterThanOrEqual(-1); expect(a.y + a.r).toBeLessThanOrEqual(h + 1); }
+      ds.forEach((a, i) => ds.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y) + 1).toBeGreaterThanOrEqual(a.r + b.r)));
+    }
+  });
+  it("dots in the swarm never overlap", () => expect(swarm([1, 1.2, 5, 1.1], 1)).toEqual([0, 2, 0, 1]));
+  it("the reader the server would pick", () => {
+    const m = (name: string, role: string, missing: boolean, replaces?: string) => ({ name, role, input: { accepts_missing: missing }, route: replaces ? { replaces } : null }) as unknown as ModelInfo;
+    const all = [m("full", "primary", false), m("light", "extra", false), m("partial", "missing leads", true), m("full-w", "routed", false, "full"), m("light-w", "routed", false, "light")];
+    const pick = (leads: boolean, long: boolean, wander: boolean) => readerFor(all, { leads, long, wander })?.name;
+    expect([pick(true, true, false), pick(true, false, false), pick(false, true, true), pick(true, true, true), pick(true, false, true)]).toEqual(["full", "light", "partial", "full-w", "light-w"]);
   });
 });

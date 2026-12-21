@@ -34,7 +34,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
           </div></div><i className="crown" />
         </div>
         <div className="bar"><i data-bootbar /></div>
-        <button className="skip" data-skip>Skip intro</button>
+        <div className="boot-acts"><button className="snd" data-sound aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4Z" fill="currentColor" /><path className="w1" d="M15.2 9.2c1.6 1.6 1.6 4 0 5.6" /><path className="w2" d="M17.8 6.8c3 3 3 7.4 0 10.4" /><path className="x" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8" /></svg><span>Heart sound</span></button><button className="skip" data-skip>Skip intro</button></div>
       </div>
 
       <header className="top" data-top>
@@ -46,6 +46,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
           <Link href="/read">Read</Link><Link href="/learn">Learn</Link><Link href="/my-heart">My heart</Link><Link href="/guide">CardioBot</Link><Link href="/evidence">Under the hood</Link>
         </nav>
         <div className="tools">
+          <button className="snd icon" data-sound aria-pressed="false" aria-label="Heart sound" title="Heart sound"><svg viewBox="0 0 24 24" aria-hidden><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4Z" fill="currentColor" /><path className="w1" d="M15.2 9.2c1.6 1.6 1.6 4 0 5.6" /><path className="w2" d="M17.8 6.8c3 3 3 7.4 0 10.4" /><path className="x" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8" /></svg></button>
           <div className="theme" role="group" aria-label="Theme"><button data-theme-set="light" aria-pressed="true">Day</button><button data-theme-set="dark" aria-pressed="false">Night</button></div>
           <Link className="btn sm" href="/read" data-magnet>Read a recording</Link>
         </div>
@@ -75,7 +76,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
             <div className="leads rv" role="group" aria-label="Look from a lead">
               {["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"].map((l) => <button key={l} data-lead={l}>{l}</button>)}
             </div>
-            <div className="view rv"><p className="where" data-where>Looking from the front</p><canvas data-viewcv aria-label="The trace an electrode at your viewpoint would record" /><p className="key"><span className="k1">From your viewpoint, rebuilt</span><span className="k2" data-k2>Recorded lead</span></p></div>
+            <div className="view rv"><p className="where" data-where>Looking from the front</p><canvas data-viewcv aria-label="The trace an electrode at your viewpoint would record" /><p className="key"><span className="k1">Your view, rebuilt</span><span className="k2" data-k2>Recorded lead</span></p></div>
             <p className="fine rv">The loop is rebuilt from the recording&rsquo;s twelve leads with the Kors matrix (Kors et al., 1990), the method the See room uses. Lead directions are textbook approximations.</p>
           </div>
           <div className="orbit" data-orbit data-cursor="Drag to look around · tap a part" aria-hidden />

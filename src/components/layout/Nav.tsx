@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { scrollIntent } from "@/lib/scrollIntent";
 import { Mark } from "@/components/brand/Mark";
 import { LensSwitch, ThemeSwitch } from "@/components/prefs/Switches";
 import { NAV_LINKS, ROOMS } from "./links";
@@ -20,14 +21,16 @@ export default function Nav() {
 
   useEffect(() => { setOpen(false); setAway(false); }, [pathname]);
   useEffect(() => {
-    let last = window.scrollY, raf = 0;
+    const intent = scrollIntent();
+    let raf = 0;
     const on = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
         const y = window.scrollY;
         setSolid(y > 12);
-        if (Math.abs(y - last) > 6) { setAway(y > last && y > 160); last = y; }
+        const dir = intent();
+        if (y < 160) setAway(false); else if (dir) setAway(dir > 0);
       });
     };
     on();

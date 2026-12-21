@@ -12,12 +12,15 @@ import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
 import { createBeatClock } from "./clock";
-import { beatKind, scheduleTone, useRhythmText } from "./HearIt";
+import { createHeartVoice, s2After, type HeartVoice } from "@/lib/sound/heartSound";
+import { beatKind, useRhythmText } from "./HearIt";
 import { cssVar, useReducedMotion } from "./hooks";
 
 type Ok = Extract<SeeData, { ok: true }>;
 type Speed = "1" | "0.5" | "0.25";
 type View = "both" | "heart" | "loop";
+/** Early beats sound a little higher, odd-shaped ones deeper, so an uneven rhythm can be heard. */
+const PITCH = { usual: 1, early: 1.25, different: 0.78 };
 
 export function Theatre({ see, name, bpm, title, children, chooser }: {
   see: Ok; name: string; bpm: number | null; title: React.ReactNode; /** under the title */ children?: React.ReactNode; chooser?: React.ReactNode;
@@ -29,14 +32,14 @@ export function Theatre({ see, name, bpm, title, children, chooser }: {
   const early = useMemo(() => heartPlan(timings, variants, { start: -mb.preMs, end: mb.postMs }, "early"), [timings, variants, mb]);
   const now = useRef(rhythm.beats[1]?.t ?? rhythm.beats[0]?.t ?? 0), plan = useRef(usual);
   const box = useRef<HTMLElement>(null), strip = useRef<HTMLCanvasElement>(null), range = useRef<HTMLInputElement>(null), word = useRef<HTMLParagraphElement>(null), beatNo = useRef<HTMLSpanElement>(null);
-  const audio = useRef<{ ctx: AudioContext; out: GainNode } | null>(null);
+  const audio = useRef<HeartVoice | null>(null);
   // a phase lasts a tenth of a second at real speed: too fast to read, so then the rhythm is described instead
   const named = !playing || speed !== "1", rhythmText = useRhythmText(rhythm, lens === "clinician");
   const live = useRef({ sound, speed: 1, named });
   live.current = { sound, speed: Number(speed), named };
 
   useEffect(() => { if (!reduced) setPlaying(true); }, [reduced, see]);
-  useEffect(() => () => { void audio.current?.ctx.close(); audio.current = null; }, []);
+  useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
 
   const phaseText = useCallback((p: Phase, quiver: boolean) => t(`see.phase.${lens === "me" ? "me" : "learner"}.${quiver && (p === "rest" || p === "pause" || p === "atria") ? "quiver" : p}` as Key), [t, lens]);
 
@@ -82,7 +85,7 @@ export function Theatre({ see, name, bpm, title, children, chooser }: {
       raf = 0;
       const dt = Math.min(0.06, (t1 - last) / 1000) * live.current.speed, was = now.current, T = was + dt;
       last = t1;
-      if (live.current.sound && audio.current) for (const b of rhythm.beats) if (b.t > was && b.t <= T) scheduleTone(audio.current.ctx, audio.current.out, audio.current.ctx.currentTime, beatKind(b));
+      if (live.current.sound && audio.current) for (const b of rhythm.beats) if (b.t > was && b.t <= T) audio.current.beat({ s2: s2After(rhythm.rateBpm ?? 70) / live.current.speed, pitch: PITCH[beatKind(b)] });
       now.current = T >= secs ? T - secs : T;
       drawStrip(place(now.current));
       if (seen) raf = requestAnimationFrame(step);
@@ -94,14 +97,9 @@ export function Theatre({ see, name, bpm, title, children, chooser }: {
   }, [playing, place, drawStrip, rhythm, secs]);
 
   const toggleSound = () => {
-    if (!sound && !audio.current) {
-      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return;
-      const ctx = new Ctor(), out = ctx.createGain();
-      out.gain.value = 0.22; out.connect(ctx.destination);
-      audio.current = { ctx, out };
-    }
-    void audio.current?.ctx.resume();
+    if (!sound && !audio.current) audio.current = createHeartVoice();
+    if (!audio.current) return;
+    audio.current.resume();
     setSound((s) => !s);
   };
 

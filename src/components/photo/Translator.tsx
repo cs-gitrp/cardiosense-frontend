@@ -34,7 +34,7 @@ function OverruleLine({ o }: { o: Overrule }) {
     <p className="text-xs text-ink-2">
       <span className="font-medium text-ink">{t("photo.tr.overrule")}: </span>{o.says}
       {o.reference_status === "secondary" && <span className="ml-1 text-ink-3">{t("photo.tr.secondary")}</span>}
-      {lens === "clinician" && o.reference && <span className="mt-0.5 block text-[11px] text-ink-3">{o.reference}</span>}
+      {lens === "clinician" && o.reference && <span className="mt-0.5 block text-xs text-ink-3">{o.reference}</span>}
     </p>
   );
 }
@@ -129,7 +129,7 @@ function Header({ h }: { h: NonNullable<Printout["header"]> }) {
   if (!items.length) return null;
   return (
     <div>
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.tr.header")}</h3>
+      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.tr.header")}</h3>
       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
         {items.map(([k, v]) => (
           <div key={k} className="min-w-0">
@@ -154,7 +154,7 @@ function VsTable({ rows, p }: { rows: MeasuredVsPrinted[]; p: Printout }) {
   };
   return (
     <div>
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.tr.vs")}</h3>
+      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.tr.vs")}</h3>
       <p className="mt-1 text-xs text-ink-3">{t("photo.tr.vsIntro")}</p>
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={t("photo.tr.vs")}>
         <table className="w-full min-w-[22rem] text-sm">

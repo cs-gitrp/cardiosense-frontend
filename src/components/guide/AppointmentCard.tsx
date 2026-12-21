@@ -131,7 +131,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
                 <span className="mt-2.5 w-5 shrink-0 text-right font-mono text-sm text-ink-3" aria-hidden>{i + 1}.</span>
                 <textarea id={`${headId}-q${i}`} rows={2} value={q} maxLength={MAX_QUESTION_CHARS} placeholder={t("guide.appt.addPlaceholder")}
                   onChange={(e) => setDraft((d) => d.map((x, j) => (j === i ? e.target.value : x)))}
-                  className="field min-h-[44px] flex-1 resize-y !py-2 text-[15px]" />
+                  className="field min-h-[44px] flex-1 resize-y !py-2 text-sm" />
                 <button type="button" className="btn-ghost mt-1 !p-2" aria-label={t("guide.appt.remove", { n: i + 1 })}
                   onClick={() => setDraft((d) => d.filter((_, j) => j !== i))}><Trash2 size={16} aria-hidden /></button>
               </div>
@@ -146,7 +146,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] text-ink-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-3">
         <p>{savedId ? t("guide.appt.kept") : t("guide.appt.notKept")}</p>
         {edited && !editing && (
           <button type="button" className="inline-flex items-center gap-1 font-medium hover:text-heart" onClick={reset}>

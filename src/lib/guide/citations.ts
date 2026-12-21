@@ -44,6 +44,8 @@ export function citationTarget(c: Citation): Target {
       return c.field ? { type: "field", field: c.field } : external(c);
     case "library":
       return c.code && findingFor(c.code) ? { type: "page", href: learnHref(c.code) } : external(c);
+    case "site":
+      return c.url && /^\/[\w/#-]*$/.test(c.url) ? { type: "page", href: c.url } : { type: "none" };
     case "model_card":
       return { type: "page", href: "/evidence" };
     default: // glossary, habit, anything new: its source

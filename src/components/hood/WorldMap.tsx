@@ -1,5 +1,5 @@
-/** A light, deliberately simple world map (equirectangular, coarse hand-drawn continent outlines, Antarctica left out)
- * with numbered markers. Outlines are approximate: the map shows where, not borders. */
+/** A world of dots (equirectangular, from coarse hand-drawn outlines, Antarctica left out) with numbered places, and a
+ * line from where the models learned to each place they were tested. It shows where, not borders. */
 
 type LonLat = [number, number];
 
@@ -34,31 +34,46 @@ const LAND: LonLat[][] = [
   [[43, -12], [50, -15], [48, -25], [44, -24]],
 ];
 
-const TOP = 85;
-const BOTTOM = -58;
-const x = (lon: number) => lon + 180;
+const TOP = 78, LEFT = -132, W = 292, H = 122, STEP = 2.5;
+const x = (lon: number) => lon - LEFT;
 const y = (lat: number) => TOP - lat;
+
+function inside([px, py]: LonLat, poly: LonLat[]): boolean {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+let ground = "";
+/** Every land dot as one path, worked out once. */
+function land(): string {
+  if (ground) return ground;
+  for (let r = 0, lat = TOP; lat > TOP - H; lat -= STEP * 0.87, r++) for (let lon = LEFT + (r % 2 ? STEP / 2 : 0); lon < LEFT + W; lon += STEP) if (LAND.some((q) => inside([lon, lat], q))) ground += `M${x(lon).toFixed(1)} ${y(lat).toFixed(1)}h0`;
+  return ground;
+}
 
 export interface Marker { id: string; n: number; lon: number; lat: number; kind: "learned" | "tested" | "photos"; label: string }
 
-export function WorldMap({ markers, label }: { markers: Marker[]; label: string }) {
+/** A line that leaves home and comes down on the place, higher the further it goes. */
+export function arc(a: Marker, b: Marker): string {
+  const ax = x(a.lon), ay = y(a.lat), bx = x(b.lon), by = y(b.lat), far = Math.hypot(bx - ax, by - ay);
+  return `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax + bx) / 2).toFixed(1)} ${(Math.min(ay, by) - far * 0.22).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+}
+
+export function WorldMap({ markers, label, on, onPick }: { markers: Marker[]; label: string; /** the chosen place */ on?: string; onPick?: (id: string) => void }) {
+  const home = markers.find((m) => m.kind === "learned");
   return (
-    <svg viewBox={`0 0 360 ${TOP - BOTTOM}`} role="img" aria-label={label} className="h-auto w-full">
-      <rect x="0" y="0" width="360" height={TOP - BOTTOM} fill="var(--surface-2)" rx="4" />
-      {LAND.map((poly, i) => (
-        <polygon key={i} points={poly.map(([lo, la]) => `${x(lo)},${y(la)}`).join(" ")} fill="var(--surface-3)" stroke="var(--line-strong)" strokeWidth="0.4" strokeLinejoin="round" />
-      ))}
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="wm-map">
+      <path d={land()} className="wm-land" />
+      {home && markers.filter((m) => m.kind === "tested").map((m, i) => <path key={m.id} d={arc(home, m)} pathLength={1} className="wm-arc" data-on={on === m.id || undefined} style={{ ["--i" as string]: i }} />)}
       {markers.map((m) => (
-        <g key={m.id} transform={`translate(${x(m.lon)},${y(m.lat)})`}>
+        <g key={m.id} transform={`translate(${x(m.lon)},${y(m.lat)})`} className="wm-site" data-kind={m.kind} data-on={on === m.id || undefined} onClick={onPick && (() => onPick(m.id))} onPointerEnter={onPick && ((e) => { if (e.pointerType === "mouse") onPick(m.id); })}>
           <title>{m.label}</title>
-          {m.kind === "learned" ? (
-            <circle r="4.2" fill="var(--heart)" stroke="var(--surface)" strokeWidth="0.8" />
-          ) : m.kind === "photos" ? (
-            <rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="1" fill="var(--surface)" stroke="var(--ink)" strokeWidth="0.9" />
-          ) : (
-            <circle r="3.6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="0.9" />
-          )}
-          <text y="1.6" textAnchor="middle" fontSize="4.2" fontFamily="var(--font-hm)" fill={m.kind === "learned" ? "var(--on-heart)" : "var(--ink)"}>{m.n}</text>
+          {m.kind === "learned" && <circle r="4.6" className="wm-ring" />}
+          {m.kind === "photos" ? <rect x="-3.1" y="-3.1" width="6.2" height="6.2" rx="1" /> : <circle r={m.kind === "learned" ? 4.6 : 3.3} />}
+          <text y="1.35" textAnchor="middle" fontSize="3.8" fontFamily="var(--font-hm)">{m.n}</text>
         </g>
       ))}
     </svg>

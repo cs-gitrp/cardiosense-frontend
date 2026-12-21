@@ -140,7 +140,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
             <dd className="rd-num">
               <span>{r.value}</span>
               <i>{r.unit}</i>
-              {lens === "clinician" && r.plusMinus && <span className="font-mono text-[11px] text-ink-3" title="Spread of the wave boundaries between beats">{r.plusMinus}</span>}
+              {lens === "clinician" && r.plusMinus && <span className="font-mono text-xs text-ink-3" title="Spread of the wave boundaries between beats">{r.plusMinus}</span>}
             </dd>
             {lens === "me" ? (
               <dd className="rd-range">
@@ -187,7 +187,7 @@ export function FindingsPanel({ findings }: { findings: MeasuredFinding[] }) {
         <ul className="space-y-3">
           {findings.map((f) => (
             <li key={f.code}>
-              <p className="text-[15px] text-ink">{f.name} <span className="font-mono text-sm text-unsure">{f.value}</span></p>
+              <p className="text-sm text-ink">{f.name} <span className="font-mono text-sm text-unsure">{f.value}</span></p>
               {lens !== "me" && <p className="text-xs text-ink-3">{t("found.rule")}: {f.definition}{f.caveat ? `. ${f.caveat}.` : ""}</p>}
             </li>
           ))}

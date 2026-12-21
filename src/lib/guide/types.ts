@@ -29,6 +29,8 @@ export interface ChatRequest {
   lens: Lens;
   language: GuideLanguage;
   tapped?: Tapped;
+  /** The site path the person is on, so CardioBot can help with that page. */
+  page?: string;
 }
 
 export interface Source {
@@ -39,7 +41,7 @@ export interface Source {
   org?: string;
 }
 
-export type CitationKind = "reading" | "finding" | "library" | "glossary" | "habit" | "model_card" | "criteria";
+export type CitationKind = "reading" | "finding" | "library" | "glossary" | "habit" | "model_card" | "criteria" | "site";
 
 export interface Citation {
   ref: number;

@@ -1,0 +1,42 @@
+/* three readers: each raises a hand, or doesn't */
+.cn { border-top: 1px solid var(--line-strong); padding-top: 34px; margin-top: 8px; }
+.cn-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 60px; align-items: end; }
+.cn-head h3 { max-width: 15ch; }
+.cn-head p { color: var(--ink-2); max-width: 66ch; }
+.cn-one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px 60px; padding: 34px 0; margin-top: 34px; border-top: 1.5px solid var(--ink); }
+.cn-one + .cn-one { margin-top: 0; border-top: 1px solid var(--line-strong); }
+.cn-name p { margin-top: 8px; color: var(--ink-2); }
+.cn-one[data-split] .cn-name p { color: var(--unsure); font-weight: 650; }
+.cn-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cn-seats i { position: relative; display: block; height: 74px; margin-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
+/* a raised hand: a mark that stands; a no is a hollow one, half as tall; no vote stays on the line */
+.cn-seats i::before { content: ""; position: absolute; left: 0; bottom: 0; width: 15px; height: 100%; background: var(--pen); transform-origin: 0 100%; animation: cn-up .8s var(--ease-spring) calc(var(--i) * 110ms) backwards; }
+.cn-seats li[data-vote="no"] i::before { height: 46%; background: none; box-shadow: inset 0 0 0 1.6px var(--ink-3); }
+.cn-seats li[data-vote="none"] i::before { height: 4px; background: var(--line-strong); }
+@keyframes cn-up { from { transform: scaleY(0); } }
+.cn-seats b { display: block; font-weight: 650; line-height: 1.3; }
+.cn-seats small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--ink-3); }
+.cn-why { grid-column: 2; }
+.cn-why > p { font-size: 15px; color: var(--ink-3); margin-bottom: 12px; }
+.cn-why ul { display: grid; gap: 20px; }
+.cn-why li > p { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; }
+.cn-why li > p b { font-weight: 600; } .cn-why li > p b::first-letter { text-transform: uppercase; }
+.cn-why li > p span { font: 500 15px var(--font-hm); white-space: nowrap; }
+.cn-why small { font-size: 13px; color: var(--ink-3); }
+.cn-rule { position: relative; display: block; height: 16px; margin: 6px 0 4px; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 50% / 100% 1px no-repeat; }
+.cn-rule u { position: absolute; top: 4px; height: 8px; background: var(--surface-3); border-inline: 1.5px solid var(--ink-3); }
+.cn-rule b { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--pen); }
+.cn-worth { grid-column: 2; color: var(--ink-2); }
+.cn-none, .cn-rest { margin-top: 24px; color: var(--ink-2); max-width: 80ch; }
+.cn-rest { padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.cn > .pen-link { margin-top: 16px; }
+.cn-table { margin-top: 22px; max-height: 620px; }
+.cn-more { margin-top: 20px; }
+.cn-more summary { cursor: pointer; font: 600 17px/1.3 var(--font-display); font-variation-settings: "wdth" 108; }
+.cn-more summary:hover { color: var(--heart); }
+.cn-more > p { margin: 14px 0 26px; max-width: 76ch; color: var(--ink-2); }
+.cn-quiet { margin-top: 14px; font-size: 15px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .cn-head, .cn-one { grid-template-columns: minmax(0, 1fr); } .cn-why, .cn-worth { grid-column: 1; }
+  .cn-seats { gap: 12px; } .cn-seats b { font-size: 15px; } .cn-seats small { font-size: 13px; }
+}

@@ -61,7 +61,7 @@ function FindingLink({ code }: { code: string }) {
       ) : (
         <span className="text-ink">{name}</span>
       )}
-      {lens === "clinician" && <span className="font-mono text-[11px] text-ink-3"> ({code})</span>}
+      {lens === "clinician" && <span className="font-mono text-xs text-ink-3"> ({code})</span>}
     </>
   );
 }
@@ -152,7 +152,7 @@ export function PowerTable({ meta }: { meta: MapMeta }) {
   return (
     <div className="relative overflow-x-auto" tabIndex={0}>
       <table className="w-full min-w-[480px] text-left text-sm">
-        <thead className="text-[14px] text-ink-3">
+        <thead className="text-sm text-ink-3">
           <tr>
             <th scope="col" className="py-1.5 pr-3 font-medium">{t("hood.fam.cols.probe")}</th>
             <th scope="col" className="py-1.5 pr-3 font-medium">{t("hood.fam.cols.n")}</th>

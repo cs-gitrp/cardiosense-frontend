@@ -1,5 +1,5 @@
 "use client";
-import { ExternalLink, Leaf, MoveRight } from "lucide-react";
+import { ExternalLink, MoveRight } from "lucide-react";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
@@ -7,7 +7,6 @@ import type { Calm } from "@/lib/watch/calm";
 import { reasonWords, sourceLink } from "@/lib/watch/reason";
 import { oneIn, stripTime } from "@/lib/watch/strip";
 import type { StripMeta, WatchRule, WatchStrip } from "@/lib/watch/types";
-import { cn } from "@/lib/utils";
 import { Trace } from "./WatchTrace";
 import { useEarlyText, useRateText, useSaid } from "./parts";
 
@@ -21,13 +20,13 @@ export function StripTrace({ strip }: { strip: WatchStrip }) {
   const noisy = (strip.noise?.segments ?? []).filter((g) => g.issues.some((i) => i !== "baseline wander"));
   const c = strip.beats.counts;
   return (
-    <section className="panel space-y-3 p-4 sm:p-5" aria-labelledby="ws-trace">
+    <section className="wt-trace" aria-labelledby="ws-trace">
       <div>
-        <h2 id="ws-trace" className="font-display text-lg font-semibold text-ink">{t("watch.trace.title", { s: Math.round(strip.seconds) })}</h2>
+        <h2 id="ws-trace" className="title-sub">{t("watch.trace.title", { s: Math.round(strip.seconds) })}</h2>
         <p className="text-sm text-ink-2">{t("watch.trace.hint")}</p>
       </div>
       {d?.signal?.length ? (
-        <Trace values={d.signal} fs={d.fs} beats={strip.beats.list} noise={noisy} className="overflow-hidden rounded-[8px] border border-line"
+        <Trace values={d.signal} fs={d.fs} beats={strip.beats.list} noise={noisy} className="wt-paper"
           label={t("watch.trace.aria", { s: Math.round(strip.seconds), n: strip.beats.list.length, S: c.S ?? 0, V: c.V ?? 0 })}
           rowLabel={(a, b) => t("watch.trace.row", { a, b })} />
       ) : <p className="text-sm text-ink-2">{t("watch.trace.none")}</p>}
@@ -38,8 +37,8 @@ export function StripTrace({ strip }: { strip: WatchStrip }) {
         {noisy.length > 0 && <li className="inline-flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm bg-ink-3 opacity-30" aria-hidden />{t("watch.trace.legendNoise")}</li>}
       </ul>
       {lens === "learner" && (
-        <div className="rounded-sm border border-line bg-surface-2 p-4 text-sm" data-testid="learner-howto">
-          <h3 className="font-display font-semibold text-ink">{t("watch.learner.title")}</h3>
+        <div className="wt-how" data-testid="learner-howto">
+          <h3 className="title-item">{t("watch.learner.title")}</h3>
           <ul className="mt-2 space-y-1.5 text-ink-2">
             <li>{t("watch.learner.pvc")}</li>
             <li>{t("watch.learner.pac")}</li>
@@ -53,7 +52,7 @@ export function StripTrace({ strip }: { strip: WatchStrip }) {
 
 function Mark({ children }: { children: string }) {
   return (
-    <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[color:var(--unsure-mark)] bg-unsure-soft font-mono text-[10px] font-bold text-ink">{children}</span>
+    <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[color:var(--unsure-mark)] bg-unsure-soft font-mono text-xs font-bold text-ink">{children}</span>
   );
 }
 
@@ -95,24 +94,24 @@ export function WhyPanel({ strip }: { strip: WatchStrip }) {
   const rest = fired.filter((r) => r !== main);
   if (!ex?.applies) {
     return (
-      <section className="panel space-y-2 p-5" aria-labelledby="ws-why" data-testid="why">
-        <h2 id="ws-why" className="font-display text-lg font-semibold text-ink">{label ? t("watch.why.classifiedTitle", { label }) : t("watch.why.titleNone")}</h2>
+      <section className="wt-sec" aria-labelledby="ws-why" data-testid="why">
+        <h2 id="ws-why" className="title-sub">{label ? t("watch.why.classifiedTitle", { label }) : t("watch.why.titleNone")}</h2>
         <p className="text-ink-2">{t("watch.why.classified")}{strip.beats.early_beats > 0 ? ` ${t("watch.why.classifiedEarly", { n: strip.beats.early_beats })}` : ""}</p>
       </section>
     );
   }
   return (
-    <section className="panel space-y-4 p-5" aria-labelledby="ws-why" data-testid="why">
-      <h2 id="ws-why" className="display-m text-ink">{label ? t("watch.why.title", { label }) : t("watch.why.titleNone")}</h2>
+    <section className="wt-sec wt-why" aria-labelledby="ws-why" data-testid="why">
+      <h2 id="ws-why" className="display-m">{label ? t("watch.why.title", { label }) : t("watch.why.titleNone")}</h2>
       {main ? (
-        <div className="space-y-2 border-l-2 border-[color:var(--unsure-mark)] pl-4">
+        <div className="cal space-y-2">
           <p className="label-mono">{t("watch.why.main")}</p>
-          <p className="text-lg text-ink" data-testid="reason">{reason(strip, main)}</p>
+          <p className="wt-reason" data-testid="reason">{reason(strip, main)}</p>
           <p className="flex flex-wrap items-center gap-2"><Firm r={main} /><Source r={main} /></p>
           {lens === "clinician" && <p className="text-xs text-ink-3"><span className="font-medium">{t("watch.why.apiWords")}:</span> {main.finding}</p>}
         </div>
       ) : (
-        <p className="text-lg text-ink" data-testid="reason">{strip.rate?.average_bpm != null ? t("watch.why.none") : t("watch.why.noneShort")}</p>
+        <p className="wt-reason" data-testid="reason">{strip.rate?.average_bpm != null ? t("watch.why.none") : t("watch.why.noneShort")}</p>
       )}
       {rest.length > 0 && (
         <div>
@@ -152,9 +151,9 @@ export function Shows({ strip }: { strip: WatchStrip }) {
     strip.noise?.noisy_seconds > 0 ? t("watch.shows.noisy", { s: +strip.noise.noisy_seconds.toFixed(1) }) : t("watch.shows.clean"),
   ].filter(Boolean) as string[];
   return (
-    <section className="panel min-w-0 space-y-2 p-5" aria-labelledby="ws-shows" data-testid="shows">
-      <h2 id="ws-shows" className="font-display text-lg font-semibold text-ink">{t("watch.shows.title")}</h2>
-      <ul className="list-disc space-y-1 pl-5 text-ink-2">{items.map((x) => <li key={x}>{x}</li>)}</ul>
+    <section className="wt-sec" aria-labelledby="ws-shows" data-testid="shows">
+      <h2 id="ws-shows" className="title-sub">{t("watch.shows.title")}</h2>
+      <ul className="wt-list">{items.map((x) => <li key={x}>{x}</li>)}</ul>
     </section>
   );
 }
@@ -171,9 +170,9 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
   const auc = rh?.leads?.test_macro_auc;
   const call = (c: string | null) => (c === "likely" ? t("watch.rhythm.calls.likely") : c === "unlikely" ? t("watch.rhythm.calls.unlikely") : c === "can't tell" ? t("watch.rhythm.calls.cantTell") : t("watch.rhythm.calls.none"));
   return (
-    <section className="panel min-w-0 space-y-3 p-5" aria-labelledby="ws-rhythm" data-testid="rhythm">
+    <section className="wt-sec" aria-labelledby="ws-rhythm" data-testid="rhythm">
       <div>
-        <h2 id="ws-rhythm" className="font-display text-lg font-semibold text-ink">{t("watch.rhythm.title")}</h2>
+        <h2 id="ws-rhythm" className="title-sub">{t("watch.rhythm.title")}</h2>
         <p className="text-sm text-ink-2">{t("watch.rhythm.hint")}</p>
       </div>
       {!read ? (
@@ -186,19 +185,19 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
           {lens !== "me" && unsure > 0 && <p className="text-sm text-ink-3">{t("watch.rhythm.cantTell", { n: unsure })}</p>}
           {auc != null && <p className="text-sm text-ink-3">{t("watch.rhythm.auc", { auc: auc.toFixed(3) })}</p>}
           {lens === "clinician" && st.length > 0 && (
-            <div className="-mx-1 overflow-x-auto" tabIndex={0} role="region" aria-label={t("watch.rhythm.title")}>
-              <table className="w-full min-w-[30rem] text-left text-sm">
-                <thead><tr className="text-ink-3">
-                  <th className="px-1 py-1 font-medium">{t("watch.rhythm.col.name")}</th><th className="px-1 py-1 font-medium">{t("watch.rhythm.col.p")}</th>
-                  <th className="px-1 py-1 font-medium">{t("watch.rhythm.col.cut")}</th><th className="px-1 py-1 font-medium">{t("watch.rhythm.col.call")}</th>
-                  <th className="px-1 py-1 font-medium">{t("watch.rhythm.col.auc")}</th>
+            <div className="tbl" tabIndex={0} role="region" aria-label={t("watch.rhythm.title")}>
+              <table style={{ minWidth: 520 }}>
+                <thead><tr>
+                  <th scope="col">{t("watch.rhythm.col.name")}</th><th scope="col">{t("watch.rhythm.col.p")}</th>
+                  <th scope="col">{t("watch.rhythm.col.cut")}</th><th scope="col">{t("watch.rhythm.col.call")}</th>
+                  <th scope="col">{t("watch.rhythm.col.auc")}</th>
                 </tr></thead>
-                <tbody className="font-mono text-xs tabular-nums text-ink-2">
+                <tbody>
                   {st.map((s) => (
-                    <tr key={s.code} className="border-t border-line">
-                      <td className="px-1 py-1 font-sans text-sm text-ink">{s.name}</td><td className="px-1 py-1">{s.probability.toFixed(3)}</td>
-                      <td className="px-1 py-1">{s.threshold == null ? "–" : s.threshold.toFixed(3)}</td><td className="px-1 py-1 font-sans">{call(s.call)}</td>
-                      <td className="px-1 py-1">{s.test_auc == null ? "–" : s.test_auc.toFixed(3)}</td>
+                    <tr key={s.code}>
+                      <td>{s.name}</td><td className="n">{s.probability.toFixed(3)}</td>
+                      <td className="n">{s.threshold == null ? "–" : s.threshold.toFixed(3)}</td><td>{call(s.call)}</td>
+                      <td className="n">{s.test_auc == null ? "–" : s.test_auc.toFixed(3)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -217,9 +216,9 @@ export function Limits({ meta, strip }: { meta: StripMeta; strip: WatchStrip }) 
   const lens = useLens();
   const bt = meta.beatTest;
   return (
-    <section className="panel space-y-2 p-5" aria-labelledby="ws-limits" data-testid="limits">
-      <h2 id="ws-limits" className="font-display text-lg font-semibold text-ink">{t("watch.limits.title")}</h2>
-      <ul className="list-disc space-y-1 pl-5 text-ink-2">
+    <section className="wt-sec" aria-labelledby="ws-limits" data-testid="limits">
+      <h2 id="ws-limits" className="title-sub">{t("watch.limits.title")}</h2>
+      <ul className="wt-list">
         <li data-testid="pac-limit">{bt ? t("watch.limits.pac", { n: oneIn(bt.pacSe) }) : t("watch.limits.pacNoCard")}</li>
         {bt && lens !== "me" && <li>{t("watch.limits.pvc", { se: pct(bt.pvcSe) })}</li>}
         <li>{t("watch.limits.oneLead")}</li>
@@ -228,7 +227,7 @@ export function Limits({ meta, strip }: { meta: StripMeta; strip: WatchStrip }) 
       {strip.explanation?.applies && (
         <>
           <h3 className="label-mono pt-2">{t("watch.limits.cannotTitle")}</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
+          <ul className="wt-list">
             <li>{t("watch.limits.cannot.device")}</li>
             <li>{t("watch.limits.cannot.rhythms")}</li>
             <li>{t("watch.limits.cannot.algorithm")}</li>
@@ -246,8 +245,8 @@ export function Methods({ meta, strip }: { meta: StripMeta; strip: WatchStrip })
   const irr = strip.irregularity;
   const rh = strip.rhythm;
   return (
-    <section className="panel space-y-2 p-5 text-sm" aria-labelledby="ws-methods" data-testid="methods">
-      <h2 id="ws-methods" className="font-display text-lg font-semibold text-ink">{t("watch.clinician.title")}</h2>
+    <section className="wt-sec" aria-labelledby="ws-methods" data-testid="methods">
+      <h2 id="ws-methods" className="title-sub">{t("watch.clinician.title")}</h2>
       <p className="text-ink-2">{bt ? t("watch.clinician.beats", { model: bt.model, test: bt.test, pvcSe: pct(bt.pvcSe), pvcPpv: pct(bt.pvcPpv), pacSe: pct(bt.pacSe), pacPpv: pct(bt.pacPpv) }) : t("watch.clinician.noCard")}</p>
       {irr?.nrmssd != null && (
         <p className="text-ink-2">{t("watch.clinician.irregularity", { nrmssd: irr.nrmssd.toFixed(3), tpr: irr.turning_point_ratio == null ? "–" : irr.turning_point_ratio.toFixed(2), n: irr.clean_rr ?? 0, verdict: irr.verdict ?? "–" })}</p>
@@ -289,22 +288,21 @@ export function CalmPanel({ calm, meta }: { calm: Calm; meta: StripMeta }) {
   ].filter(Boolean) as string[];
   const gap = Math.round((Date.parse(meta.recorded ?? meta.savedAt) - Date.parse(p.recorded ?? p.savedAt)) / 60_000);
   const Side = ({ m, head }: { m: StripMeta; head: string }) => (
-    <div className="min-w-0 rounded-sm border border-line bg-surface p-3 text-sm">
+    <div>
       <p className="label-mono">{head}</p>
-      <p className="mt-1 font-medium text-ink">{said(m)}</p>
+      <p className="title-item">{said(m)}</p>
       <p className="text-ink-2">{early(m)}</p>
       {rate(m) && <p className="font-mono text-xs tabular-nums text-ink-2">{rate(m)}</p>}
     </div>
   );
   return (
-    <section className={cn("space-y-3 rounded border px-4 py-4 sm:px-5", c.unchanged ? "border-line bg-surface-2" : "border-line bg-surface")} data-testid="calm" aria-labelledby="ws-calm">
-      <h2 id="ws-calm" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-        <Leaf size={18} className="shrink-0 text-ok" aria-hidden />
+    <section className="wt-sec wt-same" data-testid="calm" aria-labelledby="ws-calm">
+      <h2 id="ws-calm" className="title-sub">
         {c.unchanged ? t("watch.calm.sameTitle") : t("watch.calm.changedTitle", { m: gap })}
       </h2>
-      <div className="grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
+      <div className="wt-pair">
         <Side m={p} head={t("watch.calm.previous", { time: stripTime(p.recorded) })} />
-        <MoveRight size={18} className="hidden self-center text-ink-3 sm:block" aria-hidden />
+        <MoveRight size={20} aria-hidden />
         <Side m={meta} head={t("watch.calm.this", { time: stripTime(meta.recorded) })} />
       </div>
       <p className="text-ink-2">{c.unchanged ? t("watch.calm.sameBody", { m: gap }) : t("watch.calm.changedBody", { what: what.join(", ") })}</p>

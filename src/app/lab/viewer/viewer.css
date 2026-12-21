@@ -4,7 +4,7 @@
 .vw-try { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 30px; margin-top: 50px; }
 .vw-try button { padding: 14px 0 20px; text-align: left; border-top: 2px solid var(--line-strong); color: var(--ink-3); transition: color .25s, border-color .25s; }
 .vw-try b { display: block; font: 620 20px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.022em; }
-.vw-try span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
+.vw-try span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; }
 .vw-try button:hover { color: var(--ink); }
 .vw-try button[aria-pressed="true"] { color: var(--ink); border-color: var(--pen); }
 .vw-paper { padding: 34px var(--m) 36px; background: color-mix(in srgb, var(--surface-2) 60%, var(--bg)); border-block: 1px solid var(--line-strong); }
@@ -13,7 +13,7 @@
 .vw-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 50px; margin-top: 70px; }
 .vw-how > div { border-top: 1.5px solid var(--ink); padding-top: 14px; }
 .vw-how p { margin-top: 10px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
-.vw-how kbd { padding: 1px 7px 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 14px var(--font-hm); color: var(--ink); }
+.vw-how kbd { padding: 1px 7px 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 15px var(--font-hm); color: var(--ink); }
 
 @media (max-width: 1000px) {
   .vw-head { grid-template-columns: minmax(0, 1fr); }

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { inTesting } from "@/lib/cardiosense/words";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
@@ -133,7 +134,7 @@ describe("finding page", () => {
     expect(screen.queryByText("How to spot it")).toBeNull();
     expect(screen.queryByText(/AUC/)).toBeNull();
     const m = MODEL_TEST.statements.CRBBB;
-    expect(screen.getByText(`Of ${m.positives} test ECGs that had this finding, the models called it likely on ${Math.round(m.sensitivity! * m.positives)}.`)).toBeTruthy();
+    expect(screen.getByText(`Of ${m.positives} test ECGs that had this finding, the models called it likely on ${inTesting({ code: "CRBBB" }).right}.`)).toBeTruthy();
     const model = screen.getByRole("heading", { name: "How well our models read it" }).closest("section")!;
     expect(model.textContent).not.toMatch(/\d\.\d/);
     expect(screen.getByText(/In PTB-XL, 541 of 21,799 ECGs carry this finding: about 2 in every 100\./)).toBeTruthy();
@@ -220,7 +221,7 @@ function allowedFor(code: string): number[] {
   const fromSnapshots = numbersIn(JSON.stringify([PREVALENCE.statements[code], PREVALENCE.records, PREVALENCE.testRecords, m, MODEL_TEST.bundle, MODEL_TEST.dataset, MODEL_TEST.thresholdRule, MODEL_TEST.minPositives, EXAMPLES.statements[code]]));
   const derived = [
     Object.keys(PREVALENCE.statements).length, // "rank r of 71"
-    m.sensitivity == null ? 0 : Math.round(m.sensitivity * m.positives), // test positives called likely
+    ...((w) => [w.right ?? 0, w.calls ?? 0, w.right != null && w.calls ? Math.round((w.right / w.calls) * 100) : 0])(inTesting({ code })), // the reader's own calls on test ECGs
     ...EXAMPLES.statements[code].map((_, k) => k + 1), // example picker
   ];
   const text = [JSON.stringify(en), JSON.stringify(hinglish), f.me.en, f.me.hinglish, f.spot, JSON.stringify(SOURCES)].join(" ");

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MessageCircleQuestion, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { AskPoint } from "@/components/ecg";
 import type { GuideSource } from "@/lib/guide/client";
 import { showField } from "@/lib/guide/highlight";
@@ -11,13 +11,14 @@ import { waveAt } from "@/lib/guide/wave";
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
+import { Bot, type Mood } from "./Bot";
 import { GuideChat } from "./GuideChat";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** The guide over the page: a drawer on the right on wide screens, a bottom sheet on phones. Modal: focus stays
  * inside, Escape and the backdrop close it, focus goes back to what opened it. */
-export function GuidePanel({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+export function GuidePanel({ open, onClose, title, mood = "idle", children }: { open: boolean; onClose: () => void; title: string; mood?: Mood; children: React.ReactNode }) {
   const t = useT();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -51,27 +52,13 @@ export function GuidePanel({ open, onClose, title, children }: { open: boolean; 
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[70] bg-black/40 fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div
-        ref={box}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={id}
-        tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 flex h-[88dvh] flex-col rounded-t-[14px] border border-line bg-surface shadow-3 outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[440px] sm:rounded-none "
-      >
-        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden />
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4 py-3">
-          <div className="min-w-0">
-            <h2 id={id} className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-              <MessageCircleQuestion size={19} className="text-heart" aria-hidden /> {t("guide.title")}
-            </h2>
-            <p className="truncate text-[12.5px] text-ink-3">{title}</p>
-          </div>
-          <button type="button" onClick={onClose} className="btn-ghost -mr-2 !p-2" aria-label={t("guide.close")}>
-            <X size={18} aria-hidden />
-          </button>
-        </div>
+    <div className="gd-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={box} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} className="gd">
+        <header>
+          <Bot mood={mood} size={52} />
+          <div><h2 id={id} className="title-item">{t("guide.title")}</h2><p>{title}</p></div>
+          <button type="button" onClick={onClose} aria-label={t("guide.close")}><X size={20} aria-hidden /></button>
+        </header>
         {children}
       </div>
     </div>,
@@ -99,6 +86,7 @@ export function useGuideDock(src: GuideSource, title: string) {
   const lang = useLang();
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
+  const [mood, setMood] = useState<Mood>("idle");
   const [tapped, setTapped] = useState<Tapped | null>(null);
   // the conversation starts (and the greeting is asked for) the first time the guide is opened
   const chat = useGuideChat(started ? src : null, lens, lang);
@@ -115,12 +103,12 @@ export function useGuideDock(src: GuideSource, title: string) {
   const launcher = (
     <button type="button" onClick={() => openWith()} data-testid="guide-launcher"
       className="btn-primary guide-launch">
-      <MessageCircleQuestion size={17} aria-hidden /> <span>{t("guide.open")}</span>
+      <Bot size={26} /> <span>{t("guide.open")}</span>
     </button>
   );
   const panel = (
-    <GuidePanel open={open} onClose={() => setOpen(false)} title={title}>
-      <GuideChat chat={chat} tapped={tapped} onClearTapped={() => setTapped(null)} onField={onField} className="min-h-0 flex-1" />
+    <GuidePanel open={open} onClose={() => setOpen(false)} title={title} mood={mood}>
+      <GuideChat chat={chat} onMood={setMood} tapped={tapped} onClearTapped={() => setTapped(null)} onField={onField} className="min-h-0 flex-1" />
     </GuidePanel>
   );
   return { openWith, launcher, panel, chat };

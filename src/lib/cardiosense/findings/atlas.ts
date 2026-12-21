@@ -65,6 +65,3 @@ export function firstSentence(text: string): string {
   const m = /^(.+?[.!?])(\s|$)/.exec(text);
   return m ? m[1] : text;
 }
-
-/** How many of the test positives were called likely (sensitivity x positives is a whole count by construction). */
-export const caught = (m: ModelTest): number | null => (m.sensitivity == null ? null : Math.round(m.sensitivity * m.positives));

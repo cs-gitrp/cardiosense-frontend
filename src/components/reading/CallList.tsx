@@ -63,8 +63,8 @@ export function StatementRow({ s, group, criteria, measured = true }: { s: State
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="finding-name">{s.name}</span>
-            {lens === "clinician" && <span className="font-mono text-[11px] text-ink-3">{s.code}</span>}
-            {f && <Link href={learnHref(s.code)} className="text-[12.5px] font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">{t("learn.learnAbout")}</Link>}
+            {lens === "clinician" && <span className="font-mono text-xs text-ink-3">{s.code}</span>}
+            {f && <Link href={learnHref(s.code)} className="text-xs font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">{t("learn.learnAbout")}</Link>}
           </div>
         </div>
         {(group === "likely" || group === "possible") && f && lens !== "clinician" && <CareChip care={f.care} />}
@@ -75,7 +75,7 @@ export function StatementRow({ s, group, criteria, measured = true }: { s: State
         <div className="mt-2 flex items-center gap-3">
           <Bar s={s} group={group} />
           {lens === "clinician" && (
-            <span className="shrink-0 font-mono text-[11px] text-ink-3">
+            <span className="shrink-0 font-mono text-xs text-ink-3">
               {s.threshold != null && <>{t("reading.cutoff")} {pct(s.threshold, 1)} · </>}
               {s.test_auc != null && <>{t("reading.testAuc")} {auc(s.test_auc)}</>}
             </span>
@@ -87,21 +87,21 @@ export function StatementRow({ s, group, criteria, measured = true }: { s: State
       {f && (showPlain ? (
         <>
           {!open && (
-            <button type="button" className="mt-1 text-[13px] font-medium text-ink-3 hover:text-heart" aria-expanded={false} aria-controls={detailId} onClick={() => setOpen(true)}>
+            <button type="button" className="mt-1 text-xs font-medium text-ink-3 hover:text-heart" aria-expanded={false} aria-controls={detailId} onClick={() => setOpen(true)}>
               {t("reading.whatIsThis")}
             </button>
           )}
           <div id={detailId} hidden={!open} className="mt-1.5 space-y-2">
-            <p className="text-[14px] leading-relaxed text-ink-2">{f.me[lang]}</p>
+            <p className="text-sm leading-relaxed text-ink-2">{f.me[lang]}</p>
             {lens === "learner" && (
-              <p className="rounded-sm border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+              <p className="rounded-sm border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2">
                 <span className="label-mono mr-2">{t("reading.howToSpot")}</span>{f.spot}
               </p>
             )}
           </div>
         </>
       ) : (
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+        <p className="mt-1.5 text-xs leading-relaxed text-ink-3">
           <span className="font-medium text-ink-2">{t("reading.criteria")}:</span> {f.spot}{" "}
           <span className="whitespace-nowrap">
             [{f.sources.map((id, i) => (

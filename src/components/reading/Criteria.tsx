@@ -58,18 +58,18 @@ export function CriteriaNote({ code, criteria }: { code: string; criteria?: Crit
         <div key={r.rule} className="mt-1.5 pl-6 text-ink-3">
           <p>
             <span className="text-ink-2">{r.name}</span>{" "}
-            <span className={cn("font-mono text-[11px]", r.status === "met" ? "text-ink" : "text-ink-3")}>
+            <span className={cn("font-mono text-xs", r.status === "met" ? "text-ink" : "text-ink-3")}>
               {r.status === "met" ? "✓" : r.status === "not_met" ? "✗" : "–"}
             </span>
           </p>
-          <p className="font-mono text-[11px]">
+          <p className="font-mono text-xs">
             {Object.entries(r.values).slice(0, lens === "clinician" ? 12 : 4).map(([k, v]) => formatValue(k, v, [t("criteria.yes"), t("criteria.no")])).join(" · ")}
           </p>
-          {lens === "clinician" && <p className="mt-0.5 text-[11px]"><span className="label-mono mr-1">{t("criteria.source")}</span>{r.source}</p>}
-          {r.reason && lens === "clinician" && <p className="mt-0.5 text-[11px]">{r.reason}</p>}
+          {lens === "clinician" && <p className="mt-0.5 text-xs"><span className="label-mono mr-1">{t("criteria.source")}</span>{r.source}</p>}
+          {r.reason && lens === "clinician" && <p className="mt-0.5 text-xs">{r.reason}</p>}
         </div>
       ))}
-      {careful && <p className="mt-1.5 pl-6 text-[12px] text-unsure">{t("criteria.care")}</p>}
+      {careful && <p className="mt-1.5 pl-6 text-xs text-unsure">{t("criteria.care")}</p>}
     </div>
   );
 }

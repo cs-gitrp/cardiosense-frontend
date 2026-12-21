@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-export function Popover({ trigger, label, children, align = "end" }: {
+export function Popover({ trigger, label, children, align = "end", up = false }: {
   trigger: (p: { open: boolean; props: React.ButtonHTMLAttributes<HTMLButtonElement> }) => React.ReactNode;
-  label: string; children: React.ReactNode; align?: "start" | "end";
+  label: string; children: React.ReactNode; align?: "start" | "end"; /** opens above its button */ up?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -27,8 +27,8 @@ export function Popover({ trigger, label, children, align = "end" }: {
         role="dialog"
         aria-label={label}
         hidden={!open}
-        className={cn("absolute top-[calc(100%+8px)] z-50 min-w-[240px] origin-top rounded border border-line bg-surface p-3 shadow-3",
-          align === "end" ? "right-0" : "left-0", open && "fade-in")}
+        className={cn("absolute z-50 min-w-[240px] origin-top rounded border border-line bg-surface p-3 shadow-3",
+          up ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]", align === "end" ? "right-0" : "left-0", open && "fade-in")}
       >
         {children}
       </div>

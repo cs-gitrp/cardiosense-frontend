@@ -1,6 +1,8 @@
 /** The home page's engine. One loop draws the world (./world.ts) behind the page and moves its camera as you
  *  scroll from chapter to chapter; the same world plays the opening film. Everything is timed by the real
  *  recording's heartbeat (./beat.ts), and every number shown comes from the stored reading. */
+import { scrollIntent } from "@/lib/scrollIntent";
+import { canSound, createHeartVoice, type HeartVoice } from "@/lib/sound/heartSound";
 import { clamp, decodeLead, lerp, makeClock, mod, sstep, type Beat, type Phase, type Recording } from "./beat";
 import { createWordmark } from "./wordmark";
 import { Camera, ContourHeart, drawAxes, drawFigure, drawGlyph, drawLoop, figureGeometry, frankToWorld, LEADS12, vcgFrom, v3, worldToFrank, type V3, type WorldData } from "./world";
@@ -436,11 +438,12 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(() => { if (alive) headingsMeasure(); }, 1300); } }, { threshold: 0, rootMargin: "0px 0px -22% 0px" });   // reveal as a chapter enters, however tall it is
   $$(".sec").forEach((s) => io.observe(s)); offs.push(() => io.disconnect());
   const top = $("[data-top]"), rail = $("[data-rail]"), needle = $("[data-needle]");
+  const intent = scrollIntent();
   let lastY = 0, topSolid: boolean | null = null, topAway: boolean | null = null, railShow: boolean | null = null, railCur = "", needleX = -1;
   function chrome(cur: string) {
     const y = scrollY, dy = y - lastY; lastY = y;
     const solid = y > 30; if (solid !== topSolid) { topSolid = solid; top.classList.toggle("solid", solid); }
-    const away = y > G.heroH * 0.7 && dy > 2 ? true : dy < -2 || y < G.heroH * 0.7 ? false : topAway ?? false; if (away !== topAway) { topAway = away; top.classList.toggle("away", away); }
+    const dir = dy ? intent() : 0, away = y < G.heroH * 0.7 ? false : dir > 0 ? true : dir < 0 ? false : topAway ?? false; if (away !== topAway) { topAway = away; top.classList.toggle("away", away); }
     const show = y > G.heroH * 0.6 && y < G.docH - innerHeight * 1.4; if (show !== railShow) { railShow = show; rail.classList.toggle("show", show); }
     if (cur !== railCur) { railCur = cur; rail.querySelectorAll("a").forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + cur))); const a = rail.querySelector(`a[href="#${cur}"]`) as HTMLElement | null; if (a) { const x = a.offsetLeft + a.offsetWidth / 2 - 9 - 22; if (x !== needleX) { needleX = x; needle.style.transform = `translateX(${x}px)`; } } }
   }
@@ -516,8 +519,8 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   function bootUI(t: number) {
     bar.style.transform = `scaleX(${clamp(t / END, 0, 1).toFixed(3)})`;
     const li = LINES.reduce((a, [at], i) => (t >= at ? i : a), 0);
-    if (li !== B0.lineI) { const first = B0.lineI < 0; B0.lineI = li; say.classList.add("out"); setTimeout(() => { say.textContent = LINES[li][1]; say.classList.remove("out"); }, first ? 0 : 260); }
-    say.style.opacity = t > 9300 ? String(1 - sstep(9300, 9800, t)) : ""; timeEl.style.opacity = String(1 - sstep(4900, 5500, t));
+    if (li !== B0.lineI) { const first = B0.lineI < 0; B0.lineI = li; say.classList.add("gone"); setTimeout(() => { say.textContent = LINES[li][1]; say.classList.remove("gone"); }, first ? 0 : 300); }
+    if (t > 9300) say.classList.add("gone"); timeEl.classList.toggle("gone", t > 4900);
     // the watch grows out of the wrist, records, is tapped, then shrinks away as the camera dives
     const ww = Math.min(250, W * 0.62), sc = ww / 250, cy = H / 2 - (300 * sc) / 2 + 20, inU = sstep(5300, 5900, t), outU = sstep(8250, 8650, t), z = lerp(0.12, 1, inU) * lerp(1, 0.4, outU);
     watch.style.opacity = String(inU * (1 - outU));
@@ -533,7 +536,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   function runBoot() {
     if (!rec || !heart) return;
     booting = true; B0.done = false; B0.lineI = -1; root.classList.add("booting"); boot.hidden = false; boot.style.opacity = "1"; html.style.overflow = "hidden"; window.scrollTo(0, 0);
-    watch.style.opacity = "0"; wopen.style.opacity = "0"; timeEl.style.opacity = "1"; B0.t0 = performance.now();
+    watch.style.opacity = "0"; wopen.style.opacity = "0"; timeEl.classList.remove("gone"); B0.t0 = performance.now();
     B0.finish = () => {
       if (B0.done) return; B0.done = true; booting = false; html.style.overflow = "";
       root.classList.remove("booting"); root.querySelectorAll(".hero .rv").forEach((el) => el.classList.add("in"));
@@ -571,6 +574,18 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   on(window, "touchmove", () => { if (booting && !REDUCED) B0.finish(); }, { passive: true });
   on($("[data-replay]"), "click", () => { window.scrollTo(0, 0); SC.active = false; runBoot(); });
 
+  // ── sound: off until asked for; lub on the recording's own R peak, dub at the end of its T wave ──
+  let voice: HeartVoice | null = null, fluttered = 0;
+  const loudness = (now: number) => (booting ? lerp(0.35, 1, sstep(8300, 9900, now - B0.t0)) * (1 - 0.75 * sstep(4900, 5800, now - B0.t0) * (1 - sstep(8300, 8900, now - B0.t0))) : lerp(0.3, 1, clamp(1.35 - P.dist / 26, 0, 1)));
+  const soundBtns = $$("[data-sound]"); if (!canSound()) soundBtns.forEach((b) => { b.hidden = true; });
+  const setSound = (on: boolean) => { if (!on) { voice?.close(); voice = null; } else { voice = createHeartVoice(); voice?.resume(); } soundBtns.forEach((b) => { b.setAttribute("aria-pressed", String(!!voice)); }); };
+  soundBtns.forEach((b) => on(b, "click", () => {
+    setSound(!voice);
+    if (voice && REDUCED && clock) { const s2 = clock.B.t_off / 1000, first = clock.R[0]; for (const r of clock.R) voice.beat({ s2, delay: (r - first) / 1000 }); const mine = voice; window.setTimeout(() => { if (alive && voice === mine) setSound(false); }, clock.T); }
+  }));
+  offs.push(() => voice?.close());
+  on(document, "visibilitychange", () => { if (document.hidden && voice) setSound(false); });
+
   // ── one loop ──
   let last = performance.now(), lastBeat = -1;
   const report = (e: unknown) => { if (!(report as unknown as { n?: number }).n) { (report as unknown as { n: number }).n = 1; console.error(e); } };
@@ -588,11 +603,12 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       const n = Math.floor(S.t / clock.T) * clock.R.length + bLive.beatIdx;
       if (n !== lastBeat && bLive.d1 < 60 && S.playing) {
         lastBeat = n;
+        if (voice) voice.beat({ s2: Math.max(0.12, (clock.B.t_off - bLive.d1) / 1000), level: loudness(now) });
         if (!REDUCED) { wmk.beat(now); $("[data-pacedot]").animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }, { transform: "scale(1)" }], { duration: 380 }); spikeAt = now; cur.classList.remove("beat"); void cur.offsetWidth; cur.classList.add("beat"); }
       }
       { const a = -260 * (SQ.v - 1) - 11 * SQ.vel; SQ.vel += a * dt; SQ.v += SQ.vel * dt; }
       try {
-        if (booting && !REDUCED) { const t = now - B0.t0; bootFrame(t, b); bootUI(t); if (t > END) B0.finish(); }
+        if (booting && !REDUCED) { const t = now - B0.t0; if (voice && t > 3100 && t < 4200 && now > fluttered) { voice.thud(0.25 + Math.random() * 0.3, 1.1 + Math.random() * 0.3); fluttered = now + 90 + Math.random() * 130; } bootFrame(t, b); bootUI(t); if (t > END) B0.finish(); }
         else if (!booting) {
           const st = stageAt(scrollY); let k = st.k;
           if (intro > 0 && introFrom) { intro = Math.max(0, intro - dt / 1.4); const e = 1 - intro, ee = e * e * (3 - 2 * e); const m = {} as Stage; for (const key of KEYS) m[key] = lerp(introFrom[key], k[key], ee); k = m; }
@@ -621,7 +637,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
             drawView();
             const w = nearAng < 0.26 ? `Looking from lead ${nearLead}` : `Between ${nearLead} and ${secondLead}`; if (whereEl.textContent !== w) whereEl.textContent = w;
             $$("[data-lead]").forEach((x) => x.classList.toggle("near", nearAng < 0.26 && x.dataset.lead === nearLead));
-            const k2t = nearAng < 0.26 ? `Recorded lead ${nearLead}` : "Recorded lead, when you line up with one"; if (k2.textContent !== k2t) { k2.textContent = k2t; k2.classList.toggle("off", nearAng >= 0.26); }
+            const k2t = nearAng < 0.26 ? `Recorded lead ${nearLead}` : "Recorded lead"; if (k2.textContent !== k2t) { k2.textContent = k2t; k2.classList.toggle("off", nearAng >= 0.26); }
           }
           if (st.cur === "ask" && dirtyAsk) drawAsk();
           chrome(st.cur); updateSeams(); updateWordmark(now, dt); updateLetters(dt);
