@@ -239,8 +239,10 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
     on(el, "pointerup", up); on(el, "pointercancel", up);
   });
   on(window, "pointermove", (e: PointerEvent) => { U.px = (e.clientX / innerWidth - 0.5) * 2; U.py = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
+  let picked: string | null = null;   // the lead someone chose: it stays chosen while the heart turns to it, until they drag or leave
   $$("[data-lead]").forEach((b) => on(b, "click", () => {
     const L = LEADS12.find((l) => l.name === b.dataset.lead)!, d = frankToWorld(L.frank);
+    picked = L.name;
     U.tYaw = Math.atan2(d[0], d[2]) - P.yaw; U.tPitch = Math.asin(clamp(d[1], -1, 1)) - P.pitch; U.vy = 0;
     while (U.tYaw - U.yaw > Math.PI) U.tYaw -= 2 * Math.PI; while (U.tYaw - U.yaw < -Math.PI) U.tYaw += 2 * Math.PI;   // the short way round
   }));
@@ -251,6 +253,9 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   function nearestLead() {
     const e = worldToFrank(cam.viewDir()); let best = "", bd = 9, second = "", sd = 9;
     for (const L of LEADS12) { const a = Math.acos(clamp(v3.dot(e, L.frank), -1, 1)); if (a < bd) { second = best; sd = bd; best = L.name; bd = a; } else if (a < sd) { second = L.name; sd = a; } }
+    // V6 and I point almost the same way: once you are there, the lead you chose is the one you are looking from
+    const mine = picked && LEADS12.find((l) => l.name === picked), ma = mine ? Math.acos(clamp(v3.dot(e, mine.frank), -1, 1)) : 9;
+    if (mine && ma < 0.26) { if (best !== mine.name) second = best; best = mine.name; bd = ma; }
     nearLead = best; nearAng = bd; secondLead = second;
   }
   function drawView() {
@@ -616,7 +621,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
           noise = lerp(noise, noiseT, 1 - Math.exp(-dt * 4));
           // your view: springs to a chosen lead, coasts after a drag, drifts home outside "Twelve views"
           if (!U.drag) {
-            if (U.tYaw != null) { U.yaw = lerp(U.yaw, U.tYaw, 1 - Math.exp(-dt * 4)); U.pitch = lerp(U.pitch, U.tPitch, 1 - Math.exp(-dt * 4)); if (Math.abs(U.yaw - U.tYaw) < 0.002) U.tYaw = null; }
+            if (U.tYaw != null) { U.yaw = lerp(U.yaw, U.tYaw, 1 - Math.exp(-dt * 4)); U.pitch = lerp(U.pitch, U.tPitch, 1 - Math.exp(-dt * 4)); if (Math.abs(U.yaw - U.tYaw) < 0.002 && Math.abs(U.pitch - U.tPitch) < 0.002) U.tYaw = null; }
             else { U.yaw += U.vy * dt; U.vy *= Math.exp(-dt * 2.5); if (st.cur !== "angles" && now - U.last > 1500) { const home = Math.round(U.yaw / (2 * Math.PI)) * 2 * Math.PI; U.yaw = lerp(U.yaw, home, 1 - Math.exp(-dt * 1.5)); U.pitch = lerp(U.pitch, 0, 1 - Math.exp(-dt * 1.5)); } }
           }
           const still = REDUCED || st.cur === "angles", idle = still ? 0 : Math.sin(now / 4200) * 0.14 + U.px * 0.12;
@@ -635,8 +640,9 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
           if (P.ribbon > 0.5) { const s = S.held ? `Beat held · PR ${rec.m.pr} ± ${rec.m.unc.pr} · QRS ${rec.m.qrs} ± ${rec.m.unc.qrs} · QT ${rec.m.qt} ± ${rec.m.unc.qt} ms` : PHT[b.key]; if (phaseEl.textContent !== s) phaseEl.textContent = s; }
           if (P.axes > 0.3) {
             drawView();
-            const w = nearAng < 0.26 ? `Looking from lead ${nearLead}` : `Between ${nearLead} and ${secondLead}`; if (whereEl.textContent !== w) whereEl.textContent = w;
-            $$("[data-lead]").forEach((x) => x.classList.toggle("near", nearAng < 0.26 && x.dataset.lead === nearLead));
+            if (U.drag || st.cur !== "angles") picked = null;
+            const w = picked && (nearLead !== picked || nearAng >= 0.26) ? `Turning to lead ${picked}` : nearAng < 0.26 ? `Looking from lead ${nearLead}` : `Between ${nearLead} and ${secondLead}`; if (whereEl.textContent !== w) whereEl.textContent = w;
+            $$("[data-lead]").forEach((x) => { const yes = picked ? x.dataset.lead === picked : nearAng < 0.26 && x.dataset.lead === nearLead; x.classList.toggle("near", yes); if (x.getAttribute("aria-pressed") !== String(yes)) x.setAttribute("aria-pressed", String(yes)); });
             const k2t = nearAng < 0.26 ? `Recorded lead ${nearLead}` : "Recorded lead"; if (k2.textContent !== k2t) { k2.textContent = k2t; k2.classList.toggle("off", nearAng >= 0.26); }
           }
           if (st.cur === "ask" && dirtyAsk) drawAsk();
