@@ -10,9 +10,11 @@ import { useOwnName, useWhen } from "@/components/keep/Timeline";
 import { WhenForm } from "@/components/keep/WhenForm";
 import { gapText } from "@/components/keep/ago";
 import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
+import { ShareReading, useMyShares } from "@/components/share/ShareReading";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Working } from "@/components/system/States";
 import { dateKey, needsEmergency } from "@/lib/keep/store";
+import { stopLinks } from "@/lib/share/share";
 import type { ReadingMeta, ReadingSource } from "@/lib/keep/types";
 import { forgetQuestions } from "@/lib/guide/questions";
 import type { Key } from "@/lib/i18n";
@@ -56,6 +58,7 @@ export default function SavedReadingView({ id }: { id: string }) {
   }, [id]);
   const [ask, setAsk] = useState<null | "delete" | "note" | "date">(null);
   const close = () => setAsk(null);
+  const shared = useMyShares(id).length;
 
   if (q.state === "loading") return <Working label={t("keep.reading.loading")} />;
   if (q.state === "error" || !q.data) {
@@ -96,6 +99,7 @@ export default function SavedReadingView({ id }: { id: string }) {
         actions={
           <>
             <Link href={`/my-heart/r/${meta.id}/print`} className="btn-primary"><FileDown size={15} aria-hidden /> {t("keep.reading.pdf")}</Link>
+            <ShareReading meta={meta} analysis={analysis} />
             {others.length > 0 && (
               <Link href={`/my-heart/compare?a=${others[0].id}&b=${meta.id}`} className="btn-secondary"><GitCompare size={15} aria-hidden /> {t("keep.reading.compare")}</Link>
             )}
@@ -155,10 +159,12 @@ export default function SavedReadingView({ id }: { id: string }) {
       {ask === "delete" && (
         <Dialog title={t("keep.reading.deleteTitle")} onClose={close}>
           <p>{t("keep.reading.deleteBody", { title: meta.title })}</p>
+          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&apos;ve shared to it will stop working too.</p>}
           <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={close}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {
               router.push(home);
+              await stopLinks(meta.id); // any that can't be reached now stay listed in My heart, to stop later
               await mutate((s) => s.deleteReading(meta.id));
               forgetQuestions(meta.id);
             }}>{t("keep.reading.delete")}</button>

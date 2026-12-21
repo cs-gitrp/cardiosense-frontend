@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { KeepError, formatBytes } from "@/lib/keep/store";
 import { useT } from "@/lib/i18n/useT";
+import { SharedLinks, stillOpen, useMyShares } from "@/components/share/ShareReading";
+import { stopLinks } from "@/lib/share/share";
 import { Dialog } from "./Dialog";
 import { mutate, todayIso, useKeepQuery } from "./useKeep";
 
@@ -38,6 +40,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
   const usage = useKeepQuery((s) => s.usage(), []);
   const backup = useBackup(onMessage);
   const [confirm, setConfirm] = useState(false);
+  const shared = useMyShares().length;
 
   const exportAll = async () => {
     const data = await mutate((s) => s.exportAll());
@@ -56,6 +59,8 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
     : u.readings === 1 ? t("keep.data.usageOne", { size: formatBytes(u.bytes) }) : t("keep.data.usage", { n: u.readings, size: formatBytes(u.bytes) });
 
   return (
+    <>
+    <SharedLinks />
     <section aria-labelledby="keep-data-h" className="kp-part">
       <h2 id="keep-data-h" className="display-m">{t("keep.data.title")}</h2>
       <p className="kp-part-say" data-testid="usage">{line}</p>
@@ -78,16 +83,19 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
       {confirm && (
         <Dialog title={t("keep.data.deleteAllTitle")} onClose={() => setConfirm(false)}>
           <p>{t("keep.data.deleteAllBody")}</p>
+          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&apos;ve shared will stop working too.</p>}
           <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={() => setConfirm(false)}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {
+              const open = await stopLinks();
               await mutate((s) => s.deleteAll());
               setConfirm(false);
-              onMessage(t("keep.data.deletedAll"));
+              onMessage(open ? `${t("keep.data.deletedAll")} ${stillOpen(open)}` : t("keep.data.deletedAll"));
             }}>{t("keep.data.deleteAll")}</button>
           </div>
         </Dialog>
       )}
     </section>
+    </>
   );
 }
