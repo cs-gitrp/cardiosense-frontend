@@ -218,4 +218,22 @@ describe("a refused recording", () => {
     expect(container.querySelector(".rd-bpm")).toBeNull();
     expect(container.querySelector(".cs-heart")).toBeNull();
   });
+  it("draws no conclusion from noise: no beat, measurements, measured findings or doctor's questions", () => {
+    const noise = { ...A(refused), measurements: { ...A(norm).measurements, qrs_ms: -292, check: ["qrs_ms"] }, measured_findings: [{ code: "1AVB", name: "First-degree AV block", value: "PR 314 ms", definition: "x" }] } as unknown as Analysis;
+    const { container } = renderIn("clinician", <ReadingView analysis={noise} title="noisy.csv" />);
+    expect(container.querySelector("#beat")).toBeNull();
+    expect(container.querySelector(".rd-nums")).toBeNull();
+    expect(screen.queryByText("First-degree AV block")).toBeNull();
+    expect(screen.queryByTestId("appointment-card")).toBeNull();
+    expect(container.textContent).not.toContain("292");
+  });
+});
+
+it("an impossible measurement is never shown as a number, on any reading", () => {
+  const odd = { ...A(norm), measurements: { ...A(norm).measurements, qrs_ms: -292, check: ["qrs_ms"] } } as Analysis;
+  const { container } = renderIn("me", <ReadingView analysis={odd} title="odd.csv" />);
+  const qrs = container.querySelector('[data-k="qrs"]')!;
+  expect(qrs.textContent).toContain("Not clear enough");
+  expect(qrs.textContent).not.toMatch(/292|usual range/);
+  expect(container.textContent).not.toContain("qrs_ms");
 });

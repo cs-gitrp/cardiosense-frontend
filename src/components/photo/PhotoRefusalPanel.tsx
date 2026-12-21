@@ -47,8 +47,8 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
   const read = r.code === "unreadable" ? photoLeadsRead(r) : null;
   const retry = r.code === "digitiser_failed" || r.code === "digitiser_unavailable";
   return (
-    <section role="alert" className="panel space-y-4 p-5" aria-labelledby="ph-why">
-      <h2 id="ph-why" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+    <section role="alert" className="panel ph-sec" aria-labelledby="ph-why">
+      <h2 id="ph-why" className="flex items-center gap-2 title-sub">
         <Wrench size={17} className="text-ink-2" aria-hidden /> {t("photo.why.title")}
       </h2>
       <div className="text-sm">

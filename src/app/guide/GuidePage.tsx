@@ -86,7 +86,7 @@ export default function GuidePage() {
     <div className="gp" data-begun={begun || undefined}>
       <aside className="gp-self">
         <Bot mood={mood} size={300} className="gp-bot" />
-        <p className="gp-doing" aria-hidden>{DOING[mood]}</p>
+        <p className="gp-doing" aria-hidden>{chat.error ? "I can’t get through just now" : DOING[mood]}</p>
       </aside>
       <div className="gp-talk">
         <header>

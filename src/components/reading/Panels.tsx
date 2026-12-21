@@ -126,6 +126,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
     clinician: ["hr", "pr", "qrs", "qt", "qtcb", "qtcf", "axis"],
   };
   const rows = measurementRows(m, sex).filter((r) => keep[lens].includes(r.key));
+  const notes = (m.check ?? []).filter((c) => !/^[a-z_]+$/.test(c));   // field names are shown at their own number
   const learned = m.delineation?.mode && m.delineation.mode !== "classical";
   const usual = (r: MeasurementRow) =>
     r.range.kind === "under" ? t("measure.usual", { range: t("measure.under", { n: r.range.n }) })
@@ -142,7 +143,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
               <i>{r.unit}</i>
               {lens === "clinician" && r.plusMinus && <span className="font-mono text-xs text-ink-3" title="Spread of the wave boundaries between beats">{r.plusMinus}</span>}
             </dd>
-            {lens === "me" ? (
+            {r.doubt ? <dd className="rd-range">Not clear enough on this recording to give a number.</dd> : lens === "me" ? (
               <dd className="rd-range">
                 <span className={r.outside ? "text-unsure" : undefined}>{r.range.kind === "rate" ? usual(r) : r.outside ? t("measure.outRange") : t("measure.inRange")}</span>
                 <span className="block">{t(`measure.${r.key as "hr"}.meaning`)}</span>
@@ -162,7 +163,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
           {t("measure.footRanges")}
         </p>
       )}
-      {!!m.check?.length && <NotesList items={m.check} />}
+      {!!notes.length && <NotesList items={notes} />}
     </Panel>
   );
 }

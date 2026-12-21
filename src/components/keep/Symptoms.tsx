@@ -65,7 +65,7 @@ export function SymptomEditor({ note, onSave, heading = true, emergencyAtStart =
   return (
     <div className="space-y-3">
       {needsEmergency(tags, text) && (touched || emergencyAtStart) && <EmergencyHelp />}
-      {heading && <h2 className="font-display text-lg font-semibold text-ink">{t("keep.symptoms.title")}</h2>}
+      {heading && <h2 className="title-sub">{t("keep.symptoms.title")}</h2>}
       <p className="text-sm text-ink-2" id={`${id}-hint`}>{t("keep.symptoms.hint")}</p>
       <div className="kp-tags" role="group" aria-describedby={`${id}-hint`}>
         {SYMPTOM_TAGS.map((tag) => {

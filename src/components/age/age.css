@@ -2,7 +2,8 @@
 .ha { border-top: 1px solid var(--line-strong); padding-top: 34px; }
 .ha-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 60px; align-items: end; }
 .ha > .btn-secondary { margin-top: 24px; }
-.ha-body { display: grid; gap: 34px; margin-top: 44px; }
+.ha-body > *, .ha-two > *, .ha-table > * { min-width: 0; }
+.ha-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 44px; }
 .ha-range { font-size: 20px; color: var(--ink-2); }
 .ha-range b { display: block; margin-top: 4px; font: 640 clamp(52px, 8.4vw, 132px)/.92 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.06em; color: var(--ink); }
 .ha-mid { margin-top: 16px; font-size: 17px; color: var(--ink-2); }

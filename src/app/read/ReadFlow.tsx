@@ -6,6 +6,7 @@ import { ApiError, analyzeFiles, getSampleAnalysis, getSamples } from "@/lib/car
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import "@/components/reading/reading.css";
 import { loadWorld } from "@/components/heart/HeartStage";
+import { Formats } from "@/components/reading/Formats";
 import { DemoPicker, sampleTitle } from "@/components/reading/DemoPicker";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
@@ -265,6 +266,7 @@ export default function ReadFlow() {
             </>
           )}
         </section>
+        <Formats />
       </div>
     </div>
   );
