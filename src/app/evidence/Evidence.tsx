@@ -8,6 +8,7 @@ import type { ModelInfo } from "@/lib/cardiosense/types";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
+import { CouncilWorth } from "./CouncilWorth";
 import { Field } from "./Field";
 import { CriteriaSection, ExternalSection, GallerySection, HoodLinks } from "./HoodSections";
 import { Ladder } from "./Ladder";
@@ -50,6 +51,7 @@ export default function Evidence() {
         : index && n ? <Field index={index} n={n} /> : <div className="ev-wait"><Working label={t("hood.ev.models.loading")} /></div>}
       {models && selected && <Readers models={models} selected={selected} onSelect={setChosen} />}
       {selected && <Ladder m={selected} />}
+      <CouncilWorth />
       <ExternalSection />
       <SubgroupsSection />
       <CriteriaSection />

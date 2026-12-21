@@ -87,7 +87,7 @@ export default function SavedReadingView({ id }: { id: string }) {
         photoSrc={photo && !photo.type.includes("pdf") ? photo.dataUrl : null}
         badge={
           <div className="sv-where">
-            <p><b>{self ? t("keep.reading.onYours") : t("keep.reading.on", { name: who })}</b>, {meta.recordedAt ? formatDay(meta.recordedAt) : when(meta).toLowerCase()}</p>
+            <p><b>{self ? t("keep.reading.onYours") : t("keep.reading.on", { name: who })}</b>, {meta.recordedAt ? formatDay(meta.recordedAt) : when(meta).replace(/^./, (c) => c.toLowerCase())}</p>
             <p>{meta.recordedAt && `${t("keep.reading.savedDay", { date: formatDay(meta.savedAt) })} `}{t(FROM[meta.source.kind] ?? "keep.reading.fromImport")}. {t("keep.reading.here")}.</p>
             <SymptomChips note={meta.note} />
             <button type="button" className="kp-plain" onClick={() => setAsk("note")}><PencilLine size={15} aria-hidden /> {t(meta.note ? "keep.reading.editNote" : "keep.reading.addNote")}</button>

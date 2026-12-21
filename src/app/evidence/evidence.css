@@ -124,6 +124,11 @@
 .ev-cal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px clamp(18px, 2.4vw, 40px); margin-top: 28px; }
 .ev-cal li > p:first-child { font-weight: 650; }
 
+/* a second opinion */
+.ev-worth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px clamp(28px, 4vw, 70px); border-top: 1.5px solid var(--ink); padding-top: 26px; }
+.ev-worth .figure { font-size: clamp(52px, 7vw, 108px); } .ev-worth .figure small { margin-left: 10px; font: 400 17px var(--font-body); letter-spacing: 0; color: var(--ink-2); }
+.ev-worth .wh { width: 100%; margin: 16px 0 10px; } .ev-worth li > p:not(.figure) { color: var(--ink-3); font-size: 15px; } .ev-worth li b { font-size: 17px; color: var(--ink); }
+
 /* the failures */
 .ev-key { display: flex; gap: 22px; font-size: 15px; color: var(--ink-2); margin-bottom: 16px; }
 .ev-key span::before { content: ""; display: inline-block; width: 22px; height: 7px; margin-right: 8px; vertical-align: middle; background: var(--k); }
@@ -152,7 +157,7 @@
 }
 @media (max-width: 760px) {
   .ev-open, .ev-head, .ev-told, .ev-pair, .ev-last, .ev-relay { grid-template-columns: minmax(0, 1fr); }
-  .ev-gal { columns: 1; }
+  .ev-gal { columns: 1; } .ev-worth { grid-template-columns: minmax(0, 1fr); }
   .ev-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ev-field { margin-top: -40px; }
   .ev-dots { height: 560px; margin-bottom: 34px; }
