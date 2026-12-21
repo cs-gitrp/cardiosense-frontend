@@ -9,6 +9,9 @@ import { useT } from "@/lib/i18n/useT";
 import { useState } from "react";
 import { usePrintQuestions } from "@/components/guide/usePrintQuestions";
 import type { Profile } from "@/lib/keep/types";
+import { useMyShares } from "@/components/share/ShareReading";
+import { formatDay } from "@/components/keep/useKeep";
+import { shareUrl } from "@/lib/share/share";
 
 const nameForDoctor = (p: Profile | undefined) => (!p ? "" : p.self && p.name === "Me" ? "" : p.name);
 
@@ -21,6 +24,8 @@ export default function PrintView({ id }: { id: string }) {
   const ready = q.state === "ready" && q.data ? q.data : null;
   const questions = usePrintQuestions(ready ? id : null, ready?.analysis ?? null);
   const [withQuestions, setWithQuestions] = useState(true);
+  const forDoctor = useMyShares(id).find((s) => s.for === "doctor");
+  const [withQr, setWithQr] = useState(true);
 
   if (q.state === "loading") return <Working label={t("keep.reading.loading")} />;
   if (q.state === "error" || !q.data) {
@@ -47,6 +52,11 @@ export default function PrintView({ id }: { id: string }) {
           {questions.state === "ready" && questions.questions.length > 0 && (
             <label className="pv-with"><input type="checkbox" checked={withQuestions} onChange={(e) => setWithQuestions(e.target.checked)} /><i aria-hidden />{t("guide.print.include")}</label>
           )}
+          {forDoctor ? (
+            <label className="pv-with"><input type="checkbox" checked={withQr} onChange={(e) => setWithQr(e.target.checked)} /><i aria-hidden />Print the QR code of your doctor&apos;s link. Anyone who scans the page can open the reading.</label>
+          ) : (
+            <p className="pv-fine">Want a QR code on it, so the doctor can open the reading? Make a doctor&apos;s link first, with Share on the reading.</p>
+          )}
           {questions.state === "loading" && <p className="pv-fine" role="status">{t("guide.print.loading")}</p>}
           {questions.state === "failed" && <p className="pv-fine">{t("guide.print.failed")}</p>}
           <button type="button" className="btn-primary" onClick={() => window.print()}><Printer size={16} aria-hidden /> {t("keep.print.download")}</button>
@@ -54,7 +64,8 @@ export default function PrintView({ id }: { id: string }) {
       </header>
       <div tabIndex={0} role="region" aria-label={t("keep.print.title")} className="keep-scroll pv-desk">
         <PrintSheet meta={meta} analysis={analysis} personName={nameForDoctor(profile)}
-          questions={withQuestions && questions.state === "ready" ? questions.questions : undefined} />
+          questions={withQuestions && questions.state === "ready" ? questions.questions : undefined}
+          link={forDoctor && withQr ? { url: shareUrl(forDoctor), until: formatDay(forDoctor.expiresAt.slice(0, 10)) } : null} />
       </div>
     </div>
   );

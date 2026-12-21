@@ -4,7 +4,8 @@ import norm from "@/lib/cardiosense/fixtures/norm.json";
 import { ApiError } from "@/lib/cardiosense/client";
 import type { Analysis } from "@/lib/cardiosense/types";
 import type { ReadingMeta } from "@/lib/keep/types";
-import { OpenError } from "@/lib/share/share";
+import { OpenError, shareUrl } from "@/lib/share/share";
+import { PrintSheet } from "@/components/keep/PrintSheet";
 import { ShareReading, SharedLinks } from "./ShareReading";
 import { SharedReadingView } from "./SharedReadingView";
 
@@ -83,6 +84,18 @@ describe("sharing a reading", () => {
     localStorage.setItem("cs-shares", JSON.stringify([link(), { ...link("b".repeat(22)), readingId: "deleted" }]));
     render(<SharedLinks />);
     expect(screen.getAllByTestId("share-link")).toHaveLength(2);
+  });
+});
+
+describe("the doctor's printed page", () => {
+  it("prints a code only when it is given a live link, and says until when it works", () => {
+    const m = { ...meta, savedAt: "2026-12-12T00:00:00Z" } as ReadingMeta;
+    const { rerender } = render(<PrintSheet meta={m} analysis={analysis} personName="" />);
+    expect(screen.queryByTestId("print-qr")).toBeNull();
+    rerender(<PrintSheet meta={m} analysis={analysis} personName="" link={{ url: shareUrl(link(), "https://cs.example"), until: "20 Jan 2027" }} />);
+    const q = screen.getByTestId("print-qr");
+    expect(q.textContent).toContain("until 20 Jan 2027");
+    expect(within(q).getByRole("img", { name: /QR code/ })).toBeTruthy();
   });
 });
 
