@@ -53,7 +53,7 @@ export function StripTrace({ strip }: { strip: WatchStrip }) {
 
 function Mark({ children }: { children: string }) {
   return (
-    <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[color:var(--unsure-mark)] bg-unsure-soft font-mono text-[10px] font-bold text-ink">{children}</span>
+    <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[color:var(--unsure-mark)] bg-unsure-soft font-mono text-xs font-bold text-ink">{children}</span>
   );
 }
 
@@ -105,7 +105,7 @@ export function WhyPanel({ strip }: { strip: WatchStrip }) {
     <section className="panel space-y-4 p-5" aria-labelledby="ws-why" data-testid="why">
       <h2 id="ws-why" className="display-m text-ink">{label ? t("watch.why.title", { label }) : t("watch.why.titleNone")}</h2>
       {main ? (
-        <div className="space-y-2 border-l-2 border-[color:var(--unsure-mark)] pl-4">
+        <div className="cal space-y-2">
           <p className="label-mono">{t("watch.why.main")}</p>
           <p className="text-lg text-ink" data-testid="reason">{reason(strip, main)}</p>
           <p className="flex flex-wrap items-center gap-2"><Firm r={main} /><Source r={main} /></p>

@@ -42,10 +42,10 @@ function Cite({ c, onField, children, className }: { c: Citation; onField?: (fie
 function AnswerText({ text, citations, onField }: { text: string; citations: Citation[]; onField?: (f: string) => void }) {
   const byRef = new Map(citations.map((c) => [c.ref, c]));
   return (
-    <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">
+    <p className="whitespace-pre-line text-sm leading-relaxed text-ink">
       {segments(text).map((s, i) =>
         "text" in s ? <span key={i}>{s.text}</span> : (
-          <sup key={i} className="ml-0.5 whitespace-nowrap text-[11px]">
+          <sup key={i} className="ml-0.5 whitespace-nowrap text-xs">
             {s.refs.map((r) => {
               const c = byRef.get(r);
               return c ? <Cite key={r} c={c} onField={onField} className="px-0.5">[{r}]</Cite> : <span key={r}>[{r}]</span>;
@@ -63,7 +63,7 @@ function Sources({ citations, onField }: { citations: Citation[]; onField?: (f: 
   return (
     <div className="mt-2.5 border-t border-line pt-2">
       <p className="label-mono mb-1">{t("guide.sources")}</p>
-      <ol className="space-y-1 text-[12.5px] leading-snug">
+      <ol className="space-y-1 text-xs leading-snug">
         {citations.map((c) => {
           const target = citationTarget(c);
           return (
@@ -93,7 +93,7 @@ function EmergencyCard({ text }: { text: string }) {
         <Phone size={17} aria-hidden /> {t("guide.emergency.call", { number: "112" })}
       </a>
       <p className="mt-1 text-center text-xs text-ink-2">{t("guide.emergency.callHint")}</p>
-      <p className="mt-3 text-[15px] leading-relaxed text-ink">{text}</p>
+      <p className="mt-3 text-sm leading-relaxed text-ink">{text}</p>
     </div>
   );
 }
@@ -107,14 +107,14 @@ function AssistantTurn({ turn, onField }: { turn: Extract<Turn, { role: "assista
   return (
     <div className={cn("rounded border px-4 py-3", label ? "border-line-strong bg-surface-2" : "border-line bg-surface")} data-kind={a.kind}>
       {label && (
-        <p className="mb-1 flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+        <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-ink-2">
           <ShieldCheck size={14} aria-hidden /> {label}
         </p>
       )}
       <AnswerText text={turn.text} citations={turn.replaced ? [] : a.citations ?? []} onField={onField} />
       {!turn.replaced && <Sources citations={a.citations ?? []} onField={onField} />}
       {flags.fallback_used && !flags.not_configured && !turn.replaced && (
-        <p className="mt-2 text-[11.5px] text-ink-3">{t("guide.fromFacts")}</p>
+        <p className="mt-2 text-xs text-ink-3">{t("guide.fromFacts")}</p>
       )}
     </div>
   );
@@ -180,7 +180,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
     <div className={cn("flex min-h-0 flex-col", className)}>
       <div ref={log} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" role="log" aria-live="polite" aria-relevant="additions" aria-busy={busy}>
         {configured === false && (
-          <div className="flex gap-2.5 rounded-sm border border-line bg-surface-2 px-3.5 py-3 text-[13px] text-ink-2" data-testid="guide-not-configured">
+          <div className="flex gap-2.5 rounded-sm border border-line bg-surface-2 px-3.5 py-3 text-xs text-ink-2" data-testid="guide-not-configured">
             <Info size={16} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />
             <p><span className="font-medium text-ink">{t("guide.notSetUp.title")}.</span> {t("guide.notSetUp.body")}</p>
           </div>
@@ -188,8 +188,8 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
         {turns.map((turn, i) =>
           turn.role === "user" ? (
             <div key={i} data-turn="user" className="ml-auto max-w-[88%] space-y-1">
-              {turn.tapped && <p className="text-right text-[11.5px] text-ink-3">{tappedText(t, turn.tapped)}</p>}
-              <p className="whitespace-pre-line break-words rounded rounded-br-[4px] bg-surface-3 px-3.5 py-2.5 text-[15px] text-ink">
+              {turn.tapped && <p className="text-right text-xs text-ink-3">{tappedText(t, turn.tapped)}</p>}
+              <p className="whitespace-pre-line break-words rounded rounded-br-[4px] bg-surface-3 px-3.5 py-2.5 text-sm text-ink">
                 <span className="sr-only">{t("guide.you")}: </span>{turn.content}
               </p>
             </div>
@@ -220,7 +220,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
             <div className="flex flex-wrap gap-2">
               {chips.map((c) => (
                 <button key={c} type="button" disabled={full} onClick={() => submit(c)}
-                  className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-left text-[13.5px] text-ink hover:border-heart hover:text-heart disabled:opacity-50">
+                  className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-left text-xs text-ink hover:border-heart hover:text-heart disabled:opacity-50">
                   {c}
                 </button>
               ))}
@@ -232,7 +232,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
 
       <form className="border-t border-line px-4 pb-3 pt-3" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
         {tapped && (
-          <div className="mb-2 flex items-center gap-2 rounded-sm border border-line bg-surface-2 py-1 pl-3 pr-1 text-[12.5px] text-ink-2" data-testid="guide-tapped">
+          <div className="mb-2 flex items-center gap-2 rounded-sm border border-line bg-surface-2 py-1 pl-3 pr-1 text-xs text-ink-2" data-testid="guide-tapped">
             <MapPin size={13} className="shrink-0 text-heart" aria-hidden />
             <span className="min-w-0 flex-1">{tappedText(t, tapped)}</span>
             <button type="button" className="btn-ghost !p-1.5" aria-label={t("guide.tapped.remove")} onClick={onClearTapped}><X size={14} aria-hidden /></button>
@@ -259,7 +259,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
             <ArrowUp size={18} aria-hidden />
           </button>
         </div>
-        <div id={hintId} className="mt-1.5 flex items-start justify-between gap-3 text-[11.5px] text-ink-3">
+        <div id={hintId} className="mt-1.5 flex items-start justify-between gap-3 text-xs text-ink-3">
           <p>{tooLong ? <span className="text-danger">{t("guide.tooLong", { n: MAX_CHARS })}</span> : t("guide.privacy")}</p>
           {turns.length > 1 && (
             <button type="button" className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-heart" onClick={chat.reset}>

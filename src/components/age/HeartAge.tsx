@@ -201,21 +201,14 @@ export function Numbers() {
         How often the 90% range held, and how far off the middle estimate was. The target, set before training, was 88% to
         92% for the whole test, for men and for women.
       </p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Heart age test results">
-      <table className="w-full min-w-[520px] text-left" aria-describedby={note}>
-        <thead>
-          <tr className="border-b border-line text-ink-3">
-            {["People", "ECGs", "Range held", "Average error", "Median gap"].map((c) => <th key={c} scope="col" className="py-2 pr-4 font-medium">{c}</th>)}
-          </tr>
-        </thead>
-        <tbody className="tabular-nums text-ink-2">
+      <div className="tbl" tabIndex={0} role="region" aria-label="Heart age test results">
+      <table style={{ minWidth: 560 }} aria-describedby={note}>
+        <thead><tr>{["People", "ECGs", "Range held", "Average error", "Median gap"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+        <tbody>
           {rows.map(({ name, r }) => (
-            <tr key={name} className="border-b border-line">
-              <th scope="row" className="py-2 pr-4 font-medium text-ink">{name}</th>
-              <td className="py-2 pr-4">{int(r.n)}</td>
-              <td className="py-2 pr-4">{pct(r.coverage)}</td>
-              <td className="py-2 pr-4">{years(r.mae)} years</td>
-              <td className="py-2 pr-4">{r.gap.median > 0 ? "+" : ""}{years(r.gap.median)}</td>
+            <tr key={name}>
+              <th scope="row">{name}</th><td className="n">{int(r.n)}</td><td className="n">{pct(r.coverage)}</td><td className="n">{years(r.mae)} years</td>
+              <td className="n">{r.gap.median > 0 ? "+" : ""}{years(r.gap.median)}</td>
             </tr>
           ))}
         </tbody>

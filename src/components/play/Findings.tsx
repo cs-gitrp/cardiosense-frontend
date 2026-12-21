@@ -52,14 +52,14 @@ export function TopFindings({ statements, watch, onWatch, dim }: {
           <li key={s.code} data-on={s.code === watch ? "" : undefined}>
             <div className="min-w-0 flex-1">
               <span className="pg-name">{s.name}</span>
-              {lens === "clinician" && <span className="ml-2 font-mono text-[11px] text-ink-3">{s.code}</span>}
+              {lens === "clinician" && <span className="ml-2 font-mono text-xs text-ink-3">{s.code}</span>}
               {lens !== "me" && (
                 <div className="mt-1 flex items-center gap-2">
                   <div className="relative h-1.5 flex-1 rounded-full bg-surface-3" aria-hidden>
                     <div className={cn("absolute inset-y-0 left-0 rounded-full", DOT[s.call])} style={{ width: `${Math.max(1.5, s.p * 100)}%` }} />
                     {s.threshold != null && <div className="absolute -bottom-1 -top-1 w-px bg-ink/60" style={{ left: `${s.threshold * 100}%` }} />}
                   </div>
-                  <span className="w-14 shrink-0 text-right font-mono text-[12px] tabular-nums text-ink-2">{lens === "clinician" ? p3(s.p) : pct(s.p)}</span>
+                  <span className="w-14 shrink-0 text-right font-mono text-xs tabular-nums text-ink-2">{lens === "clinician" ? p3(s.p) : pct(s.p)}</span>
                 </div>
               )}
             </div>
@@ -178,13 +178,13 @@ export function WatchCard({ code, onWatch, reading, bundle, dim, status }: {
           {lens === "me" && <p>{f ? f.me[lang] : t("play.explain.noEntry")}</p>}
           {lens === "learner" && <p>{f ? f.spot : t("play.explain.noEntry")}</p>}
           {lens === "clinician" && bundle && j >= 0 && fit && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-[14px]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-sm">
               <dt className="text-ink-3">p</dt><dd className="tabular-nums text-ink">{s ? s.p.toFixed(4) : "–"}</dd>
               <dt className="text-ink-3">{t("reading.cutoff")}</dt><dd className="tabular-nums">{bundle.statements[j].threshold != null ? p3(bundle.statements[j].threshold as number) : "–"}</dd>
               <dt className="text-ink-3">q⁺ / q⁻</dt><dd className="tabular-nums">{fit.q_pos[j] == null ? "∞" : p3(fit.q_pos[j] as number)} / {fit.q_neg[j] == null ? "∞" : p3(fit.q_neg[j] as number)}</dd>
               <dt className="text-ink-3">n⁺ / n⁻</dt><dd className="tabular-nums">{fit.n_pos?.[j] ?? "–"} / {fit.n_neg?.[j] ?? "–"}</dd>
               <dt className="text-ink-3">{t("reading.testAuc")}</dt><dd className="tabular-nums">{auc(bundle.statements[j].test_auc)}</dd>
-              {f && <><dt className="text-ink-3">{t("reading.criteria")}</dt><dd className="font-sans text-[14px] text-ink-2">{f.spot}</dd></>}
+              {f && <><dt className="text-ink-3">{t("reading.criteria")}</dt><dd className="font-sans text-sm text-ink-2">{f.spot}</dd></>}
             </dl>
           )}
           {f && (

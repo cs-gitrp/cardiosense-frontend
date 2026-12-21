@@ -64,7 +64,7 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.panel.traced")}</h3>
+          <h3 className="font-display text-sm font-semibold text-ink">{t("photo.panel.traced")}</h3>
           <p className="mt-1 text-xs text-ink-3">{t("photo.panel.tracedHint")}</p>
           <ul className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4" aria-label={t("photo.panel.traced")}>
             {levels.map(({ lead, q }) => (
@@ -79,7 +79,7 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
                     : q.recovered != null ? t("photo.panel.recovered", { pct: Math.round(q.recovered * 100) }) : t(`photo.panel.levels.${q.level}` as Key)}
                 </span>
                 {lens === "clinician" && q.confidence != null && (
-                  <span className="block font-mono text-[11px] text-ink-3">{t("photo.panel.confidence", { c: q.confidence.toFixed(2) })}</span>
+                  <span className="block font-mono text-xs text-ink-3">{t("photo.panel.confidence", { c: q.confidence.toFixed(2) })}</span>
                 )}
               </li>
             ))}
@@ -114,7 +114,7 @@ export function Accuracy({ a }: { a: PhotoAnalysis }) {
   };
   return (
     <div>
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.acc.title")}</h3>
+      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.acc.title")}</h3>
       <p className="mt-1 text-xs text-ink-3">{t("photo.acc.intro")}</p>
       <p className="mt-2 text-xs font-medium text-ink-2">{known ? t("photo.acc.pdfKnown") : t("photo.acc.which")}</p>
       <ul className="mt-2 space-y-1">
@@ -180,7 +180,7 @@ function TechDetails({ a }: { a: PhotoAnalysis }) {
   }
   return (
     <div className="border-t border-line pt-4">
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.tech.title")}</h3>
+      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.tech.title")}</h3>
       <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">

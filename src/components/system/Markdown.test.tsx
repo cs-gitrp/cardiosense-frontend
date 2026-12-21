@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import card from "@/lib/cardiosense/fixtures/card.json";
 import models from "@/lib/cardiosense/fixtures/models.json";
-import { roleCopy } from "@/app/evidence/Evidence";
+import { roleCopy } from "@/app/evidence/roles";
 import type { ModelInfo } from "@/lib/cardiosense/types";
 import { Markdown, parseMarkdown } from "./Markdown";
 

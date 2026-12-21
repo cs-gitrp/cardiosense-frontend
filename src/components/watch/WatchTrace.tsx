@@ -74,7 +74,7 @@ export function Trace({ values, fs, seconds, beats = [], noise = [], rows = [5, 
         const mine = beats.filter((b) => b.t >= t0 && b.t < t1);
         return (
           <div key={`${sec}-${r}`} className="relative" aria-hidden>
-            {rowLabel && n > 1 && <span className="label-mono absolute right-1 top-0.5 !text-[10px]">{rowLabel(Math.round(t0), Math.round(t1))}</span>}
+            {rowLabel && n > 1 && <span className="label-mono absolute right-1 top-0.5 !text-xs">{rowLabel(Math.round(t0), Math.round(t1))}</span>}
             <svg viewBox={`0 0 ${W} ${HEIGHT}`} className="block h-auto w-full" preserveAspectRatio="xMinYMin meet" data-row={r}>
               <rect width={w} height={HEIGHT} fill="var(--paper)" />
               <path d={grid.minor} stroke="var(--grid-minor)" strokeWidth={0.12} fill="none" />

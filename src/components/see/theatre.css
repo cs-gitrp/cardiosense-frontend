@@ -6,22 +6,22 @@
 .stage-say { max-width: 560px; }
 .stage-say .lede { margin-top: 22px; max-width: 38ch; }
 .stage-who { justify-self: end; text-align: right; }
-.stage-who > p { font-size: 14.5px; color: var(--ink-3); margin-bottom: 8px; }
-.stage-who li button { padding: 5px 0; font-size: 16px; color: var(--ink-3); transition: color .25s; }
+.stage-who > p { font-size: 15px; color: var(--ink-3); margin-bottom: 8px; }
+.stage-who li button { padding: 5px 0; font-size: 17px; color: var(--ink-3); transition: color .25s; }
 .stage-who li button:hover { color: var(--ink); }
-.stage-who li button[aria-pressed="true"] { color: var(--ink); font: 640 18px/1.3 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.02em; }
+.stage-who li button[aria-pressed="true"] { color: var(--ink); font: 640 17px/1.3 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.02em; }
 .stage-who li button[aria-pressed="true"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--pen); }
 .stage-who li button:disabled { cursor: progress; }
 .stage-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; }
-.stage-phase { font: 620 clamp(21px, 2vw, 30px)/1.15 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.03em; max-width: 27ch; min-height: 2.3em; display: flex; align-items: end; }
-.stage-bpm { margin-top: 6px; font-size: 15.5px; color: var(--ink-2); }
+.stage-phase { font: 620 clamp(20px, 2vw, 27px)/1.15 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.03em; max-width: 27ch; min-height: 2.3em; display: flex; align-items: end; }
+.stage-bpm { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
 .stage-bpm b { font-weight: 650; color: var(--ink); }
 .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .stage-strip { position: relative; height: 176px; margin-top: 10px; }
 .stage-strip canvas { display: block; width: 100%; height: 100%; }
 .stage-strip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .stage-strip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -4px; }
-.stage-strip p { position: absolute; right: var(--m); bottom: 12px; font: 500 14px var(--font-hm); color: var(--ink-3); pointer-events: none; }
+.stage-strip p { position: absolute; right: var(--m); bottom: 12px; font: 500 15px var(--font-hm); color: var(--ink-3); pointer-events: none; }
 
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 50px; margin: 70px 0 100px; }
 .three li { border-top: 1.5px solid var(--ink); padding-top: 14px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }

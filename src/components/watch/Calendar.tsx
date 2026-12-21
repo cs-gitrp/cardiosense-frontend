@@ -26,7 +26,7 @@ export function Calendar({ months, selected, onSelect }: { months: CalendarMonth
       </div>
       <table className="w-full table-fixed border-separate border-spacing-0.5 text-center">
         <thead>
-          <tr>{WEEK.map((d, k) => <th key={k} scope="col" className="label-mono !text-[10px] font-normal">{d}</th>)}</tr>
+          <tr>{WEEK.map((d, k) => <th key={k} scope="col" className="label-mono !text-xs font-normal">{d}</th>)}</tr>
         </thead>
         <tbody>
           {m.weeks.map((w, r) => (

@@ -55,7 +55,7 @@ export function Segmented<V extends string>({ label, value, options, onChange, s
             onClick={() => onChange(o.value)}
             className={cn(
               "relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors",
-              size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-[13px]",
+              size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-xs",
               on ? "text-[var(--bg)]" : "text-ink-3 hover:text-ink",
             )}
           >

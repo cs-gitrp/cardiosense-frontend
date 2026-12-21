@@ -66,7 +66,7 @@ export function GuidePanel({ open, onClose, title, children }: { open: boolean; 
             <h2 id={id} className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
               <MessageCircleQuestion size={19} className="text-heart" aria-hidden /> {t("guide.title")}
             </h2>
-            <p className="truncate text-[12.5px] text-ink-3">{title}</p>
+            <p className="truncate text-xs text-ink-3">{title}</p>
           </div>
           <button type="button" onClick={onClose} className="btn-ghost -mr-2 !p-2" aria-label={t("guide.close")}>
             <X size={18} aria-hidden />

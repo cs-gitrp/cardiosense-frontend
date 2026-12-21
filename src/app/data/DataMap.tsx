@@ -1,4 +1,6 @@
 "use client";
+import "@/components/hood/rooms.css";
+import { useState } from "react";
 import Link from "next/link";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
@@ -41,60 +43,70 @@ export default function DataMap() {
   };
   const tested = SITES.filter((s) => s.kind === "tested");
   const n = (id: string) => (served[id] ? int(served[id].n_files) : id === "code_test" ? int(external.code_test.n) : id === "chongqing" ? int(external.chongqing.n_sample) : "–");
+  const [on, setOn] = useState("georgia_us");
+  const site = SITES.find((x) => x.id === on)!, here = result(on);
   return (
-    <div className="space-y-10">
-      <header className="max-w-3xl space-y-3">
-        <p className="label-mono">{t("hood.data.eyebrow")}</p>
-        <h1 className="display-l text-ink">{t("hood.data.title")}</h1>
-        <p className="text-ink-2">{t(`hood.data.lead.${lens}`)}</p>
+    <div className="hr">
+      <header className="dm-open">
+        <h1 className="display-l">Learned in one country, tested in three more</h1>
+        <p className="lede">{t(`hood.data.lead.${lens}`)}</p>
       </header>
 
-      <figure className="panel space-y-3 p-4">
-        <WorldMap markers={markers} label={t("hood.data.mapLabel")} />
-        <figcaption className="flex flex-wrap gap-4 text-xs text-ink-2">
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-full bg-heart" /> {t("hood.data.legendLearned")}</span>
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-full border border-ink bg-surface" /> {t("hood.data.legendTested")}</span>
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-[3px] border border-ink bg-surface" /> {t("hood.data.photos")}</span>
+      <figure className="dm-world bleed">
+        <WorldMap markers={markers} label={t("hood.data.mapLabel")} on={on} onPick={setOn} />
+        <figcaption>
+          <ol className="dm-places" aria-label="Places on the map">
+            {SITES.map((x, i) => (
+              <li key={x.id}><button type="button" aria-pressed={on === x.id} data-kind={x.kind} onClick={() => setOn(x.id)}><i aria-hidden>{i + 1}</i>{t(`hood.data.sites.${x.id}` as Key)}</button></li>
+            ))}
+          </ol>
+          <div className="dm-now" aria-live="polite" key={on}>
+            <p className="kick">{site.kind === "learned" ? t("hood.data.legendLearned") : site.kind === "tested" ? t("hood.data.legendTested") : t("hood.data.photos")}</p>
+            <p className="title-sub">{t(`hood.data.places.${on}` as Key)}</p>
+            {served[on] ? <p className="dm-score"><span className="figure">{f3(served[on].macro_auc_answered)}</span><span>macro AUC on {int(served[on].n_files)} ECGs<small>{here.drop} {t("hood.data.cols.drop")}</small></span></p>
+              : on === "ptbxl" ? <p className="dm-score"><span className="figure">{f3(ref)}</span><span>macro AUC on the {int(ptbxl.test_fold_records)} ECGs kept back for testing</span></p>
+              : here.text ? <p>{here.text}</p> : null}
+          </div>
         </figcaption>
       </figure>
 
-      <section aria-labelledby="learned-h" className="space-y-2">
-        <h2 id="learned-h" className="display-m text-ink"><span className="font-mono text-base text-ink-3">1 </span>{t("hood.data.learned")}</h2>
-        <p className="max-w-3xl text-ink-2">
-          {t("hood.data.ptbxl", { records: int(ptbxl.records), patients: int(ptbxl.patients), from: ptbxl.first_year, to: ptbxl.last_year, test: int(ptbxl.test_fold_records), auc: f3(ref) })}
-        </p>
-        <p className="text-xs text-ink-3"><a className="underline decoration-line-strong underline-offset-2 hover:text-heart" href={SITES[0].source} target="_blank" rel="noopener noreferrer">{t("hood.common.credit")}</a></p>
+      <section aria-labelledby="learned-h" className="hr-two">
+        <h2 id="learned-h" className="display-m">{t("hood.data.learned")}</h2>
+        <div className="hr-text">
+          <p>{t("hood.data.ptbxl", { records: int(ptbxl.records), patients: int(ptbxl.patients), from: ptbxl.first_year, to: ptbxl.last_year, test: int(ptbxl.test_fold_records), auc: f3(ref) })}</p>
+          <p className="hr-fine"><a href={SITES[0].source} target="_blank" rel="noopener noreferrer">{t("hood.common.credit")}</a></p>
+        </div>
       </section>
 
-      <section aria-labelledby="tested-h" className="space-y-3">
-        <h2 id="tested-h" className="display-m text-ink">{t("hood.data.tested")}</h2>
-        <div className="relative overflow-x-auto rounded border border-line bg-surface" tabIndex={0}>
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-line bg-surface-2 text-xs text-ink-3">
+      <section aria-labelledby="tested-h">
+        <h2 id="tested-h" className="display-m">{t("hood.data.tested")}</h2>
+        <div className="tbl hr-gap" tabIndex={0} role="region" aria-label={t("hood.data.tested")}>
+          <table style={{ minWidth: 760 }}>
+            <thead>
               <tr>
-                <th scope="col" className="px-4 py-2.5 font-medium">{t("hood.data.cols.name")}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{t("hood.data.cols.n")}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{t("hood.data.cols.result")}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{t("hood.data.cols.drop")}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{t("hood.data.cols.licence")}</th>
+                <th scope="col">{t("hood.data.cols.name")}</th>
+                <th scope="col">{t("hood.data.cols.n")}</th>
+                <th scope="col">{t("hood.data.cols.result")}</th>
+                <th scope="col">{t("hood.data.cols.drop")}</th>
+                <th scope="col">{t("hood.data.cols.licence")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {tested.map((s) => {
                 const r = result(s.id);
                 return (
-                  <tr key={s.id}>
-                    <th scope="row" className="px-4 py-2.5 font-normal">
-                      <span className="font-mono text-xs text-ink-3">{SITES.indexOf(s) + 1} </span>
-                      <span className="text-ink">{t(`hood.data.sites.${s.id}` as Key)}</span>
-                      <span className="block text-xs text-ink-3">{t(`hood.data.places.${s.id}` as Key)} · {t("hood.data.useExternal")}</span>
+                  <tr key={s.id} data-on={on === s.id || undefined} onPointerEnter={() => setOn(s.id)}>
+                    <th scope="row">
+                      <span className="dm-n">{SITES.indexOf(s) + 1}</span> 
+                      {t(`hood.data.sites.${s.id}` as Key)}
+                      <small>{t(`hood.data.places.${s.id}` as Key)} · {t("hood.data.useExternal")}</small>
                     </th>
-                    <td className="px-3 py-2.5 font-mono tabular-nums text-ink-2">{n(s.id)}</td>
-                    <td className="px-3 py-2.5 text-ink">{r.text}</td>
-                    <td className="px-3 py-2.5 font-mono tabular-nums text-ink-2">{r.drop ?? "–"}</td>
-                    <td className="px-3 py-2.5 text-xs text-ink-2">
+                    <td className="n">{n(s.id)}</td>
+                    <td>{r.text}</td>
+                    <td className="n">{r.drop ?? "–"}</td>
+                    <td className="hr-fine">
                       {s.licence ?? ""}{s.licence && s.source ? " · " : ""}
-                      {s.source ? <a href={s.source} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-heart">{t("hood.data.source")}</a> : !s.licence && "–"}
+                      {s.source ? <a href={s.source} target="_blank" rel="noopener noreferrer">{t("hood.data.source")}</a> : !s.licence && "–"}
                     </td>
                   </tr>
                 );
@@ -102,24 +114,26 @@ export default function DataMap() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-ink-3">{t("hood.data.dropNote", { ref: f3(ref) })}</p>
-        <p className="text-sm"><Link href="/evidence" className="font-medium text-heart hover:underline">{t("hood.nav.evidence")}</Link></p>
+        <p className="hr-note">{t("hood.data.dropNote", { ref: f3(ref) })}</p>
+        <p className="hr-gap"><Link href="/evidence" className="pen-link">{t("hood.nav.evidence")}</Link></p>
       </section>
 
-      <section aria-labelledby="photos-h" className="space-y-2">
-        <h2 id="photos-h" className="display-m text-ink"><span className="font-mono text-base text-ink-3">{SITES.length} </span>{t("hood.data.photos")}</h2>
-        <p className="max-w-3xl text-ink-2">{t("hood.data.imageDb", { d0: int(IMAGE_DB.d0), d0test: int(IMAGE_DB.d0Test) })}</p>
-        <p className="text-xs text-ink-3"><a className="underline decoration-line-strong underline-offset-2 hover:text-heart" href={SITES[SITES.length - 1].source} target="_blank" rel="noopener noreferrer">{t("hood.data.source")}</a></p>
+      <section aria-labelledby="photos-h" className="hr-two">
+        <h2 id="photos-h" className="display-m">{t("hood.data.photos")}</h2>
+        <div className="hr-text">
+          <p>{t("hood.data.imageDb", { d0: int(IMAGE_DB.d0), d0test: int(IMAGE_DB.d0Test) })}</p>
+          <p className="hr-fine"><a href={SITES[SITES.length - 1].source} target="_blank" rel="noopener noreferrer">{t("hood.data.source")}</a></p>
+        </div>
       </section>
 
-      <section aria-labelledby="claim-h" className="space-y-3">
-        <h2 id="claim-h" className="display-m text-ink">{t("hood.data.notClaim")}</h2>
-        <ul className="space-y-2">
-          <li className="panel border-l-4 border-l-heart px-5 py-4 text-ink" data-testid="claim-acs">{t("hood.data.claim.acs", slotsAcs)}</li>
-          <li className="panel px-5 py-4 text-ink-2">{t("hood.data.claim.abroad")}</li>
-          <li className="panel px-5 py-4 text-ink-2">{t("hood.data.claim.device")}</li>
-        </ul>
-        <p className="text-sm"><Link href="/limits" className="font-medium text-heart hover:underline">{t("footer.limits")}</Link></p>
+      <section aria-labelledby="claim-h">
+        <h2 id="claim-h" className="display-m">{t("hood.data.notClaim")}</h2>
+        <div className="dm-claims">
+          <p className="cal" data-testid="claim-acs">{t("hood.data.claim.acs", slotsAcs)}</p>
+          <p>{t("hood.data.claim.abroad")}</p>
+          <p>{t("hood.data.claim.device")}</p>
+        </div>
+        <p className="hr-gap"><Link href="/limits" className="pen-link">{t("footer.limits")}</Link></p>
       </section>
     </div>
   );

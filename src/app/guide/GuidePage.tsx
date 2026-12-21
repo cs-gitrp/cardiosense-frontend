@@ -103,8 +103,8 @@ export default function GuidePage() {
                 <p className="truncate font-display font-semibold text-ink">{title}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href={loaded.href} className="btn-secondary !py-1.5 text-[13px]">{t("guide.page.openReading")} <ArrowRight size={14} aria-hidden /></Link>
-                <Link href={pathname} className="btn-ghost !py-1.5 text-[13px]">{t("guide.page.change")}</Link>
+                <Link href={loaded.href} className="btn-secondary !py-1.5 text-xs">{t("guide.page.openReading")} <ArrowRight size={14} aria-hidden /></Link>
+                <Link href={pathname} className="btn-ghost !py-1.5 text-xs">{t("guide.page.change")}</Link>
               </div>
             </div>
             <GuideChat chat={chat} className="min-h-0 flex-1" />

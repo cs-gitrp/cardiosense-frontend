@@ -7,7 +7,7 @@
 .hb-day { margin-top: 40px; }
 .hb-hour { min-height: 88svh; display: grid; grid-template-columns: 140px minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 clamp(28px, 3.4vw, 60px); align-items: center; padding-block: 60px; scroll-margin-top: 0; }
 .hb-hour + .hb-hour { border-top: 1px solid var(--line); }
-.hb-clock { align-self: start; padding-top: 10px; font-size: 16px; color: var(--ink-3); white-space: nowrap; }
+.hb-clock { align-self: start; padding-top: 10px; font-size: 17px; color: var(--ink-3); white-space: nowrap; }
 .hb-clock b { font: 600 34px/1 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.04em; color: var(--ink); }
 
 .hb-figs { display: flex; flex-wrap: wrap; gap: 18px 46px; margin-top: 30px; }
@@ -15,12 +15,12 @@
 .hb-figs dt { font-size: 17px; color: var(--ink-2); }
 .hb-figs dt b { font: 640 clamp(50px, 5.4vw, 88px)/.95 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.055em; color: var(--ink); }
 .hb-figs dd { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
-.hb-body { margin-top: 26px; max-width: 56ch; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
-.hb-src { display: flex; gap: 14px; margin-top: 24px; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); }
+.hb-body { margin-top: 26px; max-width: 56ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.hb-src { display: flex; gap: 14px; margin-top: 24px; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
 .hb-src > p { font-weight: 600; }
 .hb-src a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .hb-src a:hover { color: var(--heart); }
-.hb-hours { margin-top: 20px; font-size: 14.5px; color: var(--ink-3); }
+.hb-hours { margin-top: 20px; font-size: 15px; color: var(--ink-3); }
 
 /* the drawings */
 .hb-art { width: 100%; max-width: 620px; justify-self: end; }
@@ -56,7 +56,7 @@
 @keyframes hb-twinkle { 40% { opacity: .15; } }
 .hb-breath { display: block; width: 100%; text-align: center; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .hb-breath:active { cursor: grabbing; }
-.hb-breath span { font-size: 14.5px; color: var(--ink-3); }
+.hb-breath span { font-size: 15px; color: var(--ink-3); }
 
 /* the day */
 .hb-line { position: fixed; inset: auto 0 0; z-index: 30; padding: 0 var(--m); background: linear-gradient(transparent, var(--bg) 46%); pointer-events: none; transition: transform .6s var(--ease-out), visibility .6s; }
@@ -67,7 +67,7 @@
 .hb-moon { opacity: 0; box-shadow: inset 7px -3px 0 1.5px var(--ink); }
 .hb-horizon { position: relative; height: 46px; border-top: 1.5px solid var(--line-strong); }
 .hb-done { position: absolute; left: 0; right: 0; top: -1.5px; height: 1.5px; background: var(--ink); transform-origin: left; transform: scaleX(0); }
-.hb-horizon a { position: absolute; top: -8px; translate: -50% 0; padding: 14px 8px 8px; font-size: 14px; white-space: nowrap; color: var(--ink-3); pointer-events: auto; transition: color .25s; }
+.hb-horizon a { position: absolute; top: -8px; translate: -50% 0; padding: 14px 8px 8px; font-size: 15px; white-space: nowrap; color: var(--ink-3); pointer-events: auto; transition: color .25s; }
 .hb-horizon a::before { content: ""; position: absolute; left: 50%; top: 2px; width: 1.5px; height: 10px; background: currentColor; }
 .hb-horizon a:hover, .hb-horizon a[aria-current] { color: var(--ink); }
 .hb-horizon a[aria-current] { font-weight: 650; }
