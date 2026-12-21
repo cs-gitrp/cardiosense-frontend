@@ -231,8 +231,7 @@ function Numbers({ twin, rows, lens }: { twin: Twin; rows: TwinDifference[]; len
             <td className="tabular">
               <span className={d.notable ? "font-semibold text-ink" : ""}>{signed(d.diff, d.unit)}</span>
               <span className="block text-xs text-ink-3">
-                {d.notable ? "more than" : "normal people differ by up to"} {Math.round(d.usual)} {d.unit}
-                {d.notable ? ", the usual limit" : ""}
+                {d.notable ? "marked: above our limit of" : "marked only above"} {Math.round(d.usual)} {d.unit}
               </span>
             </td>
           </tr>

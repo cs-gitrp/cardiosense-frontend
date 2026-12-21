@@ -30,7 +30,7 @@ export interface TwinDifference {
   twin: number;
   diff: number;
   unit: "ms" | "mV";
-  /** two normal people usually differ by less than this */
+  /** the limit for a mark: set so that about 5% of normal ECGs get any mark */
   usual: number;
   score: number;
   notable: boolean;

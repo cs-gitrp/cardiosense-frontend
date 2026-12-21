@@ -45,7 +45,7 @@ export function differenceText(d: TwinDifference, lens: Lens): string {
 function clinicianText(d: TwinDifference): string {
   const f = (v: number) => (d.unit === "ms" ? ms(v) : mv(v));
   const sign = d.diff > 0 ? "+" : "-";
-  return `${d.name}${d.lead ? ` ${d.lead}` : ""}: ${f(d.you)} vs ${f(d.twin)} (${sign}${f(Math.abs(d.diff))}; normal pairs within ${f(d.usual)}).`;
+  return `${d.name}${d.lead ? ` ${d.lead}` : ""}: ${f(d.you)} vs ${f(d.twin)} (${sign}${f(Math.abs(d.diff))}; marked above ${f(d.usual)}).`;
 }
 
 export const INTERVAL: Record<Lens, Partial<Record<TwinDifference["feature"], string>>> = {
