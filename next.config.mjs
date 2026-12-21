@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // a second copy can run beside a built one without touching its files: CS_DIST=.next-check npm run dev
+  distDir: process.env.CS_DIST || ".next",
   eslint: {
     ignoreDuringBuilds: true,
   },

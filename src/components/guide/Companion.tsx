@@ -13,19 +13,19 @@ import { useLang, useLens } from "@/lib/prefs/useLens";
 import { Bot, type Mood } from "./Bot";
 import { GuideChat } from "./GuideChat";
 
+const placeOf = (path: string) => ROOMS.flatMap((r) => r.places).filter((p) => path === p.href || path.startsWith(`${p.href}/`)).sort((a, b) => b.href.length - a.href.length)[0];
 /** The page's name in the site's own words, from the longest matching address. */
-export function placeName(path: string): string | null {
-  const all = ROOMS.flatMap((r) => r.places).filter((p) => path === p.href || path.startsWith(`${p.href}/`)).sort((a, b) => b.href.length - a.href.length);
-  return path === "/" ? "Home" : all[0]?.name ?? null;
-}
+export const placeName = (path: string): string | null => (path === "/" ? "Home" : placeOf(path)?.name ?? null);
+/** What the server is told: the public page only, never the address of someone's saved or shared reading. */
+export const publicPage = (path: string): string | undefined => (path === "/" ? "/" : placeOf(path)?.href);
 
 export function Companion() {
   const path = usePathname(), lens = useLens(), lang = useLang();
   const [open, setOpen] = useState(false), [started, setStarted] = useState(false), [mood, setMood] = useState<Mood>("idle");
-  const chat = useGuideChat(started ? "general" : null, lens, lang, path);
+  const chat = useGuideChat(started ? "general" : null, lens, lang, publicPage(path));
   const button = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
   const [low, setLow] = useState(false);
-  const away = path === "/guide" || path.endsWith("/print");
+  const away = path === "/guide" || path.endsWith("/print") || path.startsWith("/r/");
 
   useEffect(() => { if (away) setOpen(false); }, [away]);
   useEffect(() => {

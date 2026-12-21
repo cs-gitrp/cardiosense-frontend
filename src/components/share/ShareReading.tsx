@@ -1,8 +1,9 @@
 "use client";
 /** Share one saved reading with a doctor or a relative: a link and its QR code, encrypted, expiring, stoppable.
  * <ShareReading meta analysis/> is the button with its dialog; the words are English only and live here. */
+import "./share.css";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Copy, Link2Off, QrCode as QrIcon, Send } from "lucide-react";
+import { Check, Copy, Link2Off, Send } from "lucide-react";
 import { Dialog } from "@/components/keep/Dialog";
 import { formatDay } from "@/components/keep/useKeep";
 import { ApiError } from "@/lib/cardiosense/client";
@@ -53,10 +54,10 @@ export function SharedLinks() {
   const live = useMyShares();
   if (!live.length) return null;
   return (
-    <section aria-labelledby="shared-links-h" className="kp-part">
+    <section aria-labelledby="shared-links-h" className="kp-shared">
       <h2 id="shared-links-h" className="display-m">Links you&apos;ve shared</h2>
       <p className="kp-part-say">Anyone with one of these can open that reading until its last day, or until you stop it here.</p>
-      <ul className="mt-6 space-y-6">{live.map((s) => <Link key={s.id} s={s} fresh={false} />)}</ul>
+      <ul className="sh-tickets">{live.map((s) => <Link key={s.id} s={s} fresh={false} />)}</ul>
     </section>
   );
 }
@@ -91,43 +92,43 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
   };
 
   return (
-    <div className="space-y-6" data-testid="share">
+    <div className="sh" data-testid="share">
       {live.length > 0 && (
-        <ul className="space-y-6" aria-label="Links that work now">
+        <ul className="sh-tickets" aria-label="Links that work now">
           {live.map((s) => <Link key={s.id} s={s} fresh={s.id === fresh} />)}
         </ul>
       )}
       {on === "off" ? (
-        <p role="status" className="text-ink-2">Sharing isn&apos;t set up on this server yet. The PDF for your doctor works without it.</p>
+        <p role="status" className="cal">Sharing isn&apos;t set up on this server yet. The PDF for your doctor works without it.</p>
       ) : (
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void make(); }}>
-          {live.length > 0 && <h3 className="font-medium text-ink">Make another link</h3>}
+        <form onSubmit={(e) => { e.preventDefault(); void make(); }}>
+          {live.length > 0 && <h3 className="title-sub">Make another link</h3>}
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-ink">Who is it for?</legend>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <legend>Who is it for?</legend>
+            <div className="sh-who">
               <Choice name={`${id}-who`} checked={who === "doctor"} onChange={() => setWho("doctor")} label="A doctor" hint="Opens with every number" />
               <Choice name={`${id}-who`} checked={who === "family"} onChange={() => setWho("family")} label="Family or a friend" hint="Opens in plain words" />
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-ink">Works for</legend>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <legend>How long should it work?</legend>
+            <div className="sh-days">
               {DAYS.map((d) => <Choice key={d} name={`${id}-days`} checked={days === d} onChange={() => setDays(d)} label={d === 1 ? "1 day" : `${d} days`} />)}
             </div>
           </fieldset>
           {meta.note && (
-            <label className="flex items-start gap-2.5 text-sm text-ink">
-              <input type="checkbox" className="mt-0.5 accent-[color:var(--heart)]" checked={withNote} onChange={(e) => setWithNote(e.target.checked)} />
+            <label className="sh-note">
+              <input type="checkbox" checked={withNote} onChange={(e) => setWithNote(e.target.checked)} /><i aria-hidden />
               <span>Include my symptom note</span>
             </label>
           )}
-          <p className="max-w-[60ch] text-sm text-ink-2">
+          <p className="cal sh-what">
             Anyone with the link can open it, so send it only to them. It carries {list(["the ECG", "the reading", "its date",
               analysis.patient?.age != null || analysis.patient?.sex ? "the age and sex in the file" : "", meta.note && withNote ? "your note" : ""])},
             but no name and no file name. It is encrypted on this device, and our server can&apos;t read it. Stop it here whenever you like.
           </p>
-          {problem && <p role="alert" className="text-sm font-medium text-heart">{problem}</p>}
-          <button type="submit" className="btn-primary" disabled={busy || on === "asking"}>{busy ? "Making the link" : "Make the link"}</button>
+          {problem && <p role="alert" className="font-semibold text-heart">{problem}</p>}
+          <button type="submit" className="btn-primary sh-go" disabled={busy || on === "asking"}>{busy ? "Making the link" : "Make the link"}</button>
         </form>
       )}
     </div>
@@ -138,9 +139,9 @@ const list = (x: string[]) => { const w = x.filter(Boolean); return `${w.slice(0
 
 function Choice({ label, hint, ...p }: { label: string; hint?: string; name: string; checked: boolean; onChange: () => void }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
-      <input type="radio" className="mt-0.5 accent-[color:var(--heart)]" {...p} />
-      <span>{label}{hint && <span className="block text-ink-3">{hint}</span>}</span>
+    <label className="sh-pick">
+      <input type="radio" {...p} />
+      <b>{label}</b>{hint && <small>{hint}</small>}
     </label>
   );
 }
@@ -162,15 +163,16 @@ function Link({ s, fresh }: { s: MyShare; fresh: boolean }) {
       setSaid("Selected: copy it from here");
     }
   };
+  const left = Math.max(0, Math.floor((Date.parse(s.expiresAt) - Date.now()) / 86_400_000 + 0.02));
   const send = typeof navigator !== "undefined" && "share" in navigator;
   return (
-    <li className="grid gap-4 border-b border-line pb-6 sm:grid-cols-[148px_minmax(0,1fr)]" data-testid="share-link">
-      {url && <QrCode text={url} label="QR code that opens this reading" className="h-[148px] w-[148px]" />}
-      <div className="min-w-0 space-y-2.5">
-        <p className="font-medium text-ink" role={fresh ? "status" : undefined}>{fresh ? "Ready. " : ""}For {s.for === "doctor" ? "a doctor" : "family or a friend"}, until {formatDay(s.expiresAt.slice(0, 10))}</p>
-        <p className="text-sm text-ink-3"><QrIcon size={14} aria-hidden className="mr-1 inline" />Scan the code, or send the link.</p>
-        <input ref={field} readOnly className="field w-full font-mono text-[13px]" aria-label="The link" value={url} onFocus={(e) => e.target.select()} />
-        <div className="flex flex-wrap items-center gap-2">
+    <li className="sh-ticket" data-testid="share-link">
+      <div className="sh-stub">{url && <QrCode text={url} label="QR code that opens this reading" />}</div>
+      <div className="sh-says">
+        <p className="title-item" role={fresh ? "status" : undefined}>{fresh ? "Ready. " : ""}For {s.for === "doctor" ? "a doctor" : "family or a friend"}, until {formatDay(s.expiresAt.slice(0, 10)).replace(/ /g, "\u00a0")}</p>
+        <div className="sh-left"><i aria-hidden style={{ ["--left" as string]: Math.max(0.03, Math.min(1, left / 30)) }} /><span>{left === 0 ? "Its last day" : left === 1 ? "1 day left" : `${left} days left`}. Scan the code, or send the link.</span></div>
+        <input ref={field} readOnly aria-label="The link" value={url} onFocus={(e) => e.target.select()} />
+        <div className="sh-acts">
           <button type="button" className="btn-secondary" onClick={() => void copy()}>{said === "Copied" ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} Copy link</button>
           {send && <button type="button" className="btn-secondary" onClick={() => void navigator.share({ title: "An ECG reading", url }).catch(() => undefined)}><Send size={15} aria-hidden /> Send</button>}
           {sure ? (
@@ -181,7 +183,7 @@ function Link({ s, fresh }: { s: MyShare; fresh: boolean }) {
           ) : (
             <button type="button" className="btn-ghost" onClick={() => setSure(true)}><Link2Off size={15} aria-hidden /> Stop this link</button>
           )}
-          <span role="status" className="text-sm text-ink-2">{said}</span>
+          <span role="status">{said}</span>
         </div>
       </div>
     </li>

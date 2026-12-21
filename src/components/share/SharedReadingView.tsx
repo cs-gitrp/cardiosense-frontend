@@ -1,5 +1,6 @@
 "use client";
 /** What opens from a share link or its QR code. The key is read from the part after "#", never sent. */
+import "./share.css";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { EmergencyHelp, SymptomChips } from "@/components/keep/Symptoms";
@@ -38,8 +39,8 @@ export function SharedReadingView({ id }: { id: string }) {
   if (s.k === "error") return <ErrorState error={s.e} onRetry={open} />;
   if (s.k === "no") {
     return (
-      <section className="max-w-2xl space-y-4" data-testid="share-problem">
-        <h1 className="display-l text-ink">{SAY[s.why].title}</h1>
+      <section className="sh-lost" data-testid="share-problem">
+        <h1 className="display-l">{SAY[s.why].title}</h1>
         <p className="lede">{SAY[s.why].body}</p>
         <Link href="/" className="btn-secondary">What is CardioSense?</Link>
       </section>
@@ -53,8 +54,8 @@ export function SharedReadingView({ id }: { id: string }) {
         analysis={analysis}
         title="A shared ECG reading"
         badge={
-          <div className="space-y-1.5 text-sm text-ink-2">
-            <p>{recordedAt ? <>Recorded <b className="text-ink">{formatDay(recordedAt)}</b>. </> : "No recording date was given. "}Shared {formatDay(sharedAt.slice(0, 10))}, opens until {formatDay(expiresAt.slice(0, 10))}.</p>
+          <div className="sh-from">
+            <p>{recordedAt ? <>Recorded <b>{formatDay(recordedAt)}</b>. </> : "No recording date was given. "}Shared {formatDay(sharedAt.slice(0, 10))}, opens until {formatDay(expiresAt.slice(0, 10))}.</p>
             <p>Shared by whoever sent you this link. CardioSense doesn&apos;t know who they are or whose ECG this is.</p>
             <SymptomChips note={note} />
           </div>

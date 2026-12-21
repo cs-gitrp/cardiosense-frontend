@@ -40,7 +40,7 @@ export const keepEn = {
   keep: {
     title: "My heart",
     close: "Close",
-    intro: "Every reading you keep, on one strip, in the order it happened. One strip for each person in the family. It stays in this browser: nothing is sent to a server.",
+    intro: "Every reading you keep, on one strip, in the order it happened. One strip for each person in the family. It stays in this browser: saving sends nothing to a server.",
     self: "Me",
     loading: "Opening your saved readings…",
     memoryOnly: "This browser isn't letting the site keep data (a private window, perhaps), so saved readings last only until this tab closes. Export them to keep a copy.",
@@ -149,8 +149,8 @@ export const keepEn = {
     },
     data: {
       title: "Your data",
-      usage: "{n} readings use about {size} in this browser. Nothing is sent to a server.",
-      usageOne: "1 reading uses about {size} in this browser. Nothing is sent to a server.",
+      usage: "{n} readings use about {size} in this browser. Saving sends nothing to a server.",
+      usageOne: "1 reading uses about {size} in this browser. Saving sends nothing to a server.",
       usageNone: "No readings stored yet. Nothing is sent to a server.",
       export: "Export everything",
       exportHint: "One file with every person, reading and note. Keep it safe: it holds health data.",

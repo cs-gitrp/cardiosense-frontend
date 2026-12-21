@@ -5,7 +5,7 @@ import { resetGuideStatus } from "@/lib/guide/useGuideChat";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import { GuideChat } from "./GuideChat";
 import type { GuideChatState } from "@/lib/guide/useGuideChat";
-import { Companion, placeName } from "./Companion";
+import { Companion, placeName, publicPage } from "./Companion";
 
 let path = "/learn/playground";
 vi.mock("next/navigation", () => ({ usePathname: () => path }));
@@ -59,6 +59,7 @@ it("Escape closes it and gives the focus back; it steps aside on its own page", 
 
 it("names the page, and only follows site citations that stay on the site", () => {
   expect([placeName("/"), placeName("/learn/afib"), placeName("/learn/playground"), placeName("/nope")]).toEqual(["Home", "The heart atlas", "Playground", null]);
+  expect([publicPage("/"), publicPage("/my-heart/r/abc123"), publicPage("/learn/afib"), publicPage("/r/secretsecret")]).toEqual(["/", "/my-heart", "/learn", undefined]);
   expect(citationTarget({ ref: 1, kind: "site", url: "/lab/break-it" })).toEqual({ type: "page", href: "/lab/break-it" });
   for (const url of ["//evil.example", "https://evil.example", "javascript:alert(1)"]) expect(citationTarget({ ref: 1, kind: "site", url }).type).toBe("none");
 });

@@ -63,7 +63,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
     <SharedLinks />
     <section aria-labelledby="keep-data-h" className="kp-part">
       <h2 id="keep-data-h" className="display-m">{t("keep.data.title")}</h2>
-      <p className="kp-part-say" data-testid="usage">{line}</p>
+      <p className="kp-part-say" data-testid="usage">{line}{shared > 0 && " What you’ve shared also sits, encrypted, on our server until its link ends."}</p>
       <ul className="kp-acts">
         <li>
           <button type="button" className="kp-act" onClick={() => void exportAll()} disabled={!u || (u.readings === 0 && u.strips === 0)}>{t("keep.data.export")}</button>
