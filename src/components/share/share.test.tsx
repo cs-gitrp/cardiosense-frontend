@@ -34,7 +34,9 @@ describe("sharing a reading", () => {
     await waitFor(() => expect(api.make).toHaveBeenCalledTimes(1));
     expect(api.make.mock.calls[0][0].note).toBe(meta.note);
     expect(api.make.mock.calls[0][1]).toEqual({ days: 7, for: "family", readingId: "r1" });
+    expect(screen.getByTestId("share").textContent).toMatch(/its date,? .*and your note, but no name/);
     fireEvent.click(screen.getByRole("checkbox", { name: /symptom note/ }));
+    expect(screen.getByTestId("share").textContent).not.toMatch(/your note, but/);
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
     await waitFor(() => expect(api.make).toHaveBeenCalledTimes(2));

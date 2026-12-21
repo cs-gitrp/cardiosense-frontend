@@ -122,9 +122,9 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
             </label>
           )}
           <p className="max-w-[60ch] text-sm text-ink-2">
-            Anyone with the link can open it, so send it only to them. It carries the ECG, the reading, its date
-            {analysis.patient?.age != null || analysis.patient?.sex ? ", the age and sex in the file" : ""}{meta.note && withNote ? " and your note" : ""}, but no
-            name and no file name. It is encrypted on this device, and our server can&apos;t read it. Stop it here whenever you like.
+            Anyone with the link can open it, so send it only to them. It carries {list(["the ECG", "the reading", "its date",
+              analysis.patient?.age != null || analysis.patient?.sex ? "the age and sex in the file" : "", meta.note && withNote ? "your note" : ""])},
+            but no name and no file name. It is encrypted on this device, and our server can&apos;t read it. Stop it here whenever you like.
           </p>
           {problem && <p role="alert" className="text-sm font-medium text-heart">{problem}</p>}
           <button type="submit" className="btn-primary" disabled={busy || on === "asking"}>{busy ? "Making the link" : "Make the link"}</button>
@@ -133,6 +133,8 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
     </div>
   );
 }
+
+const list = (x: string[]) => { const w = x.filter(Boolean); return `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`; };
 
 function Choice({ label, hint, ...p }: { label: string; hint?: string; name: string; checked: boolean; onChange: () => void }) {
   return (
