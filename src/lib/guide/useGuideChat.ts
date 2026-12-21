@@ -37,6 +37,8 @@ export function resetGuideStatus() {
 /** Check an answer; a failure shows the fixed safe sentence in the answer's language, never the text. */
 export function shownAnswer(ans: GuideAnswer, src: GuideTopic, tapped: Tapped | null | undefined): { text: string; replaced: boolean } {
   if (!ans.answer) return { text: "", replaced: false };
+  // help is never held back: these are the server's fixed words, and their numbers are phone numbers
+  if (ans.kind === "emergency" || ans.flags?.red_flag) return { text: ans.answer, replaced: false };
   // without a reading there are no numbers of the person's to check against; the server checks every number it cites
   if (src === "general") return { text: ans.answer, replaced: false };
   const g = guardAnswer(ans.answer, readingFacts(src.analysis, { citations: ans.citations, tapped }));

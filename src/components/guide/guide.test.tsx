@@ -191,6 +191,16 @@ describe("the conversation", () => {
     expect(within(card).getByText(/turant 112 call karein/)).toBeTruthy();
   });
 
+  it("never holds back help because of a phone number the reading doesn't have", async () => {
+    replies["I want to end it"] = ans({ kind: "emergency", answer: "Please call Tele MANAS on 14416 now.", flags: { red_flag: true, care: "self_harm" } });
+    inPrefs(<Harness />);
+    await screen.findByText(/I have your reading/);
+    await ask("I want to end it");
+    const card = await screen.findByTestId("guide-emergency");
+    expect(card.textContent).toContain("Please call Tele MANAS on 14416 now.");
+    expect(within(card).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["tel:14416", "tel:112"]);
+  });
+
   it("renders a refusal kindly, with what the reading shows", async () => {
     inPrefs(<Harness />);
     await screen.findByText(/I have your reading/);

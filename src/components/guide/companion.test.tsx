@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { citationTarget } from "@/lib/guide/citations";
 import { resetGuideStatus } from "@/lib/guide/useGuideChat";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
+import { GuideChat } from "./GuideChat";
+import type { GuideChatState } from "@/lib/guide/useGuideChat";
 import { Companion, placeName } from "./Companion";
 
 let path = "/learn/playground";
@@ -59,4 +61,15 @@ it("names the page, and only follows site citations that stay on the site", () =
   expect([placeName("/"), placeName("/learn/afib"), placeName("/learn/playground"), placeName("/nope")]).toEqual(["Home", "The heart atlas", "Playground", null]);
   expect(citationTarget({ ref: 1, kind: "site", url: "/lab/break-it" })).toEqual({ type: "page", href: "/lab/break-it" });
   for (const url of ["//evil.example", "https://evil.example", "javascript:alert(1)"]) expect(citationTarget({ ref: 1, kind: "site", url }).type).toBe("none");
+});
+
+it.each([["self_harm", ["tel:14416", "tel:112"]], ["collapse", ["tel:112"]], ["stroke", ["tel:112"]], [undefined, ["tel:112"]]])("emergency card, %s: the server's words and the right numbers in order", (care, hrefs) => {
+  const text = "These are the server's own words.";
+  const answer = { kind: "emergency", answer: text, citations: [], follow_up: null, chips: [], language: "en", flags: { ...FLAGS, red_flag: true, care } };
+  const chat = { turns: [{ role: "assistant", answer, text, replaced: false }], busy: false, error: null, configured: true, chips: [], full: false, send: () => {}, retry: () => {}, reset: () => {} } as unknown as GuideChatState;
+  render(<PrefsProvider initial={{ theme: "light", lens: "me", lang: "en" }}><GuideChat chat={chat} general /></PrefsProvider>);
+  const card = screen.getByTestId("guide-emergency");
+  expect(Array.from(card.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual(hrefs);
+  expect(card.textContent).toContain(text);
+  expect(card.textContent).not.toMatch(/chest/i);
 });

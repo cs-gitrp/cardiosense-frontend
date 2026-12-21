@@ -74,6 +74,8 @@ export interface GuideFlags {
   off_topic: boolean;
   injection: boolean;
   not_configured: boolean;
+  /** What kind of help an emergency answer is about (absent from older servers: the heart). */
+  care?: "self_harm" | "collapse" | "stroke" | "heart" | string | null;
 }
 
 export type AnswerKind = "answer" | "emergency" | "refusal" | "follow_up" | "off_topic" | "greeting";

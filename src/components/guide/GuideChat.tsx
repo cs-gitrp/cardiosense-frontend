@@ -80,14 +80,19 @@ function Sources({ citations, onField }: { citations: Citation[]; onField?: (f: 
   );
 }
 
-function EmergencyCard({ text }: { text: string }) {
-  const t = useT();
+/** Help comes first. The words are the server's; for someone thinking of ending their life the line that listens comes
+ *  before the ambulance, and the card doesn't shout. */
+function EmergencyCard({ text, care }: { text: string; care?: string | null }) {
+  const t = useT(), self = care === "self_harm";
+  const call = (n: string, words: string, note: string, quiet?: boolean) => (
+    <div><a href={`tel:${n}`} data-quiet={quiet || undefined}><Phone size={20} aria-hidden /> {words}</a><small>{note}</small></div>
+  );
   return (
-    <div role="alert" className="gc-help" data-testid="guide-emergency">
-      <p className="title-sub">{t("guide.emergency.title")}</p>
+    <div role="alert" className="gc-help" data-care={care || undefined} data-testid="guide-emergency">
+      <p className="title-sub">{self ? "You don’t have to be alone with this" : t("guide.emergency.title")}</p>
       <p>{text}</p>
-      <a href="tel:112"><Phone size={20} aria-hidden /> {t("guide.emergency.call", { number: "112" })}</a>
-      <small>{t("guide.emergency.callHint")}</small>
+      {self && call("14416", "Call 14416", "Tele MANAS: free, day and night, someone to talk to")}
+      {call("112", t("guide.emergency.call", { number: "112" }), self ? "If you are in danger right now" : t("guide.emergency.callHint"), self)}
     </div>
   );
 }
@@ -96,7 +101,7 @@ function AssistantTurn({ turn, onField, fresh }: { turn: Said; onField?: (f: str
   const t = useT();
   const a: GuideAnswer = turn.answer;
   const flags = a.flags ?? ({} as GuideAnswer["flags"]);
-  if (a.kind === "emergency" || flags.red_flag) return <EmergencyCard text={turn.text} />;
+  if (a.kind === "emergency" || flags.red_flag) return <EmergencyCard text={turn.text} care={flags.care} />;
   const label = flags.refused ? t("guide.refusal") : a.kind === "off_topic" || flags.off_topic ? t("guide.offTopic") : null;
   return (
     <div className="gc-said" data-kind={a.kind}>
