@@ -139,6 +139,7 @@
 .rd-small .rd-panel { font-size: 15px; }
 .rd-rail { position: fixed; left: 50%; bottom: 22px; z-index: 35; display: flex; gap: 4px; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 95%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-2); transform: translate(-50%, 90px); visibility: hidden; transition: transform .6s var(--ease-out), visibility .6s; }
 .rd-rail[data-show] { transform: translate(-50%, 0); visibility: visible; }
+.rd-rail .guide-launch .bot { margin: -8px 0 -8px -8px; } .rd-rail .guide-launch .bot-body { fill: var(--btn-ink); } .rd-rail .guide-launch :is(.bot-ring, .bot-mouth) { stroke: var(--btn); } .rd-rail .guide-launch .bot-eye { fill: var(--btn); }
 .rd-rail .guide-launch { position: static; box-shadow: none; margin: 0 -4px 0 8px; padding: 11px 18px; font-size: 15px; }
 .rd-rail a { position: relative; padding: 9px 12px; font-size: 15px; color: var(--ink-3); white-space: nowrap; transition: color .25s; }
 .rd-rail a:hover, .rd-rail a[aria-current] { color: var(--ink); }
