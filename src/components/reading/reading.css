@@ -198,3 +198,12 @@
 .fm-how i { display: flex; gap: 3px; } .fm-how u { width: 5px; height: 18px; background: var(--line); } .fm-how u[data-on] { background: var(--pen); }
 .fm details > div { display: grid; gap: 6px; padding-bottom: 20px; max-width: 76ch; font-size: 15px; color: var(--ink-2); }
 @media (max-width: 760px) { .fm summary { grid-template-columns: minmax(0, 1fr) 16px; } .fm-ext, .fm-how { grid-column: 1; } .fm summary::after { grid-column: 2; grid-row: 1; } }
+
+/* a photographed ECG: what was traced, and what the machine printed */
+.ph-sec { display: grid; gap: 28px; padding-block: 30px; }
+.ph-sec > * { min-width: 0; }
+.ph-leads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin-top: 16px; }
+.ph-lead { padding: 10px 0; border-top: 1px solid var(--line-strong); }
+.ph-line { padding: 16px 0; border-top: 1px solid var(--line-strong); }
+.ph-part { padding: 10px 0 0 22px; border-top: 1px solid var(--line); }
+@media (max-width: 560px) { .ph-leads { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

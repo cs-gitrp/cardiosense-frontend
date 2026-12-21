@@ -41,7 +41,7 @@ export default function WatchCompare() {
         <p className="cal">{t("watch.compare.pickNone", { name: name(q.data.profile) })}</p>
       ) : (
         <section className="wt-pick">
-          <h2 className="font-display text-lg font-semibold text-ink">{t("watch.compare.pick")}</h2>
+          <h2 className="title-sub">{t("watch.compare.pick")}</h2>
           <ul className="divide-y divide-line">
             {q.data.clinic.map((r) => (
               <li key={r.id}>

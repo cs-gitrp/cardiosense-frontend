@@ -39,7 +39,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
   const g = groupCalls(d.statements);
-  const rows = measurementRows(a.measurements, a.patient?.sex);
+  const rows = a.diagnosis.status === "refused" ? [] : measurementRows(a.measurements, a.patient?.sex);
   const unc = a.measurements.delineation?.uncertainty_ms ?? {};
   const uOf = (key: string) => {
     const k = ({ pr: "pr_ms", qrs: "qrs_ms", qt: "qt_ms" } as const)[key as "pr"];
@@ -47,7 +47,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
     return u != null && Number.isFinite(u) ? Math.round(u) : null;
   };
   const facts = recordingFacts(a);
-  const quick = rows.filter((r) => ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
+  const quick = rows.filter((r) => !r.doubt && ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
   const age = a.patient?.age, sex = a.patient?.sex;
   const disclaimer = a.intended_use || T("keep.print.sheet.disclaimer");
   const symptoms = meta.note?.tags.map((tag) => translate("en", `keep.symptoms.${tag}` as SymptomKey)) ?? [];
@@ -112,7 +112,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
               </table>
             ) : <p>{a.measurements.reason ?? "–"}</p>}
 
-            {a.measured_findings.length > 0 && (
+            {d.status !== "refused" && a.measured_findings.length > 0 && (
               <>
                 <h2 style={{ fontSize: "11pt", fontWeight: 600, margin: "4mm 0 1.5mm" }}>{T("keep.print.sheet.measured")}</h2>
                 <ul style={{ paddingLeft: "4mm", listStyle: "disc" }}>

@@ -31,10 +31,10 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
   const levels = leadLevels(im, LEADS);
 
   return (
-    <section className="panel space-y-5 p-5" aria-labelledby="photo-h" data-guide-panel="trace">
+    <section className="panel ph-sec" aria-labelledby="photo-h" data-guide-panel="trace">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 max-w-2xl">
-          <h2 id="photo-h" className="font-display text-lg font-semibold text-ink">{t("photo.panel.title")}</h2>
+          <h2 id="photo-h" className="title-sub">{t("photo.panel.title")}</h2>
           <p className="mt-1 text-sm text-ink-2">{t("photo.panel.intro")}</p>
         </div>
         <Segmented<"photo" | "signal"> label={t("photo.panel.view")} value={view} onChange={setView} size="sm"
@@ -64,11 +64,11 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <h3 className="font-display text-sm font-semibold text-ink">{t("photo.panel.traced")}</h3>
+          <h3 className="title-item">{t("photo.panel.traced")}</h3>
           <p className="mt-1 text-xs text-ink-3">{t("photo.panel.tracedHint")}</p>
-          <ul className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4" aria-label={t("photo.panel.traced")}>
+          <ul className="ph-leads" aria-label={t("photo.panel.traced")}>
             {levels.map(({ lead, q }) => (
-              <li key={lead} className="rounded-[8px] border border-line bg-surface-2 px-2 py-1.5"
+              <li key={lead} className="ph-lead"
                 title={t(`photo.panel.levelLong.${q.level}` as Key)}>
                 <span className="flex items-center gap-1.5">
                   <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", DOT[q.level] ?? DOT.unknown)} />
@@ -114,7 +114,7 @@ export function Accuracy({ a }: { a: PhotoAnalysis }) {
   };
   return (
     <div>
-      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.acc.title")}</h3>
+      <h3 className="title-item">{t("photo.acc.title")}</h3>
       <p className="mt-1 text-xs text-ink-3">{t("photo.acc.intro")}</p>
       <p className="mt-2 text-xs font-medium text-ink-2">{known ? t("photo.acc.pdfKnown") : t("photo.acc.which")}</p>
       <ul className="mt-2 space-y-1">
@@ -180,7 +180,7 @@ function TechDetails({ a }: { a: PhotoAnalysis }) {
   }
   return (
     <div className="border-t border-line pt-4">
-      <h3 className="font-display text-sm font-semibold text-ink">{t("photo.tech.title")}</h3>
+      <h3 className="title-item">{t("photo.tech.title")}</h3>
       <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">

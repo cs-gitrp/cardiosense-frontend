@@ -138,12 +138,16 @@ export interface MeasurementRow {
   /** The same range as data, so the words around it can be translated. */
   range: { kind: "between"; text: string } | { kind: "under"; n: number } | { kind: "rate" };
   outside: boolean;
+  /** The server marked this value impossible or unreliable: it is never shown as a number. */
+  doubt?: boolean;
   /** "learned" | "classical" for the intervals. */
   source?: string;
   plusMinus?: string;
 }
 
 const r0 = (v: number) => Math.round(v).toString();
+
+const FIELD: Record<string, string> = { hr: "heart_rate_bpm", pr: "pr_ms", qrs: "qrs_ms", qt: "qt_ms", qtcb: "qtc_bazett_ms", qtcf: "qtc_fridericia_ms", axis: "qrs_axis_deg" };
 
 export function measurementRows(m: Measurements, sex?: string | null): MeasurementRow[] {
   if (!m.ok) return [];
@@ -156,7 +160,8 @@ export function measurementRows(m: Measurements, sex?: string | null): Measureme
     const under = /^under (\d+)$/.exec(usual);
     const range: MeasurementRow["range"] = under ? { kind: "under", n: Number(under[1]) }
       : usual === "depends on rate" ? { kind: "rate" } : { kind: "between", text: usual };
-    rows.push({ key, label, value: r0(v), unit, usual, range, outside: outside(v), ...extra });
+    const doubt = (m.check ?? []).includes(FIELD[key]);
+    rows.push(doubt ? { key, label, value: "–", unit: "", usual, range, outside: false, doubt } : { key, label, value: r0(v), unit, usual, range, outside: outside(v), ...extra });
   };
   const interval = (k: "pr_ms" | "qrs_ms" | "qt_ms") => {
     const u = unc[k];

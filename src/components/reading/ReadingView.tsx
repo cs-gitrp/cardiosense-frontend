@@ -111,17 +111,18 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
         <div data-guide-panel="criteria"><Council council={a.council} criteria={a.criteria} statements={d.statements} /></div>
       </section>}
 
-      <div id="beat">
+      {/* a refused recording gets no numbers and no conclusions: whatever noise would "measure" is not this heart */}
+      {d.status !== "refused" && <><div id="beat">
         <SeeYourHeart analysis={a} measures={
           <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
         } />
       </div>
       <HeartAge analysis={a} />
       <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
-      <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div>
+      <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div></>}
 
       <div className="rd-small">
-        <FindingsPanel findings={a.measured_findings} />
+        {d.status !== "refused" && <FindingsPanel findings={a.measured_findings} />}
         <div data-guide-panel="quality"><QualityPanel q={a.quality} /></div>
         <RecordingPanel a={a} />
         <LimitsPanel a={a} />

@@ -42,7 +42,7 @@ const core = {
     routed: "Read by the wander-trained models.",
     notes: "Notes",
     whyCaution: "Why the caution",
-    noneRefused: "No findings were read, so nothing here could be mistaken for a reading. The trace, measurements and quality check are still shown.",
+    noneRefused: "No findings were read, so nothing here could be mistaken for a reading. The trace and the quality check are still shown, so you can see why.",
     noneNoModel: "No model reading is available. The trace, measurements and quality check are still shown.",
     readingOf: "Reading of {title}",
     whatRead: "What the models read",

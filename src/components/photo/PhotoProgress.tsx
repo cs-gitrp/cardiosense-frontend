@@ -25,10 +25,10 @@ export function PhotoProgress({ name, upload, onCancel }: {
   const uploading = upload !== null;
   const server: [string, string][] = [["page", t("photo.steps.page")], ["trace", t("photo.steps.trace")], ["read", t("photo.steps.read")]];
   return (
-    <section className="panel p-5" aria-labelledby="ph-steps" aria-busy="true">
+    <section className="panel ph-sec" aria-labelledby="ph-steps" aria-busy="true">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="ph-steps" className="break-words font-display text-lg font-semibold text-ink">{t("photo.steps.title", { name })}</h2>
+          <h2 id="ph-steps" className="break-words title-sub">{t("photo.steps.title", { name })}</h2>
           <p className="mt-0.5 text-sm text-ink-2">{t("photo.steps.long")}</p>
         </div>
         <button type="button" className="btn-secondary" onClick={onCancel}><X size={15} aria-hidden /> {t("photo.steps.cancel")}</button>
