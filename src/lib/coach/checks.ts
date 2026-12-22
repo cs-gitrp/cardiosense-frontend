@@ -326,6 +326,16 @@ export interface Reading {
 const WHOLE: Quad = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const none = (): Check => ({ value: null, score: 0, ok: false });
 
+/**
+ * Pixels per mm of the picture, from the grid; null unless the grid repeats clearly and agrees with the sheet's size
+ * (a number that may be wrong is not given).
+ */
+function scaleOf(grid: GridReading | null, sheetPx: number, scale: number): number | null {
+  if (!grid?.spacing || grid.regularity < 0.35) return null;
+  const v = pxPerMm(grid.spacing, sheetPx), guess = sheetPx / 285;
+  return v / guess > 0.75 && v / guess < 1.33 ? v / scale : null;
+}
+
 export function readFrame(f: FrameInput, last: { glance: Glance; at: number } | null): Reading {
   const g = luma(f.small), gl = glance(g);
   let page = findPage(f.small);
@@ -357,7 +367,7 @@ export function readFrame(f: FrameInput, last: { glance: Glance; at: number } | 
   const levelScore = Math.min(ramp(Math.abs(turn), LIMITS.turn), ramp(p.skew, LIMITS.skew));
   return {
     at: f.at, width: f.width, height: f.height, page, grid, light, glance: gl,
-    pxPerMm: grid?.spacing ? pxPerMm(grid.spacing, p.longSidePx * scale) / scale : null,
+    pxPerMm: scaleOf(grid, p.longSidePx * scale, scale),
     checks: {
       page: check(page.fit, fills ? 0.6 : Math.min(1, page.fit / 0.6)),
       whole: check(cuts, cuts === 0 ? 1 : cuts === 1 ? 0.4 : 0.2),

@@ -94,7 +94,7 @@ export function readGrid(g: Gray): GridReading {
   const rad = (angle * Math.PI) / 180;
   const max = Math.floor(Math.min(g.w, g.h) / 3);
   const prof = [rad, rad + Math.PI / 2].map((a) => profile(g, a));
-  const sd = prof.map((p) => { const f = flatten(p, 24, false); let e = 0; for (const v of f) e += v * v; return Math.sqrt(e / f.length); });
+  const sd = prof.map((p) => { const f = flatten(p, 24, false); let e = 0; for (let i = 0; i < f.length; i++) e += f[i] * f[i]; return Math.sqrt(e / f.length); });
   const balance = Math.max(...sd) > 0 ? Math.min(...sd) / Math.max(...sd) : 0;
   const ac = prof.map((p) => repeats(flatten(p, 24), MIN_SPACING, Math.floor(Math.min(g.w, g.h) / 1.6)));
   // both line families must repeat at the same spacing: text lines and traces do not
@@ -126,7 +126,7 @@ export function readGrid(g: Gray): GridReading {
  */
 export function pxPerMm(spacing: number, sheetLongSidePx: number): number {
   const guess = sheetLongSidePx / 285;
-  return [spacing, spacing / 5, spacing / 10].reduce((a, b) => (Math.abs(Math.log(b / guess)) < Math.abs(Math.log(a / guess)) ? b : a));
+  return [spacing, spacing / 5].reduce((a, b) => (Math.abs(Math.log(b / guess)) < Math.abs(Math.log(a / guess)) ? b : a));
 }
 
 /** Could this spacing be the 1 mm, 5 mm or (faint paper) 10 mm rhythm of an ECG grid on a sheet this long? */
