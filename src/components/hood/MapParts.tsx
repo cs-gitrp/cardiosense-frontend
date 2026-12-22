@@ -51,7 +51,7 @@ export function useTheme(): "light" | "dark" {
   return usePrefsOptional()?.resolvedTheme === "dark" ? "dark" : "light";
 }
 
-function FindingLink({ code }: { code: string }) {
+export function FindingLink({ code }: { code: string }) {
   const lens = useLens();
   const name = nameFor(code);
   return (
@@ -67,7 +67,11 @@ function FindingLink({ code }: { code: string }) {
 }
 
 /** The `count` nearest neighbours, each with its cardiologist labels (the main one links to its atlas page). */
-export function NeighbourList({ placement, count, theme, level = 3 }: { placement: MapPlacement; count: number; theme: "light" | "dark"; level?: 2 | 3 }) {
+export function NeighbourList({ placement, count, theme, level = 3, open, onOpen }: {
+  placement: MapPlacement; count: number; theme: "light" | "dark"; level?: 2 | 3;
+  /** on a reading: open a neighbour's beat beside the person's own (only those the API marked can_open) */
+  open?: number | null; onOpen?: (id: number | null) => void;
+}) {
   const H = level === 2 ? "h2" : "h3";
   const t = useT();
   const lens = useLens();
@@ -94,6 +98,12 @@ export function NeighbourList({ placement, count, theme, level = 3 }: { placemen
                   <p className="near-all">
                     {t("hood.where.all")}: {others.map((c, i) => <span key={c}>{i ? ", " : ""}<FindingLink code={c} /></span>)}
                   </p>
+                )}
+                {onOpen && nb.can_open === true && (
+                  <button type="button" className="pen-link near-open" aria-expanded={open === nb.ecg_id}
+                    onClick={() => onOpen(open === nb.ecg_id ? null : nb.ecg_id)}>
+                    {open === nb.ecg_id ? "Close" : "Beside yours"}<span className="sr-only">: ECG {nb.ecg_id}</span>
+                  </button>
                 )}
               </div>
             </li>

@@ -42,6 +42,8 @@ export interface MapMeta {
 /** What the API adds to a reading of a full 12-lead ECG (backend place.py). */
 export interface MapNeighbour {
   ecg_id: number; fold: number; distance: number; dominant: string | null; superclass: string | null; labels: string[];
+  /** true when GET /v1/neighbours/{ecg_id} can serve its beat (absent: unknown, so not offered) */
+  can_open?: boolean;
 }
 export interface MapPlacement {
   version: number; k: number; glow: number;

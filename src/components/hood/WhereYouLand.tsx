@@ -3,7 +3,9 @@ import "./hood.css";
 /** "Where your ECG lands": the reading's compact view of the model's map, when the API placed the ECG (`map` in
  * readings of full 12-lead ECGs since 17 Dec 2026). Renders nothing for readings without it. */
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { twinOf, type Twin } from "@/components/twin/types";
+import { Beside } from "./Beside";
 import { ArrowRight } from "lucide-react";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { indexOfEcg, type MapPlacement } from "@/lib/cardiosense/hood/map";
@@ -33,10 +35,12 @@ export function rememberPlacement(p: MapPlacement, title: string) {
 export function WhereYouLand({ analysis, title }: { analysis: Analysis; title: string }) {
   const placement = placementOf(analysis);
   if (!placement) return null;
-  return <Section placement={placement} title={title} />;
+  const you = twinOf(analysis)?.beat ?? null;
+  return <Section placement={placement} title={title} you={you} />;
 }
 
-function Section({ placement, title }: { placement: MapPlacement; title: string }) {
+function Section({ placement, title, you }: { placement: MapPlacement; title: string; you: NonNullable<Twin["beat"]> | null }) {
+  const [open, setOpen] = useState<number | null>(null);
   const t = useT();
   const lens = useLens();
   const theme = useTheme();
@@ -83,10 +87,11 @@ function Section({ placement, title }: { placement: MapPlacement; title: string 
           )}
         </div>
         <div className="space-y-5">
-          <NeighbourList placement={placement} count={placement.glow} theme={theme} />
+          <NeighbourList placement={placement} count={placement.glow} theme={theme} open={open} onOpen={you ? setOpen : undefined} />
           {map && <Familiarity placement={placement} meta={map.meta} />}
         </div>
       </div>
+      {open != null && you && <Beside key={open} id={open} you={you} onClose={() => setOpen(null)} />}
     </section>
   );
 }
