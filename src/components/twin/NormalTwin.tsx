@@ -162,7 +162,7 @@ function Numbers({ twin, rows, lens }: { twin: Twin; rows: TwinDifference[]; len
   const rate = m.heart_rate_bpm, axis = m.axis_deg;
   const order = ["pr_ms", "qrs_ms", "qtc_ms"];
   return (
-    <div className="tbl"><table>
+    <div className="tbl" tabIndex={0} role="region" aria-label="The numbers"><table>
       <caption className="nt-legend">The numbers</caption>
       <thead>
         <tr>
