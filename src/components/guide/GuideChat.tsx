@@ -10,6 +10,7 @@ import { MAX_CHARS } from "@/lib/guide/client";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
 import type { Mood } from "./Bot";
+import { ReadAloud, SpeakButton } from "./voice";
 
 type T = ReturnType<typeof useT>;
 type Said = Extract<Turn, { role: "assistant" }>;
@@ -97,7 +98,7 @@ function EmergencyCard({ text, care }: { text: string; care?: string | null }) {
   );
 }
 
-function AssistantTurn({ turn, onField, fresh }: { turn: Said; onField?: (f: string) => void; fresh: boolean }) {
+function AssistantTurn({ turn, onField, fresh, onVoice }: { turn: Said; onField?: (f: string) => void; fresh: boolean; onVoice?: (on: boolean) => void }) {
   const t = useT();
   const a: GuideAnswer = turn.answer;
   const flags = a.flags ?? ({} as GuideAnswer["flags"]);
@@ -109,6 +110,7 @@ function AssistantTurn({ turn, onField, fresh }: { turn: Said; onField?: (f: str
         {label && <p className="gc-label">{label}</p>}
         <AnswerText text={turn.text} citations={turn.replaced ? [] : a.citations ?? []} onField={onField} fresh={fresh} />
         {flags.fallback_used && !flags.not_configured && !turn.replaced && a.citations?.some((c) => c.kind === "reading") && <p className="gc-fine">{t("guide.fromFacts")}</p>}
+        {turn.text && <ReadAloud text={turn.text} onSpeaking={onVoice} />}
       </div>
       {!turn.replaced && <Sources citations={a.citations ?? []} onField={onField} />}
     </div>
@@ -215,7 +217,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, 
           ) : (
             <div key={i} data-turn="assistant" className="gc-bot">
               <span className="sr-only">{t("guide.bot")}: </span>
-              <AssistantTurn turn={turn} onField={onField} fresh={i === newest} />
+              <AssistantTurn turn={turn} onField={onField} fresh={i === newest} onVoice={(on) => onMood?.(on ? "talk" : "idle")} />
             </div>
           ),
         )}
@@ -263,6 +265,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, 
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!tooLong) submit(text); }
             }}
           />
+          <SpeakButton onText={(v) => setText(v)} onListening={(on) => onMood?.(on ? "listen" : "idle")} />
           <button type="submit" className="gc-send" disabled={busy || full || tooLong || (!text.trim() && !tapped)} aria-label={busy ? t("guide.sending") : t("guide.send")}>
             <ArrowUp size={20} aria-hidden />
           </button>
