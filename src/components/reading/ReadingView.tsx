@@ -13,6 +13,7 @@ import { CallList, EmergencyBanner } from "./CallList";
 import { WhyPanel } from "./WhyPanel";
 import { HeartAge } from "@/components/age/HeartAge";
 import { Council } from "./Council";
+import { NormalTwin, twinOf } from "@/components/twin";
 import { explain, problemMarks } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
@@ -117,6 +118,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
           <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
         } />
       </div>
+      <NormalTwin twin={twinOf(a)} />
       <HeartAge analysis={a} />
       <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
       <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div></>}

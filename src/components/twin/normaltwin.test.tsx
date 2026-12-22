@@ -57,56 +57,42 @@ describe("the stored answers", () => {
 });
 
 describe("a twin with differences", () => {
-  it("opens on your beat, marks the QRS and says how much wider it is", () => {
-    const twin = get("clbbb");
-    const d = twin.differences.find((x) => x.feature === "qrs_ms")!;
-    expect(d.notable).toBe(true);
-    show(twin);
-    expect(t()).toBe(0);
-    expect(screen.getByText(/^Showing your beat/)).toBeTruthy();
-    expect(screen.getByTestId("twin-mark-QRS")).toBeTruthy();
-    expect(screen.getByText(d.text)).toBeTruthy();
-    expect(screen.getByRole("img").getAttribute("aria-label")).toMatch(/Marked: .*QRS/);
+  it("shows both beats side by side, with no marks and no list of differences (22 Dec 2026)", () => {
+    const { container } = show(get("clbbb"));
+    expect(screen.getByTestId("twin-still")).toBeTruthy();
+    expect(screen.getAllByTestId("twin-trace").map((e) => e.getAttribute("data-t"))).toEqual(["0.000", "1.000"]);
+    expect(container.querySelector("[data-testid^=twin-mark]")).toBeNull();
+    expect(container.textContent).not.toMatch(/Marked|marked/);
+    expect(screen.getByText(/is not, by itself, a finding/)).toBeTruthy();
+    expect(screen.getByText(/not about you/)).toBeTruthy();
   });
 
-  it("morphs to the twin and back, and turns round mid-way without a jump", () => {
-    show(get("clbbb"));
-    const button = screen.getByRole("button", { name: "Show the normal twin" });
-    fireEvent.click(button);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
-    frame(0);
-    frame(350);
-    expect(t()).toBeCloseTo(0.5, 1);
-    const mid = t();
-    fireEvent.click(button);
-    frame(1000);
-    expect(Math.abs(t() - mid)).toBeLessThan(0.05);
-    frame(3000);
-    expect(t()).toBe(0);
-    fireEvent.click(button);
-    frame(0);
-    frame(5000);
-    expect(t()).toBe(1);
-    expect(screen.getByText(/^Showing the normal twin/)).toBeTruthy();
-  });
-
-  it("switches leads with native radio buttons", () => {
+  it("switches leads with native radio buttons, for both beats", () => {
     show(get("clbbb"));
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios).toHaveLength(12);
-    const before = screen.getByTestId("twin-trace").innerHTML;
+    const before = screen.getAllByTestId("twin-trace").map((e) => e.innerHTML);
     fireEvent.click(radios[0]);
     expect(radios[0].checked).toBe(true);
-    expect(screen.getByText(/, lead I$/)).toBeTruthy();
-    expect(screen.getByTestId("twin-trace").innerHTML).not.toBe(before);
+    expect(screen.getAllByText("lead I")).toHaveLength(2);
+    expect(screen.getAllByTestId("twin-trace").map((e) => e.innerHTML)).not.toEqual(before);
   });
 
-  it("with reduced motion shows both beats, still, side by side", () => {
+  it("says in plain view when our own model is less sure the other ECG is normal", () => {
+    const twin = get("clbbb");
+    twin.twin!.model_reads_normal = false;
+    show(twin, "me");
+    expect(screen.getByText(/Take small differences between the two lightly/)).toBeTruthy();
+    twin.twin!.model_reads_normal = true;
+    cleanup();
+    show(twin, "me");
+    expect(screen.queryByText(/Take small differences/)).toBeNull();
+  });
+
+  it("with reduced motion it is the same still pair, and nothing animates", () => {
     media(true);
     show(get("clbbb"));
-    expect(screen.getByTestId("twin-still")).toBeTruthy();
-    expect(screen.getAllByTestId("twin-trace").map((e) => e.getAttribute("data-t"))).toEqual(["0.000", "1.000"]);
-    expect(screen.queryByRole("button", { name: "Show the normal twin" })).toBeNull();
+    expect(screen.getAllByTestId("twin-trace")).toHaveLength(2);
     expect(frames).toHaveLength(0);
   });
 
@@ -131,11 +117,10 @@ describe("a twin with differences", () => {
 });
 
 describe("the other states", () => {
-  it("a normal reading marks nothing and says there is little to show", () => {
+  it("a normal reading shows the same pair and marks nothing", () => {
     const { container } = show(get("norm"), "me");
-    expect(screen.getByText(/little to show/)).toBeTruthy();
+    expect(screen.getAllByTestId("twin-trace")).toHaveLength(2);
     expect(container.querySelector("[data-testid^=twin-mark]")).toBeNull();
-    expect(container.querySelector("li")).toBeNull();
   });
 
   it("atrial fibrillation: no P or PR comparison, and why", () => {
@@ -146,12 +131,12 @@ describe("the other states", () => {
     expect(screen.queryByRole("rowheader", { name: /PR/ })).toBeNull();
   });
 
-  it("an abnormal reading with nothing notable does not sound like an all-clear", () => {
+  it("never sounds like an all-clear: the caveat is always there", () => {
     const twin = get("clbbb");
-    twin.segments.forEach((s) => { s.notable = false; s.leads = []; });
+    twin.segments.forEach((x) => { x.notable = false; x.leads = []; });
     twin.differences.forEach((d) => { d.notable = false; });
     show(twin);
-    expect(screen.getByText(/does not undo the reading/)).toBeTruthy();
+    expect(screen.getByText(/your reading above says what was found/)).toBeTruthy();
   });
 
   it.each(Object.keys(UNAVAILABLE_TITLE))("no twin (%s): a heading and the reason", (code) => {
