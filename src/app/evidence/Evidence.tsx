@@ -9,6 +9,7 @@ import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
 import { CouncilWorth } from "./CouncilWorth";
+import { TwinChecks } from "./TwinChecks";
 import { Field } from "./Field";
 import { CriteriaSection, ExternalSection, GallerySection, HoodLinks } from "./HoodSections";
 import { Ladder } from "./Ladder";
@@ -52,6 +53,7 @@ export default function Evidence() {
       {models && selected && <Readers models={models} selected={selected} onSelect={setChosen} />}
       {selected && <Ladder m={selected} />}
       <CouncilWorth />
+      <TwinChecks />
       <ExternalSection />
       <SubgroupsSection />
       <CriteriaSection />

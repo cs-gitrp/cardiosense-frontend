@@ -168,3 +168,5 @@
   .ev-line button { bottom: calc(5px + var(--rs) * (var(--d) + 1px)); }
   .ev-tick:nth-of-type(even) { display: none; }
 }
+
+.ev-tw { margin-top: 30px; } .ev-tw .cal { color: var(--ink); font-size: 20px; line-height: 1.4; }
