@@ -53,6 +53,8 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
   const quick = rows.filter((r) => !r.doubt && ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
   const age = a.patient?.age, sex = a.patient?.sex;
   const disclaimer = a.intended_use || T("keep.print.sheet.disclaimer");
+  // printed, so the address is written out: what it can't do, for whoever holds the paper
+  const limits = typeof window === "undefined" ? "" : `What CardioSense can\u2019t do: ${window.location.host}/limits`;
   const symptoms = meta.note?.tags.map((tag) => translate("en", `keep.symptoms.${tag}` as SymptomKey)) ?? [];
   // the questions go on page 2 when they fit, else on a page of their own (an A4 landscape page is 794 CSS px tall)
   const page2 = useRef<HTMLElement>(null);
@@ -181,7 +183,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
           </div>
         </div>
         <div style={{ marginTop: "5mm", borderTop: "0.3mm solid #c9d0d9", paddingTop: "2mm", fontSize: "8.5pt" }}>
-          <p style={{ fontWeight: 600 }}>{disclaimer}</p>
+          <p style={{ fontWeight: 600 }}>{disclaimer} {limits}</p>
           {!!d.limitations?.length && <ul style={{ paddingLeft: "4mm", listStyle: "disc", color: "#48525f" }}>{d.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>}
           <p style={{ marginTop: "1.5mm", color: "#636d7b" }}>{T("keep.print.sheet.footer")}</p>
         </div>
@@ -191,7 +193,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
         <section className="keep-page shadow-2" aria-label={translate("en", "guide.print.title")} data-testid="print-questions-page">
           <p style={{ fontSize: "8pt", letterSpacing: "0.08em", textTransform: "uppercase", color: "#636d7b" }}>{T("keep.print.sheet.title")} · {personName && <>{personName} · </>}{meta.title}</p>
           <div style={{ maxWidth: "190mm", marginTop: "3mm" }}><Questions items={questions} size="11pt" /></div>
-          <p style={{ marginTop: "5mm", borderTop: "0.3mm solid #c9d0d9", paddingTop: "2mm", fontSize: "8.5pt", fontWeight: 600 }}>{disclaimer}</p>
+          <p style={{ marginTop: "5mm", borderTop: "0.3mm solid #c9d0d9", paddingTop: "2mm", fontSize: "8.5pt", fontWeight: 600 }}>{disclaimer} {limits}</p>
         </section>
       )}
     </div>

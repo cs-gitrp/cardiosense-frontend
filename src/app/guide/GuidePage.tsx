@@ -94,6 +94,7 @@ export default function GuidePage() {
           {!begun && <p className="lede">{general
             ? "I’m CardioBot. I explain ECGs, everyday heart habits and how this site works, in plain words. I show where every answer comes from, and I say so when I don’t know."
             : "I’ve read this recording’s results. Ask what they mean, what a wave is, or what to tell your doctor. Every number I give comes from it."}</p>}
+          {!begun && <p className="gp-limits">What I won&rsquo;t do: diagnose, advise on medicines, or stand in for a doctor or an ambulance. <Link href="/limits" className="pen-link">The limits</Link></p>}
         </header>
         {loaded.k !== "none" && (
           <div className="gp-about">

@@ -130,3 +130,5 @@ body:has(.rd-rail) .co, body:has(.hp.booting) .co, body:has(.cs-rooms[data-open]
 }
 @media (prefers-reduced-motion: reduce) { .gc-text[data-fresh] { -webkit-mask: none; mask: none; animation: none; } }
 @media print { .co { display: none; } }
+
+.gp-limits { margin-top: 14px; font-size: 15px; color: var(--ink-3); max-width: 62ch; } .gp-limits .pen-link { font-size: 15px; margin-left: 6px; }
