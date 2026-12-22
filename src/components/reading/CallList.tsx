@@ -5,7 +5,8 @@ import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { howSure, inTesting } from "@/lib/cardiosense/words";
 import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
-import type { Criteria, Statement } from "@/lib/cardiosense/types";
+import type { Analysis, Criteria, Statement } from "@/lib/cardiosense/types";
+import { WhyWalk } from "./WhyWalk";
 import { CriteriaNote } from "./Criteria";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
@@ -47,7 +48,7 @@ function Bar({ s, group }: { s: Statement; group: GroupKey }) {
 }
 
 /** One finding, told by the current lens. */
-export function StatementRow({ s, group, criteria, measured = true }: { s: Statement; group: GroupKey; criteria?: Criteria | null; /** false: how often it was right wasn't measured for this kind of recording */ measured?: boolean }) {
+export function StatementRow({ s, group, criteria, measured = true, analysis }: { s: Statement; group: GroupKey; criteria?: Criteria | null; analysis?: Analysis; /** false: how often it was right wasn't measured for this kind of recording */ measured?: boolean }) {
   const lens = useLens();
   const lang = useLang();
   const t = useT();
@@ -113,11 +114,12 @@ export function StatementRow({ s, group, criteria, measured = true }: { s: State
         </p>
       ))}
       {group !== "unlikely" && <CriteriaNote code={s.code} criteria={criteria} />}
+      {called && analysis && <WhyWalk code={s.code} name={s.name} analysis={analysis} />}
     </li>
   );
 }
 
-function Group({ group, items, open: startOpen, limit, criteria, measured }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number; criteria?: Criteria | null; measured?: boolean }) {
+function Group({ group, items, open: startOpen, limit, criteria, measured, analysis }: { group: GroupKey; items: Statement[]; open: boolean; limit?: number; criteria?: Criteria | null; measured?: boolean; analysis?: Analysis }) {
   const t = useT();
   const [open, setOpen] = useState(startOpen);
   const [all, setAll] = useState(false);
@@ -135,7 +137,7 @@ function Group({ group, items, open: startOpen, limit, criteria, measured }: { g
       <div id={id} hidden={!open} className="call-body">
         <p className="call-hint">{group === "possible" ? "The models flagged these, but on test ECGs a flag like this was mostly a false alarm. They are shown because a rare finding can still matter: ask, don't worry." : t(`reading.calls.${group}Hint`)}</p>
         <ul>
-          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} measured={measured} />)}
+          {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} measured={measured} analysis={analysis} />)}
         </ul>
         {limit && items.length > limit && (
           <button type="button" className="pen-link mt-4" onClick={() => setAll((a) => !a)}>
@@ -163,7 +165,7 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
 
 /** The 71 findings in three honest groups, told by the current lens. Likely first (most important first in Me and
  * Learner), the rest a click away. */
-export function CallList({ statements, criteria, measured }: { statements: Statement[]; criteria?: Criteria | null; measured?: boolean }) {
+export function CallList({ statements, criteria, measured, analysis }: { statements: Statement[]; criteria?: Criteria | null; measured?: boolean; /** for "Show me where" */ analysis?: Analysis }) {
   const t = useT();
   const lens = useLens();
   const g = groupCalls(statements);
@@ -175,8 +177,8 @@ export function CallList({ statements, criteria, measured }: { statements: State
   return (
     <div className="calls">
       {nothingLikely && <p className="lede">{t("reading.nothingLikely")}</p>}
-      <Group group="likely" items={g.likely} open criteria={criteria} measured={measured} />
-      <Group group="possible" items={g.possible} open criteria={criteria} measured={measured} />
+      <Group group="likely" items={g.likely} open criteria={criteria} measured={measured} analysis={analysis} />
+      <Group group="possible" items={g.possible} open criteria={criteria} measured={measured} analysis={analysis} />
       <Group group="uncalled" items={g.uncalled} open limit={10} criteria={criteria} />
       <Group group="cantTell" items={g.cantTell} open={g.likely.length === 0} limit={12} criteria={criteria} />
       <Group group="unlikely" items={g.unlikely} open={false} limit={12} criteria={criteria} />

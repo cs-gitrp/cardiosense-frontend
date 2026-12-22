@@ -108,7 +108,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
 
       {read && <section id="findings" className="rd-calls" data-guide-panel="calls" aria-labelledby="calls-h">
         <h2 id="calls-h" className="display-l">{t("reading.whatRead")}</h2>
-        <CallList statements={d.statements} criteria={a.criteria} measured={fullyMeasured(d)} />
+        <CallList statements={d.statements} criteria={a.criteria} measured={fullyMeasured(d)} analysis={a} />
         <div data-guide-panel="criteria"><Council council={a.council} criteria={a.criteria} statements={d.statements} /></div>
       </section>}
 
