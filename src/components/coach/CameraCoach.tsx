@@ -123,7 +123,7 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
               <Camera size={24} aria-hidden />
             </button>
           </div>
-          <p id={`${id}-q`} className="justify-self-end text-right font-mono text-xs text-ink-2">Quality {Math.round((k === "live" ? q : 0) * 100)}%</p>
+          <p id={`${id}-q`} className="justify-self-end text-right text-xs text-ink-2">{k === "live" && live?.verdict.ready ? "Ready" : "Not ready yet"}</p>
         </div>
         <label className="mt-3 flex items-center justify-center gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="h-4 w-4 accent-[color:var(--heart)]" /> Take it by itself when it looks good
