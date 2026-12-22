@@ -131,7 +131,8 @@ export function findPage(full: Rgba): FoundPage | null {
     if (o.separation > 0.5) attempt(p, o.t, grad);
   });
   const found = best as FoundPage | null;
-  return found && found.fit >= 0.3 ? found : null;
+  // an outline that runs off three or four sides is the picture's own edge, not a sheet's
+  return found && found.fit >= 0.3 && found.cut.filter(Boolean).length < 3 ? found : null;
 }
 
 const side = (a: Pt, b: Pt, w: number, h: number) => Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h);
@@ -330,7 +331,7 @@ export function readFrame(f: FrameInput, last: { glance: Glance; at: number } | 
   let page = findPage(f.small);
   const scale = f.patchScale / Math.max(f.width, f.height);
   const sheetPx = (page ? pose(page.quad, f.width, f.height).longSidePx : Math.max(f.width, f.height)) * scale;
-  const grids = f.patches.map(readGrid).filter((r) => r.spacing !== null && r.coherence > 0.15 && isEcgGrid(r.spacing, sheetPx));
+  const grids = f.patches.map(readGrid).filter((r) => r.coherence > 0.15 && isEcgGrid(r, sheetPx));
   grids.sort((a, b) => b.regularity - a.regularity);
   const grid = grids[0] ?? null;
   // no outline but plenty of grid: the sheet fills the picture

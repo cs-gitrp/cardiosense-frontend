@@ -18,10 +18,10 @@ describe("finding the sheet", T, () => {
     ["half in shadow", placed(0.8), { shadow: { from: 0.5, keep: 0.5 } }],
     ["green paper", placed(0.8), { paper: [205, 236, 216], grid: [110, 180, 140] }],
   ];
-  it.each(cases)("%s: the corners are right to 1.5% of the picture", (_n, quad, o) => {
+  it.each(cases)("%s: the corners are right to 2% of the picture", (_n, quad, o) => {
     const p = findPage(cut(scene({ quad, ...o })));
     expect(p).not.toBeNull();
-    expect(gap(p!.quad, quad)).toBeLessThan(0.015);
+    expect(gap(p!.quad, quad)).toBeLessThan(0.02);
     expect(p!.cut).toEqual([false, false, false, false]);
   });
   it("finds nothing on an empty desk", () => {

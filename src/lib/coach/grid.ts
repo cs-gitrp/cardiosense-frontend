@@ -13,6 +13,10 @@ export interface GridReading {
   spacing: number | null;
   /** 0 to 1: how clearly they repeat. */
   regularity: number;
+  /** 0 to 1: the weaker line family's strength over the stronger's (a grid has both; stripes, one). */
+  balance: number;
+  /** How well both families repeat at five times the spacing (1 mm lines every fifth one bold). */
+  fifth: number;
 }
 
 /** Direction of the edges, folded to a quarter turn: a grid's two line families agree. */
@@ -54,7 +58,7 @@ function profile(g: Gray, rad: number): Float32Array {
 }
 
 /** Takes out slow changes (shadow, vignette) and evens the size. */
-function flatten(p: Float32Array, win: number): Float32Array {
+function flatten(p: Float32Array, win: number, even = true): Float32Array {
   const n = p.length, out = new Float32Array(n), cum = new Float64Array(n + 1);
   for (let i = 0; i < n; i++) cum[i + 1] = cum[i] + p[i];
   let e = 0;
@@ -63,6 +67,7 @@ function flatten(p: Float32Array, win: number): Float32Array {
     out[i] = p[i] - (cum[b] - cum[a]) / (b - a);
     e += out[i] * out[i];
   }
+  if (!even) return out;
   const sd = Math.sqrt(e / n) || 1;
   // a QRS or a separator stroke must not outweigh twenty grid lines
   for (let i = 0; i < n; i++) out[i] = Math.max(-2.5, Math.min(2.5, out[i] / sd));
@@ -88,7 +93,10 @@ export function readGrid(g: Gray): GridReading {
   const { angle, coherence } = direction(g);
   const rad = (angle * Math.PI) / 180;
   const max = Math.floor(Math.min(g.w, g.h) / 3);
-  const ac = [rad, rad + Math.PI / 2].map((a) => repeats(flatten(profile(g, a), 24), MIN_SPACING, max));
+  const prof = [rad, rad + Math.PI / 2].map((a) => profile(g, a));
+  const sd = prof.map((p) => { const f = flatten(p, 24, false); let e = 0; for (const v of f) e += v * v; return Math.sqrt(e / f.length); });
+  const balance = Math.max(...sd) > 0 ? Math.min(...sd) / Math.max(...sd) : 0;
+  const ac = prof.map((p) => repeats(flatten(p, 24), MIN_SPACING, Math.floor(Math.min(g.w, g.h) / 1.6)));
   // both line families must repeat at the same spacing: text lines and traces do not
   const both = new Float32Array(max + 2);
   for (let i = MIN_SPACING - 1; i <= max + 1; i++) {
@@ -102,13 +110,14 @@ export function readGrid(g: Gray): GridReading {
     const v = ac[0][i] + ac[1][i], l = ac[0][i - 1] + ac[1][i - 1], r = ac[0][i + 1] + ac[1][i + 1];
     if (v >= l && v > r && both[i] > 0.12) { peaks.push({ lag: i, v: both[i] }); top = Math.max(top, both[i]); }
   }
-  if (!peaks.length) return { angle, coherence, spacing: null, regularity: 0 };
+  if (!peaks.length) return { angle, coherence, spacing: null, regularity: 0, balance, fifth: 0 };
   // the shortest spacing that repeats nearly as well as the best one: its multiples repeat too
   const first = peaks.find((p) => p.v >= 0.6 * top)!;
   const s = (i: number) => ac[0][i] + ac[1][i];
   const a = s(first.lag - 1), b = s(first.lag), c = s(first.lag + 1), den = a - 2 * b + c;
   const spacing = first.lag + (den < -1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / den)) : 0);
-  return { angle, coherence, spacing, regularity: Math.min(1, first.v) };
+  const k = Math.round(5 * spacing), at = (r: Float32Array) => Math.max(r[k - 1] ?? 0, r[k] ?? 0, r[k + 1] ?? 0);
+  return { angle, coherence, spacing, regularity: Math.min(1, first.v), balance, fifth: Math.min(at(ac[0]), at(ac[1])) };
 }
 
 /**
@@ -121,7 +130,10 @@ export function pxPerMm(spacing: number, sheetLongSidePx: number): number {
 }
 
 /** Could this spacing be the 1 mm, 5 mm or (faint paper) 10 mm rhythm of an ECG grid on a sheet this long? */
-export function isEcgGrid(spacing: number, sheetLongSidePx: number): boolean {
-  const mm = spacing / (sheetLongSidePx / 285);
-  return [1, 5, 10].some((m) => mm > m * 0.68 && mm < m * 1.45);
+export function isEcgGrid(r: GridReading, sheetLongSidePx: number): boolean {
+  if (r.spacing === null || r.balance < 0.2) return false;
+  const mm = r.spacing / (sheetLongSidePx / 285);
+  // a 1 mm grid shows its bold 5 mm lines too: fine stripes and print do not
+  if (mm > 0.68 && mm < 1.45) return r.fifth >= 0.1;
+  return [5, 10].some((m) => mm > m * 0.68 && mm < m * 1.45);
 }

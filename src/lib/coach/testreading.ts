@@ -9,7 +9,7 @@ const full: Quad = [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]];
 export function reading(scores: Partial<Record<CheckName, number>> = {}, o: Partial<Reading> = {}): Reading {
   return {
     at: 1000, width: 1920, height: 1080, page: { quad: full, fit: 1, cut: [false, false, false, false] },
-    grid: { angle: 0, coherence: 0.5, spacing: 24, regularity: 0.7 }, pxPerMm: 5.8,
+    grid: { angle: 0, coherence: 0.5, spacing: 24, regularity: 0.7, balance: 0.8, fifth: 0.3 }, pxPerMm: 5.8,
     light: { level: 200, evenness: 0.9, glare: 0, tiles: new Uint8Array(TILES_X * TILES_Y) },
     checks: Object.fromEntries(NAMES.map((n) => [n, { value: 1, score: scores[n] ?? 1, ok: (scores[n] ?? 1) >= 0.5 }])) as Reading["checks"],
     glance: { cols: new Float32Array(1), rows: new Float32Array(1), w: 1, h: 1 }, ...o,
