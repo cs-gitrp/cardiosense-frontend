@@ -1,0 +1,29 @@
+{
+ "source": "cardiosense-backend ml/cardiosense_ml/guide/data/glossary.json (what CardioBot quotes); copied, never edited here",
+ "terms": {
+  "heart_rate": {
+   "en": "Heart rate is how many times the heart beats in a minute, counted from the time between beats on the ECG. The usual resting range on an adult ECG is 60-100 beats a minute; fit people and sleep can bring it lower."
+  },
+  "pr": {
+   "en": "The PR interval is the time from the start of the P wave (the upper chambers firing) to the start of the QRS (the lower chambers firing): how long the signal takes to pass from the top of the heart to the bottom. Usual: 120-200 ms."
+  },
+  "qrs": {
+   "en": "The QRS is the tall main spike of each beat: the lower chambers (ventricles) being switched on. Its width shows how quickly the signal spreads through them. Usual: under 120 ms; a wider QRS means the signal took a slower path, as in a bundle branch block."
+  },
+  "qt": {
+   "en": "The QT interval runs from the start of the QRS to the end of the T wave: the time the lower chambers take to fire and then reset for the next beat. It shortens as the heart speeds up, so it is judged after correcting for heart rate (the QTc)."
+  },
+  "qtc": {
+   "en": "QTc is the QT corrected for heart rate, so readings at different rates can be compared. Two formulas are common: Bazett and Fridericia (Fridericia is steadier at fast or slow rates). A QTc at or above 450 ms in men or 460 ms in women counts as long."
+  },
+  "axis": {
+   "en": "The QRS axis is the main direction the electrical signal travels through the lower chambers, in degrees, worked out from the limb leads. Usual: -30 to +90 degrees. Outside it is called left or right axis deviation."
+  },
+  "st": {
+   "en": "The ST segment is the flat stretch between the end of the QRS and the T wave. Doctors check whether it sits higher or lower than the baseline, because a shifted ST can come from many causes, from normal variants to reduced blood supply."
+  },
+  "auc": {
+   "en": "AUC measures how well the models rank ECGs with a finding above ECGs without it, on ECGs they never saw during training: 1 would be perfect, 0.5 a coin toss. It is a test-set number, not a promise about any one reading."
+  }
+ }
+}

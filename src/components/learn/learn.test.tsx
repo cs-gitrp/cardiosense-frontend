@@ -143,7 +143,7 @@ describe("finding page", () => {
     const f = FINDINGS.find((x) => x.code === "CRBBB")!;
     const { unmount } = renderIn("learner", <FindingView code="CRBBB" />);
     expect(screen.getByText("How to spot it")).toBeTruthy();
-    expect(screen.getByText(f.spot)).toBeTruthy();
+    expect(document.body.textContent).toContain(f.spot);  // its terms are tappable, so the sentence spans several nodes
     expect(screen.getByText(`AUC ${MODEL_TEST.statements.CRBBB.auc.toFixed(3)}:`, { exact: false })).toBeTruthy();
     unmount();
     renderIn("clinician", <FindingView code="CRBBB" />);

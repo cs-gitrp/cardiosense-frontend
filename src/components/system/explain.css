@@ -1,0 +1,9 @@
+/* a word you can ask about: a dotted line under it, and its meaning on a small card */
+.term { display: inline; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; cursor: help; background: linear-gradient(90deg, currentColor 1.5px, transparent 1.5px) 0 100% / 4px 1.5px repeat-x; padding-bottom: 1px; transition: color .2s; }
+.term:hover, .term[aria-expanded="true"] { color: var(--heart); }
+.term-tip { position: fixed; z-index: 80; display: block; width: 320px; max-width: calc(100vw - 24px); padding: 14px 16px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 400 15px/1.5 var(--font-body); letter-spacing: 0; text-align: left; white-space: normal; box-shadow: var(--shadow-3); transform-origin: 50% 0; animation: term-in .35s var(--ease-spring); }
+.term-tip[data-up] { transform: translateY(-100%); transform-origin: 50% 100%; animation-name: term-up; }
+.term-tip b { display: block; margin-bottom: 4px; font: 640 17px/1.2 var(--font-display); font-variation-settings: "wdth" 106; }
+@keyframes term-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+@keyframes term-up { from { opacity: 0; transform: translateY(calc(-100% + 6px)) scale(.97); } }
+@media print { .term { background: none; } .term-tip { display: none; } }

@@ -1,4 +1,5 @@
 "use client";
+import { Explain } from "@/components/system/Explain";
 import { useId, useState } from "react";
 import Link from "next/link";
 import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
@@ -93,17 +94,17 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
             </button>
           )}
           <div id={detailId} hidden={!open} className="mt-1.5 space-y-2">
-            <p className="text-sm leading-relaxed text-ink-2">{f.me[lang]}</p>
+            <p className="text-sm leading-relaxed text-ink-2"><Explain>{f.me[lang]}</Explain></p>
             {lens === "learner" && (
               <p className="rounded-sm border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2">
-                <span className="label-mono mr-2">{t("reading.howToSpot")}</span>{f.spot}
+                <span className="label-mono mr-2">{t("reading.howToSpot")}</span><Explain>{f.spot}</Explain>
               </p>
             )}
           </div>
         </>
       ) : (
         <p className="mt-1.5 text-xs leading-relaxed text-ink-3">
-          <span className="font-medium text-ink-2">{t("reading.criteria")}:</span> {f.spot}{" "}
+          <span className="font-medium text-ink-2">{t("reading.criteria")}:</span> <Explain>{f.spot}</Explain>{" "}
           <span className="whitespace-nowrap">
             [{f.sources.map((id, i) => (
               <a key={id} href={SOURCES[id].url} target="_blank" rel="noopener noreferrer" title={`${SOURCES[id].title}. ${SOURCES[id].ref}`} className="hover:text-heart">

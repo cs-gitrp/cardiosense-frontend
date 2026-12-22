@@ -1,6 +1,7 @@
 "use client";
 /** One specimen's page: the finding in plain words (by lens and language), its beat over a usual one, its numbers drawn
  *  to scale, real recordings in full, and the next specimens in the guide. */
+import { Explain } from "@/components/system/Explain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -137,7 +138,7 @@ export function FindingView({ code }: { code: string }) {
           <h1 className={name.length > 26 ? "display-l sp-long" : "display-l"}>{name}</h1>
           {lens === "clinician" && <p className="sp-code font-mono">{code}{p && <> · SCP-ECG: {p.description} · {p.kind}</>}</p>}
           <h2 className="sr-only">{t("learn.page.meaning")}</h2>
-          <p className="lede">{f.me[lang]}</p>
+          <p className="lede"><Explain>{f.me[lang]}</Explain></p>
           <section aria-labelledby="care-h" className="sp-care" data-care={f.care}>
             <h2 id="care-h">{t("learn.page.care")}</h2>
             <p className="sp-care-word"><i aria-hidden />{t(`reading.care.${f.care}`)}</p>
@@ -150,7 +151,7 @@ export function FindingView({ code }: { code: string }) {
       {lens !== "me" && (
         <section className="sp-spot" aria-labelledby="spot-h">
           <h2 id="spot-h" className="display-m">{lens === "clinician" ? t("learn.page.criteria") : t("learn.page.spot")}</h2>
-          <p>{f.spot}</p>
+          <p><Explain>{f.spot}</Explain></p>
         </section>
       )}
 

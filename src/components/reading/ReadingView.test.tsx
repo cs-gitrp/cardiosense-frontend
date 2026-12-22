@@ -98,7 +98,7 @@ describe("<ReadingView> lenses", () => {
     renderIn("learner", <ReadingView analysis={A(norm)} title="Normal ECG" />);
     const likely = likelyOf();
     expect(within(likely).getAllByText("How to spot it").length).toBeGreaterThan(0);
-    expect(within(likely).getByText(/A P wave before every QRS/)).toBeTruthy();
+    expect(likely.textContent).toMatch(/A P wave before every QRS/);  // QRS itself is a word you can tap
     expect(within(likely).getAllByText(/%/).length).toBeGreaterThan(0);
     expect(screen.getByText(/out of 1 at telling findings apart/)).toBeTruthy();
   });

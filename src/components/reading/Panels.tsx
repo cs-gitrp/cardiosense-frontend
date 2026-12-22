@@ -1,4 +1,5 @@
 "use client";
+import { Explain } from "@/components/system/Explain";
 import {
   SCENARIO_COPY,
   auc,
@@ -137,7 +138,7 @@ export function MeasurementsPanel({ m, sex }: { m: Measurements; sex?: string | 
       <dl className="rd-nums" data-n={rows.length}>
         {rows.map((r) => (
           <div key={r.key} data-guide-field={MEASURE_FIELD[r.key]} data-k={r.key} data-out={r.outside ? "" : undefined}>
-            <dt>{label(r)}</dt>
+            <dt><Explain>{label(r)}</Explain></dt>
             <dd className="rd-num">
               <span>{r.value}</span>
               <i>{r.unit}</i>

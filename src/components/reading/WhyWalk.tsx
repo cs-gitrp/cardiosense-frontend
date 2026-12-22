@@ -1,6 +1,7 @@
 "use client";
 /** "Show me where": a short walk through the beat behind one finding. Each step draws the real typical beat of one lead
  *  on paper and shades the part that was measured. Steps come only from measured reasons (lib/cardiosense/walk). */
+import { Explain } from "@/components/system/Explain";
 import "./walk.css";
 import { useId, useMemo, useState } from "react";
 import { buildSee } from "@/lib/see";
@@ -43,7 +44,7 @@ function Walk({ id, steps, name, code, analysis }: { id: string; steps: WalkStep
           </>
         ) : (
           <>
-            <p className="title-sub">{s.title}</p>
+            <p className="title-sub"><Explain>{s.title}</Explain></p>
             <p>{s.text}</p>
             {s.usual && <p className="ww-fine">Normal ECGs here: {s.usual}. That is the middle of normal training ECGs, not a clinical range.</p>}
             <p className="ww-fine">Shaded: {PART_NAME[s.part]}{s.lead ? ` in lead ${s.lead}` : ""}.</p>
