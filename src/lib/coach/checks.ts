@@ -5,7 +5,7 @@
  * Each check gives a value in its own unit, a score from 0 (hopeless) to 1 (no complaint) and `ok`: good enough to
  * capture by itself. None of this says how accurate the reading will be; that is the learned model's job (score.ts).
  */
-import { area, blur3, homography, hugQuad, hull, insideQuad, largestBlob, luma, morph, otsu, project, quantile, shrink, type Gray, type Pt, type Quad, type Rgba } from "./image";
+import { area, blur3, halve, homography, hugQuad, hull, insideQuad, largestBlob, luma, morph, otsu, project, quantile, shrink, type Gray, type Pt, type Quad, type Rgba } from "./image";
 import { isEcgGrid, pxPerMm, readGrid, type GridReading } from "./grid";
 import { leadCells, type CoachLayout, type Lead } from "./layouts";
 
@@ -47,11 +47,10 @@ export interface FoundPage {
   cut: [boolean, boolean, boolean, boolean];
 }
 
-function fitMask(bits: Uint8Array, g: Gray, grad: Float32Array): FoundPage | null {
-  const { w, h } = g;
+function fitMask(bits: Uint8Array, w: number, h: number, grad: Float32Array): FoundPage | null {
   // close the gaps grid lines and traces leave, then drop specks
-  let m = morph(bits, w, h, true, 2);
-  m = morph(m, w, h, false, 3);
+  let m = morph(bits, w, h, true, 1);
+  m = morph(m, w, h, false, 2);
   m = morph(m, w, h, true, 1);
   const blob = largestBlob(m, w, h);
   if (!blob || blob.area < 0.06 * w * h) return null;
@@ -91,29 +90,27 @@ function fitMask(bits: Uint8Array, g: Gray, grad: Float32Array): FoundPage | nul
  * The sheet of paper in the picture: the most sheet-like of three guesses (brighter than the rest; less coloured
  * than the rest; unlike the picture's border).
  */
-export function findPage(im: Rgba): FoundPage | null {
-  const { w, h, data: d } = im, n = w * h;
-  const g = blur3(luma(im), 2);
-  const grad = new Float32Array(n);
-  for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) grad[i] = Math.hypot(g.data[i + 1] - g.data[i - 1], g.data[i + w] - g.data[i - w]);
+export function findPage(full: Rgba): FoundPage | null {
+  const im = halve(full), { w, h, data: d } = im, n = w * h; // print averages away, and it is four times less work
+  const g = blur3(luma(im), 1);
   const planes: Float32Array[] = [g.data];
   const pale = new Float32Array(n);
   for (let i = 0, j = 0; i < n; i++, j += 4) {
     const lo = Math.min(d[j], d[j + 1], d[j + 2]), hi = Math.max(d[j], d[j + 1], d[j + 2]);
     pale[i] = hi ? 255 * (lo / hi) ** 2 : 0;
   }
-  planes.push(blur3({ w, h, data: pale }, 2).data);
+  planes.push(blur3({ w, h, data: pale }, 1).data);
   const rim: number[][] = [[], [], []];
-  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < 4 || y < 4 || x >= w - 4 || y >= h - 4) for (let c = 0; c < 3; c++) rim[c].push(d[(y * w + x) * 4 + c]);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < 3 || y < 3 || x >= w - 3 || y >= h - 3) for (let c = 0; c < 3; c++) rim[c].push(d[(y * w + x) * 4 + c]);
   const mid = rim.map((v) => quantile(v, 0.5));
   const unlike = new Float32Array(n);
   for (let i = 0, j = 0; i < n; i++, j += 4) unlike[i] = Math.min(255, Math.hypot(d[j] - mid[0], d[j + 1] - mid[1], d[j + 2] - mid[2]));
-  planes.push(blur3({ w, h, data: unlike }, 2).data);
+  planes.push(blur3({ w, h, data: unlike }, 1).data);
   let best: FoundPage | null = null, bestScore = 0;
-  const attempt = (p: Float32Array, t: number) => {
+  const attempt = (p: Float32Array, t: number, grad: Float32Array) => {
     const bits = new Uint8Array(n);
     for (let i = 0; i < n; i++) bits[i] = p[i] >= t ? 1 : 0;
-    const f = fitMask(bits, g, grad);
+    const f = fitMask(bits, w, h, grad);
     if (!f) return;
     // a sheet seen whole beats one that runs off the picture; of two good outlines the larger is the sheet, the
     // smaller its brightly lit part
@@ -123,13 +120,15 @@ export function findPage(im: Rgba): FoundPage | null {
   planes.forEach((p, k) => {
     const { t, separation } = otsu(p);
     if (separation < 0.35) return;
-    attempt(p, t);
+    const grad = new Float32Array(n);
+    for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) grad[i] = Math.hypot(p[i + 1] - p[i - 1], p[i + w] - p[i - w]);
+    attempt(p, t, grad);
     if (k === 1) return;
     // a shadow across the sheet puts its dark part with the desk: cut the darker half once more
     const low = p.filter((v) => v < t);
     if (low.length < 0.1 * n) return;
     const o = otsu(low);
-    if (o.separation > 0.5) attempt(p, o.t);
+    if (o.separation > 0.5) attempt(p, o.t, grad);
   });
   const found = best as FoundPage | null;
   return found && found.fit >= 0.3 ? found : null;
@@ -177,7 +176,7 @@ function noiseVariance(g: Gray): number {
     out.push(s / (B * B) / 36);
   }
   out.sort((a, b) => a - b);
-  return out.length ? out[Math.floor(out.length * 0.25)] : 0;
+  return out.length ? out[Math.floor(out.length * 0.4)] : 0;
 }
 /** What white noise of variance 1 leaves in the Laplacian, before and after the 3 x 3 blur. */
 const NOISE_SHARP = 20, NOISE_SOFT = 36 / 81;
@@ -236,7 +235,7 @@ export function readLight(g: Gray, quad: Quad): LightReading {
     spread[k] = Math.sqrt(Math.max(0, ss / n - (s / n) ** 2));
     top[k] = hi / n;
   }
-  const seen = [...mean.keys()].filter((k) => mean[k] >= 0);
+  const seen = Array.from(mean.keys()).filter((k) => mean[k] >= 0);
   if (!seen.length) return { level: 0, evenness: 1, glare: 0, tiles };
   const vals = seen.map((k) => mean[k]);
   const level = quantile(vals, 0.5), lo = quantile(vals, 0.1), hi = quantile(vals, 0.9);

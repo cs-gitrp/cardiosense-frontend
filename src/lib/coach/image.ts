@@ -15,19 +15,30 @@ export function luma(im: Rgba): Gray {
   return { w: im.w, h: im.h, data: out };
 }
 
+/** Half size, each pixel the mean of four. */
+export function halve(im: Rgba): Rgba {
+  const w = im.w >> 1, h = im.h >> 1, out = new Uint8ClampedArray(w * h * 4).fill(255), d = im.data, row = im.w * 4;
+  for (let y = 0; y < h; y++) for (let x = 0, o = y * w * 4, p = 2 * y * row; x < w; x++, o += 4, p += 8) {
+    for (let c = 0; c < 3; c++) out[o + c] = (d[p + c] + d[p + 4 + c] + d[p + row + c] + d[p + row + 4 + c]) / 4;
+  }
+  return { w, h, data: out };
+}
+
 /** 3 x 3 box blur, edges repeated; `times` passes approach a Gaussian. */
 export function blur3(g: Gray, times = 1): Gray {
-  const { w, h } = g;
-  let a = g.data, b = new Float32Array(w * h), tmp = new Float32Array(w * h);
+  const { w, h } = g, n = w * h, tmp = new Float32Array(n);
+  let a = g.data;
   for (let t = 0; t < times; t++) {
+    const out = new Float32Array(n);
     for (let y = 0; y < h; y++) {
-      const r = y * w;
-      for (let x = 0; x < w; x++) tmp[r + x] = (a[r + (x ? x - 1 : 0)] + a[r + x] + a[r + (x < w - 1 ? x + 1 : x)]) / 3;
+      const r = y * w, e = r + w - 1;
+      tmp[r] = (2 * a[r] + a[r + 1]) / 3;
+      tmp[e] = (2 * a[e] + a[e - 1]) / 3;
+      for (let i = r + 1; i < e; i++) tmp[i] = (a[i - 1] + a[i] + a[i + 1]) / 3;
     }
-    const out = t === 0 ? b : (b = new Float32Array(w * h));
     for (let y = 0; y < h; y++) {
-      const r = y * w, u = (y ? y - 1 : 0) * w, d = (y < h - 1 ? y + 1 : y) * w;
-      for (let x = 0; x < w; x++) out[r + x] = (tmp[u + x] + tmp[r + x] + tmp[d + x]) / 3;
+      const r = y * w, u = y ? -w : 0, d = y < h - 1 ? w : 0;
+      for (let i = r; i < r + w; i++) out[i] = (tmp[i + u] + tmp[i] + tmp[i + d]) / 3;
     }
     a = out;
   }
@@ -79,19 +90,18 @@ export function otsu(v: Float32Array): { t: number; separation: number } {
 
 // ── shapes ───────────────────────────────────────────────────────
 
-/** Grow (grow = true) or shrink a mask by one pixel, in place of cv.dilate / cv.erode with a 3 x 3 square. */
+/** Grow (grow = true) or shrink a mask by one pixel, `times` times, with a 3 x 3 square; the picture's edge repeats. */
 export function morph(m: Uint8Array, w: number, h: number, grow: boolean, times: number): Uint8Array {
   let a = m;
-  const want = grow ? 1 : 0;
   for (let t = 0; t < times; t++) {
     const mid = new Uint8Array(w * h), out = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0, r = y * w; x < w; x++) {
-      const l = a[r + (x ? x - 1 : 0)], c = a[r + x], q = a[r + (x < w - 1 ? x + 1 : x)];
-      mid[r + x] = l === want || c === want || q === want ? want : 1 - want;
+    for (let y = 0; y < h; y++) for (let i = y * w, e = i + w - 1, s = i; i <= e; i++) {
+      const l = a[i > s ? i - 1 : i], c = a[i], r = a[i < e ? i + 1 : i];
+      mid[i] = grow ? l | c | r : l & c & r;
     }
-    for (let y = 0; y < h; y++) for (let x = 0, r = y * w; x < w; x++) {
-      const u = mid[(y ? y - 1 : 0) * w + x], c = mid[r + x], d = mid[(y < h - 1 ? y + 1 : y) * w + x];
-      out[r + x] = u === want || c === want || d === want ? want : 1 - want;
+    for (let y = 0; y < h; y++) {
+      const u = y ? -w : 0, d = y < h - 1 ? w : 0;
+      for (let i = y * w, e = i + w; i < e; i++) out[i] = grow ? mid[i + u] | mid[i] | mid[i + d] : mid[i + u] & mid[i] & mid[i + d];
     }
     a = out;
   }

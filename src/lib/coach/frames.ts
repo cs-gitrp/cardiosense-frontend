@@ -33,9 +33,9 @@ export function fromInput([u, v]: Pt, w: number, h: number): Pt {
   return [(u * SIZE - b.x) / b.dw, (v * SIZE - b.y) / b.dh];
 }
 
-/** The classical checks' view: the picture at 320 px, and two 256 px patches of print for the grid and the focus. */
+/** The classical checks' view: the picture at 320 px, and two 192 px patches of print for the grid and the focus. */
 export const SMALL_SIDE = 320;
-export const PRINT_PATCH = 256;
+export const PRINT_PATCH = 192;
 
 /** Where to cut the print patches: inside the sheet when it is known (below its header), else around the middle. */
 export function printWindows(w: number, h: number, sheet: readonly Pt[] | null): Window[] {
