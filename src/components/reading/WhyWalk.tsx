@@ -6,10 +6,10 @@ import "./walk.css";
 import { useId, useMemo, useState } from "react";
 import { buildSee } from "@/lib/see";
 import type { Analysis } from "@/lib/cardiosense/types";
-import { walkSteps, windowOf, type WalkStep } from "@/lib/cardiosense/walk";
+import { walkSteps, windowOf, type Part, type WalkStep } from "@/lib/cardiosense/walk";
 import { howSure } from "@/lib/cardiosense/words";
 
-const PART_NAME = { p: "the P wave", pr: "the PR interval", qrs: "the QRS", st: "the ST segment", t: "the T wave", qt: "the QT interval", beat: "the beat" };
+export const PART_NAME: Record<Part, string> = { p: "the P wave", pr: "the PR interval", qrs: "the QRS", st: "the ST segment", t: "the T wave", qt: "the QT interval", beat: "the beat" };
 
 export function WhyWalk({ code, name, analysis }: { code: string; name: string; analysis: Analysis }) {
   const steps = useMemo(() => walkSteps(code, analysis), [code, analysis]);
@@ -34,7 +34,7 @@ function Walk({ id, steps, name, code, analysis }: { id: string; steps: WalkStep
   const s = steps[Math.min(i, steps.length - 1)];
   return (
     <div id={id} className="ww-box" role="group" aria-label={`Where ${name} shows`}>
-      <div className="ww-beat">{see.ok ? <Beat key={`${i}`} see={see} step={s} /> : <p className="ww-fine">The beat couldn&rsquo;t be drawn from this recording.</p>}</div>
+      <div className="ww-beat">{see.ok ? <PaperBeat key={`${i}`} see={see} lead={s.lead} shade={[{ part: s.part }]} /> : <p className="ww-fine">The beat couldn&rsquo;t be drawn from this recording.</p>}</div>
       <div className="ww-say" aria-live="polite">
         <p className="kick">{last ? "Putting it together" : `Step ${i + 1} of ${steps.length}${s.lead ? `, lead ${s.lead}` : ""}`}</p>
         {last ? (
@@ -60,23 +60,32 @@ function Walk({ id, steps, name, code, analysis }: { id: string; steps: WalkStep
   );
 }
 
-/** One lead's typical beat at true paper scale (25 mm/s, 10 mm/mV), the measured part shaded, written in by the pen. */
-function Beat({ see, step }: { see: Extract<ReturnType<typeof buildSee>, { ok: true }>; step: WalkStep }) {
-  const mb = see.mb, lead = (step.lead && mb.leads[step.lead as keyof typeof mb.leads] ? step.lead : see.stripLead) as keyof typeof mb.leads;
+/** One lead's typical beat at true paper scale (25 mm/s, 10 mm/mV), parts shaded (and numbered when labelled), written in by
+ *  the pen. Shared by the walk and the lesson on your own ECG. */
+export type See = Extract<ReturnType<typeof buildSee>, { ok: true }>;
+export function PaperBeat({ see, lead: want, shade }: { see: See; lead?: string | null; shade: { part: Part; label?: string }[] }) {
+  const mb = see.mb, lead = (want && mb.leads[want as keyof typeof mb.leads] ? want : see.stripLead) as keyof typeof mb.leads;
   const y = mb.leads[lead]!, from = -mb.preMs, to = mb.postMs, W = (to - from) * 0.025;
   let lo = -0.6, hi = 1.2; for (let k = 0; k < y.length; k++) { lo = Math.min(lo, y[k]); hi = Math.max(hi, y[k]); }
   const top = Math.ceil(hi * 2 + 0.3) / 2, H = (top - Math.floor(lo * 2 - 0.3) / 2) * 10;
   const x = (ms: number) => (ms - from) * 0.025, Y = (v: number) => (top - v) * 10;
   let d = ""; for (let k = 0; k < y.length; k++) d += `${k ? "L" : "M"}${x(((k - mb.pre) * 1000) / mb.fs).toFixed(2)} ${Y(y[k]).toFixed(2)}`;
-  const w = windowOf(step.part, see.timings);
+  const bands = shade.map((s) => ({ ...s, w: windowOf(s.part, see.timings) })).filter((b): b is typeof b & { w: [number, number] } => !!b.w);
   const grid: string[] = [], major: string[] = [];
   for (let gx = 0; gx <= W; gx++) (gx % 5 ? grid : major).push(`M${gx} 0V${H}`);
   for (let gy = 0; gy <= H; gy++) (gy % 5 ? grid : major).push(`M0 ${gy}H${W}`);
+  const named = bands.filter((b) => !b.label).map((b) => PART_NAME[b.part]);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Typical beat, lead ${lead}${w ? `, ${PART_NAME[step.part]} shaded` : ""}`} className="ww-svg">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" className="ww-svg"
+      aria-label={`Typical beat, lead ${lead}${named.length ? `, ${named.join(" and ")} shaded` : ""}${bands.some((b) => b.label) ? `, ${bands.length} numbered parts shaded` : ""}`}>
       <rect width={W} height={H} className="ww-paper" />
       <path d={grid.join("")} className="ww-minor" /><path d={major.join("")} className="ww-major" />
-      {w && <rect x={x(w[0])} y={0} width={Math.max(0.6, x(w[1]) - x(w[0]))} height={H} className="ww-shade" />}
+      {bands.map((b, k) => (
+        <g key={k}>
+          <rect x={x(b.w[0])} y={0} width={Math.max(0.6, x(b.w[1]) - x(b.w[0]))} height={H} className="ww-shade" data-n={b.label ? k : undefined} />
+          {b.label && <text x={(x(b.w[0]) + x(b.w[1])) / 2} y={H - 2} className="ww-band">{b.label}</text>}
+        </g>
+      ))}
       <path d={d} className="ww-trace" pathLength={1} />
       <text x={1.2} y={3.4} className="ww-lead">{lead}</text>
     </svg>

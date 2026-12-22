@@ -1,4 +1,5 @@
 "use client";
+import { OwnLesson } from "./OwnLesson";
 import { useMemo } from "react";
 import { EcgViewer } from "@/components/ecg";
 import { SeeYourHeart } from "@/components/see";
@@ -118,6 +119,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
           <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
         } />
       </div>
+      <OwnLesson analysis={a} />
       <NormalTwin twin={twinOf(a)} />
       <HeartAge analysis={a} />
       <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
