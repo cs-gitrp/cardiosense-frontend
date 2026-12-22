@@ -100,7 +100,7 @@ export function hintFor(code: HintCode, r: Reading | null, leads: Lead[] = []): 
     case "dark": return "Too dark: turn on a light or move to a window";
     case "shadow": return "There's a shadow across the page: move so you're not blocking the light";
     case "glare": return leads.length ? `Glare over ${nameLeads(leads)}: tilt the phone a little` : `Glare${r ? whereGlare(r) : ""}: tilt the phone a little`;
-    case "sharp": return "Blurry: tap the page to focus, or move back a little";
+    case "sharp": return "Blurry: hold still, or move back a little until it is sharp";
     case "learned": return leads.length ? `${nameLeads(leads)} may be hard to read: smooth the page and get more even light` : "Nearly there: smooth the page flat and get more even light";
     case "hold": return "That's good: hold still";
   }
