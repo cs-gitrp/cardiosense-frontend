@@ -1,0 +1,81 @@
+/* The shell every inner page stands in: the home's header, an index of rooms, the pen stroke between pages, the footer. */
+.cs-main { position: relative; z-index: 1; width: 100%; max-width: 1640px; margin-inline: auto; padding: 124px var(--m) 60px; flex: 1; outline: none; }
+.cs-page { animation: cs-in .7s var(--ease-out) both; }
+@keyframes cs-in { from { opacity: 0; } to { opacity: 1; } }
+
+.cs-top { position: fixed; inset: 0 0 auto; z-index: 50; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-inline: var(--m); color: var(--ink);
+  transition: transform .6s var(--ease-out), background-color .4s; }
+.cs-top[data-solid] { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+/* over a stage that is always dark, the header brings its own dark with it */
+body:has(.night-under) .cs-top:not([data-solid]):not([data-open]) { background: linear-gradient(var(--bg) 30%, transparent); }
+.cs-top[data-away] { transform: translateY(-100%); }
+.cs-mark { display: flex; align-items: center; gap: 10px; font: 680 20px/1 var(--font-display); font-variation-settings: "wdth" 115; letter-spacing: -.03em; padding: 8px 0; }
+.cs-mark svg { transition: transform .9s var(--ease-spring); } .cs-mark:hover svg { transform: rotate(180deg); }
+.cs-nav { display: flex; gap: 28px; font-size: 15px; color: var(--ink-2); }
+.cs-nav a { position: relative; padding: 8px 0; white-space: nowrap; transition: color .25s; }
+.cs-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 1.5px; background: var(--pen); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
+.cs-nav a:hover, .cs-nav a[data-on] { color: var(--ink); } .cs-nav a:hover::after, .cs-nav a[data-on]::after { transform: scaleX(1); }
+.cs-tools { display: flex; align-items: center; gap: 12px; }
+.cs-index-btn { display: inline-flex; align-items: center; gap: 10px; font: 640 15px/1 var(--font-display); font-variation-settings: "wdth" 108; padding: 12px 4px 12px 8px; white-space: nowrap; }
+.cs-index-btn path { transition: stroke .25s; } .cs-index-btn:hover path { stroke: var(--pen); }
+
+.cs-rooms { position: fixed; inset: 0; z-index: 45; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; animation: cs-drop .55s var(--ease-out) both; }
+.cs-rooms[hidden] { display: none; }
+@keyframes cs-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.cs-rooms-in { min-height: 100%; padding: 104px var(--m) 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; max-width: 1640px; margin-inline: auto; }
+.cs-rooms-in > ul > li { display: grid; grid-template-columns: minmax(150px, 24%) 1fr; align-items: baseline; border-top: 1px solid var(--line-strong); padding: 13px 0 15px; animation: cs-rise .7s var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 45ms); }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.cs-rooms-in > ul > li > p { font: 620 clamp(27px, 3.9vw, 58px)/1 var(--font-display); font-variation-settings: "wdth" 112; letter-spacing: -.045em; }
+.cs-rooms-in li ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 28px; }
+.cs-rooms-in a { display: block; padding: 7px 0; } .cs-rooms-in a b { font: 640 17px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.015em; background: linear-gradient(var(--pen), var(--pen)) 0 100% / 0 1.5px no-repeat; transition: background-size .45s var(--ease-out); padding-bottom: 2px; }
+.cs-rooms-in a:hover b, .cs-rooms-in a[aria-current] b { background-size: 100% 1.5px; }
+.cs-rooms-in a span { display: block; margin-top: 3px; font-size: 15px; color: var(--ink-3); }
+.cs-rooms-set { display: none; gap: 24px; flex-wrap: wrap; } .cs-rooms-set p { font-size: 15px; color: var(--ink-3); margin-bottom: 8px; }
+
+.cs-stroke { position: fixed; left: 0; top: 46px; z-index: 60; width: 100vw; height: 50px; pointer-events: none; }
+.cs-stroke path { fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: 26 400; stroke-dashoffset: 26; animation: cs-run 1.2s cubic-bezier(.55, .1, .35, 1) both; }
+@keyframes cs-run { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -100; } }
+
+.cs-foot { position: relative; z-index: 1; margin-top: 130px; border-top: 1px solid var(--line-strong); padding-top: 34px; overflow-x: clip;
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px); background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px; }
+.cs-foot-rooms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px; padding-inline: var(--m); }
+.cs-foot-rooms p { font: 640 17px/1.2 var(--font-display); font-variation-settings: "wdth" 110; letter-spacing: -.02em; margin-bottom: 8px; }
+.cs-foot-rooms a { display: inline-block; padding: 3.5px 0; font-size: 15px; color: var(--ink-2); } .cs-foot-rooms a:hover { color: var(--heart); }
+.cs-fine { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); padding: 20px var(--m) 26px; }
+.cs-fine nav { display: flex; gap: 20px; flex-wrap: wrap; } .cs-fine a { color: var(--ink-2); } .cs-fine a:hover { color: var(--heart); }
+
+.cs-foot .wm { position: relative; margin: 90px var(--m) 0; min-height: 60px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.cs-foot .wm-line { white-space: nowrap; font-family: var(--font-display); font-weight: 680; font-variation-settings: "wdth" 118; letter-spacing: -.035em; line-height: 1; }
+.cs-foot .wm-l { display: inline-block; transform-origin: 50% 85%; will-change: transform; } .cs-foot .wm-stop { display: inline-block; }
+.cs-foot .wm-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
+.cs-foot .wm-heart { position: absolute; left: 0; top: 0; fill: var(--pen); overflow: visible; transform-origin: 50% 50%; will-change: transform; }
+
+/* edge to edge, ECG paper (only under real traces), and the wait while something is read */
+.bleed, .cs-working { margin-inline: calc(50% - 50vw); width: 100vw; }
+.paper-bg, .feed-paper, .cs-working {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 25px 25px, 25px 25px, 5px 5px, 5px 5px;
+}
+
+.cs-working { min-height: 420px; margin-block: 10px 60px; padding: 36px var(--m) 0; border-block: 1px solid var(--line-strong); position: relative; overflow: hidden; }
+.cs-working canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-working > div { position: relative; z-index: 1; }
+.cs-working p + p { color: var(--ink-2); margin-top: 6px; }
+
+.guide-launch { position: fixed; right: 22px; bottom: 22px; z-index: 40; box-shadow: var(--shadow-3); white-space: nowrap; }
+
+@media (max-width: 1180px) { .cs-nav { display: none; } }
+@media (max-width: 760px) {
+  .cs-working { min-height: 340px; }
+  .btn-primary.guide-launch { width: 54px; height: 54px; padding: 0; } .guide-launch svg { width: 22px; height: 22px; } .guide-launch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cs-main { padding-top: 100px; } .cs-top { height: 66px; }
+  .cs-wide { display: none; } .cs-rooms-set { display: flex; }
+  .cs-rooms-in { padding-top: 84px; }
+  .cs-rooms-in > ul > li { grid-template-columns: 1fr; gap: 4px; } .cs-rooms-in li ul { grid-template-columns: 1fr; gap: 0; }
+  .cs-rooms-in a { padding: 8px 0; } .cs-rooms-in a span { margin-top: 1px; }
+  .cs-foot-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-foot { margin-top: 90px; } .cs-foot .wm { margin-top: 64px; }
+  .cs-foot-rooms a { padding: 7px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-stroke { display: none; } .cs-top { transition: none; } }
+@media print { .cs-top, .cs-rooms, .cs-foot, .cs-stroke { display: none; } .cs-main { padding: 0; max-width: none; } }

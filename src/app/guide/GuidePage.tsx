@@ -1,37 +1,42 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+/** /guide: a conversation with CardioBot, about hearts and this site, or about one reading put on the table. */
+import "@/components/guide/guide.css";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookmarkCheck, FlaskConical, MessageCircleQuestion } from "lucide-react";
+import { FileHeart, X } from "lucide-react";
+import { Bot, type Mood } from "@/components/guide/Bot";
 import { GuideChat } from "@/components/guide/GuideChat";
 import { AppointmentCard } from "@/components/guide/AppointmentCard";
 import { formatDay, useKeepQuery, type Loaded as KeepLoaded } from "@/components/keep/useKeep";
 import type { ReadingMeta } from "@/lib/keep/types";
 import { sampleTitle } from "@/components/reading/DemoPicker";
-import { ErrorState, Working } from "@/components/system/States";
+import { ErrorState } from "@/components/system/States";
+import { Popover } from "@/components/ui/Popover";
 import { getSampleAnalysis, getSamples } from "@/lib/cardiosense/client";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import type { GuideSource } from "@/lib/guide/client";
 import { useGuideChat } from "@/lib/guide/useGuideChat";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
-import { cn } from "@/lib/utils";
 
 type Loaded = { k: "none" } | { k: "loading" } | { k: "error"; error: unknown; retry: () => void } | { k: "ready"; source: GuideSource; title: string; href: string; savedId?: string };
 
-/** /guide: the guide as a full page, about any demo reading or one saved in My heart. */
+/** Ways in, for someone who doesn't know what to ask. Each is a question CardioBot can answer from its library. */
+const OPENERS: { about: string; ask: string[] }[] = [
+  { about: "Hearts", ask: ["What does an ECG actually measure?", "What is atrial fibrillation?", "Does sleep matter for my heart?"] },
+  { about: "This site", ask: ["How do I take a good photo of my ECG?", "Where are my readings kept?", "When does CardioSense say it can't tell?"] },
+];
+const DOING: Record<Mood, string> = { idle: "Here when you need me", listen: "Listening", think: "Looking it up", talk: "Talking", no: "Not one for me", care: "Please get help first" };
+
 export default function GuidePage() {
   const t = useT();
-  const lens = useLens();
-  const lang = useLang();
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const demo = params.get("demo");
-  const saved = params.get("saved");
-  const [samples, setSamples] = useState<Sample[] | null>(null);
-  const [samplesLive, setSamplesLive] = useState(true);
-  const [loaded, setLoaded] = useState<Loaded>({ k: "none" });
+  const lens = useLens(), lang = useLang();
+  const router = useRouter(), pathname = usePathname(), params = useSearchParams();
+  const demo = params.get("demo"), saved = params.get("saved");
+  const [samples, setSamples] = useState<Sample[] | null>(null), [samplesLive, setSamplesLive] = useState(true);
+  const [loaded, setLoaded] = useState<Loaded>({ k: demo || saved ? "loading" : "none" });
+  const [mood, setMood] = useState<Mood>("idle");
   const savedList = useKeepQuery((s) => s.readings(), []);
 
   useEffect(() => {
@@ -55,8 +60,7 @@ export default function GuidePage() {
     try {
       if (demo) {
         const a: Analysis = await getSampleAnalysis(demo);
-        const s = samples?.find((x) => x.name === demo);
-        setLoaded({ k: "ready", source: { kind: "demo", id: demo, analysis: a }, title: s ? sampleTitle(s) : demo, href: `/read?demo=${encodeURIComponent(demo)}` });
+        setLoaded({ k: "ready", source: { kind: "demo", id: demo, analysis: a }, title: demo, href: `/read?demo=${encodeURIComponent(demo)}` });
       } else if (saved) {
         const { getKeepStore } = await import("@/lib/keep/client");
         const r = await (await getKeepStore()).reading(saved);
@@ -66,107 +70,82 @@ export default function GuidePage() {
     } catch (e) {
       setLoaded({ k: "error", error: e, retry: () => void load() });
     }
-    // samples only improve the title
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo, saved]);
   useEffect(() => { void load(); }, [load]);
 
   // a demo opened before the list arrived gets its proper name once it is here
   const sample = demo ? samples?.find((s) => s.name === demo) : undefined;
   const title = loaded.k !== "ready" ? "" : sample ? sampleTitle(sample) : loaded.title;
-  const source = loaded.k === "ready" ? loaded.source : null;
-  const chat = useGuideChat(source, lens, lang);
+  const general = loaded.k === "none";
+  const chat = useGuideChat(loaded.k === "ready" ? loaded.source : general ? "general" : null, lens, lang, pathname);
   const pick = (q: string) => router.push(`${pathname}?${q}`);
+  const begun = chat.turns.length > 1 || (chat.busy && chat.turns.length > 0);
+  const tools = <Attach samples={samples} live={samplesLive} saved={savedList} onDemo={(n) => pick(`demo=${encodeURIComponent(n)}`)} onSaved={(id) => pick(`saved=${encodeURIComponent(id)}`)} />;
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-2xl">
-        <h1 className="display-m flex items-center gap-2.5 text-ink"><MessageCircleQuestion size={26} className="text-heart" aria-hidden /> {t("guide.page.title")}</h1>
-        <p className="mt-2 text-ink-2">{t("guide.page.intro")}</p>
-      </header>
-
-      {loaded.k === "none" && (
-        <Picker samples={samples} samplesLive={samplesLive} saved={savedList} onDemo={(n) => pick(`demo=${encodeURIComponent(n)}`)} onSaved={(id) => pick(`saved=${encodeURIComponent(id)}`)} />
-      )}
-      {loaded.k === "loading" && <Working label={t("guide.page.loadingReading")} />}
-      {loaded.k === "error" && (
-        <ErrorState error={loaded.error} onRetry={loaded.retry}>
-          <Link href={pathname} className="btn-secondary"><ArrowLeft size={15} aria-hidden /> {t("guide.page.change")}</Link>
-        </ErrorState>
-      )}
-      {loaded.k === "ready" && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <section className="panel flex h-[min(78dvh,760px)] min-h-[480px] flex-col overflow-hidden !p-0" aria-label={t("guide.title")}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <div className="min-w-0">
-                <p className="label-mono">{t("guide.page.about")}</p>
-                <p className="truncate font-display font-semibold text-ink">{title}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link href={loaded.href} className="btn-secondary !py-1.5 text-[13px]">{t("guide.page.openReading")} <ArrowRight size={14} aria-hidden /></Link>
-                <Link href={pathname} className="btn-ghost !py-1.5 text-[13px]">{t("guide.page.change")}</Link>
-              </div>
-            </div>
-            <GuideChat chat={chat} className="min-h-0 flex-1" />
-          </section>
-          <div>
-            <AppointmentCard source={loaded.source} savedId={loaded.savedId} />
+    <div className="gp" data-begun={begun || undefined}>
+      <aside className="gp-self">
+        <Bot mood={mood} size={300} className="gp-bot" />
+        <p className="gp-doing" aria-hidden>{chat.error ? "I can’t get through just now" : DOING[mood]}</p>
+      </aside>
+      <div className="gp-talk">
+        <header>
+          <h1 className={begun ? "title-sub" : "display-l"}>{begun ? "CardioBot" : general ? "Ask me about hearts" : "Let’s look at this one"}</h1>
+          {!begun && <p className="lede">{general
+            ? "I’m CardioBot. I explain ECGs, everyday heart habits and how this site works, in plain words. I show where every answer comes from, and I say so when I don’t know."
+            : "I’ve read this recording’s results. Ask what they mean, what a wave is, or what to tell your doctor. Every number I give comes from it."}</p>}
+        </header>
+        {loaded.k !== "none" && (
+          <div className="gp-about">
+            <FileHeart size={22} aria-hidden />
+            <p>{loaded.k === "ready" ? <><small>{t("guide.page.about")}</small><b>{title}</b></> : loaded.k === "loading" ? t("guide.page.loadingReading") : "That reading didn’t open"}</p>
+            {loaded.k === "ready" && <Link href={loaded.href} className="pen-link">{t("guide.page.openReading")}</Link>}
+            <Link href={pathname} className="gp-drop" aria-label="Take this reading off the table"><X size={18} aria-hidden /></Link>
           </div>
-        </div>
-      )}
+        )}
+        {loaded.k === "error" ? <ErrorState error={loaded.error} onRetry={loaded.retry} /> : (
+          <>
+            <GuideChat chat={chat} wide general={general} onMood={setMood} tools={tools} />
+            {general && !begun && (
+              <div className="gp-openers">
+                {OPENERS.map((o) => (
+                  <section key={o.about} aria-labelledby={`op-${o.about}`}>
+                    <h2 id={`op-${o.about}`}>{o.about}</h2>
+                    <ul>{o.ask.map((q) => <li key={q}><button type="button" onClick={() => chat.send(q)}>{q}</button></li>)}</ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {loaded.k === "ready" && <div className="gp-appt"><AppointmentCard source={loaded.source} savedId={loaded.savedId} /></div>}
+      </div>
     </div>
   );
 }
 
-function Picker({ samples, samplesLive, saved, onDemo, onSaved }: {
-  samples: Sample[] | null; samplesLive: boolean;
-  saved: KeepLoaded<ReadingMeta[]>;
-  onDemo: (name: string) => void; onSaved: (id: string) => void;
+/** Put a reading on the table: one kept in My heart, or a demo. */
+function Attach({ samples, live, saved, onDemo, onSaved }: {
+  samples: Sample[] | null; live: boolean; saved: KeepLoaded<ReadingMeta[]>; onDemo: (name: string) => void; onSaved: (id: string) => void;
 }) {
   const t = useT();
-  const item = "flex w-full items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 text-left hover:border-heart focus-visible:outline focus-visible:outline-2 focus-visible:outline-heart";
-  const sorted = useMemo(() => samples ?? [], [samples]);
+  const close = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   return (
-    <div className="space-y-6">
-      <h2 className="font-display text-lg font-semibold text-ink">{t("guide.page.pick")}</h2>
-      <section aria-labelledby="guide-saved">
-        <h3 id="guide-saved" className="label-mono mb-2">{t("guide.page.saved")}</h3>
-        {saved.state === "loading" && <p className="text-sm text-ink-3">{t("guide.page.loadingList")}</p>}
-        {saved.state === "error" && <p className="text-sm text-ink-2">{t("guide.page.savedError")}</p>}
-        {saved.state === "ready" && (saved.data.length ? (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {saved.data.slice(0, 12).map((r) => (
-              <li key={r.id}>
-                <button type="button" className={item} onClick={() => onSaved(r.id)}>
-                  <BookmarkCheck size={17} className="shrink-0 text-heart" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-ink">{r.title}</span>
-                    <span className="block text-xs text-ink-3">{formatDay(r.recordedAt ?? r.savedAt)}</span>
-                  </span>
-                  <ArrowRight size={15} className="shrink-0 text-ink-3" aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="text-sm text-ink-2">{t("guide.page.savedNone")}</p>)}
-      </section>
-      <section aria-labelledby="guide-demos">
-        <h3 id="guide-demos" className="label-mono mb-2">{t("guide.page.demos")}</h3>
-        {!samplesLive && <p className="mb-2 text-sm text-ink-2">{t("guide.page.unavailable")}</p>}
-        {samples === null ? <p className="text-sm text-ink-3">{t("guide.page.loadingList")}</p> : (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {sorted.map((s) => (
-              <li key={s.name}>
-                <button type="button" className={cn(item, !samplesLive && "opacity-60")} disabled={!samplesLive} onClick={() => onDemo(s.name)}>
-                  <FlaskConical size={17} className="shrink-0 text-ink-3" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-ink">{sampleTitle(s)}</span>
-                  <span className="chip shrink-0">{t("guide.page.demoBadge")}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+    <Popover align="start" up label="Choose a reading to talk about" trigger={({ props }) => (
+      <button type="button" {...props} className="gp-attach"><FileHeart size={16} aria-hidden /> Talk about a reading</button>
+    )}>
+      <div className="gp-pick">
+        <p>{t("guide.page.saved")}</p>
+        {saved.state === "loading" && <small role="status">{t("guide.page.loadingList")}</small>}
+        {saved.state === "error" && <small>{t("guide.page.savedError")}</small>}
+        {saved.state === "ready" && (saved.data.length
+          ? <ul>{saved.data.slice(0, 12).map((r) => <li key={r.id}><button type="button" onClick={() => { close(); onSaved(r.id); }}>{r.title}<small>{formatDay(r.recordedAt ?? r.savedAt)}</small></button></li>)}</ul>
+          : <small>{t("guide.page.savedNone")}</small>)}
+        <p>{t("guide.page.demos")}</p>
+        {!live && <small>{t("guide.page.unavailable")}</small>}
+        {!samples ? <small role="status">{t("guide.page.loadingList")}</small>
+          : live && <ul>{samples.map((s) => <li key={s.name}><button type="button" onClick={() => { close(); onDemo(s.name); }}>{sampleTitle(s)}</button></li>)}</ul>}
+      </div>
+    </Popover>
   );
 }

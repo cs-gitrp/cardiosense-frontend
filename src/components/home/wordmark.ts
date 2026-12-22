@@ -51,7 +51,7 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
   // the show
   type Phase = "idle" | "unruly" | "roll" | "bounce" | "live";
   let phase: Phase = opt.reduced ? "live" : "idle", t0 = 0, rollStart = 0, beatAt = -1e9;
-  const H = { x: 0, y: 0, rot: 0, s: 1 }, D = { x: 0, y: 0, vx: 0, vy: 0, flying: false, onI: opt.reduced, rot: 0 };
+  const H = { x: 0, y: 0, rot: 0, s: 1 }, D = { x: 0, y: 0, vx: 0, vy: 0, flying: false, onI: opt.reduced, rot: 0, sq: sp(1), bounced: 0 };
   function begin(now: number) {
     phase = "unruly"; t0 = now; D.onI = false; D.flying = false; D.x = M.floorDotX; D.y = M.base - M.dotD / 2; H.x = -M.heartD * 2; H.y = M.base - M.heartD * 0.47; H.s = 1;
     glyphs.forEach((g) => { g.settled = false; g.x.v = 0; g.y.v = 0; g.r.v = 0; g.sy.v = 1; g.x.vel = g.y.vel = g.r.vel = g.sy.vel = 0; });
@@ -77,6 +77,9 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
     }
   }
 
+  /** Seconds until a dot thrown up at `vy` from `y` comes down onto the i. */
+  const flight = (vy: number, y: number, F: number) => (-vy + Math.sqrt(Math.max(0, vy * vy - 18 * F * (y - M.dotY)))) / (9 * F);
+
   function update(now: number, dt: number, inView: number) {
     // inView: how far the name is into the screen (0 = just entering, 1 = fully visible)
     if (phase === "idle") { if (inView > 0.15) begin(now); else return; }
@@ -87,7 +90,7 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
       const u = Math.min(1, (now - rollStart) / 2600), e = 1 - (1 - u) ** 2.2, from = -M.heartD * 2, to = M.stopX;
       H.x = from + (to - from) * e; H.rot = (H.x - from) / (M.heartD / 2); H.y = M.base - M.heartD * 0.47 - Math.abs(Math.sin(H.x / (F * 0.09))) * F * 0.02;
       glyphs.forEach((g) => { if (!g.settled && H.x + M.heartD * 0.5 > g.cx - g.w * 0.25) { g.settled = true; g.y.vel -= F * 3.2; g.r.vel += (Math.random() - 0.5) * 300; } });
-      if (!D.onI && !D.flying && H.x > D.x - M.heartD * 0.6) { D.flying = true; D.vx = (M.dotX - D.x) / 0.55; D.vy = -F * 2.4; }
+      if (!D.onI && !D.flying && H.x > D.x - M.heartD * 0.6) { D.flying = true; D.bounced = 0; D.vy = -F * 4.3; D.vx = (M.dotX - D.x) / flight(D.vy, D.y, F); }
       if (u >= 1) { phase = "bounce"; rollStart = now; }
     }
     if (phase === "bounce") {
@@ -96,7 +99,12 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
       if (b > 1.1) { phase = "live"; H.y = M.base - M.heartD * 0.47; H.rot = 0; }
     }
     // the dot: on the floor, in flight, or home on the i
-    if (D.flying) { D.vy += F * 9 * dt; D.x += D.vx * dt; D.y += D.vy * dt; D.rot += dt * 720; if (D.vy > 0 && D.y >= M.dotY) { D.flying = false; D.onI = true; D.y = M.dotY; D.x = M.dotX; } }
+    if (D.flying) { D.vy += F * 9 * dt; D.x += D.vx * dt; D.y += D.vy * dt; if (!D.bounced) D.rot += dt * 720; else D.rot = 0; if (D.bounced) D.x = M.dotX + glyphs[4].x.v;
+      if (D.vy > 0 && D.y >= M.dotY) {
+        // lands on the i like a ball: the letter dips under it, it springs up again a little lower each time, then rests
+        D.y = M.dotY; D.x = M.dotX; D.vx = 0; D.bounced++; D.sq.vel -= (D.vy / F) * 4.5; glyphs[4].sy.vel -= (D.vy / F) * 1.5;
+        if (D.vy < F * 0.45) { D.flying = false; D.onI = true; } else D.vy *= -0.6;
+      } }
     else if (D.onI) { D.x = M.dotX + glyphs[4].x.v; D.y = M.dotY + glyphs[4].y.v * 1.05 - (1 - glyphs[4].sy.v) * F * 0.3; D.rot = 0; }
     else { D.x = M.floorDotX + Math.sin(t * 2.2) * F * 0.006; D.y = M.base - M.dotD * 0.36; D.rot = Math.sin(t * 2.2) * 6; }
     // the letters: unruly targets until the heart reaches them, then springs home; the pulse once settled
@@ -114,8 +122,9 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
     if (phase === "live" && !opt.reduced) { const k = beatT; H.s = 1 + (k > 0 && k < 0.42 ? 0.28 * Math.sin((k / 0.42) * Math.PI) * (k < 0.15 ? 1 : 0.6) : 0); }
     heart.style.transform = `translate(${(H.x - M.heartD / 2).toFixed(1)}px,${(H.y - M.heartD * 0.47).toFixed(1)}px) rotate(${H.rot.toFixed(1)}rad) scale(${H.s.toFixed(3)})`;
     heart.style.opacity = phase === "idle" || (phase === "unruly") ? "0" : "1";
-    const lying = !D.onI && !D.flying;   // lying down: a little flattened, the way a ball rests
-    dot.style.transform = `translate(${(D.x - M.dotD / 2).toFixed(1)}px,${(D.y - M.dotD / 2).toFixed(1)}px) rotate(${D.rot.toFixed(0)}deg) scale(${lying ? "1.18,0.72" : "1,1"})`;
+    step(D.sq, 1, 420, 15, dt);
+    const lying = !D.onI && !D.flying, sq = Math.min(1.25, Math.max(0.6, D.sq.v));   // lying down: a little flattened, the way a ball rests
+    dot.style.transform = `translate(${(D.x - M.dotD / 2).toFixed(1)}px,${(D.y - M.dotD / 2).toFixed(1)}px) rotate(${D.rot.toFixed(0)}deg) scale(${lying ? "1.18,0.72" : `${(1 / Math.sqrt(sq)).toFixed(3)},${sq.toFixed(3)}`})`;
   }
   // poke a letter: it squashes and wobbles, its neighbours jostle; poke the i and its dot pops off and falls back
   root.addEventListener("pointerdown", (e) => {
@@ -124,7 +133,7 @@ export function createWordmark(root: HTMLElement, opt: { reduced: boolean; onPok
     const i = glyphs.findIndex((g) => g.el === t), g = glyphs[i]; if (!g && t !== dot) return;
     const F = M.F;
     if (g) { g.sy.vel -= 9; g.r.vel += (Math.random() - 0.5) * 520; g.y.vel += F * 0.6; g.poke = 1; for (const [j, dir] of [[i - 1, -1], [i + 1, 1]] as const) { const n = glyphs[j]; if (n) { n.x.vel += dir * F * 1.6; n.r.vel += dir * 120; } } }
-    if ((i === 4 || t === dot) && D.onI) { D.onI = false; D.flying = true; D.x = M.dotX; D.y = M.dotY; D.vx = 0; D.vy = -F * 3.4; }
+    if ((i === 4 || t === dot) && D.onI) { D.onI = false; D.flying = true; D.bounced = 1; D.x = M.dotX; D.y = M.dotY; D.vx = 0; D.vy = -F * 3; }
     opt.onPoke?.();
   });
   return { fit, update, beat: (now: number) => { beatAt = now; }, settleAll };

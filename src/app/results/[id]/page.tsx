@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: "Old result | CardioSense", robots: {
 export default function OldResultPage() {
   return (
     <PlannedScreen
-      title="Results from the old site are gone"
-      what="This link points to a result from the previous version of CardioSense. Those results were not reliable, so they were not carried over. Readings are not saved yet (that comes with accounts, planned): read the ECG again for a current result."
-      today={[TODAY.read, TODAY.evidence]}
+      title="Results from the old site are gone."
+      what="This link points to a result from the previous version of CardioSense. Those results were not reliable, so they were not carried over. Read the ECG again for a current result; you can now keep it on your own device."
+      today={[TODAY.read, TODAY.keep, TODAY.evidence]}
     />
   );
 }

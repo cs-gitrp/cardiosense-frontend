@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { FileUp, X } from "lucide-react";
+import { X } from "lucide-react";
+import { PaperTrace } from "./PaperTrace";
 import { ACCEPTED, checkUpload, type UploadCheck } from "@/lib/cardiosense/reading";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
@@ -87,20 +88,19 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4" aria-describedby={ids.help}>
+    <form onSubmit={submit} className="feed" aria-describedby={ids.help} data-drag={drag ? "" : undefined} data-has={files.length ? "" : undefined}>
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={cn(
-          "relative flex flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-10 text-center transition-colors",
-          drag ? "border-heart bg-heart-soft" : "border-line-strong bg-surface hover:border-ink-3",
-        )}
+        className="feed-paper"
       >
-        <FileUp size={28} className={cn("mb-3", drag ? "text-heart" : "text-ink-3")} aria-hidden />
-        <p className="font-medium text-ink">{drag ? t("upload.dropping") : t("upload.drop")}</p>
-        <p id={ids.help} className="mt-1 max-w-md text-sm text-ink-2">{t("upload.formats")}</p>
-        <button type="button" className="btn-secondary mt-4" onClick={() => input.current?.click()}>{t("upload.choose")}</button>
+        <PaperTrace name="ptbxl00057_norm" quiet={drag || busy} base={0.74} className="feed-trace" />
+        <div className="feed-say">
+          <p className="feed-drop">{drag ? t("upload.dropping") : t("upload.drop")}</p>
+          <p id={ids.help} className="feed-help">{t("upload.formats")}</p>
+          <button type="button" className={files.length ? "btn-secondary" : "btn-primary"} onClick={() => input.current?.click()}>{files.length ? "Choose more files" : t("upload.choose")}</button>
+        </div>
         <input
           ref={input}
           type="file"
@@ -113,6 +113,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
         />
       </div>
 
+      <div className="feed-set">
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("upload.chosen")}>
           {files.map((f) => (
@@ -129,12 +130,12 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
       )}
 
       {askPdf && (
-        <div className="space-y-2 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+        <div className="space-y-2 rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm">
           <p className="font-medium text-ink" id={ids.pdf}>{t("photo.upload.pdfWhich")}</p>
           <div role="radiogroup" aria-labelledby={ids.pdf} className="flex flex-wrap gap-2">
             {(["paper", "watch"] as const).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={pdfAs === k} onClick={() => setPdfAs(k)}
-                className={cn("rounded-[10px] border px-3 py-1.5 text-sm font-medium transition-colors",
+                className={cn("rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors",
                   pdfAs === k ? "border-ink bg-surface text-ink" : "border-line-strong text-ink-2 hover:text-ink")}>
                 {t(k === "paper" ? "photo.upload.pdfPaper" : "photo.upload.pdfWatch")}
               </button>
@@ -142,28 +143,28 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
           </div>
         </div>
       )}
-      {watchMode && <p role="status" className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
+      {watchMode && <p role="status" className="rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.read.detected")}</p>}
       {photoMode && photoCheck && (
         photoCheck.ok ? (
-          <div role="status" className="space-y-1 rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm">
+          <div role="status" className="space-y-1 rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm">
             <p className="text-ink">{files.some(isPdf) ? t("photo.upload.detectedPdf") : t("photo.upload.detected")}</p>
             <p className="text-ink-2">{t("photo.upload.honest")}</p>
           </div>
         ) : (
-          <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
+          <p role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
             {t(photoCheck.kind === "many" ? "photo.upload.many" : photoCheck.kind === "mixed" ? "photo.upload.mixed" : photoCheck.kind === "too_large" ? "photo.upload.tooLarge" : "upload.image")}
           </p>
         )
       )}
       {check && !check.ok && (
-        <p role="alert" className="rounded-[10px] border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">
           {say(check)}
         </p>
       )}
       {check?.ok && check.lonely?.length ? <p className="text-sm text-unsure">{say(check)}</p> : null}
 
       {showMore && !photoMode && (
-        <div className="grid gap-4 rounded-[14px] border border-line bg-surface p-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded border border-line bg-surface p-4 sm:grid-cols-2">
           {askRate && rateMessage && <p className="text-sm text-unsure sm:col-span-2">{rateMessage}</p>}
           <div>
             <label htmlFor={ids.rate} className="mb-1.5 block text-sm font-medium text-ink">{t("upload.rate")}</label>
@@ -193,9 +194,10 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
           </button>
         ) : <span />}
-        <button type="submit" className="btn-primary" disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
+        <button type="submit" className="btn-primary" hidden={!files.length && !askRate && !showMore} disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
           {busy ? t("upload.reading") : watchMode ? t("watch.read.go") : photoMode ? t("photo.upload.go") : t("upload.read")}
         </button>
+      </div>
       </div>
     </form>
   );

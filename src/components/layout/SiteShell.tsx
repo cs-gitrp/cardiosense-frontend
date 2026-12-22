@@ -1,16 +1,33 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-/** Every page gets the site's nav, main column and footer, except the home page, which is a full-bleed
- *  experience with its own header and footer (and so is its warm-theme experiment at /warm). */
+const BARE = ["/", "/clean"];   // the home page (and its first palette, kept for comparison) brings its own header and footer
+const BEAT = "M0 30 H300 C315 30 318 22 330 22 C342 22 345 30 360 30 H385 L392 36 L406 2 L420 48 L428 30 H455 C478 30 486 14 506 14 C526 14 532 30 552 30 H1000";
+
+/** Every page gets the site's header, main column and footer. Moving between pages, one pen stroke (a beat) runs across the top. */
 export default function SiteShell({ nav, footer, children }: { nav: React.ReactNode; footer: React.ReactNode; children: React.ReactNode }) {
   const path = usePathname();
-  if (path === "/" || path === "/warm") return <>{children}</>;   // the home page and its warm-theme experiment
+  const first = useRef(path);
+  const [stroke, setStroke] = useState<string | null>(null);
+  useEffect(() => {
+    if (first.current === path) return;
+    first.current = "";
+    setStroke(path);
+    const id = setTimeout(() => setStroke(null), 1300);
+    return () => clearTimeout(id);
+  }, [path]);
+  if (BARE.includes(path)) return <>{children}</>;
   return (
     <>
+      {stroke && (
+        <svg key={stroke} className="cs-stroke" viewBox="0 0 1000 50" preserveAspectRatio="none" aria-hidden>
+          <path d={BEAT} pathLength={100} vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
       {nav}
-      <main id="main" className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        {children}
+      <main id="main" tabIndex={-1} className="cs-main">
+        <div key={path} className="cs-page">{children}</div>
       </main>
       {footer}
     </>

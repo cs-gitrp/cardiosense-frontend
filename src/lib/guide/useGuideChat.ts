@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../cardiosense/client";
 import { translate } from "../i18n";
 import type { Lang, Lens } from "../prefs/prefs";
-import { buildChatBody, guideChat, guideStatus, MAX_CHARS, MAX_MESSAGES, type GuideSource } from "./client";
+import { buildChatBody, guideChat, guideStatus, MAX_CHARS, MAX_MESSAGES, type GuideSource, type GuideTopic } from "./client";
 import { guardAnswer, readingFacts, withoutMarkers } from "./facts";
 import type { GuideAnswer, GuideMessage, GuideStatus, Tapped } from "./types";
 
@@ -16,6 +16,9 @@ export type Turn =
   | { role: "assistant"; answer: GuideAnswer; text: string; replaced: boolean };
 
 export type ChatError = { kind: ApiError["kind"] | "unknown"; retryAfter: number | null };
+
+/** The conversation without a reading, kept while the site is open so it follows you from page to page. */
+let kept: Turn[] = [];
 
 let statusOnce: Promise<GuideStatus | null> | null = null;
 /** Whether a model is set up, asked once per page load (null: unknown). */
@@ -27,12 +30,17 @@ export function loadGuideStatus(): Promise<GuideStatus | null> {
   return statusOnce;
 }
 export function resetGuideStatus() {
+  kept = [];
   statusOnce = null;
 }
 
 /** Check an answer; a failure shows the fixed safe sentence in the answer's language, never the text. */
-export function shownAnswer(ans: GuideAnswer, src: GuideSource, tapped: Tapped | null | undefined): { text: string; replaced: boolean } {
+export function shownAnswer(ans: GuideAnswer, src: GuideTopic, tapped: Tapped | null | undefined): { text: string; replaced: boolean } {
   if (!ans.answer) return { text: "", replaced: false };
+  // help is never held back: these are the server's fixed words, and their numbers are phone numbers
+  if (ans.kind === "emergency" || ans.flags?.red_flag) return { text: ans.answer, replaced: false };
+  // without a reading there are no numbers of the person's to check against; the server checks every number it cites
+  if (src === "general") return { text: ans.answer, replaced: false };
   const g = guardAnswer(ans.answer, readingFacts(src.analysis, { citations: ans.citations, tapped }));
   if (g.ok) return { text: ans.answer, replaced: false };
   // only the count: the answer's text and numbers are the person's health data
@@ -59,11 +67,14 @@ export interface GuideChatState {
   reset: () => void;
 }
 
-export function useGuideChat(src: GuideSource | null, lens: Lens, lang: Lang): GuideChatState {
+export function useGuideChat(src: GuideTopic | null, lens: Lens, lang: Lang, page?: string): GuideChatState {
   const [turns, setTurnsState] = useState<Turn[]>([]);
   const turnsRef = useRef<Turn[]>([]);
+  const live = useRef({ src, lens, lang, page });
+  live.current = { src, lens, lang, page };
   const setTurns = useCallback((t: Turn[]) => {
     turnsRef.current = t;
+    if (live.current.src === "general") kept = t;
     setTurnsState(t);
   }, []);
   const [busy, setBusy] = useState(false);
@@ -71,9 +82,7 @@ export function useGuideChat(src: GuideSource | null, lens: Lens, lang: Lang): G
   const [configured, setConfigured] = useState<boolean | null>(null);
   const ctrl = useRef<AbortController | null>(null);
   const last = useRef<{ turns: Turn[]; tapped: Tapped | null } | null>(null);
-  const live = useRef({ src, lens, lang });
-  live.current = { src, lens, lang };
-  const key = src ? (src.kind === "demo" ? `demo:${src.id}` : src.analysis) : null;
+  const key = src === "general" ? "general" : src ? (src.kind === "demo" ? `demo:${src.id}` : src.analysis) : null;
 
   useEffect(() => {
     let on = true;
@@ -82,7 +91,7 @@ export function useGuideChat(src: GuideSource | null, lens: Lens, lang: Lang): G
   }, []);
 
   const run = useCallback(async (history: Turn[], tapped: Tapped | null) => {
-    const { src: s, lens: l, lang: g } = live.current;
+    const { src: s, lens: l, lang: g, page: at } = live.current;
     if (!s) return;
     ctrl.current?.abort();
     const c = new AbortController();
@@ -91,7 +100,7 @@ export function useGuideChat(src: GuideSource | null, lens: Lens, lang: Lang): G
     setBusy(true);
     setError(null);
     try {
-      const ans = await guideChat(buildChatBody(s, toMessages(history), l, g, tapped), { signal: c.signal });
+      const ans = await guideChat(buildChatBody(s, toMessages(history), l, g, tapped, at), { signal: c.signal });
       if (c.signal.aborted) return;
       const shown = shownAnswer(ans, s, tapped);
       setTurns([...history, { role: "assistant", answer: ans, ...shown }]);
@@ -106,9 +115,10 @@ export function useGuideChat(src: GuideSource | null, lens: Lens, lang: Lang): G
 
   // a new reading starts a new conversation, with the guide's greeting
   useEffect(() => {
-    setTurns([]);
+    const before = live.current.src === "general" ? kept : [];
+    setTurns(before);
     setError(null);
-    if (key) void run([], null);
+    if (key && !before.length) void run([], null);
     return () => ctrl.current?.abort();
   }, [key, run, setTurns]);
 

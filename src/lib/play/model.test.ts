@@ -139,7 +139,7 @@ describe("call zones", () => {
     const { callZones } = await import("./model");
     const fit = { q_pos: [null, 0.3, 0.2], q_neg: [0.4, null, 0.2] };
     expect(callZones(fit, 0)).toEqual({ lo: 0, hi: 0.4 });
-    expect(callZones(fit, 1)).toEqual({ lo: 0.7, hi: 1 });
+    expect(callZones(fit, 1)).toEqual({ lo: 0.5, hi: 1 }); // 0.7 by the fit, but never "unlikely" above one half
     expect(callZones(fit, 2)).toEqual({ lo: 0.5, hi: 0.5 });
   });
 });

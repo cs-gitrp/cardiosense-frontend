@@ -1,3 +1,4 @@
+import type { Council } from "./council/types";
 /**
  * The CardioSense API (backend `api/main.py`, rebuild 2.0), as it answers today.
  * Written from real responses; numbers can be null wherever the API sends NaN/inf.
@@ -14,6 +15,9 @@ export interface Statement {
   threshold: number | null;
   flagged: boolean;
   test_auc: number | null;
+  /** For likely calls: how often this call was right on test ECGs, and the word it has earned. Counts are null when
+   *  that wasn't measured for this kind of recording; share and ci95 under 10 calls. */
+  in_testing?: { word: "likely" | "possible"; right: number | null; calls: number | null; share: number | null; ci95: [number, number] | null } | null;
 }
 
 export interface Routing {
@@ -124,6 +128,8 @@ export interface Analysis extends Inspection {
   intended_use: string | null;
   /** Textbook criteria on the measurements (absent in readings saved before 17 Dec 2026). */
   criteria?: Criteria | null;
+  /** Three readers of the same ECG (absent in readings saved before 21 Dec 2026). */
+  council?: Council | null;
 }
 
 export type RuleStatus = "met" | "not_met" | "not_measurable";

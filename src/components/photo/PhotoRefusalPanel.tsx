@@ -47,8 +47,8 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
   const read = r.code === "unreadable" ? photoLeadsRead(r) : null;
   const retry = r.code === "digitiser_failed" || r.code === "digitiser_unavailable";
   return (
-    <section role="alert" className="panel space-y-4 p-5" aria-labelledby="ph-why">
-      <h2 id="ph-why" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+    <section role="alert" className="panel ph-sec" aria-labelledby="ph-why">
+      <h2 id="ph-why" className="flex items-center gap-2 title-sub">
         <Wrench size={17} className="text-ink-2" aria-hidden /> {t("photo.why.title")}
       </h2>
       <div className="text-sm">
@@ -76,7 +76,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
               const on = pick === l;
               return (
                 <button key={l} type="button" role="radio" aria-checked={on} onClick={() => setPick(l)}
-                  className={cn("flex items-center gap-3 rounded-[12px] border px-3 py-2 text-left transition-colors",
+                  className={cn("flex items-center gap-3 rounded-sm border px-3 py-2 text-left transition-colors",
                     on ? "border-ink bg-surface-2" : "border-line hover:border-line-strong")}>
                   <LayoutPicture layout={l} />
                   <span className="min-w-0">

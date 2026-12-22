@@ -74,7 +74,7 @@ export function Trace({ values, fs, seconds, beats = [], noise = [], rows = [5, 
         const mine = beats.filter((b) => b.t >= t0 && b.t < t1);
         return (
           <div key={`${sec}-${r}`} className="relative" aria-hidden>
-            {rowLabel && n > 1 && <span className="label-mono absolute right-1 top-0.5 !text-[10px]">{rowLabel(Math.round(t0), Math.round(t1))}</span>}
+            {rowLabel && n > 1 && <span className="label-mono absolute right-1 top-0.5 !text-xs">{rowLabel(Math.round(t0), Math.round(t1))}</span>}
             <svg viewBox={`0 0 ${W} ${HEIGHT}`} className="block h-auto w-full" preserveAspectRatio="xMinYMin meet" data-row={r}>
               <rect width={w} height={HEIGHT} fill="var(--paper)" />
               <path d={grid.minor} stroke="var(--grid-minor)" strokeWidth={0.12} fill="none" />
@@ -91,7 +91,7 @@ export function Trace({ values, fs, seconds, beats = [], noise = [], rows = [5, 
                   <g key={i} data-beat={b.class}>
                     <path d={`M${f(x)} ${MARK_Y + 2.6}V${BASE - 13}`} stroke="var(--unsure-mark)" strokeWidth={0.3} strokeDasharray="0.8 0.8" />
                     <circle cx={f(x)} cy={MARK_Y} r={2.7} fill="var(--unsure-soft)" stroke="var(--unsure-mark)" strokeWidth={0.35} />
-                    <text x={f(x)} y={MARK_Y + 1.25} textAnchor="middle" fontSize={3.6} fontWeight={700} fill="var(--ink)" fontFamily="var(--font-mono), ui-monospace, monospace">{b.class}</text>
+                    <text x={f(x)} y={MARK_Y + 1.25} textAnchor="middle" fontSize={3.6} fontWeight={700} fill="var(--ink)" fontFamily="var(--font-hm), ui-monospace, monospace">{b.class}</text>
                   </g>
                 );
               })}

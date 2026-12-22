@@ -1,19 +1,22 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, GitCompare, HeartPulse, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, GitCompare, Pencil, Plus, Trash2 } from "lucide-react";
+import { DataPanel, useBackup } from "@/components/keep/DataPanel";
 import { Dialog } from "@/components/keep/Dialog";
-import { DataPanel } from "@/components/keep/DataPanel";
+import { EmptyStrip } from "@/components/keep/EmptyStrip";
+import { LifeStrip } from "@/components/keep/LifeStrip";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
-import { ReadingCard } from "@/components/keep/Timeline";
-import { StripDayCard, WatchCard } from "@/components/watch/HeartEntries";
-import { mixedTimeline } from "@/lib/watch/timeline";
 import { Toast } from "@/components/keep/Toast";
-import { mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
+import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
+import { WatchDoor } from "@/components/keep/WatchDoor";
+import { WhenForm } from "@/components/keep/WhenForm";
+import { useReducedMotion } from "@/components/see/hooks";
 import { Working } from "@/components/system/States";
-import type { Profile, SavedReading } from "@/lib/keep/types";
+import type { Profile, ReadingMeta, SavedReading } from "@/lib/keep/types";
 import { useT } from "@/lib/i18n/useT";
+import "@/components/keep/keep.css";
 
 type Ask = null | "add" | "rename" | "delete";
 type Note = { message: string; undo?: SavedReading } | null;
@@ -29,10 +32,14 @@ export default function MyHeart() {
   const [note, setNote] = useState<Note>(null);
   const [selecting, setSelecting] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
+  const [dating, setDating] = useState<ReadingMeta | null>(null);
   const clearNote = useCallback(() => setNote(null), []);
+  const backup = useBackup((message) => setNote({ message }));
+  const reduced = useReducedMotion(), [leaving, setLeaving] = useState(false), wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
 
   if (q.state === "loading") return <Working label={t("keep.loading")} />;
-  if (q.state === "error") return <p role="alert" className="panel p-5 text-ink-2">{t("keep.failed")}</p>;
+  if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
 
   const { profiles, readings, strips } = q.data;
   const counts: Record<string, number> = {};
@@ -42,13 +49,19 @@ export default function MyHeart() {
   const current: Profile = profiles.find((p) => p.id === wanted) ?? profiles.find((p) => counts[p.id]) ?? profiles[0];
   const mine = readings.filter((r) => r.profileId === current.id);
   const myStrips = strips.filter((s) => s.profileId === current.id);
-  const entries = mixedTimeline(mine, myStrips);
   const nobody = readings.length === 0 && strips.length === 0;
 
+  const self = current.self && current.name === "Me", who = name(current);
+  const show = (id: string) => router.replace(`${pathname}?p=${encodeURIComponent(id)}`, { scroll: false });
+  const stopChoosing = () => { setSelecting(false); setChosen([]); };
+  // one person's strip is pulled off the desk before the next is laid down
   const choose = (id: string) => {
-    setSelecting(false);
-    setChosen([]);
-    router.replace(`${pathname}?p=${id}`, { scroll: false });
+    if (id === current.id) return;
+    stopChoosing();
+    clearTimeout(wait.current);
+    if (reduced) return show(id);
+    setLeaving(true);
+    wait.current = window.setTimeout(() => { setLeaving(false); show(id); }, 240);
   };
   const remove = async (id: string) => {
     const gone = await mutate((s) => s.deleteReading(id));
@@ -56,99 +69,78 @@ export default function MyHeart() {
   };
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 2 ? [c[1], id] : [...c, id]));
 
+  const blank = mine.length === 0 && myStrips.length === 0;
   return (
-    <div className="space-y-8">
-      <header className="max-w-3xl">
-        <h1 className="display-l text-ink">{t("keep.title")}</h1>
-        <p className="mt-3 text-ink-2">{t("keep.intro")}</p>
-        {!q.persistent && <p className="mt-3 rounded-[10px] border border-[color:var(--call-unsure-line)] bg-unsure-soft px-4 py-3 text-sm text-ink-2">{t("keep.memoryOnly")}</p>}
+    <div className="kp">
+      <header className="kp-head">
+        <h1 className="display-xl">{t("keep.title")}</h1>
+        <div>
+          <p className="lede">{t("keep.intro")}</p>
+          {!q.persistent && <p className="kp-warn">{t("keep.memoryOnly")}</p>}
+        </div>
       </header>
 
-      {nobody ? (
-        <section className="panel mx-auto max-w-2xl p-8 text-center" aria-labelledby="keep-empty">
-          <HeartPulse size={28} className="mx-auto text-heart" aria-hidden />
-          <h2 id="keep-empty" className="mt-3 font-display text-xl font-semibold text-ink">{t("keep.empty.title")}</h2>
-          <p className="mx-auto mt-2 max-w-lg text-ink-2">{t("keep.empty.body")}</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <Link href="/read" className="btn-primary">{t("keep.empty.cta")} <ArrowRight size={15} aria-hidden /></Link>
-            <Link href={`/my-heart/watch/import?p=${encodeURIComponent(current.id)}`} className="btn-secondary">{t("watch.home.add")}</Link>
-            <button type="button" className="btn-secondary" onClick={() => setAsk("add")}><Plus size={15} aria-hidden /> {t("keep.profiles.add")}</button>
+      <div className="kp-desk">
+        <div className="kp-bar">
+          <div className="kp-people">
+            {(profiles.length > 1 || !nobody) && <ProfileChoice large profiles={profiles} value={current.id} onChange={choose} label={t("keep.profiles.label")} counts={counts} />}
+            <button type="button" className="kp-plain" onClick={() => setAsk("add")}><Plus size={16} aria-hidden /> {t("keep.profiles.add")}</button>
           </div>
-          {profiles.length > 1 && (
-            <div className="mt-6 flex justify-center">
-              <ProfileChoice profiles={profiles} value={current.id} onChange={choose} label={t("keep.profiles.label")} />
+        </div>
+        {!nobody && (
+            <div className="kp-tools">
+              <h2 className="sr-only">{self ? t("keep.timeline.headingSelf") : t("keep.timeline.heading", { name: who })}</h2>
+              <p>{[
+                mine.length > 0 && (mine.length > 1 && mine[mine.length - 1].recordedAt ? t("keep.strip.from", { n: mine.length, date: formatDay(mine[mine.length - 1].recordedAt) }) : t("keep.timeline.count", { n: mine.length })),
+                myStrips.length > 0 && (myStrips.length === 1 ? t("watch.home.dayOne") : t("watch.home.count", { n: myStrips.length })),
+              ].filter(Boolean).join(". ")}</p>
+              <button type="button" className="kp-plain" onClick={() => setAsk("rename")}><Pencil size={14} aria-hidden /> {t("keep.profiles.rename")}</button>
+              <button type="button" className="kp-plain" onClick={() => setAsk("delete")}><Trash2 size={14} aria-hidden /> {t("keep.profiles.delete")}</button>
+              {mine.length >= 2 && !selecting && (
+                <button type="button" className="btn-secondary" onClick={() => setSelecting(true)}><GitCompare size={15} aria-hidden /> {t("keep.timeline.compareStart")}</button>
+              )}
             </div>
-          )}
-        </section>
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-labelledby="keep-tl" className="min-w-0 space-y-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <ProfileChoice profiles={profiles} value={current.id} onChange={choose} label={t("keep.profiles.label")} counts={counts} />
-                <button type="button" className="btn-ghost !px-3 !py-1.5" onClick={() => setAsk("add")}><Plus size={15} aria-hidden /> {t("keep.profiles.add")}</button>
-              </div>
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
-                <div className="min-w-0">
-                  <h2 id="keep-tl" className="display-m break-words text-ink">
-                    {current.self && current.name === "Me" ? t("keep.timeline.headingSelf") : t("keep.timeline.heading", { name: current.name })}
-                  </h2>
-                  <p className="text-sm text-ink-3">{t("keep.timeline.count", { n: mine.length })}{myStrips.length ? ` · ${t("watch.home.count", { n: myStrips.length })}` : ""}</p>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  <button type="button" className="btn-ghost !px-3 !py-1.5" onClick={() => setAsk("rename")}><Pencil size={14} aria-hidden /> {t("keep.profiles.rename")}</button>
-                  <button type="button" className="btn-ghost !px-3 !py-1.5" onClick={() => setAsk("delete")}><Trash2 size={14} aria-hidden /> {t("keep.profiles.delete")}</button>
-                </div>
-              </div>
-            </div>
+        )}
 
-            {mine.length === 0 && myStrips.length === 0 ? (
-              <div className="panel p-6">
-                <p className="font-display font-semibold text-ink">{t("keep.empty.person", { name: name(current) })}</p>
-                <p className="mt-1 text-sm text-ink-2">{t("keep.empty.personBody", { name: name(current) })}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href="/read" className="btn-primary">{t("keep.empty.cta")} <ArrowRight size={15} aria-hidden /></Link>
-                  <Link href={`/my-heart/watch/import?p=${encodeURIComponent(current.id)}`} className="btn-secondary">{t("watch.home.add")}</Link>
-                </div>
-              </div>
-            ) : (
-              <>
-                {mine.length >= 2 && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {selecting ? (
-                      <>
-                        <span className="text-sm text-ink-2" aria-live="polite">{chosen.length ? t("keep.timeline.compareChosen", { n: chosen.length }) : t("keep.timeline.compareHint")}</span>
-                        {chosen.length === 2 ? (
-                          <Link href={`/my-heart/compare?a=${chosen[0]}&b=${chosen[1]}`} className="btn-primary">{t("keep.timeline.compareGo")} <ArrowRight size={15} aria-hidden /></Link>
-                        ) : (
-                          <button type="button" className="btn-primary" disabled>{t("keep.timeline.compareGo")}</button>
-                        )}
-                        <button type="button" className="btn-ghost" onClick={() => { setSelecting(false); setChosen([]); }}>{t("keep.timeline.compareCancel")}</button>
-                      </>
-                    ) : (
-                      <button type="button" className="btn-secondary" onClick={() => setSelecting(true)}><GitCompare size={15} aria-hidden /> {t("keep.timeline.compareStart")}</button>
-                    )}
-                  </div>
-                )}
-                <ol className="space-y-3">
-                  {entries.map((e) => e.kind === "reading" ? (
-                    <ReadingCard key={e.reading.id} r={e.reading} selecting={selecting} selected={chosen.includes(e.reading.id)} onSelect={() => toggle(e.reading.id)} onDelete={() => void remove(e.reading.id)} />
-                  ) : (
-                    <StripDayCard key={`w-${e.day}`} day={e.day} strips={e.strips} profileId={current.id} />
-                  ))}
-                </ol>
-              </>
-            )}
-          </section>
-          <aside className="space-y-4">
-            <WatchCard profileId={current.id} count={myStrips.length} />
-            <DataPanel onMessage={(m) => setNote({ message: m })} />
-          </aside>
+        <div key={current.id} className="kp-lay" data-leaving={leaving || undefined}>
+          {blank ? (
+            <EmptyStrip kick={nobody ? t("keep.empty.title") : t("keep.empty.person", { name: who })}
+              title={self ? t("keep.empty.waiting") : t("keep.empty.waitingPerson", { name: who })}
+              body={nobody || self ? t("keep.empty.body") : t("keep.empty.personBody", { name: who })}
+              watchHref={`/my-heart/watch/import?p=${encodeURIComponent(current.id)}`} onBackup={backup.open}>
+              {backup.problem}
+            </EmptyStrip>
+          ) : (
+            <LifeStrip name={who} readings={mine} strips={myStrips} selecting={selecting} chosen={chosen} onToggle={toggle}
+              onDelete={(id) => void remove(id)} onDate={setDating} />
+          )}
+        </div>
+        {backup.input}
+      </div>
+
+      <div className="kp-parts">
+        <WatchDoor profileId={current.id} count={myStrips.length} />
+        <DataPanel onMessage={(m) => setNote({ message: m })} />
+      </div>
+
+      {selecting && (
+        <div className="kp-choose" role="group" aria-label={t("keep.timeline.compareHint")}>
+          <span aria-live="polite">{chosen.length ? t("keep.timeline.compareChosen", { n: chosen.length }) : t("keep.timeline.compareHint")}</span>
+          <button type="button" className="btn-ghost" onClick={stopChoosing}>{t("keep.timeline.compareCancel")}</button>
+          {chosen.length === 2 ? (
+            <Link href={`/my-heart/compare?a=${chosen[0]}&b=${chosen[1]}`} className="btn-primary">{t("keep.timeline.compareGo")} <ArrowRight size={15} aria-hidden /></Link>
+          ) : (
+            <button type="button" className="btn-primary" disabled>{t("keep.timeline.compareGo")}</button>
+          )}
         </div>
       )}
 
-      {nobody && <div className="mx-auto max-w-2xl"><DataPanel onMessage={(m) => setNote({ message: m })} /></div>}
-
+      {dating && (
+        <Dialog title={t("keep.strip.dateTitle")} onClose={() => setDating(null)}>
+          <WhenForm value={dating.recordedAt} onCancel={() => setDating(null)}
+            onSave={async (d) => { await mutate((s) => s.setRecordedAt(dating.id, d)); setDating(null); }} />
+        </Dialog>
+      )}
       {ask === "add" && (
         <Dialog title={t("keep.profiles.addTitle")} onClose={() => setAsk(null)}>
           <NameForm submitLabel={t("keep.profiles.addConfirm")} onCancel={() => setAsk(null)}
@@ -163,10 +155,10 @@ export default function MyHeart() {
       )}
       {ask === "delete" && (
         <Dialog title={t("keep.profiles.deleteTitle", { name: name(current) })} onClose={() => setAsk(null)}>
-          <p className="text-sm text-ink-2">
+          <p>
             {mine.length ? t("keep.profiles.deleteBody", { name: name(current), n: mine.length }) : t("keep.profiles.deleteBodyNone", { name: name(current) })}
           </p>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={() => setAsk(null)}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {
               const who = name(current);

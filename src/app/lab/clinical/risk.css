@@ -1,0 +1,77 @@
+/* The Risk Lab: six questions on the left; on the right the answer, built from blocks you can count. */
+.rk-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 60px; align-items: end; }
+.rk-head .kick { margin-bottom: 18px; }
+.rk-for { margin-top: 14px; position: relative; padding: 3px 0 3px 24px; font-size: 17px; color: var(--ink-2); max-width: 52ch; }
+.rk-for::before { content: ""; position: absolute; left: 1px; top: 0; bottom: 0; width: 8px; border: 1.6px solid var(--cal, var(--pen)); border-right: 0; }
+.rk-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 50px clamp(40px, 6vw, 100px); margin-top: 60px; align-items: start; }
+.rk-form { border-top: 1px solid var(--line-strong); }
+.rk-field { padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.rk-q { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; font: 620 23px/1.15 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.026em; }
+.rk-q > span { font: 400 15px var(--font-body); letter-spacing: 0; color: var(--ink-3); }
+.rk-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.rk-choice { min-height: 44px; padding: 10px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.4px var(--line-strong); font-size: 17px; transition: background-color .25s, color .25s, box-shadow .25s; }
+.rk-choice:hover { box-shadow: inset 0 0 0 1.4px var(--ink); }
+.rk-choice[aria-checked="true"], .rk-choice[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.rk-number { display: flex; align-items: baseline; gap: 10px; font-size: 17px; color: var(--ink-3); }
+.rk-number input { width: 4.2ch; padding: 2px 0; background: none; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; font: 640 46px/1.1 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.045em; color: var(--ink); transition: border-color .25s; }
+.rk-number input:focus { outline: none; border-color: var(--pen); }
+.rk-number input[aria-invalid="true"] { border-color: var(--danger); }
+.rk-help { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--ink-3); max-width: 60ch; }
+.rk-bad { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--danger); }
+.rk-form > .rk-help { margin: 20px 0; }
+.rk-form > div:last-child { margin-top: 24px; }
+
+.rk-out { position: sticky; top: 96px; display: grid; gap: 44px; }
+.rk-label { font-size: 17px; color: var(--ink-2); }
+.rk-chance { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 36px; align-items: center; margin-top: 8px; }
+.rk-chance > p { font: 640 clamp(84px, 10vw, 160px)/.86 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.07em; }
+.rk-hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 5px; max-width: 420px; }
+.rk-hundred i { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.4px var(--unlikely-mark); transition: background-color .3s, box-shadow .3s; }
+.rk-hundred i[data-on] { background: var(--pen); box-shadow: none; }
+.rk-means { margin-top: 18px; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 58ch; }
+.rk-sum { margin-top: 36px; }
+.rk-sum ol { display: flex; flex-direction: column-reverse; margin-top: 18px; border-bottom: 2px solid var(--ink); }
+.rk-sum li { display: grid; grid-template-columns: 44px 92px minmax(0, 1fr); gap: 0 20px; align-items: center; padding: 1px 0; animation: rk-drop .6s var(--ease-spring) both; animation-delay: calc(var(--i) * 130ms + 200ms); }
+@keyframes rk-drop { from { opacity: 0; transform: translateY(-46px); } to { opacity: 1; transform: none; } }
+.rk-pt { text-align: right; font: 640 23px/1 var(--font-display); letter-spacing: -.03em; }
+.rk-blocks { display: grid; gap: 2px; }
+.rk-blocks i { height: 15px; background: var(--ink); }
+.rk-sum li:nth-child(odd) .rk-blocks i { background: var(--pen); }
+.rk-sum li[data-down] .rk-blocks i { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rk-why { font-size: 17px; line-height: 1.25; }
+.rk-why small { display: block; font-size: 15px; color: var(--ink-3); }
+.rk-total { margin-top: 10px; padding-left: 64px; font-size: 17px; color: var(--ink-2); }
+.rk-total b { font: 640 34px/1 var(--font-display); letter-spacing: -.04em; color: var(--ink); }
+.rk-warn { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.rk-empty { display: grid; gap: 22px; padding-top: 6px; font-size: 17px; color: var(--ink-2); }
+.rk-empty p { max-width: 44ch; }
+
+.rk-if { border-top: 1px solid var(--line-strong); padding-top: 20px; }
+.rk-if > p { margin-top: 6px; color: var(--ink-2); }
+.rk-if-in { display: grid; gap: 18px; margin-top: 20px; }
+.rk-if-q { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 17px; color: var(--ink-2); }
+.rk-if-q em { white-space: nowrap; font: normal 600 15px var(--font-hm); color: var(--ink); }
+.rk-if .rk-choice { min-height: 38px; padding: 7px 14px; font-size: 15px; }
+.rk-slide input { display: block; width: 100%; height: 30px; margin: 0; accent-color: var(--pen); cursor: pointer; }
+.rk-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 17px; color: var(--ink-3); }
+.rk-now b { font: 640 46px/1 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.05em; color: var(--ink); }
+.rk-now button { margin-left: auto; }
+.rk-card { margin-top: 100px; border-top: 1px solid var(--line-strong); padding-top: 22px; }
+.rk-card summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; cursor: pointer; list-style: none; color: var(--ink-3); }
+.rk-card summary::-webkit-details-marker { display: none; }
+.rk-card summary .display-m { color: var(--ink); }
+.rk-card summary::after { content: "Open"; margin-left: auto; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.rk-card[open] summary::after { content: "Close"; }
+.rk-card > div { max-width: 84ch; }
+
+@media (max-width: 1000px) {
+  .rk-head, .rk-desk { grid-template-columns: minmax(0, 1fr); }
+  .rk-desk { margin-top: 44px; }
+  .rk-out { position: static; }
+}
+@media (max-width: 560px) {
+  .rk-chance { grid-template-columns: minmax(0, 1fr); }
+  .rk-sum li { grid-template-columns: 34px 62px minmax(0, 1fr); gap: 0 14px; }
+  .rk-total { padding-left: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .rk-sum li { animation: none; } .rk-hundred i { transition: none; } }

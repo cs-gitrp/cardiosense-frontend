@@ -1,7 +1,8 @@
 "use client";
+import "./watch.css";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, FileUp, Lock, Plus, Send, X } from "lucide-react";
+import { ArrowRight, Check, Plus, Send, X } from "lucide-react";
 import { Dialog } from "@/components/keep/Dialog";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
 import { mutate, useProfileName } from "@/components/keep/useKeep";
@@ -101,14 +102,14 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
   const diary = `/my-heart/watch?p=${encodeURIComponent(person.id)}`;
 
   return (
-    <div className="space-y-5">
-      {fromRead && <p className="rounded-[10px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">{t("watch.import.fromRead")}</p>}
+    <div className="wt-in">
+      {fromRead && <p className="cal">{t("watch.import.fromRead")}</p>}
 
-      <section className="space-y-2" aria-labelledby="wi-who">
-        <h2 id="wi-who" className="font-display text-lg font-semibold text-ink">{t("watch.import.who")}</h2>
+      <section className="wt-for" aria-labelledby="wi-who">
+        <h2 id="wi-who" className="title-item">{t("watch.import.who")}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <ProfileChoice profiles={profiles} value={person.id} onChange={(id) => { if (!busy) onProfile(id); }} label={t("watch.import.who")} />
-          <button type="button" className="btn-ghost !px-3 !py-1.5" disabled={busy} onClick={() => setAdding(true)}><Plus size={15} aria-hidden /> {t("watch.import.addPerson")}</button>
+          <button type="button" className="wt-plain" disabled={busy} onClick={() => setAdding(true)}><Plus size={15} aria-hidden /> {t("watch.import.addPerson")}</button>
         </div>
       </section>
 
@@ -116,15 +117,13 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) add(e.dataTransfer.files); }}
-        className={cn("flex flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-8 text-center transition-colors",
-          drag ? "border-heart bg-heart-soft" : "border-line-strong bg-surface")}>
-        <FileUp size={26} className={cn("mb-2", drag ? "text-heart" : "text-ink-3")} aria-hidden />
-        <p className="font-medium text-ink">{drag ? t("watch.import.dropping") : t("watch.import.drop")}</p>
-        <p className="mt-1 max-w-md text-sm text-ink-2">{t("watch.import.intro")}</p>
-        <button type="button" className="btn-secondary mt-4" disabled={busy} onClick={() => input.current?.click()}>{t("watch.import.choose")}</button>
+        className="wt-drop" data-over={drag || undefined}>
+        <p className="display-m">{drag ? t("watch.import.dropping") : t("watch.import.drop")}</p>
+        <p>{t("watch.import.intro")}</p>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => input.current?.click()}>{t("watch.import.choose")}</button>
         <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-label={t("watch.import.chooseLabel")} accept=".zip,.csv,.pdf"
           onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-        <p className="mt-3 max-w-md text-xs text-ink-3">{t("watch.import.howApple")}</p>
+        <p className="wt-fine">{t("watch.import.howApple")}</p>
       </div>
 
       {files.length > 0 && (
@@ -147,8 +146,8 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
       )}
 
       {prep && (
-        <section className="panel space-y-3 p-5" aria-labelledby="wi-sent" data-testid="what-is-sent">
-          <h2 id="wi-sent" className="flex items-center gap-2 font-display text-lg font-semibold text-ink"><Lock size={16} className="text-ink-3" aria-hidden /> {t("watch.import.sentTitle")}</h2>
+        <section className="slip wt-sent" aria-labelledby="wi-sent" data-testid="what-is-sent">
+          <h2 id="wi-sent" className="title-sub">{t("watch.import.sentTitle")}</h2>
           {prep.send.length === 0 ? <p className="text-sm text-ink-2">{t("watch.import.nothing")}</p> : (
             <ul className="space-y-1.5 text-sm text-ink-2">
               {prep.zips.filter((z) => z.ecg > 0).map((z) => (
@@ -176,7 +175,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
       )}
 
       {phase.kind === "sending" && (
-        <div role="status" className="panel space-y-2 p-5">
+        <div role="status" className="slip wt-sent">
           <p className="font-medium text-ink">{t("watch.import.sending", { i: phase.batch, n: phase.batches })}</p>
           <div className="h-2 overflow-hidden rounded-full bg-surface-3" aria-hidden>
             <div className="h-full rounded-full bg-heart transition-[width]" style={{ width: `${Math.round((phase.done / Math.max(1, phase.total)) * 100)}%` }} />
@@ -192,7 +191,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
       )}
 
       {(phase.kind === "done" || (phase.kind === "stopped" && saved > 0)) && (
-        <section role="status" className="panel space-y-3 p-5" data-testid="import-done">
+        <section role="status" className="slip wt-sent" data-testid="import-done">
           {saved > 0 ? (
             <p className="flex items-start gap-2 font-medium text-ink"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden />
               {saved === 1 ? t("watch.import.doneOne", { name: who }) : t("watch.import.done", { n: saved, name: who })}</p>

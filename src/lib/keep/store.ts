@@ -2,6 +2,7 @@
  * The rules of "My heart": profiles, saved readings, symptom notes, export, import and delete. Pure logic over a
  * KeepBackend, so it is tested in memory and runs on IndexedDB in the browser. Nothing here talks to a server.
  */
+import { redFlag } from "./redflags";
 import type { Analysis } from "../cardiosense/types";
 import { stripMoment, summarizeStrip } from "../watch/strip";
 import type { BeatTest, SavedStrip, StoredStrip, StripMeta, WatchStrip } from "../watch/types";
@@ -82,9 +83,12 @@ export function cleanNote(tags: SymptomTag[], text: string, now: Date): SymptomN
   return t.length || s ? { tags: t, text: s, updatedAt: now.toISOString() } : null;
 }
 
-/** Chest pain and fainting can be an emergency: those notes put the 112 advice before anything else. */
-export function needsEmergency(tags: readonly SymptomTag[] | null | undefined): boolean {
-  return !!tags && (tags.includes("chestPain") || tags.includes("fainting"));
+const EMERGENCY_TAGS: readonly SymptomTag[] = ["chestPain", "fainting", "breathlessness"];
+
+/** Chest pain, fainting and trouble breathing can be an emergency, tapped or typed: those notes put the 112 advice
+ * before anything else. The same symptoms the guide answers with 112. */
+export function needsEmergency(tags: readonly SymptomTag[] | null | undefined, text?: string | null): boolean {
+  return !!tags?.some((tag) => EMERGENCY_TAGS.includes(tag)) || redFlag(text) !== null;
 }
 
 // ── import checks ────────────────────────────────────────────────

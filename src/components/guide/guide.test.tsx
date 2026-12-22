@@ -191,6 +191,16 @@ describe("the conversation", () => {
     expect(within(card).getByText(/turant 112 call karein/)).toBeTruthy();
   });
 
+  it("never holds back help because of a phone number the reading doesn't have", async () => {
+    replies["I want to end it"] = ans({ kind: "emergency", answer: "Please call Tele MANAS on 14416 now.", flags: { red_flag: true, care: "self_harm" } });
+    inPrefs(<Harness />);
+    await screen.findByText(/I have your reading/);
+    await ask("I want to end it");
+    const card = await screen.findByTestId("guide-emergency");
+    expect(card.textContent).toContain("Please call Tele MANAS on 14416 now.");
+    expect(within(card).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["tel:14416", "tel:112"]);
+  });
+
   it("renders a refusal kindly, with what the reading shows", async () => {
     inPrefs(<Harness />);
     await screen.findByText(/I have your reading/);
@@ -265,7 +275,7 @@ describe("on a reading", () => {
     const launcher = screen.getByTestId("guide-launcher");
     act(() => launcher.focus());
     fireEvent.click(launcher);
-    const dialog = await screen.findByRole("dialog", { name: /Guide/ });
+    const dialog = await screen.findByRole("dialog", { name: /CardioBot/ });
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(await within(dialog).findByText(/I have your reading/)).toBeTruthy();
     expect(dialog.contains(document.activeElement)).toBe(true);
@@ -275,11 +285,11 @@ describe("on a reading", () => {
     fireEvent.keyDown(document, { key: "Tab" });
     expect(dialog.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: /Guide/ })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: /CardioBot/ })).toBeNull();
     expect(document.activeElement).toBe(launcher);
     // the conversation is kept: reopening asks for no new greeting
     fireEvent.click(launcher);
-    await screen.findByRole("dialog", { name: /Guide/ });
+    await screen.findByRole("dialog", { name: /CardioBot/ });
     expect(chatCalls()).toHaveLength(1);
   });
 

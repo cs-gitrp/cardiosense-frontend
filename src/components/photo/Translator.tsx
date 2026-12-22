@@ -17,7 +17,7 @@ const num = (v: number | null | undefined, unit = "") => (v == null || !Number.i
 export function UrgentPrint() {
   const t = useT();
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
+    <div role="alert" className="flex items-start gap-3 rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-4">
       <Siren size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
       <div>
         <p className="font-medium text-ink">{t("photo.tr.urgentTitle")}</p>
@@ -34,7 +34,7 @@ function OverruleLine({ o }: { o: Overrule }) {
     <p className="text-xs text-ink-2">
       <span className="font-medium text-ink">{t("photo.tr.overrule")}: </span>{o.says}
       {o.reference_status === "secondary" && <span className="ml-1 text-ink-3">{t("photo.tr.secondary")}</span>}
-      {lens === "clinician" && o.reference && <span className="mt-0.5 block text-[11px] text-ink-3">{o.reference}</span>}
+      {lens === "clinician" && o.reference && <span className="mt-0.5 block text-xs text-ink-3">{o.reference}</span>}
     </p>
   );
 }
@@ -56,7 +56,7 @@ function Row({ r, nested = false }: { r: TranslatorRow; nested?: boolean }) {
   const t = useT();
   const hasParts = r.parts.length > 0;
   return (
-    <li className={cn(nested ? "border-l-2 border-line pl-3" : "rounded-[12px] border border-line bg-surface px-4 py-3")}>
+    <li className={cn(nested ? "ph-part" : "ph-line")}>
       <p className="flex flex-wrap items-center gap-2">
         {!nested && <span className="label-mono">{t("photo.tr.printed")}</span>}
         <span className="break-all font-mono text-sm text-ink" lang="en">{r.text}</span>
@@ -83,21 +83,21 @@ export function Translator({ p, showUrgent = true }: { p: Printout | null | unde
   if (!p) return null;
   const rows = translatorRows(p, lang);
   return (
-    <section className="panel space-y-5 p-5" aria-labelledby="tr-h">
+    <section className="panel ph-sec" aria-labelledby="tr-h">
       <div className="max-w-2xl">
-        <h2 id="tr-h" className="font-display text-lg font-semibold text-ink">{t("photo.tr.title")}</h2>
+        <h2 id="tr-h" className="title-sub">{t("photo.tr.title")}</h2>
         <p className="mt-1 text-sm text-ink-2">{t("photo.tr.intro")}</p>
       </div>
       {showUrgent && anyUrgent(rows) && <UrgentPrint />}
       {!p.available || !rows.length ? (
-        <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">
+        <div className="cal text-ink-2">
           <p>{t("photo.tr.none")}</p>
           {p.reason && <p className="mt-1 text-xs text-ink-3">{t("photo.tr.noneReason", { msg: p.reason })}</p>}
         </div>
       ) : (
         <>
           {p.general_overrule && (
-            <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3">
+            <div className="cal">
               <p className="text-sm font-medium text-ink">{t("photo.tr.generalTitle")}</p>
               <p className="mt-0.5 text-sm text-ink-2">{p.general_overrule.says}</p>
               <p className="mt-0.5 text-xs text-ink-3">{t("photo.tr.secondary")}</p>
@@ -129,7 +129,7 @@ function Header({ h }: { h: NonNullable<Printout["header"]> }) {
   if (!items.length) return null;
   return (
     <div>
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.tr.header")}</h3>
+      <h3 className="title-item">{t("photo.tr.header")}</h3>
       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
         {items.map(([k, v]) => (
           <div key={k} className="min-w-0">
@@ -154,7 +154,7 @@ function VsTable({ rows, p }: { rows: MeasuredVsPrinted[]; p: Printout }) {
   };
   return (
     <div>
-      <h3 className="font-display text-[15px] font-semibold text-ink">{t("photo.tr.vs")}</h3>
+      <h3 className="title-item">{t("photo.tr.vs")}</h3>
       <p className="mt-1 text-xs text-ink-3">{t("photo.tr.vsIntro")}</p>
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={t("photo.tr.vs")}>
         <table className="w-full min-w-[22rem] text-sm">

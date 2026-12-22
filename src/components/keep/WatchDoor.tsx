@@ -1,0 +1,19 @@
+"use client";
+/** The watch diary's place on My heart: the thread that runs beside the strip. */
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { useT } from "@/lib/i18n/useT";
+
+export function WatchDoor({ profileId, count }: { profileId: string; count: number }) {
+  const t = useT(), p = encodeURIComponent(profileId);
+  return (
+    <section className="kp-part" aria-labelledby="wd-card">
+      <h2 id="wd-card" className="display-m">{t("watch.home.title")}</h2>
+      <p className="kp-part-say">{t("keep.strip.thread")}{count > 0 && ` ${t("watch.home.count", { n: count })}.`}</p>
+      <div className="kp-part-acts">
+        <Link href={`/my-heart/watch?p=${p}`} className="btn-secondary">{t("watch.home.open")} <ArrowRight size={15} aria-hidden /></Link>
+        <Link href={`/my-heart/watch/import?p=${p}`} className="btn-ghost">{t("watch.home.add")}</Link>
+      </div>
+    </section>
+  );
+}

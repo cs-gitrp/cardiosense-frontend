@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import GuidePage from "./GuidePage";
 
 export const metadata: Metadata = {
-  title: "Ask the guide | CardioSense",
+  title: "CardioBot | CardioSense",
   description: "Ask about an ECG reading in plain words or Hinglish. Every answer comes from the reading and cited guidance, with links to its proof.",
 };
 

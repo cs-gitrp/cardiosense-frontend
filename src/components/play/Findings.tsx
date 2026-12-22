@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye } from "lucide-react";
 import { findingFor } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import { auc, pct } from "@/lib/cardiosense/reading";
@@ -45,35 +44,35 @@ export function TopFindings({ statements, watch, onWatch, dim }: {
   const sorted = useMemo(() => [...statements].sort((a, b) => b.p - a.p), [statements]);
   const shown = all ? sorted : sorted.slice(0, 6);
   return (
-    <div className={cn(dim && "opacity-60")}>
-      <h3 className="font-display text-[14px] font-semibold text-ink">{t("play.model.top")}</h3>
-      {lens === "me" && <p className="text-[12.5px] text-ink-3">{t("play.model.topMe")}</p>}
-      <ul className="mt-1 divide-y divide-line" aria-label={t("play.model.top")}>
+    <div className="pg-top" data-dim={dim ? "" : undefined}>
+      <h3>{t("play.model.top")}</h3>
+      {lens === "me" && <p>{t("play.model.topMe")}</p>}
+      <ul aria-label={t("play.model.top")}>
         {shown.map((s) => (
-          <li key={s.code} className={cn("flex items-center gap-3 py-2", s.code === watch && "rounded-[10px] bg-heart-soft px-2")}>
+          <li key={s.code} data-on={s.code === watch ? "" : undefined}>
             <div className="min-w-0 flex-1">
-              <span className="text-[14px] leading-snug text-ink">{s.name}</span>
-              {lens === "clinician" && <span className="ml-2 font-mono text-[11px] text-ink-3">{s.code}</span>}
+              <span className="pg-name">{s.name}</span>
+              {lens === "clinician" && <span className="ml-2 font-mono text-xs text-ink-3">{s.code}</span>}
               {lens !== "me" && (
                 <div className="mt-1 flex items-center gap-2">
                   <div className="relative h-1.5 flex-1 rounded-full bg-surface-3" aria-hidden>
                     <div className={cn("absolute inset-y-0 left-0 rounded-full", DOT[s.call])} style={{ width: `${Math.max(1.5, s.p * 100)}%` }} />
                     {s.threshold != null && <div className="absolute -bottom-1 -top-1 w-px bg-ink/60" style={{ left: `${s.threshold * 100}%` }} />}
                   </div>
-                  <span className="w-14 shrink-0 text-right font-mono text-[12px] tabular-nums text-ink-2">{lens === "clinician" ? p3(s.p) : pct(s.p)}</span>
+                  <span className="w-14 shrink-0 text-right font-mono text-xs tabular-nums text-ink-2">{lens === "clinician" ? p3(s.p) : pct(s.p)}</span>
                 </div>
               )}
             </div>
             <CallChip call={s.call} />
             <button type="button" onClick={() => onWatch(s.code)} aria-pressed={s.code === watch}
               aria-label={`${t("play.watch.title")}: ${s.name}`}
-              className={cn("rounded-[8px] p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink", s.code === watch && "text-heart")}>
-              <Eye size={16} aria-hidden />
+              className="pg-watch">
+              {s.code === watch ? "Watching" : "Watch"}
             </button>
           </li>
         ))}
       </ul>
-      <button type="button" className="btn-ghost mt-1 px-2 py-1.5 text-[13px]" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+      <button type="button" className="pen-link mt-4" onClick={() => setAll((v) => !v)} aria-expanded={all}>
         {all ? t("play.model.showFewer") : t("play.model.showAll", { n: sorted.length })}
       </button>
     </div>
@@ -82,8 +81,10 @@ export function TopFindings({ statements, watch, onWatch, dim }: {
 
 /** The watched finding: its call on a probability scale with the zones where the call changes, a short trail of the
  * last readings, and the lens's explanation. */
-export function WatchCard({ code, onWatch, reading, bundle, dim }: {
+export function WatchCard({ code, onWatch, reading, bundle, dim, status }: {
   code: string; onWatch: (code: string) => void; reading: StatementReading[] | null; bundle: LightBundle | null; dim: boolean;
+  /** Shown in place of the call while there is none: loading, failed, first reading. */
+  status?: React.ReactNode;
 }) {
   const t = useT();
   const lens = useLens();
@@ -111,11 +112,45 @@ export function WatchCard({ code, onWatch, reading, bundle, dim }: {
   useEffect(() => { lastCall.current = null; setSaid(""); }, [code]);
 
   return (
-    <section className="panel border-[color:var(--heart-line)] p-5" aria-labelledby="play-watch">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="play-watch" className="font-display text-[15px] font-semibold text-ink">{t("play.watch.title")}</h2>
-      </div>
-      <div role="radiogroup" aria-label={t("play.watch.pick")} className="mt-3 flex flex-wrap gap-1.5"
+    <section className="pg-line" aria-labelledby="play-watch">
+      <h2 id="play-watch" className="sr-only">{t("play.watch.title")}</h2>
+      <div className="pg-verdict" data-dim={dim ? "" : undefined}>
+        <div className="pg-said" data-call={s?.call}>
+          <span className="pg-what">{name}</span>
+          {s && <CallChip call={s.call} />}
+          {dim && <a className="pg-beyond" href="#beyond">Beyond real ECGs: see why</a>}
+          {s && lens !== "me" && <span className="pg-p">{t("play.watch.p", { p: lens === "clinician" ? s.p.toFixed(4) : pct(s.p) })}</span>}
+        </div>
+        <p className="sr-only" role="status" aria-live="polite">{said}</p>
+        {status}
+
+        {zones && (
+          <figure className="pg-scale">
+            <figcaption className="sr-only">{t("play.watch.scale")}</figcaption>
+            <div className="pg-track">
+              {(["unlikely", "can't tell", "likely"] as const).map((c) => {
+                const a = c === "unlikely" ? 0 : c === "likely" ? zones.hi : zones.lo, z = c === "unlikely" ? zones.lo : c === "likely" ? 1 : zones.hi;
+                return z - a > 0.0005 ? <div key={c} data-call={c} data-on={s?.call === c ? "" : undefined} style={{ left: `${a * 100}%`, width: `${(z - a) * 100}%` }}><span data-tight={z - a < 0.09 ? "" : undefined}>{t(CALL_KEY[c])}</span></div> : null;
+              })}
+              {trail.current.ps.slice(0, -1).map((p, i, arr) => (
+                <span key={i} aria-hidden className="pg-trail"
+                  style={{ left: `${p * 100}%`, opacity: 0.12 + (0.3 * (i + 1)) / arr.length }} />
+              ))}
+              {s && (
+                <span aria-hidden className="pg-now" style={{ left: `${s.p * 100}%` }} />
+              )}
+            </div>
+            {lens !== "me" && (
+              <p className="pg-bounds">
+                {zones.lo === 0 ? t("play.watch.boundsOpen", { hi: p3(zones.hi) })
+                  : zones.hi === 1 ? t("play.watch.boundsNoLikely", { lo: p3(zones.lo) })
+                    : t("play.watch.bounds", { lo: p3(zones.lo), hi: p3(zones.hi) })}
+              </p>
+            )}
+          </figure>
+        )}
+
+      <div role="radiogroup" aria-label={t("play.watch.pick")} className="pg-codes"
         onKeyDown={(e) => {
           const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
           if (!d) return;
@@ -128,73 +163,32 @@ export function WatchCard({ code, onWatch, reading, bundle, dim }: {
         {(WATCHABLE.includes(code) ? WATCHABLE : [code, ...WATCHABLE]).map((c) => (
           <button key={c} type="button" role="radio" aria-checked={c === code} tabIndex={c === code ? 0 : -1} data-code={c}
             onClick={() => onWatch(c)}
-            className={cn("chip cursor-pointer font-mono text-[11.5px] hover:text-ink", c === code && "border-[color:var(--heart-line)] bg-heart-soft text-ink")}>
-            {c}
+            title={bundle?.statements.find((x) => x.code === c)?.name}>
+            {c.replace(/_$/, "")}
           </button>
         ))}
       </div>
 
-      <div className={cn("mt-4", dim && "opacity-60")}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[16px] font-semibold text-ink">{name}</span>
-          {s && <CallChip call={s.call} />}
-          {s && lens !== "me" && <span className="font-mono text-[13px] tabular-nums text-ink-2">{t("play.watch.p", { p: lens === "clinician" ? s.p.toFixed(4) : pct(s.p) })}</span>}
-        </div>
-        <p className="sr-only" role="status" aria-live="polite">{said}</p>
-
-        {zones && (
-          <figure className="mt-3">
-            <figcaption className="label-mono mb-1.5">{t("play.watch.scale")}</figcaption>
-            <div className="relative h-7">
-              <div className="absolute inset-x-0 top-2.5 flex h-2 overflow-hidden rounded-full" aria-hidden>
-                <div className="bg-unlikely-mark opacity-70" style={{ width: `${zones.lo * 100}%` }} />
-                <div className="bg-unsure-mark opacity-70" style={{ width: `${(zones.hi - zones.lo) * 100}%` }} />
-                <div className="flex-1 bg-likely-mark opacity-70" />
-              </div>
-              {trail.current.ps.slice(0, -1).map((p, i, arr) => (
-                <span key={i} aria-hidden className="absolute top-2 h-3 w-3 -translate-x-1/2 rounded-full border border-surface bg-ink"
-                  style={{ left: `${p * 100}%`, opacity: 0.12 + (0.3 * (i + 1)) / arr.length }} />
-              ))}
-              {s && (
-                <span aria-hidden className="absolute top-0.5 h-6 w-1.5 -translate-x-1/2 rounded-full bg-ink shadow-1"
-                  style={{ left: `${s.p * 100}%`, transition: "left var(--t) var(--ease-out)" }} />
-              )}
-            </div>
-            <div className="mt-1 flex justify-between text-[11.5px] text-ink-3">
-              <span>{t("reading.calls.unlikely")}</span><span>{t("reading.calls.cantTell")}</span><span>{t("reading.calls.likely")}</span>
-            </div>
-            {lens !== "me" && (
-              <p className="mt-1 font-mono text-[11.5px] text-ink-3">
-                {zones.lo === 0 ? t("play.watch.boundsOpen", { hi: p3(zones.hi) })
-                  : zones.hi === 1 ? t("play.watch.boundsNoLikely", { lo: p3(zones.lo) })
-                    : t("play.watch.bounds", { lo: p3(zones.lo), hi: p3(zones.hi) })}
-              </p>
-            )}
-          </figure>
-        )}
-
         {hasHint && (
-          <p className="mt-3 rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
-            <span className="label-mono mr-2">{t("play.watch.tryLabel")}</span>{hint}
-          </p>
+          <p className="pg-try"><b>{t("play.watch.tryLabel")}</b> <span>{hint}</span></p>
         )}
 
-        <div className="mt-3 text-[13.5px] leading-relaxed text-ink-2">
-          <p className="label-mono mb-1">{t(`play.explain.${lens}` as Key)}</p>
+        <div className="pg-means">
+          <p className="pg-means-h">{t(`play.explain.${lens}` as Key)}</p>
           {lens === "me" && <p>{f ? f.me[lang] : t("play.explain.noEntry")}</p>}
           {lens === "learner" && <p>{f ? f.spot : t("play.explain.noEntry")}</p>}
           {lens === "clinician" && bundle && j >= 0 && fit && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-[12px]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-sm">
               <dt className="text-ink-3">p</dt><dd className="tabular-nums text-ink">{s ? s.p.toFixed(4) : "–"}</dd>
               <dt className="text-ink-3">{t("reading.cutoff")}</dt><dd className="tabular-nums">{bundle.statements[j].threshold != null ? p3(bundle.statements[j].threshold as number) : "–"}</dd>
               <dt className="text-ink-3">q⁺ / q⁻</dt><dd className="tabular-nums">{fit.q_pos[j] == null ? "∞" : p3(fit.q_pos[j] as number)} / {fit.q_neg[j] == null ? "∞" : p3(fit.q_neg[j] as number)}</dd>
               <dt className="text-ink-3">n⁺ / n⁻</dt><dd className="tabular-nums">{fit.n_pos?.[j] ?? "–"} / {fit.n_neg?.[j] ?? "–"}</dd>
               <dt className="text-ink-3">{t("reading.testAuc")}</dt><dd className="tabular-nums">{auc(bundle.statements[j].test_auc)}</dd>
-              {f && <><dt className="text-ink-3">{t("reading.criteria")}</dt><dd className="font-sans text-[12.5px] text-ink-2">{f.spot}</dd></>}
+              {f && <><dt className="text-ink-3">{t("reading.criteria")}</dt><dd className="font-sans text-sm text-ink-2">{f.spot}</dd></>}
             </dl>
           )}
           {f && (
-            <Link href={learnHref(code)} className="mt-2 inline-block text-[13px] font-medium text-ink-3 underline decoration-line underline-offset-2 hover:text-heart">
+            <Link href={learnHref(code)} className="pen-link">
               {t("play.explain.learnMore")}
             </Link>
           )}

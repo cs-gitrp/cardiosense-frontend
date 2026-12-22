@@ -5,12 +5,12 @@ import { ApiError, getClinicalCard, getClinicalForm, predictClinical } from "@/l
 import { clinicalPayload, fieldSpec, pct } from "@/lib/cardiosense/reading";
 import type { ClinicalCard, ClinicalField, ClinicalForm, ClinicalPrediction } from "@/lib/cardiosense/types";
 import { Markdown } from "@/components/system/Markdown";
+import "./risk.css";
 import { ErrorState, Working } from "@/components/system/States";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
-import { cn } from "@/lib/utils";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type T = ReturnType<typeof useT>;
@@ -42,31 +42,30 @@ function Field({ f, value, onChange, problem }: {
   const isChoice = spec.type === "choice";
   const LabelTag = isChoice ? "p" : "label";
   return (
-    <div>
-      <LabelTag id={labelId} {...(isChoice ? {} : { htmlFor: id })} className="mb-1.5 flex items-baseline gap-2 text-sm font-medium text-ink">
+    <div className="rk-field">
+      <LabelTag id={labelId} {...(isChoice ? {} : { htmlFor: id })} className="rk-q">
         {label}
-        {!required && <span className="text-xs font-normal text-ink-3">{t("risk.optional")}</span>}
+        {!required && <span>{t("risk.optional")}</span>}
       </LabelTag>
       {spec.type === "choice" ? (
         <div role="radiogroup" aria-labelledby={labelId} aria-invalid={!!problem}
-          className={cn("grid gap-2", spec.options.length > 3 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
+          className="rk-choices">
           {spec.options.map((o) => {
             const on = value === o.label;
             return (
               <button key={o.code} type="button" role="radio" aria-checked={on}
                 onClick={() => onChange(on && !required ? "" : o.label)}
-                className={cn("rounded-[10px] border px-3.5 py-2.5 text-left text-sm transition-colors",
-                  on ? "border-heart bg-heart-soft text-ink" : "border-line-strong bg-surface text-ink hover:bg-surface-2")}>
+                className="rk-choice">
                 {optionText(t, f.form_field, o.code, o.label)}
               </button>
             );
           })}
         </div>
       ) : (
-        <input id={id} className="field font-mono" inputMode="decimal" value={value} aria-invalid={!!problem}
-          placeholder={spec.unit} onChange={(e) => onChange(e.target.value)} />
+        <span className="rk-number"><input id={id} inputMode="decimal" value={value} aria-invalid={!!problem} size={5}
+          onChange={(e) => onChange(e.target.value)} /><span aria-hidden>{spec.unit}</span></span>
       )}
-      {problem ? <p className="mt-1 text-xs text-danger">{problem}</p> : help && <p className="mt-1 text-xs text-ink-3">{help}</p>}
+      {problem ? <p className="rk-bad" role="alert">{problem}</p> : help && <p className="rk-help">{help}</p>}
     </div>
   );
 }
@@ -89,30 +88,38 @@ function localProblems(t: T, fields: ClinicalField[], values: Record<string, str
   return out;
 }
 
-/** The factors behind a score, told by the lens. */
+/** The score as arithmetic: every point is a block, stacked on the one before it, so the total can be counted by eye.
+ *  Points that lower the chance hang below the line. */
 function Factors({ r }: { r: ClinicalPrediction }) {
   const t = useT();
   const lens = useLens();
   if (!r.top_factors.length) return null;
+  const pts = r.top_factors.every((f) => f.points != null);
+  const total = r.top_factors.reduce((a, f) => a + (f.points ?? 0), 0);
   return (
-    <>
-      <h2 className="mt-5 text-sm font-semibold text-ink">{t("risk.addedUp")}</h2>
-      <ul className="mt-2 space-y-2">
-        {r.top_factors.map((f) => (
-          <li key={f.field + f.label} className="flex items-center gap-3 text-sm">
-            <span className={cn("w-10 shrink-0 text-right font-mono tabular-nums", f.effect === "raises risk" ? "text-likely" : "text-ok")}>
-              {f.points != null ? `${f.points > 0 ? "+" : ""}${f.points}` : f.log_odds > 0 ? "↑" : "↓"}
-            </span>
-            <span className="text-ink">{cap(f.label)}</span>
-            <span className="ml-auto text-right text-xs text-ink-3">
-              {f.value}
-              {lens === "clinician" && <span className="block font-mono">{t("risk.logOdds", { v: f.log_odds.toFixed(2) })}</span>}
+    <section className="rk-sum" aria-labelledby="rk-sum-h">
+      <h2 id="rk-sum-h" className="display-m">{t("risk.addedUp")}</h2>
+      <ol>
+        {r.top_factors.map((f, i) => (
+          <li key={f.field + f.label} data-down={f.log_odds < 0 ? "" : undefined} style={{ ["--i" as string]: i }}>
+            <span className="rk-pt">{f.points != null ? `${f.points > 0 ? "+" : ""}${f.points}` : f.log_odds > 0 ? "↑" : "↓"}</span>
+            <span className="rk-blocks" aria-hidden>{Array.from({ length: Math.abs(f.points ?? 0) }, (_, k) => <i key={k} />)}</span>
+            <span className="rk-why">
+              {cap(f.label)}
+              <small>{f.value}{lens === "clinician" && <span className="font-mono"> {t("risk.logOdds", { v: f.log_odds.toFixed(2) })}</span>}</small>
             </span>
           </li>
         ))}
-      </ul>
-    </>
+      </ol>
+      {pts && <p className="rk-total"><b>{total}</b> points</p>}
+    </section>
   );
+}
+
+/** The chance as a hundred people. */
+function Hundred({ p }: { p: number }) {
+  const n = Math.round(p * 100);
+  return <div className="rk-hundred" aria-hidden>{Array.from({ length: 100 }, (_, i) => <i key={i} data-on={i < n ? "" : undefined} style={{ transitionDelay: `${i * 7}ms` }} />)}</div>;
 }
 
 /** "What if": change one answer and the same model scores it again. Paced so it never nears the server's limit. */
@@ -135,10 +142,10 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
   }, [vals, changed, used]);
 
   return (
-    <section className="panel p-5 sm:p-6" aria-labelledby="whatif-h">
-      <h2 id="whatif-h" className="font-display text-base font-semibold text-ink">{t("risk.whatIf")}</h2>
-      <p className="mt-1 text-sm text-ink-2">{t("risk.whatIfHint")}</p>
-      <div className="mt-4 space-y-4">
+    <section className="rk-if" aria-labelledby="whatif-h">
+      <h2 id="whatif-h" className="display-m">{t("risk.whatIf")}</h2>
+      <p>{t("risk.whatIfHint")}</p>
+      <div className="rk-if-in">
         {used.map((f) => {
           const spec = fieldSpec(f);
           const { label } = fieldText(t, f);
@@ -147,14 +154,14 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
             const opts = spec.options.map((o) => ({ value: o.label, label: optionText(t, f.form_field, o.code, o.label) }));
             return (
               <div key={f.form_field}>
-                <p className="mb-1.5 text-sm text-ink-2">{label}</p>
+                <p className="rk-if-q">{label}</p>
                 {opts.length <= 3 ? (
                   <Segmented label={label} value={v} size="sm" options={opts} onChange={(x) => setVals((p) => ({ ...p, [f.form_field]: x }))} />
                 ) : (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="rk-choices">
                     {opts.map((o) => (
                       <button key={o.value} type="button" aria-pressed={v === o.value} onClick={() => setVals((p) => ({ ...p, [f.form_field]: o.value }))}
-                        className={cn("chip", v === o.value && "border-heart bg-heart-soft text-ink")}>{o.label}</button>
+                        className="rk-choice">{o.label}</button>
                     ))}
                   </div>
                 )}
@@ -164,21 +171,21 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
           if (!v) return null;  // only answers the person gave can be moved
           const step = f.form_field === "st_depression" ? 0.1 : 1;
           return (
-            <label key={f.form_field} className="block">
-              <span className="flex items-baseline justify-between text-sm text-ink-2">
-                {label} <span className="font-mono text-ink">{v} {spec.unit}</span>
+            <label key={f.form_field} className="rk-slide">
+              <span className="rk-if-q">
+                {label} <em>{v} {spec.unit}</em>
               </span>
-              <input type="range" className="mt-1 w-full accent-[var(--heart)]" min={spec.min} max={spec.max} step={step} value={Number(v)}
+              <input type="range" min={spec.min} max={spec.max} step={step} value={Number(v)}
                 onChange={(e) => setVals((p) => ({ ...p, [f.form_field]: e.target.value }))} />
             </label>
           );
         })}
       </div>
-      <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line pt-4" aria-live="polite">
-        <span className="text-sm text-ink-3">{t("risk.was", { p: pct(baseResult.probability) })}</span>
-        <span className="font-display text-2xl font-semibold text-ink">{busy ? "…" : t("risk.now", { p: pct((now ?? baseResult).probability) })}</span>
+      <div className="rk-now" aria-live="polite">
+        <span>{t("risk.was", { p: pct(baseResult.probability) })}</span>
+        <b>{busy ? "…" : t("risk.now", { p: pct((now ?? baseResult).probability) })}</b>
         {changed && (
-          <button type="button" className="btn-ghost ml-auto !px-2.5 !py-1.5 text-xs" onClick={() => setVals(base)}>
+          <button type="button" className="btn-secondary" onClick={() => setVals(base)}>
             <RotateCcw size={13} aria-hidden /> {t("risk.reset")}
           </button>
         )}
@@ -234,12 +241,16 @@ export default function ClinicalLab() {
 
   const r = result?.r;
   return (
-    <div className="space-y-8">
-      <header className="max-w-3xl">
-        <p className="label-mono">{t("risk.kicker")}</p>
-        <h1 className="display-l mt-2 text-ink">{t("risk.title")}</h1>
-        <p className="mt-3 text-ink-2">{t("risk.intro")}</p>
-        <p className="mt-2 text-sm text-ink-3">{t("risk.forWhom")}</p>
+    <div className="rk">
+      <header className="rk-head">
+        <div>
+          <p className="kick">{t("risk.kicker")}</p>
+          <h1 className="display-xl">{t("risk.title")}</h1>
+        </div>
+        <div>
+          <p className="lede">{t("risk.intro")}</p>
+          <p className="rk-for">{t("risk.forWhom")}</p>
+        </div>
       </header>
 
       {loadError ? (
@@ -249,14 +260,14 @@ export default function ClinicalLab() {
       ) : !form.model_loaded ? (
         <ErrorState error={new ApiError("unavailable", "The clinical model is not loaded on this server.")} onRetry={load} />
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <form onSubmit={(e) => { e.preventDefault(); void score(); }} noValidate className="panel space-y-5 p-5 sm:p-6">
+        <div className="rk-desk">
+          <form onSubmit={(e) => { e.preventDefault(); void score(); }} noValidate className="rk-form">
             {used.map((f) => (
               <Field key={f.form_field} f={f} value={values[f.form_field] ?? ""} problem={problems[f.form_field]}
                 onChange={(v) => { setValues((x) => ({ ...x, [f.form_field]: v })); setResult(null); }} />
             ))}
             {unused.length > 0 && (
-              <p className="text-xs text-ink-3">{t("risk.notUsed", { list: unused.map((f) => f.meaning.toLowerCase()).join(", ") })}</p>
+              <p className="rk-help">{t("risk.notUsed", { list: unused.map((f) => f.meaning.toLowerCase()).join(", ") })}</p>
             )}
             <div className="flex flex-wrap gap-2">
               <button type="submit" className="btn-primary" disabled={busy}>{busy ? t("risk.scoring") : t("risk.score")}</button>
@@ -264,36 +275,36 @@ export default function ClinicalLab() {
             </div>
           </form>
 
-          <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="rk-out">
             {error ? <ErrorState error={error} onRetry={() => void score()} /> : null}
             {r ? (
               <>
-                <section aria-live="polite" className="panel p-5 sm:p-6">
-                  <p className="text-sm text-ink-2">{t("risk.resultLabel")}</p>
-                  <p className="mt-1 font-display text-5xl font-semibold tracking-tight text-ink">{pct(r.probability)}</p>
-                  <p className="mt-2 text-sm text-ink-2">
+                <section aria-live="polite" className="rk-result">
+                  <p className="rk-label">{t("risk.resultLabel")}</p>
+                  <div className="rk-chance"><p>{pct(r.probability)}</p><Hundred p={r.probability} /></div>
+                  <p className="rk-means">
                     {lens === "me" ? t("risk.meResult", { n: Math.round(r.probability * 100) }) : t("risk.meaning", { rows: r.model.trained_rows })}
                     {lens !== "me" && card?.threshold != null && <> {t("risk.cutoff", { p: pct(card.threshold) })}</>}
                   </p>
-                  {lens === "clinician" && !r.calibrated.applied && <p className="mt-1 text-xs text-ink-3">{t("risk.uncalibrated")}</p>}
+                  {lens === "clinician" && !r.calibrated.applied && <p className="rk-help">{t("risk.uncalibrated")}</p>}
                   <Factors r={r} />
                   {r.warnings.length > 0 && (
-                    <ul className="mt-5 space-y-2 border-t border-line pt-4 text-xs text-ink-2">{r.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                    <ul className="rk-warn">{r.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
                   )}
                 </section>
                 <WhatIf key={JSON.stringify(result.at)} used={used} base={result.at} baseResult={r} />
               </>
             ) : (
-              <section className="rounded-[14px] border border-dashed border-line-strong bg-surface-2 p-6 text-sm text-ink-2">{t("risk.empty")}</section>
+              <section className="rk-empty"><Hundred p={0} /><p>{t("risk.empty")}</p></section>
             )}
           </div>
         </div>
       )}
 
       {card && (
-        <details className="panel group p-5 sm:p-6" open={lens === "clinician"}>
-          <summary className="cursor-pointer list-none font-display font-semibold text-ink marker:hidden">
-            {t("risk.card")} <span className="font-normal text-ink-3">{t("risk.cardNote")}</span>
+        <details className="rk-card" open={lens === "clinician"}>
+          <summary>
+            <span className="display-m">{t("risk.card")}</span> <span>{t("risk.cardNote")}</span>
           </summary>
           <div className="mt-4"><Markdown source={card.model_card_markdown} skipTitle /></div>
         </details>

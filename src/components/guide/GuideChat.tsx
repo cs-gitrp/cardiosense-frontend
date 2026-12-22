@@ -1,15 +1,18 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import "./guide.css";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ExternalLink, Info, MapPin, Phone, RotateCcw, RotateCw, ShieldCheck, X } from "lucide-react";
+import { ArrowUp, ExternalLink, Info, MapPin, Phone, RotateCcw, RotateCw, X } from "lucide-react";
 import { citationTarget, citationText, segments } from "@/lib/guide/citations";
 import type { Citation, GuideAnswer, Tapped } from "@/lib/guide/types";
 import type { ChatError, GuideChatState, Turn } from "@/lib/guide/useGuideChat";
 import { MAX_CHARS } from "@/lib/guide/client";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
+import type { Mood } from "./Bot";
 
 type T = ReturnType<typeof useT>;
+type Said = Extract<Turn, { role: "assistant" }>;
 
 export function tappedText(t: T, p: Tapped): string {
   const secs = p.t_ms == null ? "–" : (p.t_ms / 1000).toFixed(2);
@@ -23,32 +26,23 @@ function Cite({ c, onField, children, className }: { c: Citation; onField?: (fie
   const t = useT();
   const target = citationTarget(c);
   const label = t("guide.source", { n: c.ref, text: citationText(c) });
-  const cls = cn("rounded-[4px] font-medium text-heart underline decoration-[color:var(--heart-line)] underline-offset-2 hover:decoration-heart focus-visible:outline focus-visible:outline-2 focus-visible:outline-heart", className);
-  if (target.type === "field" && onField) {
-    return <button type="button" className={cls} aria-label={`${label} (${t("guide.onPage")})`} onClick={() => onField(target.field)}>{children}</button>;
-  }
-  if (target.type === "page") return <Link href={target.href} className={cls} aria-label={label}>{children}</Link>;
-  if (target.type === "external") {
-    return (
-      <a href={target.href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (${t("guide.newTab")})`}>
-        {children}
-      </a>
-    );
-  }
-  return <span className={cn("text-ink-2", className)} title={label}>{children}</span>;
+  if (target.type === "field" && onField) return <button type="button" className={className} aria-label={`${label} (${t("guide.onPage")})`} onClick={() => onField(target.field)}>{children}</button>;
+  if (target.type === "page") return <Link href={target.href} className={className} aria-label={label}>{children}</Link>;
+  if (target.type === "external") return <a href={target.href} target="_blank" rel="noopener noreferrer" className={className} aria-label={`${label} (${t("guide.newTab")})`}>{children}</a>;
+  return <span className={className} data-plain title={label}>{children}</span>;
 }
 
-/** The answer's text with its [n] markers as small links. */
-function AnswerText({ text, citations, onField }: { text: string; citations: Citation[]; onField?: (f: string) => void }) {
+/** The answer's text with its [n] markers as small links. A new answer is written from the top down, at reading pace. */
+function AnswerText({ text, citations, onField, fresh }: { text: string; citations: Citation[]; onField?: (f: string) => void; fresh?: boolean }) {
   const byRef = new Map(citations.map((c) => [c.ref, c]));
   return (
-    <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">
+    <p className="gc-text" data-fresh={fresh || undefined} style={{ ["--write" as string]: `${writing(text)}ms` }}>
       {segments(text).map((s, i) =>
         "text" in s ? <span key={i}>{s.text}</span> : (
-          <sup key={i} className="ml-0.5 whitespace-nowrap text-[11px]">
+          <sup key={i}>{"\u2060"}
             {s.refs.map((r) => {
               const c = byRef.get(r);
-              return c ? <Cite key={r} c={c} onField={onField} className="px-0.5">[{r}]</Cite> : <span key={r}>[{r}]</span>;
+              return c ? <Cite key={r} c={c} onField={onField} className="gc-ref">{r}</Cite> : <span key={r} className="gc-ref" data-plain>{r}</span>;
             })}
           </sup>
         ),
@@ -57,22 +51,26 @@ function AnswerText({ text, citations, onField }: { text: string; citations: Cit
   );
 }
 
+/** How long an answer takes to write itself out: quick, and never a wait. */
+export const writing = (text: string) => Math.min(2200, 350 + text.length * 7);
+
+/** What an answer stands on, beside it: the reading's own values, the atlas, a guideline, a page of this site. */
 function Sources({ citations, onField }: { citations: Citation[]; onField?: (f: string) => void }) {
   const t = useT();
   if (!citations.length) return null;
   return (
-    <div className="mt-2.5 border-t border-line pt-2">
-      <p className="label-mono mb-1">{t("guide.sources")}</p>
-      <ol className="space-y-1 text-[12.5px] leading-snug">
+    <div className="gc-proof">
+      <p>{t("guide.sources")}</p>
+      <ol>
         {citations.map((c) => {
           const target = citationTarget(c);
           return (
-            <li key={c.ref} className="flex gap-1.5">
-              <span className="font-mono text-ink-3">{c.ref}.</span>
-              <Cite c={c} onField={onField} className="min-w-0 break-words text-left no-underline hover:underline">
+            <li key={c.ref}>
+              <i aria-hidden>{c.ref}</i>
+              <Cite c={c} onField={onField}>
                 {citationText(c)}
-                {target.type === "external" && <ExternalLink size={11} className="ml-1 inline align-[-1px]" aria-hidden />}
-                {target.type === "field" && onField && <MapPin size={11} className="ml-1 inline align-[-1px]" aria-hidden />}
+                {target.type === "external" && <ExternalLink size={12} aria-hidden />}
+                {target.type === "field" && onField && <MapPin size={12} aria-hidden />}
               </Cite>
             </li>
           );
@@ -82,40 +80,37 @@ function Sources({ citations, onField }: { citations: Citation[]; onField?: (f: 
   );
 }
 
-function EmergencyCard({ text }: { text: string }) {
-  const t = useT();
+/** Help comes first. The words are the server's; for someone thinking of ending their life the line that listens comes
+ *  before the ambulance, and the card doesn't shout. */
+function EmergencyCard({ text, care }: { text: string; care?: string | null }) {
+  const t = useT(), self = care === "self_harm";
+  const call = (n: string, words: string, note: string, quiet?: boolean) => (
+    <div><a href={`tel:${n}`} data-quiet={quiet || undefined}><Phone size={20} aria-hidden /> {words}</a><small>{note}</small></div>
+  );
   return (
-    <div role="alert" className="rounded-[14px] border-2 border-heart bg-heart-soft p-4" data-testid="guide-emergency">
-      <p className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-        <Phone size={18} className="text-heart" aria-hidden /> {t("guide.emergency.title")}
-      </p>
-      <a href="tel:112" className="btn-primary mt-3 w-full !py-3 text-base">
-        <Phone size={17} aria-hidden /> {t("guide.emergency.call", { number: "112" })}
-      </a>
-      <p className="mt-1 text-center text-xs text-ink-2">{t("guide.emergency.callHint")}</p>
-      <p className="mt-3 text-[15px] leading-relaxed text-ink">{text}</p>
+    <div role="alert" className="gc-help" data-care={care || undefined} data-testid="guide-emergency">
+      <p className="title-sub">{self ? "You don’t have to be alone with this" : t("guide.emergency.title")}</p>
+      <p>{text}</p>
+      {self && call("14416", "Call 14416", "Tele MANAS: free, day and night, someone to talk to")}
+      {call("112", t("guide.emergency.call", { number: "112" }), self ? "If you are in danger right now" : t("guide.emergency.callHint"), self)}
     </div>
   );
 }
 
-function AssistantTurn({ turn, onField }: { turn: Extract<Turn, { role: "assistant" }>; onField?: (f: string) => void }) {
+function AssistantTurn({ turn, onField, fresh }: { turn: Said; onField?: (f: string) => void; fresh: boolean }) {
   const t = useT();
   const a: GuideAnswer = turn.answer;
   const flags = a.flags ?? ({} as GuideAnswer["flags"]);
-  if (a.kind === "emergency" || flags.red_flag) return <EmergencyCard text={turn.text} />;
+  if (a.kind === "emergency" || flags.red_flag) return <EmergencyCard text={turn.text} care={flags.care} />;
   const label = flags.refused ? t("guide.refusal") : a.kind === "off_topic" || flags.off_topic ? t("guide.offTopic") : null;
   return (
-    <div className={cn("rounded-[14px] border px-4 py-3", label ? "border-line-strong bg-surface-2" : "border-line bg-surface")} data-kind={a.kind}>
-      {label && (
-        <p className="mb-1 flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
-          <ShieldCheck size={14} aria-hidden /> {label}
-        </p>
-      )}
-      <AnswerText text={turn.text} citations={turn.replaced ? [] : a.citations ?? []} onField={onField} />
+    <div className="gc-said" data-kind={a.kind}>
+      <div>
+        {label && <p className="gc-label">{label}</p>}
+        <AnswerText text={turn.text} citations={turn.replaced ? [] : a.citations ?? []} onField={onField} fresh={fresh} />
+        {flags.fallback_used && !flags.not_configured && !turn.replaced && a.citations?.some((c) => c.kind === "reading") && <p className="gc-fine">{t("guide.fromFacts")}</p>}
+      </div>
       {!turn.replaced && <Sources citations={a.citations ?? []} onField={onField} />}
-      {flags.fallback_used && !flags.not_configured && !turn.replaced && (
-        <p className="mt-2 text-[11.5px] text-ink-3">{t("guide.fromFacts")}</p>
-      )}
     </div>
   );
 }
@@ -137,12 +132,20 @@ export interface GuideChatProps {
   onClearTapped?: () => void;
   /** Shows a reading field on the page; without it, field citations are plain text. */
   onField?: (field: string) => void;
+  /** What CardioBot is doing, for its face. */
+  onMood?: (m: Mood) => void;
+  /** Room for the sources beside the answers (the CardioBot page). */
+  wide?: boolean;
+  /** Talking about hearts and the site, with no reading attached. */
+  general?: boolean;
+  /** Beside the message box: attach a reading, for instance. */
+  tools?: React.ReactNode;
   autoFocus?: boolean;
   className?: string;
 }
 
 /** The conversation: greeting, answers with their proof, follow-up chips, and the message box. */
-export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, className }: GuideChatProps) {
+export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, general, tools, autoFocus, className }: GuideChatProps) {
   const t = useT();
   const [text, setText] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
@@ -154,15 +157,33 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
   useEffect(() => {
     if (autoFocus) box.current?.focus({ preventScroll: true });
   }, [autoFocus]);
-  // keep the newest message in view, inside the conversation only (never scroll the page under it)
+
+  // only an answer that arrives while you watch writes itself; reopening an old conversation shows it whole
+  const seen = useRef(turns.length), lastTurn = turns[turns.length - 1], freshAt = turns.length > seen.current && lastTurn?.role === "assistant" ? turns.length - 1 : -1;
+  const newest = useMemo(() => freshAt, [turns.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { seen.current = turns.length; }, [turns.length]);
+
+  // keep the newest message in view: inside its own box, or (on the CardioBot page) by scrolling the page itself
   useEffect(() => {
     const el = log.current;
     if (!el) return;
+    const all = el.querySelectorAll<HTMLElement>("[data-turn]"), last = all[all.length - 1];
+    if (wide) { if (turns.length > 1) (busy ? el.lastElementChild : last)?.scrollIntoView?.({ block: busy ? "end" : "center", behavior: "smooth" }); return; }
     // a new answer is read from its start; anything else (a question sent, the wait) shows the end
-    const turnsEls = el.querySelectorAll<HTMLElement>("[data-turn]");
-    const last = turnsEls[turnsEls.length - 1];
-    el.scrollTop = !busy && last?.dataset.turn === "assistant" ? Math.max(0, last.offsetTop - 12) : el.scrollHeight;
-  }, [turns.length, busy, error]);
+    el.scrollTop = !busy && last?.dataset.turn === "assistant" ? Math.max(0, last.offsetTop - 16) : el.scrollHeight;
+  }, [turns.length, busy, error, wide]);
+
+  // its face follows the conversation
+  const typing = text.trim().length > 0, mood = useRef(onMood); mood.current = onMood;
+  useEffect(() => {
+    const last = turns[turns.length - 1], a = last?.role === "assistant" ? last.answer : null;
+    if (busy) { mood.current?.("think"); return; }
+    if (a && (a.kind === "emergency" || a.flags?.red_flag)) { mood.current?.("care"); return; }
+    if (typing) { mood.current?.("listen"); return; }
+    if (error || a?.flags?.refused) { mood.current?.("no"); return; }
+    if (newest >= 0 && last?.role === "assistant") { mood.current?.("talk"); const id = window.setTimeout(() => mood.current?.("idle"), writing(last.text)); return () => window.clearTimeout(id); }
+    mood.current?.("idle");
+  }, [turns, busy, error, typing, newest]);
 
   const submit = (value: string) => {
     const v = value.trim() || (tapped ? t("guide.tapped.question") : "");
@@ -172,74 +193,62 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
     onClearTapped?.();
     box.current?.focus({ preventScroll: true });
   };
-  const lastAssistant = [...turns].reverse().find((x) => x.role === "assistant") as Extract<Turn, { role: "assistant" }> | undefined;
+  const lastAssistant = [...turns].reverse().find((x) => x.role === "assistant") as Said | undefined;
   const followUp = !!lastAssistant?.answer.follow_up?.chips?.length;
   const tooLong = text.length > MAX_CHARS;
 
   return (
-    <div className={cn("flex min-h-0 flex-col", className)}>
-      <div ref={log} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" role="log" aria-live="polite" aria-relevant="additions" aria-busy={busy}>
+    <div className={cn("gc", className)} data-wide={wide || undefined}>
+      <div ref={log} className="gc-log" role="log" aria-live="polite" aria-relevant="additions" aria-busy={busy} tabIndex={wide ? undefined : 0}>
         {configured === false && (
-          <div className="flex gap-2.5 rounded-[12px] border border-line bg-surface-2 px-3.5 py-3 text-[13px] text-ink-2" data-testid="guide-not-configured">
-            <Info size={16} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />
-            <p><span className="font-medium text-ink">{t("guide.notSetUp.title")}.</span> {t("guide.notSetUp.body")}</p>
+          <div className="gc-note" data-testid="guide-not-configured">
+            <Info size={16} aria-hidden />
+            <p><b>{t("guide.notSetUp.title")}.</b> {general ? "Answers come straight from CardioSense's own library: shorter, but checked the same way." : t("guide.notSetUp.body")}</p>
           </div>
         )}
         {turns.map((turn, i) =>
           turn.role === "user" ? (
-            <div key={i} data-turn="user" className="ml-auto max-w-[88%] space-y-1">
-              {turn.tapped && <p className="text-right text-[11.5px] text-ink-3">{tappedText(t, turn.tapped)}</p>}
-              <p className="whitespace-pre-line break-words rounded-[14px] rounded-br-[4px] bg-surface-3 px-3.5 py-2.5 text-[15px] text-ink">
-                <span className="sr-only">{t("guide.you")}: </span>{turn.content}
-              </p>
+            <div key={i} data-turn="user" className="gc-you">
+              {turn.tapped && <small>{tappedText(t, turn.tapped)}</small>}
+              <p><span className="sr-only">{t("guide.you")}: </span>{turn.content}</p>
             </div>
           ) : (
-            <div key={i} data-turn="assistant" className="max-w-full">
+            <div key={i} data-turn="assistant" className="gc-bot">
               <span className="sr-only">{t("guide.bot")}: </span>
-              <AssistantTurn turn={turn} onField={onField} />
+              <AssistantTurn turn={turn} onField={onField} fresh={i === newest} />
             </div>
           ),
         )}
         {busy && (
-          <p className="flex items-center gap-2 text-sm text-ink-3" role="status">
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-heart motion-reduce:animate-none" aria-hidden />
-            {turns.length ? t("guide.thinking") : t("guide.opening")}
+          <p className="gc-wait" role="status">
+            <svg viewBox="0 0 120 24" aria-hidden><path d="M0 14H38C41 14 42 10 45 10S49 14 52 14H56L58 17L62 3L66 21L68 14H76C80 14 82 8 86 8S92 14 96 14H120" pathLength={100} /></svg>
+            {turns.length ? (general ? "Looking it up" : t("guide.thinking")) : t("guide.opening")}
           </p>
         )}
         {error && !busy && (
-          <div role="alert" className="rounded-[12px] border border-[color:var(--heart-line)] bg-heart-soft px-3.5 py-3 text-sm text-ink">
+          <div role="alert" className="gc-error">
             <p>{errorText(t, error)}</p>
-            <button type="button" className="btn-secondary mt-2 !py-1.5" onClick={chat.retry}>
-              <RotateCw size={14} aria-hidden /> {t("guide.errors.retry")}
-            </button>
+            <button type="button" className="btn-secondary" onClick={chat.retry}><RotateCw size={15} aria-hidden /> {t("guide.errors.retry")}</button>
           </div>
         )}
         {!busy && chips.length > 0 && (
-          <div>
-            <p className="label-mono mb-1.5">{followUp ? t("guide.quickReply") : t("guide.suggested")}</p>
-            <div className="flex flex-wrap gap-2">
-              {chips.map((c) => (
-                <button key={c} type="button" disabled={full} onClick={() => submit(c)}
-                  className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-left text-[13.5px] text-ink hover:border-heart hover:text-heart disabled:opacity-50">
-                  {c}
-                </button>
-              ))}
-            </div>
+          <div className="gc-chips" data-reply={followUp || undefined}>
+            <p>{followUp ? t("guide.quickReply") : t("guide.suggested")}</p>
+            <div>{chips.map((c) => <button key={c} type="button" disabled={full} onClick={() => submit(c)}>{c}</button>)}</div>
           </div>
         )}
-        {full && <p className="text-sm text-ink-2">{t("guide.tooMany")}</p>}
+        {full && <p className="gc-fine">{t("guide.tooMany")}</p>}
       </div>
 
-      <form className="border-t border-line px-4 pb-3 pt-3" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
+      <form className="gc-ask" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
         {tapped && (
-          <div className="mb-2 flex items-center gap-2 rounded-[10px] border border-line bg-surface-2 py-1 pl-3 pr-1 text-[12.5px] text-ink-2" data-testid="guide-tapped">
-            <MapPin size={13} className="shrink-0 text-heart" aria-hidden />
-            <span className="min-w-0 flex-1">{tappedText(t, tapped)}</span>
-            <button type="button" className="btn-ghost !p-1.5" aria-label={t("guide.tapped.remove")} onClick={onClearTapped}><X size={14} aria-hidden /></button>
+          <div className="gc-tapped" data-testid="guide-tapped">
+            <MapPin size={14} aria-hidden /><span>{tappedText(t, tapped)}</span>
+            <button type="button" aria-label={t("guide.tapped.remove")} onClick={onClearTapped}><X size={15} aria-hidden /></button>
           </div>
         )}
         <label htmlFor={inputId} className="sr-only">{t("guide.inputLabel")}</label>
-        <div className="flex items-end gap-2">
+        <div className="gc-line">
           <textarea
             id={inputId}
             ref={box}
@@ -248,24 +257,20 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, autoFocus, cla
             maxLength={MAX_CHARS + 200}
             aria-describedby={hintId}
             aria-invalid={tooLong || undefined}
-            placeholder={tapped ? t("guide.tapped.question") : t("guide.placeholder")}
+            placeholder={tapped ? t("guide.tapped.question") : general ? "Ask about hearts or this site" : t("guide.placeholder")}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!tooLong) submit(text); }
             }}
-            className="field max-h-32 min-h-[44px] flex-1 resize-none !py-2.5"
           />
-          <button type="submit" className="btn-primary h-11 w-11 shrink-0 !p-0" disabled={busy || full || tooLong || (!text.trim() && !tapped)} aria-label={busy ? t("guide.sending") : t("guide.send")}>
-            <ArrowUp size={18} aria-hidden />
+          <button type="submit" className="gc-send" disabled={busy || full || tooLong || (!text.trim() && !tapped)} aria-label={busy ? t("guide.sending") : t("guide.send")}>
+            <ArrowUp size={20} aria-hidden />
           </button>
         </div>
-        <div id={hintId} className="mt-1.5 flex items-start justify-between gap-3 text-[11.5px] text-ink-3">
-          <p>{tooLong ? <span className="text-danger">{t("guide.tooLong", { n: MAX_CHARS })}</span> : t("guide.privacy")}</p>
-          {turns.length > 1 && (
-            <button type="button" className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-heart" onClick={chat.reset}>
-              <RotateCcw size={12} aria-hidden /> {t("guide.startOver")}
-            </button>
-          )}
+        <div id={hintId} className="gc-under">
+          {tools}
+          <p>{tooLong ? <span className="text-danger">{t("guide.tooLong", { n: MAX_CHARS })}</span> : general ? "Not kept: the server stores nothing, and this conversation is gone when you close the site." : t("guide.privacy")}</p>
+          {turns.length > 1 && <button type="button" onClick={chat.reset}><RotateCcw size={13} aria-hidden /> {t("guide.startOver")}</button>}
         </div>
       </form>
     </div>

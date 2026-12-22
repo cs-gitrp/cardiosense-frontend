@@ -1,66 +1,116 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, AudioLines, HeartPulse, Orbit } from "lucide-react";
-import type { Analysis } from "@/lib/cardiosense/types";
+import type { Analysis, Sample } from "@/lib/cardiosense/types";
+import { getSampleAnalysis } from "@/lib/cardiosense/client";
 import { SeeYourHeart } from "@/components/see";
+import { Theatre } from "@/components/see/Theatre";
+import { buildSee } from "@/lib/see";
 import { useT } from "@/lib/i18n/useT";
 
 export const SEE_EXAMPLE = "/examples/ptbxl00057_norm.json";
+const STORED = "ptbxl00057_norm";
 
-type State = { k: "loading" } | { k: "ready"; a: Analysis } | { k: "error" };
+type State = { k: "loading" } | { k: "ready"; a: Analysis; name: string } | { k: "error" };
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** /see: what the three See tools do, on the stored normal example, and the way to use them on your own ECG. */
+/** /see: one real heart on a dark stage, beating at its own recorded moments, then the same beat taken apart. The stored
+ *  normal ECG needs no server; the other ten are read live. */
 export default function SeeDemo() {
   const t = useT();
   const [s, setS] = useState<State>({ k: "loading" });
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [going, setGoing] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const run = useRef<AbortController | null>(null);
+
   const load = useCallback(async () => {
     setS({ k: "loading" });
     try {
       const r = await fetch(SEE_EXAMPLE);
       if (!r.ok) throw new Error(String(r.status));
-      setS({ k: "ready", a: await r.json() });
+      setS({ k: "ready", a: await r.json(), name: STORED });
     } catch {
       setS({ k: "error" });
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return () => run.current?.abort(); }, [load]);
 
-  const tools = [
-    { icon: HeartPulse, text: t("see.page.heart") },
-    { icon: Orbit, text: t("see.page.loop") },
-    { icon: AudioLines, text: t("see.page.hear") },
-  ];
+  const ready = s.k === "ready";
+  useEffect(() => {
+    if (!ready) return;
+    fetch("/examples/samples.json").then((r) => (r.ok ? r.json() : [])).then((x) => setSamples(Array.isArray(x) ? x : [])).catch(() => setSamples([]));
+  }, [ready]);
+
+  const pick = async (name: string) => {
+    run.current?.abort();
+    setFailed(null);
+    if (name === STORED) { setGoing(null); void load(); return; }
+    const c = new AbortController();
+    run.current = c;
+    setGoing(name);
+    try {
+      const a = await getSampleAnalysis(name, { signal: c.signal });
+      if (!c.signal.aborted) setS({ k: "ready", a, name });
+    } catch {
+      if (!c.signal.aborted) setFailed(name);
+    } finally {
+      if (run.current === c) setGoing(null);
+    }
+  };
+
+  const who = useRef<HTMLUListElement>(null);
+  useEffect(() => {   // on a phone the names are one long row: keep the chosen one in view
+    const ul = who.current, on = ul?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (ul && on) ul.scrollLeft = on.offsetLeft - 20;
+  }, [s, samples]);
+
+  const see = useMemo(() => (s.k === "ready" ? buildSee(s.a) : null), [s]);
+  const title = <h1 className="display-xl">{t("see.page.title")}</h1>;
+  const label = (n: string) => cap(samples.find((x) => x.name === n)?.description ?? "normal ECG");
+  const current = s.k === "ready" ? s.name : STORED;
+
   return (
-    <div className="space-y-6">
-      <header className="space-y-3">
-        <p className="label-mono">{t("see.title")}</p>
-        <h1 className="display-l text-ink">{t("see.page.title")}</h1>
-        <p className="max-w-3xl text-ink-2">{t("see.page.lead")}</p>
-        <ul className="grid gap-3 md:grid-cols-3">
-          {tools.map(({ icon: Icon, text }) => (
-            <li key={text} className="panel flex gap-3 p-4 text-sm text-ink-2">
-              <Icon size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
-              <span>{text}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <Link href="/read" className="btn-primary">
-            {t("see.page.readOwn")} <ArrowRight size={16} aria-hidden />
-          </Link>
-          <span className="chip"><Activity size={13} aria-hidden /> {t("see.page.example")}</span>
-        </div>
-      </header>
-
-      {s.k === "loading" && <p className="text-sm text-ink-3" role="status">{t("see.page.loading")}</p>}
-      {s.k === "error" && (
-        <div className="panel space-y-3 p-5" role="alert">
-          <p className="text-sm text-ink">{t("see.page.error")}</p>
-          <button type="button" className="btn-secondary" onClick={() => void load()}>{t("see.page.retry")}</button>
-        </div>
+    <div>
+      {s.k === "ready" && see?.ok ? (
+        <Theatre key={s.name} see={see} name={label(current)} bpm={s.a.measurements.ok ? s.a.measurements.heart_rate_bpm ?? see.rhythm.rateBpm : see.rhythm.rateBpm} title={title}
+          chooser={samples.length > 1 && (
+            <>
+              <p>Whose heart</p>
+              <ul ref={who}>
+                {samples.map((x) => (
+                  <li key={x.name}><button type="button" aria-pressed={current === x.name && !going} disabled={going === x.name} onClick={() => void pick(x.name)}>{going === x.name ? `Reading ${x.description}` : cap(x.description)}</button></li>
+                ))}
+              </ul>
+              {failed && <p role="alert">The reading service isn&rsquo;t answering, so only the normal ECG can play right now.</p>}
+            </>
+          )}>
+          <p className="lede">A real recording, and a drawn heart that beats exactly when that person&rsquo;s did.</p>
+        </Theatre>
+      ) : (
+        <section className="stage night night-under bleed stage-wait">
+          {title}
+          {s.k === "error" ? (
+            <div role="alert">
+              <p className="lede">{t("see.page.error")}</p>
+              <button type="button" className="btn-secondary mt-5" onClick={() => void load()}>{t("see.page.retry")}</button>
+            </div>
+          ) : <p className="lede" role="status">{t("see.page.loading")}</p>}
+        </section>
       )}
+
+      <ul className="three">
+        <li>{t("see.page.heart")}</li>
+        <li>{t("see.page.loop")}</li>
+        <li>{t("see.page.hear")}</li>
+      </ul>
+
       {s.k === "ready" && <SeeYourHeart analysis={s.a} showTitle={false} />}
+
+      <div className="see-own">
+        <p className="display-l">Now see yours.</p>
+        <Link href="/read" className="btn-primary">{t("see.page.readOwn")}</Link>
+      </div>
     </div>
   );
 }

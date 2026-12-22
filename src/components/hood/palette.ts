@@ -8,8 +8,8 @@ export const SUPERCLASS_COLOURS: Record<string, { light: string; dark: string }>
   CD: { light: "#257de0", dark: "#338ced" },
   HYP: { light: "#ee7fac", dark: "#e24d8b" },
 };
-export const NONE_COLOUR = { light: "#9aa3b0", dark: "#5b6675" };
-export const YOU_COLOUR = { light: "#c1123f", dark: "#ff5a7e" };
+export const NONE_COLOUR = { light: "#a8968c", dark: "#7a675e" };
+export const YOU_COLOUR = { light: "#cf4430", dark: "#ff6a4a" };
 
 export function colourFor(superclass: string | null | undefined, theme: "light" | "dark"): string {
   return (superclass && SUPERCLASS_COLOURS[superclass]?.[theme]) || NONE_COLOUR[theme];

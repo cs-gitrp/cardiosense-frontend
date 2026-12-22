@@ -68,6 +68,14 @@
 .hp .theme button { background: none; border: 0; padding: 6px 12px; border-radius: 999px; cursor: pointer; color: var(--ink3); transition: background-color .3s, color .3s; }
 .hp .theme button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
+/* the heart's sound: a speaker whose waves appear when it is on */
+.hp .snd { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; cursor: pointer; color: var(--ink2); font-size: 14px; padding: 9px 12px; border-radius: 999px; transition: color .25s, transform .5s var(--spring); }
+.hp .snd:hover { color: var(--ink); } .hp .snd:active { transform: scale(.92); }
+.hp .snd.icon { padding: 8px; margin-right: -10px; }
+.hp .snd svg { width: 22px; height: 22px; } .hp .snd path:not(:first-child) { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: opacity .25s, transform .5s var(--spring); transform-origin: 12px 12px; }
+.hp .snd .w1, .hp .snd .w2 { opacity: 0; transform: scale(.6); } .hp .snd[aria-pressed="true"] { color: var(--accent-ink); }
+.hp .snd[aria-pressed="true"] .x { opacity: 0; } .hp .snd[aria-pressed="true"] :is(.w1, .w2) { opacity: 1; transform: none; }
+
 /* sections float over the world */
 .hp .hp-main { position: relative; z-index: 2; }
 .hp .sec { position: relative; min-height: 112svh; display: grid; align-content: center; padding: 110px var(--m) 130px; }
@@ -99,7 +107,7 @@
 .hp .view { margin-top: 22px; max-width: 460px; }
 .hp .view .where { font: 650 19px/1.2 var(--hd); font-variation-settings: "wdth" 110; letter-spacing: -.02em; margin: 0 0 10px; }
 .hp .view canvas { display: block; width: 100%; height: 118px; }
-.hp .view .key { display: flex; gap: 22px; font: 12.5px var(--hm); color: var(--ink3); margin: 8px 0 0; }
+.hp .view .key { display: flex; gap: 18px; white-space: nowrap; font: 12.5px var(--hm); color: var(--ink3); margin: 8px 0 0; }
 .hp .view .key span::before { content: ""; display: inline-block; width: 16px; height: 2px; margin-right: 7px; vertical-align: middle; background: var(--accent); }
 .hp .view .key .k2::before { background: var(--ink); }
 .hp .view .key .k2.off { opacity: .35; }
@@ -188,11 +196,13 @@
 
 /* opening film: captions and the watch over the world */
 .hp .boot { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.hp .boot .skip, .hp .boot .watch { pointer-events: auto; }
-.hp .boot .time { position: absolute; left: var(--m); top: 92px; margin: 0; font: 13px var(--hm); color: var(--ink3); transition: opacity .5s; }
-.hp .boot .say { position: absolute; left: var(--m); top: 116px; margin: 0; max-width: 20ch; font: 640 clamp(30px, 3.4vw, 54px)/1 var(--hd); font-variation-settings: "wdth" 112; letter-spacing: -.04em; transition: opacity .45s var(--out), transform .6s var(--out); }
-.hp .boot .say.out { opacity: 0; transform: translateY(-12px); }
-.hp .boot .skip { position: absolute; right: var(--m); bottom: 28px; border: 0; border-radius: 999px; padding: 10px 18px; font-size: 14px; cursor: pointer; background: var(--ink); color: var(--bg); }
+.hp .boot .boot-acts, .hp .boot .watch { pointer-events: auto; }
+.hp .boot .time { position: absolute; left: var(--m); top: 92px; margin: 0; font: 13px var(--hm); color: var(--ink3); transition: color .5s; }
+/* the words fade by colour; "gone", not "out": .out is the framed trace further down */
+.hp .boot .time.gone, .hp .boot .say.gone { color: transparent; }
+.hp .boot .say { position: absolute; left: var(--m); top: 116px; margin: 0; max-width: 20ch; font: 640 clamp(30px, 3.4vw, 54px)/1 var(--hd); font-variation-settings: "wdth" 112; letter-spacing: -.04em; transition: color .3s var(--out); }
+.hp .boot .boot-acts { position: absolute; right: var(--m); bottom: 28px; display: flex; gap: 10px; align-items: center; }
+.hp .boot .skip { border: 0; border-radius: 999px; padding: 10px 18px; font-size: 14px; cursor: pointer; background: var(--ink); color: var(--bg); }
 .hp .boot .bar { position: absolute; left: var(--m); bottom: 44px; width: 180px; height: 1px; background: var(--rule); }
 .hp .boot .bar i { position: absolute; inset: -.5px 0; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
 .hp .watch { position: absolute; left: 0; top: 0; width: 250px; height: 300px; transform-origin: 0 0; opacity: 0; will-change: transform, opacity; }
@@ -227,6 +237,8 @@
   .hp .orbit, .hp .stars-hit { top: 0; height: 48svh; width: 100%; bottom: auto; }
   .hp .ask-body { grid-template-columns: 1fr; gap: 50px; }
   .hp .beatpad canvas { height: 200px; }
+  .hp .hot button span { font-size: 13px; } .hp .hot button[data-part="pr"] span { left: 0; } .hp .hot button[data-part="stt"] span { left: auto; right: 0; transform: none; }
+  .hp .hot button[data-part="qrs"] span { bottom: auto; top: 6px; left: calc(100% + 5px); transform: none; }
   .hp .pipe { grid-template-columns: 1fr; margin-top: 30px; }
   .hp .pipe::before { left: 13px; right: auto; top: 0; bottom: 0; width: 1.4px; height: auto; }
   .hp .pipe::after { display: none; }
@@ -235,7 +247,8 @@
   .hp .fine-row { position: static; margin-top: 50px; }
   .hp .end { padding-bottom: 30px; }
   .hp .rail { display: none; }
-  .hp .boot .say { top: 84px; }
+  .hp .boot .time { top: 76px; } .hp .boot .say { top: 100px; }
+  .hp .boot .bar { width: 84px; }
   .hp .story ol { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

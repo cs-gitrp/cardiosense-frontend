@@ -1,12 +1,15 @@
 /**
  * Pure helpers that turn API answers into what the screens say. No React here, so every rule is unit-tested.
  */
+import { inTesting } from "./words";
 import type { Analysis, Call, ClinicalField, Diagnosis, Measurements, Statement } from "./types";
 
 // ── Calls ────────────────────────────────────────────────────────
 
 export interface CallGroups {
   likely: Statement[];
+  /** Called likely, but mostly a false alarm in testing: shown as weaker, never hidden. */
+  possible: Statement[];
   cantTell: Statement[];
   unlikely: Statement[];
   /** No call: cut-offs were not calibrated for this kind of recording. */
@@ -16,15 +19,16 @@ export interface CallGroups {
 const byProbability = (a: Statement, b: Statement) => b.probability - a.probability;
 
 export function groupCalls(statements: Statement[]): CallGroups {
-  const g: CallGroups = { likely: [], cantTell: [], unlikely: [], uncalled: [] };
+  const g: CallGroups = { likely: [], possible: [], cantTell: [], unlikely: [], uncalled: [] };
   for (const s of statements) {
     const c: Call | null = s.call;
-    if (c === "likely") g.likely.push(s);
+    if (c === "likely") (inTesting(s).word === "possible" ? g.possible : g.likely).push(s);
     else if (c === "can't tell") g.cantTell.push(s);
     else if (c === "unlikely") g.unlikely.push(s);
     else g.uncalled.push(s);
   }
   g.likely.sort(byProbability);
+  g.possible.sort(byProbability);
   g.cantTell.sort(byProbability);
   g.unlikely.sort(byProbability);
   g.uncalled.sort(byProbability);
@@ -134,12 +138,16 @@ export interface MeasurementRow {
   /** The same range as data, so the words around it can be translated. */
   range: { kind: "between"; text: string } | { kind: "under"; n: number } | { kind: "rate" };
   outside: boolean;
+  /** The server marked this value impossible or unreliable: it is never shown as a number. */
+  doubt?: boolean;
   /** "learned" | "classical" for the intervals. */
   source?: string;
   plusMinus?: string;
 }
 
 const r0 = (v: number) => Math.round(v).toString();
+
+const FIELD: Record<string, string> = { hr: "heart_rate_bpm", pr: "pr_ms", qrs: "qrs_ms", qt: "qt_ms", qtcb: "qtc_bazett_ms", qtcf: "qtc_fridericia_ms", axis: "qrs_axis_deg" };
 
 export function measurementRows(m: Measurements, sex?: string | null): MeasurementRow[] {
   if (!m.ok) return [];
@@ -152,7 +160,8 @@ export function measurementRows(m: Measurements, sex?: string | null): Measureme
     const under = /^under (\d+)$/.exec(usual);
     const range: MeasurementRow["range"] = under ? { kind: "under", n: Number(under[1]) }
       : usual === "depends on rate" ? { kind: "rate" } : { kind: "between", text: usual };
-    rows.push({ key, label, value: r0(v), unit, usual, range, outside: outside(v), ...extra });
+    const doubt = (m.check ?? []).includes(FIELD[key]);
+    rows.push(doubt ? { key, label, value: "–", unit: "", usual, range, outside: false, doubt } : { key, label, value: r0(v), unit, usual, range, outside: outside(v), ...extra });
   };
   const interval = (k: "pr_ms" | "qrs_ms" | "qt_ms") => {
     const u = unc[k];
@@ -171,7 +180,7 @@ export function measurementRows(m: Measurements, sex?: string | null): Measureme
 
 // ── Uploads ──────────────────────────────────────────────────────
 
-export const ACCEPTED = [".hea", ".dat", ".mat", ".zip", ".csv", ".tsv", ".txt", ".json", ".npy", ".edf"] as const;
+export const ACCEPTED = [".hea", ".dat", ".mat", ".zip", ".csv", ".tsv", ".txt", ".json", ".npy", ".edf", ".xml", ".dcm"] as const;
 const IMAGE = [".png", ".jpg", ".jpeg", ".heic", ".heif", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".pdf"];
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -202,7 +211,7 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
     return {
       ok: false,
       kind: "unsupported",
-      message: `${bad.map((f) => f.name).join(", ")}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy or EDF.`,
+      message: `${bad.map((f) => f.name).join(", ")}: not a format the reader takes. Use WFDB (.hea with .dat or .mat, or a .zip), CSV/TSV/TXT, JSON, .npy, EDF, or a hospital file: GE MUSE, Philips or HL7 aECG (.xml), DICOM (.dcm).`,
       names: bad.map((f) => f.name),
     };
   }
@@ -259,6 +268,10 @@ export const SOURCE_COPY: Record<string, string> = {
   npy: "NumPy array",
   edf: "EDF",
   "apple-watch": "Apple Watch export",
+  "muse-xml": "GE MUSE file",
+  "philips-xml": "Philips ECG file",
+  "hl7-aecg": "HL7 aECG file",
+  dicom: "DICOM ECG",
 };
 
 export function recordingFacts(a: Analysis | Omit<Analysis, "diagnosis" | "measured_findings" | "intended_use">) {
@@ -269,4 +282,14 @@ export function recordingFacts(a: Analysis | Omit<Analysis, "diagnosis" | "measu
     fs: `${s.fs % 1 ? s.fs.toFixed(1) : s.fs} Hz`,
     leads: `${s.leads_present.length} of 12`,
   };
+}
+
+/** "When we said likely in testing, it was right 24 times out of 34." Null when it wasn't measured. */
+export function testingLine(s: Statement): string | null {
+  const x = s.in_testing;
+  if (!x || x.right == null || x.calls == null) return null;
+  const times = (n: number) => (n === 1 ? "1 time" : `${n} times`);
+  if (x.share == null) return `Too few examples to judge: it was called ${times(x.calls)} in testing and was right ${times(x.right)}.`;
+  if (x.word === "possible") return `${x.share < 0.5 ? "In testing this was usually a false alarm" : "In testing this was often a false alarm"}: right ${times(x.right)} in ${x.calls}. Worth asking a doctor about.`;
+  return `When we said likely in testing, it was right ${times(x.right)} out of ${x.calls}.`;
 }

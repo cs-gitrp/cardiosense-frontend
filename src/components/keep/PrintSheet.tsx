@@ -4,6 +4,7 @@ import { groupCalls, measurementRows, modelLabel, pct, recordingFacts, statusCop
 import type { Analysis } from "@/lib/cardiosense/types";
 import { translate, type Key } from "@/lib/i18n";
 import type { ReadingMeta } from "@/lib/keep/types";
+import { QrCode } from "@/components/share/QrCode";
 import { PrintTrace } from "./PrintTrace";
 import { formatDay } from "./useKeep";
 
@@ -31,15 +32,17 @@ export const PRINT_CSS = `
   .keep-page + .keep-page{break-before:page;page-break-before:always}
 }`;
 
-export function PrintSheet({ meta, analysis: a, personName, questions }: {
+export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
   meta: ReadingMeta; analysis: Analysis; personName: string;
   /** Before your appointment: the person's questions for the doctor, as they wrote or kept them. */
   questions?: string[];
+  /** A share link the person made for a doctor and that still works: printed as a QR code on page 2. */
+  link?: { url: string; until: string } | null;
 }) {
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
   const g = groupCalls(d.statements);
-  const rows = measurementRows(a.measurements, a.patient?.sex);
+  const rows = a.diagnosis.status === "refused" ? [] : measurementRows(a.measurements, a.patient?.sex);
   const unc = a.measurements.delineation?.uncertainty_ms ?? {};
   const uOf = (key: string) => {
     const k = ({ pr: "pr_ms", qrs: "qrs_ms", qt: "qt_ms" } as const)[key as "pr"];
@@ -47,7 +50,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
     return u != null && Number.isFinite(u) ? Math.round(u) : null;
   };
   const facts = recordingFacts(a);
-  const quick = rows.filter((r) => ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
+  const quick = rows.filter((r) => !r.doubt && ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
   const age = a.patient?.age, sex = a.patient?.sex;
   const disclaimer = a.intended_use || T("keep.print.sheet.disclaimer");
   const symptoms = meta.note?.tags.map((tag) => translate("en", `keep.symptoms.${tag}` as SymptomKey)) ?? [];
@@ -90,7 +93,15 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
       </section>
 
       <section ref={page2} className="keep-page shadow-2" aria-label={T("keep.print.sheet.page2")}>
-        <p style={{ fontSize: "8pt", letterSpacing: "0.08em", textTransform: "uppercase", color: "#636d7b" }}>{T("keep.print.sheet.title")} · {personName && <>{personName} · </>}{meta.title}</p>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: "6mm" }}>
+          <p style={{ fontSize: "8pt", letterSpacing: "0.08em", textTransform: "uppercase", color: "#636d7b" }}>{T("keep.print.sheet.title")} · {personName && <>{personName} · </>}{meta.title}</p>
+          {link && (
+            <div data-testid="print-qr" style={{ display: "flex", gap: "3mm", alignItems: "center", flexShrink: 0 }}>
+              <p style={{ fontSize: "8.5pt", maxWidth: "42mm", textAlign: "right", color: "#48525f" }}>Scan to open this reading on a screen, with every lead to zoom and measure. Works until {link.until}.</p>
+              <QrCode text={link.url} label="QR code that opens this reading" style={{ width: "26mm", height: "26mm" }} />
+            </div>
+          )}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8mm", marginTop: "3mm" }}>
           <div>
             <h2 style={{ fontSize: "11pt", fontWeight: 600, marginBottom: "1.5mm" }}>{T("keep.print.sheet.measurements")}</h2>
@@ -112,7 +123,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions }: {
               </table>
             ) : <p>{a.measurements.reason ?? "–"}</p>}
 
-            {a.measured_findings.length > 0 && (
+            {d.status !== "refused" && a.measured_findings.length > 0 && (
               <>
                 <h2 style={{ fontSize: "11pt", fontWeight: 600, margin: "4mm 0 1.5mm" }}>{T("keep.print.sheet.measured")}</h2>
                 <ul style={{ paddingLeft: "4mm", listStyle: "disc" }}>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { CloudOff, RotateCw } from "lucide-react";
 import { ApiError, errorCopy } from "@/lib/cardiosense/client";
-import { PulseLine } from "@/components/brand/PulseLine";
+import { PaperTrace } from "@/components/reading/PaperTrace";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs/useLens";
@@ -36,7 +36,7 @@ export function ErrorState({ error, onRetry, children, className }: {
   const c = useErrorText(error);
   const problems = (error as { problems?: string[] })?.problems ?? [];
   return (
-    <div role="alert" className={cn("rounded-[14px] border border-[color:var(--heart-line)] bg-heart-soft px-5 py-5", className)}>
+    <div role="alert" className={cn("rounded border border-[color:var(--heart-line)] bg-heart-soft px-5 py-5", className)}>
       <div className="flex items-start gap-3">
         <CloudOff size={20} className="mt-0.5 shrink-0 text-heart" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -57,9 +57,9 @@ export function ErrorState({ error, onRetry, children, className }: {
   );
 }
 
-/** A wait with honest words: after a few seconds it explains that a sleeping server is waking up. The pulse line
- * travels while it works. */
-export function Working({ label, wakeAfterSeconds = 8 }: { label: string; wakeAfterSeconds?: number }) {
+/** A wait with honest words: after a few seconds it explains that a sleeping server is waking up. ECG paper runs while
+ * it works: the demo's own trace when one is being read, the sample recording's otherwise. */
+export function Working({ label, wakeAfterSeconds = 8, strip = "ptbxl00057_norm" }: { label: string; wakeAfterSeconds?: number; strip?: string }) {
   const t = useT();
   const [s, setS] = useState(0);
   useEffect(() => {
@@ -67,10 +67,12 @@ export function Working({ label, wakeAfterSeconds = 8 }: { label: string; wakeAf
     return () => clearInterval(id);
   }, []);
   return (
-    <div role="status" aria-live="polite" className="panel overflow-hidden px-5 py-5">
-      <p className="font-display font-semibold text-ink">{label}</p>
-      <p className="mt-1 text-sm text-ink-2">{s < wakeAfterSeconds ? t("wait.usual") : t("wait.waking", { n: s })}</p>
-      <PulseLine mode="loop" beats={4} className="mt-4 h-8 w-full" />
+    <div className="cs-working">
+      <div role="status" aria-live="polite">
+        <p className="display-m">{label}</p>
+        <p>{s < wakeAfterSeconds ? t("wait.usual") : t("wait.waking", { n: s })}</p>
+      </div>
+      <PaperTrace name={strip} base={0.6} />
     </div>
   );
 }

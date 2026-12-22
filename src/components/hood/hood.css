@@ -1,0 +1,71 @@
+/* The model's map: a night sky of 21,799 real ECGs, edge to edge. Words stand in front of it; nothing is boxed. */
+.sky { position: relative; min-height: max(100svh, 780px); margin-top: -124px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); grid-template-rows: auto 1fr auto; overflow: hidden; }
+.sky-canvas { position: absolute; inset: 0; outline: none; }
+.sky-canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--focus); }
+.sky > :not(.sky-canvas) { position: relative; z-index: 2; pointer-events: none; }
+.sky a, .sky button { pointer-events: auto; }
+/* the words get their own darkness, so no star ever sits behind a letter */
+.sky::before, .sky::after { content: ""; position: absolute; z-index: 1; pointer-events: none; }
+.sky::before { inset: 0 auto 0 0; width: 42%; background: linear-gradient(90deg, var(--bg) 56%, transparent); }
+.sky::after { inset: 0 0 auto; height: 120px; background: linear-gradient(var(--bg) 46%, transparent); }
+.sky-say { grid-column: 1; max-width: 620px; padding: 128px 0 0 var(--m); }
+.sky-say .lede { margin-top: 20px; max-width: 44ch; text-shadow: 0 0 14px var(--bg); }
+.sky-back { display: inline-block; margin-bottom: 20px; font-size: 15px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.sky-back:hover { color: var(--heart); }
+.sky-mid { grid-column: 1 / -1; align-self: center; padding-inline: var(--m); }
+.sky-side { grid-column: 2; grid-row: 1 / span 2; align-content: start; display: grid; gap: 26px; padding: 128px var(--m) 30px 70px; margin-left: -70px; }
+.sky[data-placed] .sky-side { background: linear-gradient(90deg, transparent, var(--bg) 70px); }
+.sky-foot { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px 60px; align-items: end; padding: 40px var(--m) 30px; background: linear-gradient(transparent, var(--bg) 34%); }
+.sky-h { font-size: 15px; color: var(--ink-3); margin-bottom: 6px; }
+.sky-pick, .sky-legend ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.sky-pick button { padding: 6px 0; font-size: 17px; color: var(--ink-2); background: linear-gradient(var(--pen), var(--pen)) 0 100% / 0 2px no-repeat; transition: color .2s, background-size .45s var(--ease-out); }
+.sky-pick button:hover { color: var(--ink); }
+.sky-pick button[aria-pressed="true"] { color: var(--ink); font-weight: 650; background-size: 100% 2px; }
+.sky-group { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 15px; color: var(--ink-2); }
+.sky-group:hover, .sky-group[aria-pressed="true"] { color: var(--ink); }
+.sky-group[aria-pressed="true"] { font-weight: 650; }
+.sky-legend[data-one] .sky-group:not([aria-pressed="true"]) { color: var(--ink-3); }
+.sky-keys { margin-top: 18px; font-size: 15px; color: var(--ink-3); max-width: 110ch; }
+.sky-fine { font-size: 15px; color: var(--ink-3); }
+.sky-fine a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+.near h2, .near h3 { font: 640 20px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.02em; }
+.near > p { margin-top: 8px; font-size: 15px; }
+.near ol { margin-top: 10px; }
+.near li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-strong); }
+.near-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.near li .near-dot { margin-top: 7px; }
+.near-id { font: 500 13px var(--font-hm); color: var(--ink-3); }
+.near-name { font-size: 17px; line-height: 1.35; }
+.near-name > span[class*="font-mono"] { font-size: 13px; }
+.near .near-all, .near-all { font-size: 15px; line-height: 1.45; color: var(--ink-3); }
+
+.sky-how, .sky-agree, .sky-fam { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px 60px; margin-top: 110px; }
+.sky-how .lede { max-width: 64ch; }
+.sky-agree .lede { margin-top: 20px; }
+.sky-bars { display: grid; gap: 26px; align-content: end; }
+.sky-bars > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 20px; }
+.sky-bars dt { font-size: 17px; color: var(--ink-2); }
+.sky-bars dd { font: 640 clamp(40px, 4.4vw, 70px)/1 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.05em; }
+.sky-bars i { grid-column: 1 / -1; height: 12px; background: var(--ink); }
+.sky-bars > div + div i { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.sky-bars > div:first-child i { background: var(--pen); }
+.fam-can { max-width: 76ch; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+.fam-can-h { font-weight: 650; color: var(--ink); }
+.fam-can > div { margin-top: 18px; }
+.sky-fam + .sky-fine { margin-top: 40px; }
+
+@media (max-width: 1000px) {
+  .sky { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; margin-top: -100px; min-height: 0; }
+  .sky::before, .sky::after { display: none; }
+  .sky-say { padding: 108px var(--m) 0; }
+  .sky-canvas { position: relative; inset: auto; order: 1; height: 108vw; max-height: 560px; }
+  .sky-say { order: 0; }
+  .sky-mid { order: 1; padding-block: 120px; }
+  .sky-foot { order: 2; grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+  .sky-side { order: 3; grid-column: 1; grid-row: auto; padding: 0 var(--m) 40px; margin: 0; }
+  .sky-pick { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scrollbar-width: none; pointer-events: auto; }
+  .sky-pick button { flex: none; min-height: 44px; }
+  .sky-group { min-height: 40px; }
+  .sky-how, .sky-agree, .sky-fam { grid-template-columns: minmax(0, 1fr); margin-top: 72px; }
+}

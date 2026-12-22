@@ -42,7 +42,7 @@ const core: CoreMessages = {
     routed: "Wander ke saath train hue models ne padha.",
     notes: "Notes",
     whyCaution: "Caution kyun",
-    noneRefused: "Koi finding nahi padhi gayi, isliye yahan kuch bhi reading samajh kar galti nahi ho sakti. Trace, measurements aur quality check phir bhi dikhaye gaye hain.",
+    noneRefused: "Koi finding nahi padhi gayi, isliye yahan kuch bhi reading samajh kar galti nahi ho sakti. Trace aur quality check phir bhi dikhaye gaye hain.",
     noneNoModel: "Koi model reading uplabdh nahi hai. Trace, measurements aur quality check phir bhi dikhaye gaye hain.",
     readingOf: "{title} ki reading",
     whatRead: "Models ne kya padha",

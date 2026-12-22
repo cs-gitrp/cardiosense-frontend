@@ -112,6 +112,7 @@ describe("checkUpload", () => {
   it("names unsupported files, the size limit, and a header without its data", () => {
     const u = checkUpload([f("a.docx")]);
     expect(u.ok === false && u.message).toMatch(/a\.docx/);
+    for (const n of ["muse.xml", "ECG.DCM"]) expect(checkUpload([f(n)]).ok).toBe(true);
     expect(checkUpload([f("a.csv", 26 * 1024 * 1024)]).ok).toBe(false);
     const lonely = checkUpload([f("rec.hea")]);
     expect(lonely.ok && lonely.warning).toMatch(/rec\.hea/);

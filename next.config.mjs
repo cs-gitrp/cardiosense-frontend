@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // a second copy can run beside a built one without touching its files: CS_DIST=.next-check npm run dev
+  distDir: process.env.CS_DIST || ".next",
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -10,6 +12,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/assess", destination: "/read", permanent: false },
+      { source: "/warm", destination: "/", permanent: false },
       { source: "/insights", destination: "/evidence", permanent: false },
       // saved readings, profiles and the overview now live in My heart (kept on the device)
       { source: "/history", destination: "/my-heart", permanent: false },

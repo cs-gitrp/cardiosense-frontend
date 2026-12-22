@@ -86,10 +86,10 @@ export function Markdown({ source, skipTitle }: { source: string; skipTitle?: bo
           case "ul":
             return <ul key={i} className="list-disc space-y-1 pl-5">{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>;
           case "code":
-            return <pre key={i} className="overflow-x-auto rounded-xl bg-surface-2 p-4 font-mono text-xs text-text">{b.text}</pre>;
+            return <pre key={i} className="overflow-x-auto rounded-xl bg-surface-2 p-4 font-mono text-xs text-text" tabIndex={0}>{b.text}</pre>;
           case "table":
             return (
-              <div key={i} className="overflow-x-auto rounded-xl border border-border">
+              <div key={i} className="overflow-x-auto rounded-xl border border-border" tabIndex={0}>
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead className="bg-surface-2 text-text">
                     <tr>{b.head.map((c, j) => <th key={j} scope="col" className="px-3 py-2 font-semibold"><Inline text={c} /></th>)}</tr>

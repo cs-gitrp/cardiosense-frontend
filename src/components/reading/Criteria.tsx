@@ -5,7 +5,6 @@
  * 17 Dec 2026: long QTc PPV 0.02, ST elevation 0.02, limb low voltage 0.03, RVH 0.08, incomplete RBBB sensitivity
  * 0.07, incomplete LBBB 0) are marked "read with care".
  */
-import { BookCheck } from "lucide-react";
 import type { Criteria, CriteriaRule, CriteriaStatement, Statement } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
@@ -50,27 +49,27 @@ export function CriteriaNote({ code, criteria }: { code: string; criteria?: Crit
   if (!line && lens === "me") return null;
   const tone = st.agreement === "agree" ? "text-ok" : st.agreement === "rules_only" || st.agreement === "model_only" ? "text-unsure" : "text-ink-3";
   return (
-    <div className="mt-2 rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px]">
+    <div className="crit">
       <p className="flex items-start gap-2 text-ink-2">
-        <BookCheck size={14} className={cn("mt-0.5 shrink-0", tone)} aria-hidden />
+        <i className={cn("crit-dot", tone)} aria-hidden />
         <span><span className="label-mono mr-1.5">{t("criteria.label")}</span>{line ?? t("criteria.notMet")}</span>
       </p>
       {lens !== "me" && rules.map((r) => (
         <div key={r.rule} className="mt-1.5 pl-6 text-ink-3">
           <p>
             <span className="text-ink-2">{r.name}</span>{" "}
-            <span className={cn("font-mono text-[11px]", r.status === "met" ? "text-ink" : "text-ink-3")}>
+            <span className={cn("font-mono text-xs", r.status === "met" ? "text-ink" : "text-ink-3")}>
               {r.status === "met" ? "✓" : r.status === "not_met" ? "✗" : "–"}
             </span>
           </p>
-          <p className="font-mono text-[11px]">
+          <p className="font-mono text-xs">
             {Object.entries(r.values).slice(0, lens === "clinician" ? 12 : 4).map(([k, v]) => formatValue(k, v, [t("criteria.yes"), t("criteria.no")])).join(" · ")}
           </p>
-          {lens === "clinician" && <p className="mt-0.5 text-[11px]"><span className="label-mono mr-1">{t("criteria.source")}</span>{r.source}</p>}
-          {r.reason && lens === "clinician" && <p className="mt-0.5 text-[11px]">{r.reason}</p>}
+          {lens === "clinician" && <p className="mt-0.5 text-xs"><span className="label-mono mr-1">{t("criteria.source")}</span>{r.source}</p>}
+          {r.reason && lens === "clinician" && <p className="mt-0.5 text-xs">{r.reason}</p>}
         </div>
       ))}
-      {careful && <p className="mt-1.5 pl-6 text-[12px] text-unsure">{t("criteria.care")}</p>}
+      {careful && <p className="mt-1.5 pl-6 text-xs text-unsure">{t("criteria.care")}</p>}
     </div>
   );
 }
@@ -90,8 +89,8 @@ export function TwoReaders({ criteria, statements }: { criteria?: Criteria | nul
     <ul className="mt-1 space-y-0.5 text-ink">{xs.map((s) => <li key={s.code}>{name.get(s.code) ?? s.code}</li>)}</ul>
   );
   return (
-    <section className="panel p-5 text-sm" aria-labelledby="readers-h">
-      <h3 id="readers-h" className="font-display text-[15px] font-semibold text-ink">{t("criteria.readersTitle")}</h3>
+    <section className="readers" aria-labelledby="readers-h">
+      <h3 id="readers-h" className="display-m">{t("criteria.readersTitle")}</h3>
       <p className="mt-1 text-ink-2">{t("criteria.readersIntro")}</p>
       {!modelOnly.length && !rulesOnly.length ? (
         <p className="mt-3 text-ink-2">{t("criteria.readersAgree")}</p>
