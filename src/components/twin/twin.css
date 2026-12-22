@@ -4,15 +4,15 @@
 .nt-intro { max-width: 70ch; color: var(--ink-2); }
 .nt-who, .nt-unsure { max-width: 72ch; }
 .nt-unsure { --cal: var(--unsure-mark); color: var(--ink); }
-.nt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.nt-pair { display: flex; flex-wrap: wrap; gap: 26px 40px; }
 .nt-pair figure { min-width: 0; }
 .nt-pair figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .nt-pair figcaption b { font: 640 20px/1.2 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.02em; }
 .nt-pair figcaption span { font: 13px var(--font-hm); color: var(--ink-3); }
-.nt-pair figure { display: grid; justify-items: start; }
+.nt-pair figure { display: grid; justify-items: start; max-width: 100%; }
 /* the paper keeps its true shape: as tall as fits, never letterboxed in a wider box */
-.nt-pair svg { display: block; width: auto !important; max-width: 100%; height: min(380px, 70vw) !important; max-height: none !important; box-shadow: var(--shadow-2); }
-.nt-pair figcaption { width: 100%; }
+.nt-pair svg { display: block; width: auto !important; max-width: 100%; height: min(440px, 92vw) !important; max-height: none !important; box-shadow: var(--shadow-2); }
+.nt-pair figcaption { width: 100%; gap: 20px; }
 .nt-fine { font-size: 15px; color: var(--ink-3); max-width: 76ch; }
 .nt-legend { font-weight: 650; margin-bottom: 10px; text-align: left; }
 .nt-leads { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -24,4 +24,4 @@
 .nt-radio { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
 .nt-credit { display: grid; gap: 6px; font-size: 13px; color: var(--ink-3); max-width: 90ch; }
 .nt-credit a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 760px) { .nt-pair { grid-template-columns: minmax(0, 1fr); } }
+
