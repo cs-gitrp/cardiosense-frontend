@@ -4,6 +4,7 @@ import "./globals.css";
 import "@/components/layout/shell.css";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
+import { Offline } from "@/components/system/Offline";
 import { Companion } from "@/components/guide/Companion";
 import SiteShell from "@/components/layout/SiteShell";
 import { fontVars } from "./fonts";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </SiteShell>
           <Companion />
+          <Offline />
         </PrefsProvider>
       </body>
     </html>

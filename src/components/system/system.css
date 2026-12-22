@@ -33,3 +33,12 @@
 .cs-loading path { fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 26 400; animation: cs-run 1.5s cubic-bezier(.55, .1, .35, 1) infinite; }
 @media (max-width: 760px) { .today a { grid-template-columns: minmax(0, 1fr); padding: 18px 0; } }
 @media (prefers-reduced-motion: reduce) { .cs-loading path { animation: none; stroke-dasharray: none; } .up-beat { animation: none; stroke-dashoffset: 0; } }
+
+/* offline: what still works, and a quiet line while the connection is gone */
+.sys-offline { display: grid; gap: 4px; margin-top: 34px; max-width: 640px; }
+.sys-offline li { display: grid; grid-template-columns: 200px 1fr; gap: 4px 24px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); }
+.sys-offline span { color: var(--ink-2); }
+.cs-net { position: fixed; left: 50%; bottom: 20px; z-index: 60; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: 15px; box-shadow: var(--shadow-3); animation: cs-net .5s var(--ease-spring); }
+.cs-net[data-back] { background: var(--ok); color: #fff; }
+@keyframes cs-net { from { transform: translate(-50%, 30px); opacity: 0; } }
+@media (max-width: 560px) { .sys-offline li { grid-template-columns: 1fr; } .cs-net { border-radius: 14px; } }
