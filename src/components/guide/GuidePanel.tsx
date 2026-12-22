@@ -95,6 +95,13 @@ export function useGuideDock(src: GuideSource, title: string) {
     setStarted(true);
     setOpen(true);
   }, [src]);
+  // ask(q): open the guide and ask q once the greeting is in (sending earlier would be replaced by the greeting)
+  const [pending, setPending] = useState<string | null>(null);
+  const { busy, turns, error, send } = chat;
+  useEffect(() => {
+    if (pending && started && !busy && (turns.length || error)) { send(pending); setPending(null); }
+  }, [pending, started, busy, turns.length, error, send]);
+  const ask = useCallback((q: string) => { setPending(q); setStarted(true); setOpen(true); }, []);
   const onField = useCallback((field: string) => {
     setOpen(false);
     // after the panel has gone and the page can scroll again
@@ -111,5 +118,5 @@ export function useGuideDock(src: GuideSource, title: string) {
       <GuideChat chat={chat} onMood={setMood} tapped={tapped} onClearTapped={() => setTapped(null)} onField={onField} className="min-h-0 flex-1" />
     </GuidePanel>
   );
-  return { openWith, launcher, panel, chat };
+  return { openWith, ask, launcher, panel, chat };
 }

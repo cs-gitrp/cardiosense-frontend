@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import states from "@/components/twin/fixtures/states.json";
 import type { Twin } from "@/components/twin/types";
 import type { MapPlacement } from "@/lib/cardiosense/hood/map";
-import { Beside, whoOf } from "./Beside";
+import { Beside, SAME_QUESTION, whoOf } from "./Beside";
 import { NeighbourList } from "./MapParts";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -49,4 +49,17 @@ it("offers only the neighbours the API marked can_open, and only on a reading", 
   unmount();
   render(<NeighbourList placement={placement} count={3} theme="light" />);
   expect(screen.queryByRole("button", { name: /Beside yours/ })).toBeNull();
+});
+
+it("asks CardioBot the suggested question, and won't pair beats stored in different frames", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...NB, fs: 250, t0_index: 100 }) })));
+  const onAsk = vi.fn();
+  render(<Beside id={16126} you={you} onClose={() => {}} onAsk={onAsk} />);
+  fireEvent.click(await screen.findByRole("button", { name: SAME_QUESTION }));
+  expect(onAsk).toHaveBeenCalledWith(SAME_QUESTION);
+  cleanup();
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...NB, fs: 100, t0_index: 40 }) })));
+  render(<Beside id={16126} you={you} onClose={() => {}} />);
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/different frame/));
+  expect(screen.queryAllByTestId("twin-trace")).toHaveLength(0);
 });

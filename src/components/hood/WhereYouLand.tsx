@@ -32,14 +32,14 @@ export function rememberPlacement(p: MapPlacement, title: string) {
   } catch { /* private mode: the full map then offers the demos only */ }
 }
 
-export function WhereYouLand({ analysis, title }: { analysis: Analysis; title: string }) {
+export function WhereYouLand({ analysis, title, onAsk }: { analysis: Analysis; title: string; onAsk?: (q: string) => void }) {
   const placement = placementOf(analysis);
   if (!placement) return null;
   const you = twinOf(analysis)?.beat ?? null;
-  return <Section placement={placement} title={title} you={you} />;
+  return <Section placement={placement} title={title} you={you} onAsk={onAsk} />;
 }
 
-function Section({ placement, title, you }: { placement: MapPlacement; title: string; you: NonNullable<Twin["beat"]> | null }) {
+function Section({ placement, title, you, onAsk }: { placement: MapPlacement; title: string; you: NonNullable<Twin["beat"]> | null; onAsk?: (q: string) => void }) {
   const [open, setOpen] = useState<number | null>(null);
   const t = useT();
   const lens = useLens();
@@ -91,7 +91,7 @@ function Section({ placement, title, you }: { placement: MapPlacement; title: st
           {map && <Familiarity placement={placement} meta={map.meta} />}
         </div>
       </div>
-      {open != null && you && <Beside key={open} id={open} you={you} onClose={() => setOpen(null)} />}
+      {open != null && you && <Beside key={open} id={open} you={you} onClose={() => setOpen(null)} onAsk={onAsk} />}
     </section>
   );
 }

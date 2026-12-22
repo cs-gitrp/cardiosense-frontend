@@ -122,7 +122,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
       <OwnLesson analysis={a} />
       <NormalTwin twin={twinOf(a)} />
       <HeartAge analysis={a} />
-      <div id="alike"><WhereYouLand analysis={a} title={title} /></div>
+      <div id="alike"><WhereYouLand analysis={a} title={title} onAsk={dock.ask} /></div>
       <div id="doctor"><AppointmentCard source={source} savedId={guide?.savedId} /></div></>}
 
       <div className="rd-small">
