@@ -5,6 +5,8 @@ export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
   { date: "2026-12-23", changes: [
+    { kind: "new", title: "Old printouts, many at once", what: "Choose photos or scans of paper ECGs from over the years; they are read one after another, each says how it went, and the ones you keep go on the timeline by the date printed on them.", href: "/my-heart/photos" },
+    { kind: "fixed", title: "A reading page that would not open", what: "A reading whose second reader could not measure a value, such as a P wave in atrial fibrillation, stopped the whole page opening. It now says there was nothing to measure, which is itself evidence." },
     { kind: "new", title: "Two beats, one on top of the other", what: "Pick any beat of your recording and lay it over your typical beat, lined up on the main spike. An early or odd-shaped beat is shown first.", href: "/read?demo=ptbxl00452_pvc#beat" },
     { kind: "new", title: "Finding by finding, abroad", what: "How well each finding was read at five hospitals in other countries, each with its uncertainty, beside the same finding at home.", href: "/evidence#abroad" },
     { kind: "new", title: "The research desk, from the register", what: "Every experiment with its rule as written before the answer, whether it worked, whether it is in the product, and its figures read straight from the results. Five of ten did not work, and they are shown.", href: "/research" },

@@ -47,3 +47,4 @@
   .pb-keep, .pb-open { grid-column: 2 / -1; justify-content: start; }
 }
 @media (prefers-reduced-motion: reduce) { .pb-row[data-status="reading"] .pb-thumb { animation: none; } }
+.pb-undated { font-size: 15px; color: var(--unsure); }

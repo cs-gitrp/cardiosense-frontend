@@ -76,6 +76,7 @@ describe("the page", () => {
     expect(calls).toEqual(["2019.jpg", "receipt.jpg", "2021.jpg"]);
     expect(most).toBe(1);                                                    // never two at once
     expect(screen.getByText(/Not read: This doesn't look like an ECG printout/)).toBeTruthy();
+    expect(screen.getByText(/One still needs you to say which date the printout means/)).toBeTruthy();
     const ask = screen.getByRole("group", { name: /The printout says 05-03-24: which is it\?/ });
     fireEvent.click(within(ask).getByLabelText("3 May 2024"));
     const save = screen.getByRole("button", { name: "Save 2 to My heart" });

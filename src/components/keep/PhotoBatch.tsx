@@ -34,6 +34,7 @@ export function PhotoBatch({ profiles, profileId, onProfile, initialFiles, read 
   const done = items.filter((x) => x.status === "read" || x.status === "refused" || x.status === "failed").length;
   const toSave = items.filter((x) => x.keep && x.status === "read" && !x.savedId);
   const saved = items.filter((x) => x.savedId).length;
+  const undated = toSave.filter((x) => x.dateOther && !x.date).length;
   const busy = items.some((x) => x.status === "waiting" || x.status === "reading");
   const who = profiles.find((p) => p.id === profileId);
   const whose = !who || who.id === "self" ? "your" : `${who.name}'s`;
@@ -91,6 +92,7 @@ export function PhotoBatch({ profiles, profileId, onProfile, initialFiles, read 
           <section className="pb-save" aria-labelledby="pb-save-h">
             <h2 id="pb-save-h" className="title-item">{saved && !toSave.length ? `Saved ${saved} to ${whose} timeline` : `Into ${whose} timeline`}</h2>
             <p className="pb-fine">Each is saved with the date you set, in date order on the timeline; one without a date goes in by the day it was saved. Readings from photos are read with caution, and each says so.</p>
+            {undated > 0 && <p className="pb-undated" role="status">{undated === 1 ? "One still needs" : `${undated} still need`} you to say which date the printout means; saved without one, it goes in by the day it was saved.</p>}
             <label className="pb-check"><input type="checkbox" checked={keepPictures} onChange={(e) => setKeepPictures(e.target.checked)} /> Keep each picture with its reading, on this device</label>
             <div className="pb-acts">
               <button type="button" className="btn-primary" disabled={!toSave.length || saving} onClick={() => void save()}>
