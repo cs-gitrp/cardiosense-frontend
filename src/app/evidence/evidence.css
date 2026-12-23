@@ -187,4 +187,4 @@
 .tbl .ev-ph-group th { padding-top: 26px; font: 640 20px/1.2 var(--font-display); letter-spacing: -.015em; }
 .tbl .ev-ph-group th small { font: 400 13px var(--font-body); letter-spacing: 0; }
 .tbl tr[data-total] th, .tbl tr[data-total] td { border-top: 1px solid var(--line-strong); }
-#photos .ev-cell b { min-width: 5.2em; }
+#photos .ev-cell > b { min-width: 5.2em; }
