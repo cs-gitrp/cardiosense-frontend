@@ -34,11 +34,17 @@ export function walkSteps(code: string, a: Pick<Analysis, "council" | "criteria"
   const f = a.council?.available ? a.council.findings.find((x) => x.code === code) : undefined;
   for (const r of (f?.classical.reasons ?? []) as CouncilReason[]) {
     const unit = r.unit ? ` ${r.unit}` : "";
+    const words = `${r.words[0].toUpperCase()}${r.words.slice(1)}`;
+    const measured = r.value != null && Number.isFinite(r.value);
+    const toward = r.effect === "lowered" ? "against" : "towards";
     out.push({
       lead: leadIn(r.measurement), part: partOf(r.measurement),
-      title: `${r.words[0].toUpperCase()}${r.words.slice(1)}: ${num(r.value)}${unit}`,
-      text: r.effect === "lowered" ? "This one spoke against the finding." : "This moved the second reader towards the finding.",
-      usual: r.usual ? (r.usual[0] === r.usual[1] ? `${num(r.usual[0])}${unit}` : `${num(r.usual[0])} to ${num(r.usual[1])}${unit}`) : undefined,
+      title: measured ? `${words}: ${num(r.value!)}${unit}` : `${words}: could not be measured`,
+      text: measured
+        ? (r.effect === "lowered" ? "This one spoke against the finding." : "This moved the second reader towards the finding.")
+        : `It could not be measured on this recording, and that itself moved the second reader ${toward} the finding. Shaded: where it would be.`,
+      usual: r.usual && r.usual.every((u) => u != null && Number.isFinite(u))
+        ? (r.usual[0] === r.usual[1] ? `${num(r.usual[0])}${unit}` : `${num(r.usual[0])} to ${num(r.usual[1])}${unit}`) : undefined,
     });
   }
   const st = a.criteria?.statements.find((x) => x.code === code);

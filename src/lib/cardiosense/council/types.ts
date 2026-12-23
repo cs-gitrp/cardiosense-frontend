@@ -2,7 +2,8 @@
 import type { Call } from "../types";
 
 export interface CouncilReason {
-  measurement: string; words: string; value: number; unit: string;
+  /** null when the value could not be measured on this recording (its absence is itself the reason) */
+  measurement: string; words: string; value: number | null; unit: string;
   /** the middle 90% among normal training ECGs; not a clinical reference range */
   usual: [number, number] | null;
   effect: "raised" | "lowered" | string; contribution: number; text: string;

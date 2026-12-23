@@ -56,3 +56,9 @@ it("seats and rulers follow the data", () => {
   expect(ruler({ value: 0, usual: [0, 0] })!.at).toBe(50);
   expect(ruler({ value: 1, usual: null })).toBeNull();
 });
+
+it("a reason that could not be measured says so and gets no ruler (found on the PVC demo)", async () => {
+  const { ruler } = await import("./Council");
+  expect(ruler({ value: null, usual: [100, 200] })).toBeNull();
+  expect(ruler({ value: 150, usual: [100, 200] })).not.toBeNull();
+});

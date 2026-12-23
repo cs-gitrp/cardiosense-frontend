@@ -32,3 +32,18 @@ it("walks step by step, drawing the lead and shading the part", () => {
   for (let k = 0; k < n; k++) fireEvent.click(screen.getByRole("button", { name: k === n - 1 ? "Finish" : "Next" }));
   expect(screen.getByText("That is what the reading saw")).toBeTruthy();
 });
+
+// found on the PVC demo: a reason the second reader could not measure has value null, and crashed the whole reading page
+it("explains a reason that could not be measured instead of breaking", () => {
+  const f = (council as unknown as { findings: { code: string; classical: { reasons: unknown[] } }[] }).findings.find((x) => x.code === "CRBBB")!;
+  const missing = { measurement: "pr_ms", words: "PR interval", value: null, unit: "ms", usual: null, effect: "lowered", contribution: -0.3, text: "PR interval: could not be measured, which lowered it" };
+  const withMissing = { ...council, findings: [{ ...f, classical: { ...f.classical, reasons: [missing, ...f.classical.reasons] } }] };
+  const steps = walkSteps("CRBBB", { ...A, council: withMissing } as unknown as Analysis);
+  expect(steps[0]).toMatchObject({ part: "pr", title: "PR interval: could not be measured" });
+  expect(steps[0].text).toMatch(/moved the second reader against the finding/);
+  expect(steps[0].usual).toBeUndefined();
+  render(<WhyWalk code="CRBBB" name="Complete right bundle branch block" analysis={{ ...A, council: withMissing } as unknown as Analysis} />);
+  fireEvent.click(screen.getByRole("button", { name: "Show me where" }));
+  // the title runs through tap-to-explain, which makes "PR" a term button: read the whole line
+  expect(document.querySelector(".ww-say .title-sub")?.textContent).toBe("PR interval: could not be measured");
+});

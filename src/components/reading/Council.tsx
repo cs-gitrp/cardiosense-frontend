@@ -26,16 +26,17 @@ export function seats(f: CouncilFinding): { who: string; what: string; vote: Vot
 
 /** Where this ECG's value stands against the middle 90% of normal ECGs. */
 export function ruler(r: Pick<CouncilReason, "value" | "usual">): { from: number; to: number; at: number } | null {
-  if (!r.usual) return null;
-  const [a, b] = r.usual, lo = Math.min(a, r.value), hi = Math.max(b, r.value), pad = (hi - lo || 1) * 0.12, x = (v: number) => ((v - lo + pad) / (hi - lo + 2 * pad)) * 100;
-  return { from: x(a), to: x(b), at: x(r.value) };
+  if (!r.usual || r.value == null || !Number.isFinite(r.value)) return null;   // nothing to place when it could not be measured
+  const v = r.value;
+  const [a, b] = r.usual, lo = Math.min(a, v), hi = Math.max(b, v), pad = (hi - lo || 1) * 0.12, x = (v: number) => ((v - lo + pad) / (hi - lo + 2 * pad)) * 100;
+  return { from: x(a), to: x(b), at: x(v) };
 }
 
 function Reason({ r }: { r: CouncilReason }) {
   const g = ruler(r), unit = r.unit ? ` ${r.unit}` : "";
   return (
     <li>
-      <p><b>{r.words}</b> <span>{num(r.value)}{unit}</span></p>
+      <p><b>{r.words}</b> <span>{r.value != null && Number.isFinite(r.value) ? `${num(r.value)}${unit}` : "could not be measured"}</span></p>
       {g && <i className="cn-rule" aria-hidden><u style={{ left: `${g.from}%`, width: `${Math.max(1.5, g.to - g.from)}%` }} /><b style={{ left: `${g.at}%` }} /></i>}
       <small>{r.effect === "lowered" ? "Speaks against it. " : ""}{r.usual ? (r.usual[0] === r.usual[1] ? `Normal ECGs here: ${num(r.usual[0])}${unit}` : `Normal ECGs here: ${num(r.usual[0])} to ${num(r.usual[1])}${unit}`) : ""}</small>
     </li>
