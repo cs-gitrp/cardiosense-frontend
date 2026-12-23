@@ -5,6 +5,7 @@
  *  GET /v1/research, or the copy made when the page was built, and it says which. */
 import "@/components/hood/rooms.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Lock } from "lucide-react";
 import { Markdown } from "@/components/system/Markdown";
 import { PROTOCOL } from "@/lib/cardiosense/hood/research";
 import { STATUS, day, entriesOf, entryOf, figure, useDesk, type Experiment } from "@/lib/cardiosense/hood/desk";
@@ -30,7 +31,7 @@ function Card({ e, entry }: { e: Experiment; entry?: Entry }) {
   return (
     <article className="rs-one" data-worked={st.worked} aria-labelledby={`card-${e.id}`}>
       <div className="rs-when">
-        <span className="rs-seal" aria-hidden />
+        <Lock className="rs-seal" size={18} strokeWidth={1.7} aria-hidden />
         <span>Rule written <time dateTime={e.rule_written}>{day(e.rule_written)}</time>, before the answer</span>
       </div>
       <div className="rs-ask">
@@ -78,7 +79,7 @@ function Guess({ e }: { e: Experiment | undefined }) {
     <section className="rs-guess" data-open={said ? "" : undefined} aria-labelledby="guess-h">
       <p className="kick">Try one yourself</p>
       <h2 id="guess-h" className="display-m">{e.question}</h2>
-      <p className="lede">The rule, written before any result: {e.rule[0].toLowerCase() + e.rule.slice(1)} What do you expect?</p>
+      <p className="lede">The rule: {e.rule} What do you expect?</p>
       <div className="rs-say" role="group" aria-label="Your guess">
         <button type="button" className="btn-secondary" aria-pressed={said === "yes"} onClick={() => setSaid("yes")}>It was adopted</button>
         <button type="button" className="btn-secondary" aria-pressed={said === "no"} onClick={() => setSaid("no")}>It was not</button>
@@ -121,7 +122,7 @@ export default function Research() {
 
       <section aria-labelledby="desk-h">
         <h2 id="desk-h" className="sr-only">Experiments</h2>
-        <div className="rs-filter gl-seg" role="radiogroup" aria-label="Show">
+        <div className="rs-filter" role="radiogroup" aria-label="Show">
           {SHOW.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={show === k} onClick={() => setShow(k)}>{name} <span>{count(k)}</span></button>)}
         </div>
         <div className="rs-book">{shown.map((e) => <Card key={e.id} e={e} entry={entryOf(e, entries)} />)}</div>
