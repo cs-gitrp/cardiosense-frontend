@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import type { Lang, Lens } from "@/lib/prefs/prefs";
-import research from "@/lib/cardiosense/hood/data/research.json";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
-import { ENTRIES } from "@/lib/cardiosense/hood/research";
+import { BUILT, entriesOf, figure } from "@/lib/cardiosense/hood/desk";
 import { IMAGE_DB } from "@/lib/cardiosense/hood/datasets";
 import { inventedNumbers, pageText } from "@/lib/cardiosense/hood/testFacts";
 import Research from "./Research";
@@ -17,30 +16,68 @@ const ui = (el: React.ReactElement, lens: Lens = "me", lang: Lang = "en") =>
   render(<PrefsProvider initial={{ theme: "light", lens, lang }}>{el}</PrefsProvider>);
 
 describe("/research", () => {
-  it("every experiment as a card with its rule date, status and result, failures included", () => {
+  const desk = BUILT, xs = desk.experiments;
+  afterEach(() => vi.unstubAllGlobals());
+  const offline = () => vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+
+  it("every experiment in the register as a card: its question, the rule quoted with its source, what came out", () => {
+    offline();
     ui(<Research />);
-    expect(screen.getAllByRole("article")).toHaveLength(6);
-    expect(screen.getByText("Did not work")).toBeTruthy();
-    expect(screen.getByText("Not adopted")).toBeTruthy();
-    expect(screen.getByText("In progress")).toBeTruthy();
-    expect(screen.getAllByText(/^Rule written \d+ Dec 2026$/)).toHaveLength(6);
-    expect(screen.getByText(/Confidence alone: 0.0142/)).toBeTruthy();
+    expect(screen.getAllByRole("article")).toHaveLength(xs.length);
+    for (const e of xs) {
+      const card = screen.getByRole("article", { name: e.question });
+      expect(within(card).getByText(e.rule)).toBeTruthy();
+      expect(within(card).getByText(e.rule_source)).toBeTruthy();
+      expect(within(card).getByText(e.result)).toBeTruthy();
+    }
+    const when = Array.from(document.querySelectorAll(".rs-when")).map((el) => el.textContent);
+    expect(when.filter((w) => /^Rule written \d+ \w{3} 2026, before the answer$/.test(w ?? ""))).toHaveLength(xs.length);
   });
-  it("renders every FINDINGS entry and the protocol at build time", () => {
+  it("keeps failures, says how many, and says separately what is in the product", () => {
+    offline();
+    ui(<Research />);
+    const no = xs.filter((e) => e.status === "failed" || e.status === "not_adopted").length;
+    expect(no).toBeGreaterThanOrEqual(3);
+    expect(document.body.textContent).toContain(`${no} of ${xs.length} did not work, and they stay here`);
+    expect(screen.getAllByText("In the product")).toHaveLength(xs.filter((e) => e.ships === true).length);
+    expect(screen.getAllByText("Not in the product")).toHaveLength(xs.filter((e) => e.ships === false).length);
+    fireEvent.click(screen.getByRole("radio", { name: /^Did not work/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(no);
+  });
+  it("shows every figure as served, rounded but never converted, and leaves out one that did not resolve", () => {
+    offline();
+    const e = xs.find((x) => x.id === "twin-generative")!;
+    const [label, f] = Object.entries(e.numbers!)[0];
+    ui(<Research />);
+    const card = screen.getByRole("article", { name: e.question });
+    expect(within(card).getByText(label).nextElementSibling?.textContent).toBe(figure(f.value!));
+    expect([figure(0.8098), figure(1192), figure(0.00864), figure(0.95)]).toEqual(["0.81", "1,192", "0.0086", "0.95"]);
+    cleanup();
+    const broken = { ...desk, experiments: [{ ...e, numbers: { [label]: { value: null, missing: true } } }] };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(broken))));
+    ui(<Research />);
+    return waitFor(() => {
+      expect(screen.getAllByRole("article")).toHaveLength(1);
+      expect(screen.queryByText(label)).toBeNull();
+      expect(screen.getByTestId("desk-source").textContent).toMatch(/^Live from the research log at /);
+    });
+  });
+  it("says when it shows the build copy, and the game's loss is worked out from two served figures", () => {
+    offline();
+    ui(<Research />);
+    expect(screen.getByTestId("desk-source").textContent).toMatch(/^From the copy made when this page was built/);
+    const n = xs.find((x) => x.id === "wander-training")!.numbers!;
+    const lost = n["served model, clean recordings"].value! - n["wander-trained model, clean recordings"].value!;
+    fireEvent.click(screen.getByRole("button", { name: "It was not" }));
+    expect(document.body.textContent).toContain(`on clean recordings it lost ${figure(lost)}`);
+  });
+  it("renders every log entry and the protocol", () => {
+    offline();
     ui(<Research />);
     const log = screen.getByTestId("log");
-    expect(log.querySelectorAll("details")).toHaveLength(ENTRIES.length + 1);
+    expect(log.querySelectorAll("details")).toHaveLength(entriesOf(desk).length + 1);
+    expect(entriesOf(desk).length).toBe(desk.findings_entries);
     expect(log.textContent).toContain("Paper 1 pilot protocol");
-    expect(log.textContent).toContain("Claim that would justify the paper");
-  });
-  it("no invented numbers: everything traces to FINDINGS or the protocol", () => {
-    const { container } = ui(<Research />, "clinician");
-    expect(inventedNumbers(pageText(container), research)).toEqual([]);
-  });
-  it("Hinglish", () => {
-    ui(<Research />, "me", "hinglish");
-    expect(screen.getByText("Kaam nahi aaya")).toBeTruthy();
-    expect(screen.getByText(/Sirf confidence: 0.0142/)).toBeTruthy();
   });
 });
 

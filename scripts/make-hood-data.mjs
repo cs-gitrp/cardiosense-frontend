@@ -8,11 +8,13 @@
  *     criteria.json                  ml/results/criteria_validation.json (the rule-level rows, fold 10 and fold 9)
  *     external.json                  ml/results/external/*.json (every external hospital's headline numbers)
  *     research.json                  ml/FINDINGS.md and plans/paper1-pilot-protocol.md, as text (rendered as Markdown)
+ *     research-desk.json             the backend's research register with every figure resolved (api/research.py desk()):
+ *                                    the research desk's copy for when GET /v1/research cannot be reached
  *     ptbxl.json                     PTB-XL's size, patients and recording dates (ptbxl_database.csv)
  *   src/lib/cardiosense/hood/fixtures/  (tests only)
  *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
  *
- * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external|research]
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external|research] [--python <exe>]
  *   --only <name>     rewrite that one snapshot alone (leaves the map assets and the other snapshots untouched)
  */
 import { createHash } from "node:crypto";
@@ -135,6 +137,11 @@ write(resolve(OUT, "research.json"), {
   source: { findings: "ml/FINDINGS.md", protocol: "plans/paper1-pilot-protocol.md" }, commit,
   findings, protocol,
 });
+// the register, resolved by the backend's own code, so the copy is exactly what GET /v1/research would serve
+const PY = arg("--python", "E:/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe");
+const desk = execSync(`"${PY}" -c "import sys,json; sys.path[:0]=['.','ml']; from api.research import desk; print(json.dumps(desk()))"`,
+  { cwd: BACKEND, maxBuffer: 64 * 1024 * 1024 }).toString();
+write(resolve(OUT, "research-desk.json"), JSON.parse(desk));
 }
 if (!ONLY) {
 

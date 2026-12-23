@@ -5,7 +5,7 @@ import research from "./data/research.json";
 import external from "./data/external.json";
 import traces from "./data/failure-traces.json";
 import failures from "./fixtures/failures-afib.json";
-import { CARDS, ENTRIES, PROTOCOL, entryFor, parseFindings } from "./research";
+import { ENTRIES, PROTOCOL, parseFindings } from "./research";
 import { IMAGE_DB } from "./datasets";
 import { ALL_SLUGS, codeForSlug, slugFor } from "../findings/slug";
 
@@ -29,15 +29,7 @@ describe("research desk snapshot", () => {
       { date: "2 Jan 2027", title: "B", body: "b" },
     ]);
   });
-  it.each(CARDS)("card $id: its entry exists and every number in its result is written there", (c) => {
-    const e = entryFor(c);
-    expect(e, c.entry).toBeDefined();
-    for (const [k, v] of Object.entries(c.slots)) expect(e!.body, `${c.id}.${k}`).toContain(v);
-    expect(`${e!.date} ${e!.body} ${c.protocol ? PROTOCOL : ""}`).toContain(c.ruleDate.split(" ")[0]);
-  });
-  it("shows failed and negative results too", () => {
-    expect(CARDS.map((c) => c.status)).toEqual(expect.arrayContaining(["negative", "notAdopted", "running"]));
-  });
+
   it("ECG-Image-Database numbers come from their findings entry", () => {
     const e = ENTRIES.find((x) => x.title.startsWith(IMAGE_DB.entry))!;
     expect(e.body).toContain(`Of D0's ${IMAGE_DB.d0} records`);

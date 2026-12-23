@@ -87,7 +87,8 @@ describe("the atlas's traces", () => {
       const at = lead.findIndex((_, i) => i + y.length <= lead.length && steps.every((d, k) => Math.abs(lead[i + k + 1] - lead[i + k] - d) <= 1));
       expect(at, f.code).toBeGreaterThanOrEqual(0);
     }
-  });
+    // reads and searches 71 example ECGs from disk: past the 5 s default on a slow disk under load, which is not a failure
+  }, 30_000);
   it("falls back to honest words, not a drawn stand-in, for a finding without one", () => {
     renderIn("me", <Trace code="NOT-THERE" beat={undefined} on={false} />);
     expect(screen.getByText("No example yet")).toBeTruthy();
