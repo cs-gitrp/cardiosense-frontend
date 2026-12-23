@@ -1,0 +1,43 @@
+# Every push: types, the full test suite and a production build; then the built site's pages are checked in a real
+# browser (axe WCAG 2 A/AA, sideways overflow, console errors) at phone and desktop widths in both themes. No API runs
+# here, so pages that need one show their "not loaded" states, which are checked too. Free: GitHub-hosted runners.
+name: ci
+on:
+  push:
+    branches-ignore: [master]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false   # the in-browser model (11 MB, LFS) is not needed to type-check, test or build; spares the LFS quota
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit -p .
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Browser for the page checks (CI only, not a project dependency)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1 @axe-core/playwright@4
+          npx playwright install --with-deps chromium
+      - name: Pages
+        run: |
+          npx next start -p 3410 &
+          npx --yes wait-on@8 -t 60000 http://127.0.0.1:3410/
+          node ci/pages.mjs http://127.0.0.1:3410
