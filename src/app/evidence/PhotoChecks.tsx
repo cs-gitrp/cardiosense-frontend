@@ -81,15 +81,15 @@ export function PhotoChecks() {
         <table style={{ minWidth: 700 }}>
           <thead><tr><th scope="col">Picture set (ECG-Image-Database)</th><th scope="col">Middle half of results</th><th scope="col">Nothing recovered</th></tr></thead>
           {sources.map(([k, src]) => {
-            const rows = Object.entries(src.variants).filter(([code]) => code !== "all"), all = src.variants.all, seen = new Map<string, number>();
+            // "another capture" follows code order (02 before 15); rows then sort by score, closest first
+            const seen = new Map<string, number>(), all = src.variants.all;
+            const rows = Object.entries(src.variants).filter(([code]) => code !== "all").sort(([x], [y]) => x.localeCompare(y))
+              .map(([code, v]) => { const name = v.name ?? code, again = seen.get(name) ?? 0; seen.set(name, again + 1); return { code, v, label: `${name[0].toUpperCase()}${name.slice(1)}${again ? ", another capture" : ""}` }; })
+              .sort((x, y) => y.v.snr_db.median - x.v.snr_db.median);
             return (
               <tbody key={k}>
                 <tr className="ev-ph-group"><th scope="rowgroup" colSpan={3}>Set {k}<small>{src.what}</small></th></tr>
-                {rows.map(([code, v]) => {
-                  const name = v.name ?? code, again = seen.get(name) ?? 0;
-                  seen.set(name, again + 1);
-                  return <SrcRow key={code} name={`${name[0].toUpperCase()}${name.slice(1)}${again ? ", another capture" : ""}`} v={v} unit={k === "D2" ? "ECGs" : "pictures"} />;
-                })}
+                {rows.map((r) => <SrcRow key={r.code} name={r.label} v={r.v} unit={k === "D2" ? "ECGs" : "pictures"} />)}
                 {all && <SrcRow name="All together" v={all} unit={k === "D2" ? "ECGs (two pages each)" : "pictures"} total />}
               </tbody>
             );
