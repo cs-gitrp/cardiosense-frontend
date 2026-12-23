@@ -49,8 +49,11 @@ export interface CaliperReference { edges: Edge[]; ours: Partial<Record<Interval
 
 export const EDGE_NAME: Record<EdgeKind, string> = { p_on: "P start", qrs_on: "QRS start", qrs_off: "QRS end", t_end: "T end" };
 export const INTERVAL_NAME: Record<IntervalKey, string> = { pr: "PR interval", qrs: "QRS", qt: "QT interval", rr: "beat-to-beat (RR)" };
-/** How close (screen px) a caliper end must come to an edge to snap. */
+/** How close a caliper end must come to an edge to snap: SNAP_PX on screen, but never more than SNAP_MAX_MS of record
+ *  time (at the zoomed-out view a pixel is several ms, and a generous radius would grab the wrong edge). */
 export const SNAP_PX = 12;
+export const SNAP_MAX_MS = 30;
+export const snapTolMm = (pxPerMm: number, speed: number) => Math.min(SNAP_PX / pxPerMm, (SNAP_MAX_MS / 1000) * speed);
 
 /** The nearest edge within `tolMm` of the point on the paper, on the same page, moved onto it; null when none is near. */
 export function snapToEdge(layout: PaperLayout<unknown>, pt: PaperPoint, edges: readonly Edge[], tolMm: number): { pt: PaperPoint; edge: Edge } | null {
@@ -94,7 +97,7 @@ export function qtc(qtMs: number, rrMs: number, f: QtcFormula): number {
 
 export interface Comparison { a: Edge | null; b: Edge | null; iv: IntervalKey | null; ours: number | null; diffMs: number | null; exact: boolean }
 /** How far (ms) a caliper end may sit from one of our edges and still be read as measuring it. */
-export const NEAR_MS = 60;
+export const NEAR_MS = 40;
 
 /** The edges nearest the caliper's ends (within NEAR_MS), the interval they span, and ours to compare with. `exact`
  *  when both ends sit on our edges (snapped): then the caliper is showing our edges, not a measurement of its own. */
@@ -114,7 +117,7 @@ export function compareCaliper(layout: PaperLayout<unknown>, a: PaperPoint, b: P
 /** The comparison in words, for the readout and for screen readers. */
 export function comparisonWords(c: Comparison): string {
   const ends = [c.a, c.b].filter((e): e is Edge => !!e).sort((x, y) => x.t - y.t).map((e) => EDGE_NAME[e.kind]);
-  if (ends.length < 2 || !c.iv) return ends.length === 2 ? `Near our ${ends[0]} and our ${ends[1]}, which don't make one of our intervals.` : `One end near our ${ends[0]}.`;
+  if (ends.length < 2 || !c.iv) return ends.length === 2 ? "Near two of our edges that don't make one of our intervals." : `One end near our ${ends[0]}.`;
   const name = INTERVAL_NAME[c.iv];
   if (c.ours == null || c.diffMs == null) return `${c.exact ? "On" : "Near"} our ${ends[0]} and ${ends[1]}: the ${name}. The reading gives no number for it to compare.`;
   if (c.exact) return `On our ${ends[0]} and ${ends[1]}: the ${name} as we measured it, ${Math.round(c.ours)} ms on the typical beat. Turn snapping off to measure it yourself.`;

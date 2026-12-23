@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareCaliper, comparisonWords, intervalOf, qtc, snapToEdge, type CaliperReference, type Edge } from "./calipers";
+import { compareCaliper, comparisonWords, intervalOf, qtc, snapTolMm, snapToEdge, type CaliperReference, type Edge } from "./calipers";
 import { buildLayout, paperXToTime, panelTimeToX } from "./geometry";
 import { GRID_3X4 } from "./leads";
 import crbbb from "@/lib/cardiosense/fixtures/crbbb_criteria.json";
@@ -35,6 +35,13 @@ describe("calipers snap to our wave edges", () => {
     expect(snapToEdge(L, at(1.0 + 0.06 + 0.15), edges, tolMm)).toBeNull();
   });
 
+  it("never snaps from further than 30 ms, however far out the view is zoomed", () => {
+    expect(snapTolMm(2, 25)).toBeCloseTo(0.75, 9);   // 12 px at 2 px/mm would be 6 mm = 240 ms; capped at 30 ms
+    expect(snapTolMm(40, 25)).toBeCloseTo(0.3, 9);   // zoomed in, 12 px = 0.3 mm = 12 ms
+    expect(comparisonWords(compareCaliper(L, at(0.94), at(1.08), ref)!)).toMatch(/^Near our QRS start and QRS end/);
+    expect(compareCaliper(L, at(0.90), at(1.11), ref)).toBeNull(); // 60 ms and 50 ms off: neither end is read as ours
+  });
+
   it("names the interval two edges span within one beat, and one RR only between neighbouring beats", () => {
     const e = (t: number, kind: Edge["kind"], beat = 0): Edge => ({ t, kind, beat });
     expect(intervalOf(e(0.84, "p_on"), e(0.96, "qrs_on"))).toBe("pr");
@@ -49,7 +56,7 @@ describe("calipers snap to our wave edges", () => {
   });
 
   it("compares a QRS measured by hand with ours, and says a snapped one is simply ours", () => {
-    const own = compareCaliper(L, at(0.965), at(1.07), ref)!; // 105 ms, each end within 60 ms of our edges
+    const own = compareCaliper(L, at(0.965), at(1.07), ref)!; // 105 ms, each end within 40 ms of our edges
     expect(own).toMatchObject({ iv: "qrs", ours: 100, exact: false });
     expect(comparisonWords(own)).toBe("Near our QRS start and QRS end: the QRS. Ours, from the typical beat: 100 ms; yours is 5 ms longer than ours.");
     const snapped = compareCaliper(L, at(0.96), at(1.06), ref)!;

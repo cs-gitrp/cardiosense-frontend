@@ -23,7 +23,7 @@ import {
 import styles from "./EcgViewer.module.css";
 import { normaliseAttributions } from "./attribution";
 import {
-  QTC_NAME, SNAP_PX, caliperLeadLabel, compareCaliper, comparisonWords, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper, qtc, snapToEdge,
+  QTC_NAME, caliperLeadLabel, compareCaliper, comparisonWords, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper, qtc, snapTolMm, snapToEdge,
   type CaliperReference, type QtcFormula,
 } from "./calipers";
 import { isDrawable, prepareEcg, stripSlots, type LeadSlot, type PreparedEcg } from "./data";
@@ -424,7 +424,7 @@ function ViewerBody(props: BodyProps) {
   snapRef.current = snapOn;
   const snap = (pt: PaperPoint, v: Viewport = live.current.vp): PaperPoint => {
     const r = snapRef.current ? refRef.current : null;
-    return r ? snapToEdge(live.current.paper, pt, r.edges, SNAP_PX / v.pxPerMm)?.pt ?? pt : pt;
+    return r ? snapToEdge(live.current.paper, pt, r.edges, snapTolMm(v.pxPerMm, live.current.paper.speed))?.pt ?? pt : pt;
   };
   const said = (a: PaperPoint, b: PaperPoint) => {
     const m = measureCaliper(live.current.paper, a, b), c = compareCaliper(live.current.paper, a, b, refRef.current);
