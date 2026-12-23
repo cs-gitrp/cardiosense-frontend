@@ -5,6 +5,10 @@ export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
   { date: "2026-12-23", changes: [
+    { kind: "new", title: "Two beats, one on top of the other", what: "Pick any beat of your recording and lay it over your typical beat, lined up on the main spike. An early or odd-shaped beat is shown first.", href: "/read?demo=ptbxl00452_pvc#beat" },
+    { kind: "new", title: "Finding by finding, abroad", what: "How well each finding was read at five hospitals in other countries, each with its uncertainty, beside the same finding at home.", href: "/evidence#abroad" },
+    { kind: "new", title: "The research desk, from the register", what: "Every experiment with its rule as written before the answer, whether it worked, whether it is in the product, and its figures read straight from the results. Five of ten did not work, and they are shown.", href: "/research" },
+    { kind: "better", title: "Every source and its licence", what: "The data map lists each dataset and tool we use, its licence as the source states it, and what that licence asks of us.", href: "/data" },
     { kind: "new", title: "The atlas explains more", what: "The 25 findings written most often now say more about what they are, what usually happens next, and end with three questions to check yourself. A clinician has not read these yet; each page says so.", href: "/learn/afib" },
     { kind: "new", title: "Calipers that know our measurements", what: "Caliper ends snap to the wave edges we measured, a span is compared with our number, a QT gives a QTc by four formulas, and tapping a wave names it and gives its length.", href: "/read?demo=ptbxl00172_crbbb#trace" },
     { kind: "new", title: "More of the evidence", what: "How CardioBot did on its own question set, how well a photo of an ECG is turned back into a signal, and how the watch strips' beat classifier did, each with its uncertainty.", href: "/evidence#cardiobot" },
