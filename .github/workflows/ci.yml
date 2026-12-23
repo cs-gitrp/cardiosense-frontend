@@ -19,8 +19,15 @@ jobs:
       NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@v4
+      # the in-browser model (11 MB, git LFS) is tested against Python's outputs: fetch it once per model version and
+      # cache it, so the free LFS bandwidth is spent only when the model changes
+      - name: LFS files id
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-ids
+      - uses: actions/cache@v4
         with:
-          lfs: false   # the in-browser model (11 MB, LFS) is not needed to type-check, test or build; spares the LFS quota
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+      - run: git lfs pull
       - uses: actions/setup-node@v4
         with:
           node-version: 22

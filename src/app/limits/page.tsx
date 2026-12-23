@@ -5,6 +5,7 @@ import { translate, type Key } from "@/lib/i18n";
 import { parsePrefs } from "@/lib/prefs/prefs";
 import { LIMIT_FACTS } from "./facts";
 import { Stop } from "./Stop";
+import { WasClear } from "@/components/system/WasClear";
 import "./limits.css";
 
 export const metadata: Metadata = { title: "What CardioSense won't do | CardioSense" };
@@ -34,6 +35,7 @@ export default function LimitsPage() {
         <Link href="/evidence" className="btn-primary">{t("limits.evidence")}</Link>
         <Link href="/lab/break-it" className="btn-secondary">{t("breakit.title")}</Link>
       </p>
+      <WasClear page="/limits" />
     </div>
   );
 }

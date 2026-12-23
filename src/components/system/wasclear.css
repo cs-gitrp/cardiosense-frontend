@@ -1,0 +1,11 @@
+/* Was this clear? A quiet line at a page's end, the buttons as the site's pills */
+.wc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+.wc-q { font: 600 17px var(--font-display); letter-spacing: -.01em; }
+.wc-acts { display: flex; gap: 8px; }
+.wc-acts button { min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; color: var(--ink); box-shadow: inset 0 0 0 1.4px var(--line-strong); transition: transform .4s var(--ease-spring), box-shadow .2s, background-color .2s, color .2s; }
+.wc-acts button:hover:not(:disabled) { background: var(--ink); color: var(--bg); box-shadow: none; }
+.wc-acts button:active:not(:disabled) { transform: scale(.95); }
+.wc-acts button:disabled { opacity: .5; }
+.wc-said { flex-basis: 100%; font-size: 15px; color: var(--ink-2); max-width: 70ch; }
+.wc-said:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .wc-acts button { transition: none; } }

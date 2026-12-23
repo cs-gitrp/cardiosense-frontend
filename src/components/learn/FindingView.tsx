@@ -18,6 +18,7 @@ import { IN_ORDER, loadBeats, type Beat } from "./beats";
 import { ExampleEcgs } from "./ExampleEcgs";
 import { Specimen } from "./Specimen";
 import { FullText } from "./FullText";
+import { WasClear } from "@/components/system/WasClear";
 import { Trace } from "./Trace";
 import "./learn.css";
 
@@ -180,6 +181,8 @@ export function FindingView({ code }: { code: string }) {
           <Link href="/learn/habits" className="pen-link">{t("learn.index.habitsLink")}</Link>
         </section>
       </div>
+
+      <WasClear page={learnHref(code)} />
 
       <Onward code={code} />
     </article>
