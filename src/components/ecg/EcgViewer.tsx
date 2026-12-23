@@ -23,7 +23,7 @@ import {
 import styles from "./EcgViewer.module.css";
 import { normaliseAttributions } from "./attribution";
 import {
-  QTC_NAME, caliperLeadLabel, compareCaliper, comparisonWords, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper, qtc, snapTolMm, snapToEdge,
+  QTC_NAME, caliperLeadLabel, compareCaliper, comparisonWords, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper, qtc, snapTolMm, snapToEdge, waveAt, WAVE_NAME,
   type CaliperReference, type QtcFormula,
 } from "./calipers";
 import { isDrawable, prepareEcg, stripSlots, type LeadSlot, type PreparedEcg } from "./data";
@@ -300,6 +300,8 @@ function ViewerBody(props: BodyProps) {
   const [kbAnchor, setKbAnchor] = useState<PaperPoint | null>(null);
   /** Point and ask: the last point tapped or clicked on a trace. */
   const [pinned, setPinned] = useState<PaperPoint | null>(null);
+  // the last tap on a trace: the wave it fell in is outlined (needs our edges)
+  const [tapped, setTapped] = useState<PaperPoint | null>(null);
   const asking = useRef(props.onAsk);
   asking.current = props.onAsk;
   const [width, setWidth] = useState(0);
@@ -459,11 +461,16 @@ function ViewerBody(props: BodyProps) {
   }, [scene, vp, dpr, width, sizeCanvas, fontsTick]);
 
   const hoverPoint = hover ?? kbCursor;
+  const tappedWave = useMemo(() => {
+    if (!tapped || !props.caliperRef) return null;
+    const rd = readAt(scene, tapped), w = rd ? waveAt(props.caliperRef.edges, rd.t) : null;
+    return w ? { from: w.from, to: w.to, at: tapped, label: `${WAVE_NAME[w.kind]} · ${Math.round((w.to - w.from) * 1000)} ms` } : null;
+  }, [tapped, scene, props.caliperRef]);
   useEffect(() => {
     if (width <= 0) return;
     const ctx = sizeCanvas(overlayRef.current);
-    if (ctx) drawOverlay(ctx, scene, vp, dpr, { hover: hoverPoint, caliper });
-  }, [scene, vp, dpr, width, sizeCanvas, hoverPoint, caliper, fontsTick]);
+    if (ctx) drawOverlay(ctx, scene, vp, dpr, { hover: hoverPoint, caliper, wave: tappedWave });
+  }, [scene, vp, dpr, width, sizeCanvas, hoverPoint, caliper, fontsTick, tappedWave]);
 
   // ── View changes ────────────────────────────────────────────────────────
   const animRef = useRef<number | null>(null);
@@ -702,6 +709,12 @@ function ViewerBody(props: BodyProps) {
       if (tap && g.touch) setHover(screenToPaper(p.x, p.y, live.current.vp));
       // ...and, with point and ask on, a tap or a click keeps that point to ask about
       if (tap && asking.current) setPinned(screenToPaper(p.x, p.y, live.current.vp));
+      if (tap && refRef.current) {
+        const at = screenToPaper(p.x, p.y, live.current.vp), rd = readAt(live.current.scene, at);
+        const w = rd ? waveAt(refRef.current.edges, rd.t) : null;
+        setTapped(w ? at : null);
+        if (w) setAnnounce(`${rd!.label}: our ${WAVE_NAME[w.kind]}, ${Math.round((w.to - w.from) * 1000)} ms on this beat.`);
+      }
       gesture.current = null;
     }
   };
@@ -879,6 +892,7 @@ function ViewerBody(props: BodyProps) {
         return;
       case "Escape":
         setPinned(null);
+        setTapped(null);
         if (live.current.caliper || live.current.kbCursor) {
           e.preventDefault();
           clearMeasure();
@@ -943,7 +957,7 @@ function ViewerBody(props: BodyProps) {
   // ── Readouts ────────────────────────────────────────────────────────────
   const reading = useMemo(() => (hoverPoint ? readAt(scene, hoverPoint) : null), [scene, hoverPoint]);
   // a point kept for asking belongs to the paper it was tapped on: a new layout, speed or gain drops it
-  useEffect(() => setPinned(null), [paper]);
+  useEffect(() => { setPinned(null); setTapped(null); }, [paper]);
   const askPoint = useMemo(() => {
     if (!props.onAsk) return null;
     const pt = pinned ?? kbCursor;

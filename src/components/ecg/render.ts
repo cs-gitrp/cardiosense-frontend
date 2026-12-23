@@ -14,6 +14,7 @@ import {
   MAJOR_MM,
   panelAt,
   panelSampleRange,
+  panelTimeToX,
   panelXToTime,
   visiblePanelSamples,
   visibleRangeMm,
@@ -37,6 +38,8 @@ export interface Scene {
 export interface OverlayState {
   hover: PaperPoint | null;
   caliper: { a: PaperPoint; b: PaperPoint } | null;
+  /** The wave a tap fell in (record seconds), outlined on the tapped lead with its name. */
+  wave?: { from: number; to: number; label: string; at: PaperPoint } | null;
 }
 
 /** Minor grid fades in between these scales (CSS px per mm); below it the 1 mm lines would merge into a wash. */
@@ -463,6 +466,38 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, scene: Scene, vp: Vie
   ctx.clearRect(0, 0, Math.round(vp.widthPx * dpr), Math.round(vp.heightPx * dpr));
   const top = m.y(0);
   const bottom = m.y(layout.heightMm);
+
+  if (state.wave) {
+    const panel = panelAt(layout, state.wave.at);
+    const from = panel ? Math.max(panel.t0, state.wave.from) : 0, to = panel ? Math.min(panel.t1, state.wave.to) : 0;
+    if (panel && to > from) {
+      const x0 = m.x(panelTimeToX(panel, from, layout.speed)), x1 = m.x(panelTimeToX(panel, to, layout.speed));
+      const y0 = m.y(panel.yMm), y1 = m.y(panel.yMm + panel.heightMm);
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = colors.caliper;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.globalAlpha = 0.7;
+      ctx.strokeStyle = colors.caliper;
+      ctx.lineWidth = Math.max(1, dpr);
+      ctx.setLineDash([3 * dpr, 3 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(snap(x0, 1), y0); ctx.lineTo(snap(x0, 1), y1);
+      ctx.moveTo(snap(x1, 1), y0); ctx.lineTo(snap(x1, 1), y1);
+      ctx.stroke();
+      ctx.restore();
+      const fs = 11 * dpr, pad = 4 * dpr;
+      ctx.font = `600 ${fs}px ${colors.font}`;
+      const tw = ctx.measureText(state.wave.label).width;
+      const lx = clamp((x0 + x1) / 2 - tw / 2 - pad, 2, vp.widthPx * dpr - tw - pad * 2 - 2);
+      ctx.fillStyle = colors.caliper;
+      roundRect(ctx, lx, y0 + 2 * dpr, tw + pad * 2, fs + pad * 2, 4 * dpr);
+      ctx.fill();
+      ctx.fillStyle = colors.caliperText;
+      ctx.textBaseline = "top";
+      ctx.fillText(state.wave.label, lx + pad, y0 + 2 * dpr + pad);
+    }
+  }
 
   if (state.hover) {
     const r = readAt(scene, state.hover);

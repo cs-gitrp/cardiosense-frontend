@@ -125,3 +125,21 @@ export function comparisonWords(c: Comparison): string {
   const how = d === 0 ? "the same as ours" : `${Math.abs(d)} ms ${d > 0 ? "longer" : "shorter"} than ours`;
   return `Near our ${ends[0]} and ${ends[1]}: the ${name}. Ours, from the typical beat: ${Math.round(c.ours)} ms; yours is ${how}.`;
 }
+
+export type WaveKind = "p" | "qrs" | "stt";
+export const WAVE_NAME: Record<WaveKind, string> = { p: "P wave and PR segment", qrs: "QRS", stt: "ST segment and T wave" };
+export interface WaveSpan { kind: WaveKind; from: number; to: number; beat: number }
+
+/** Which of our waves the record time `t` falls in, on the beat it belongs to: P start to QRS start, the QRS, or QRS end to
+ *  T end. Null between beats, on beats we left out, or where we have no edge. */
+export function waveAt(edges: readonly Edge[], t: number): WaveSpan | null {
+  const byBeat = new Map<number, Partial<Record<EdgeKind, number>>>();
+  for (const e of edges) byBeat.set(e.beat, { ...byBeat.get(e.beat), [e.kind]: e.t });
+  for (const [beat, b] of Array.from(byBeat.entries())) {
+    if (b.qrs_on == null || b.qrs_off == null) continue;
+    if (b.p_on != null && t >= b.p_on && t < b.qrs_on) return { kind: "p", from: b.p_on, to: b.qrs_on, beat };
+    if (t >= b.qrs_on && t <= b.qrs_off) return { kind: "qrs", from: b.qrs_on, to: b.qrs_off, beat };
+    if (b.t_end != null && t > b.qrs_off && t <= b.t_end) return { kind: "stt", from: b.qrs_off, to: b.t_end, beat };
+  }
+  return null;
+}

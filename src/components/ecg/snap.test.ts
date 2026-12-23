@@ -89,3 +89,14 @@ describe("our edges from a reading", () => {
     expect(caliperReference({ ...A, measurements: { ok: false } } as Analysis)).toBeNull();
   });
 });
+
+describe("the tapped wave", () => {
+  it("finds the P-to-QRS, the QRS or the ST-T of the beat a time falls in, and nothing between beats", async () => {
+    const { waveAt } = await import("./calipers");
+    expect(waveAt(edges, 0.9)).toMatchObject({ kind: "p", beat: 0 });
+    expect(waveAt(edges, 1.0)).toMatchObject({ kind: "qrs", from: 0.96, to: 1.06, beat: 0 });
+    expect(waveAt(edges, 2.0)).toMatchObject({ kind: "stt", beat: 1 });
+    expect(waveAt(edges, 1.5)).toBeNull();
+    expect(waveAt(edges.filter((e) => e.kind !== "p_on"), 0.9)).toBeNull();
+  });
+});

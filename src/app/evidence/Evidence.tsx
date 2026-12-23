@@ -15,6 +15,7 @@ import { CriteriaSection, ExternalSection, GallerySection, HoodLinks } from "./H
 import { Ladder } from "./Ladder";
 import { Readers } from "./Readers";
 import { SubgroupsSection } from "./Subgroups";
+import { BeatChecks } from "./BeatChecks";
 
 const ORDER = (m: ModelInfo) => (m.route ? 3 : m.role === "primary" ? 0 : m.input.accepts_missing ? 2 : 1);
 
@@ -54,6 +55,7 @@ export default function Evidence() {
       {selected && <Ladder m={selected} />}
       <CouncilWorth />
       <TwinChecks />
+      <BeatChecks />
       <ExternalSection />
       <SubgroupsSection />
       <CriteriaSection />

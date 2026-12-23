@@ -1,0 +1,179 @@
+{
+ "beats": {
+  "name": "beats-mitbih",
+  "version": "1.0.0",
+  "limitations": [
+   "Trained on MIT-BIH (47 people, 1975-1979, Holter leads MLII and V1/V2/V4/V5); watches record lead I, which MIT-BIH does not have. Its lead I numbers come from INCART only.",
+   "One lead only: no P-wave comparison across leads, so atrial extra beats are found mostly from timing (how early) and are missed when they come barely early.",
+   "Fusion beats, paced beats and aberrated conduction are rare in training: they are often misread.",
+   "Judges each beat against the strip's own dominant beat: in a strip where most beats are extra beats (bigeminy) the dominant beat may be the wrong reference."
+  ],
+  "test": {
+   "mitbih_ds2_mlii": {
+    "beats": 49712,
+    "records": 22,
+    "classes": {
+     "N": {
+      "se": 0.9752818635757698,
+      "ppv": 0.9649475778508037,
+      "tp": 43165,
+      "true": 44259,
+      "called": 44733,
+      "se_ci95": [
+       0.9553716013330418,
+       0.9921214426810993
+      ],
+      "ppv_ci95": [
+       0.9063826107119571,
+       0.9965790192259351
+      ]
+     },
+     "S": {
+      "se": 0.18889493739793142,
+      "ppv": 0.5186846038863976,
+      "tp": 347,
+      "true": 1837,
+      "called": 669,
+      "se_ci95": [
+       0.10457035963900889,
+       0.584566690544687
+      ],
+      "ppv_ci95": [
+       0.19779397330192383,
+       0.8491982266411655
+      ]
+     },
+     "V": {
+      "se": 0.9894442719652282,
+      "ppv": 0.7394431554524362,
+      "tp": 3187,
+      "true": 3221,
+      "called": 4310,
+      "se_ci95": [
+       0.9761722989571116,
+       0.9978597103737673
+      ],
+      "ppv_ci95": [
+       0.4773217159135607,
+       0.8968953773661548
+      ]
+     }
+    },
+    "missed_by_detector": null,
+    "accuracy_nsv": 0.9469148569458807
+   },
+   "mitbih_ds2_mlii_our_detector": {
+    "beats": 50868,
+    "records": 22,
+    "classes": {
+     "N": {
+      "se": 0.9579068664000542,
+      "ppv": 0.9625173110541013,
+      "tp": 42396,
+      "true": 44259,
+      "called": 44047,
+      "se_ci95": [
+       0.9434120469460674,
+       0.9901554662133851
+      ],
+      "ppv_ci95": [
+       0.9000167103775932,
+       0.9963752413114402
+      ]
+     },
+     "S": {
+      "se": 0.1692977681001633,
+      "ppv": 0.4799382716049383,
+      "tp": 311,
+      "true": 1837,
+      "called": 648,
+      "se_ci95": [
+       0.08819458586229847,
+       0.563384503664674
+      ],
+      "ppv_ci95": [
+       0.17178654765766427,
+       0.790082491997045
+      ]
+     },
+     "V": {
+      "se": 0.9363551692021111,
+      "ppv": 0.4885792969382796,
+      "tp": 3016,
+      "true": 3221,
+      "called": 6173,
+      "se_ci95": [
+       0.9749817563519088,
+       0.9982337170367398
+      ],
+      "ppv_ci95": [
+       0.20979343766755812,
+       0.7837411473005513
+      ]
+     }
+    },
+    "missed_by_detector": {
+     "N": 528,
+     "S": 20,
+     "V": 173,
+     "F": 7,
+     "Q": 1
+    },
+    "accuracy_nsv": 0.9408799078113425
+   },
+   "incart_lead_I": {
+    "beats": 175900,
+    "records": 75,
+    "classes": {
+     "N": {
+      "se": 0.960619112059543,
+      "ppv": 0.9912656426231269,
+      "tp": 147651,
+      "true": 153704,
+      "called": 148952,
+      "se_ci95": [
+       0.9401375535197074,
+       0.9772484062591346
+      ],
+      "ppv_ci95": [
+       0.9855843931873028,
+       0.9955512523496564
+      ]
+     },
+     "S": {
+      "se": 0.676530612244898,
+      "ppv": 0.6713924050632911,
+      "tp": 1326,
+      "true": 1960,
+      "called": 1975,
+      "se_ci95": [
+       0.2930972976028946,
+       0.803343550259193
+      ],
+      "ppv_ci95": [
+       0.2602068002597207,
+       0.8477834403502609
+      ]
+     },
+     "V": {
+      "se": 0.9512767977612313,
+      "ppv": 0.7622632443038482,
+      "tp": 19036,
+      "true": 20011,
+      "called": 24973,
+      "se_ci95": [
+       0.9162827974127167,
+       0.9797290320160811
+      ],
+      "ppv_ci95": [
+       0.670528197147908,
+       0.8501038990893274
+      ]
+     }
+    },
+    "missed_by_detector": null,
+    "accuracy_nsv": 0.9563853707129643
+   }
+  }
+ }
+}
