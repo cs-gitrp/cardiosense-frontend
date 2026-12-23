@@ -16,6 +16,8 @@ import { Ladder } from "./Ladder";
 import { Readers } from "./Readers";
 import { SubgroupsSection } from "./Subgroups";
 import { BeatChecks } from "./BeatChecks";
+import { GuideChecks } from "./GuideChecks";
+import { PhotoChecks } from "./PhotoChecks";
 
 const ORDER = (m: ModelInfo) => (m.route ? 3 : m.role === "primary" ? 0 : m.input.accepts_missing ? 2 : 1);
 
@@ -56,6 +58,8 @@ export default function Evidence() {
       <CouncilWorth />
       <TwinChecks />
       <BeatChecks />
+      <GuideChecks />
+      <PhotoChecks />
       <ExternalSection />
       <SubgroupsSection />
       <CriteriaSection />
