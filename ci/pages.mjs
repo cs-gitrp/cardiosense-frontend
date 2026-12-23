@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3410").replace(/\/$/, "");
-const PAGES = ["/", "/learn", "/learn/afib", "/guide", "/limits", "/offline", "/evidence"];
+const PAGES = ["/", "/learn", "/learn/afib", "/guide", "/limits", "/offline", "/evidence", "/changes"];
 const SIZES = [[390, 844], [1440, 900]];
 const THEMES = ["light", "dark"];
 const API = /127\.0\.0\.1:8000|ERR_CONNECTION_REFUSED|Failed to fetch|Failed to load resource/;
