@@ -6,7 +6,7 @@ export const NAV_LINKS: readonly { href: string; name: string; also?: readonly s
   { href: "/learn", name: "Learn" },
   { href: "/my-heart", name: "My heart" },
   { href: "/guide", name: "CardioBot" },
-  { href: "/evidence", name: "Under the hood", also: ["/research", "/data", "/limits"] },
+  { href: "/evidence", name: "Under the hood", also: ["/research", "/data", "/limits", "/changes"] },
 ];
 
 export const ROOMS: readonly { verb: string; places: readonly Place[] }[] = [
@@ -37,5 +37,6 @@ export const ROOMS: readonly { verb: string; places: readonly Place[] }[] = [
     { href: "/research", name: "Research desk", what: "Every experiment, including failures" },
     { href: "/data", name: "Data map", what: "Where the recordings came from" },
     { href: "/limits", name: "Limits", what: "What CardioSense won't do" },
+    { href: "/changes", name: "What changed", what: "New and fixed, day by day" },
   ] },
 ];

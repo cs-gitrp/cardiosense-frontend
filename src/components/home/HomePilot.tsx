@@ -162,7 +162,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
 
       <footer className="foot" id="foot" data-stage={stage({ hx: 0.5, hy: 0.2, dist: 30, yaw: 0, pitch: 0.3, heart: 0, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-label="Footer">
         <div className="wm" data-wm data-cursor="Poke a letter" />
-        <div className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><nav aria-label="Footer"><a href="/limits">Limits</a><a href="/research">Research</a><a href="/data">Data</a><button data-replay>Replay the intro</button></nav></div>
+        <div className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><nav aria-label="Footer"><a href="/limits">Limits</a><a href="/research">Research</a><a href="/data">Data</a><a href="/changes">What changed</a><button data-replay>Replay the intro</button></nav></div>
       </footer>
 
       <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><i className="needle" data-needle /></nav>
