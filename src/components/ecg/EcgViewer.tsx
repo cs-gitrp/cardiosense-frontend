@@ -22,7 +22,10 @@ import {
 } from "react";
 import styles from "./EcgViewer.module.css";
 import { normaliseAttributions } from "./attribution";
-import { caliperLeadLabel, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper } from "./calipers";
+import {
+  QTC_NAME, SNAP_PX, caliperLeadLabel, compareCaliper, comparisonWords, formatBpm, formatMs, formatMv, formatSeconds, measureCaliper, qtc, snapToEdge,
+  type CaliperReference, type QtcFormula,
+} from "./calipers";
 import { isDrawable, prepareEcg, stripSlots, type LeadSlot, type PreparedEcg } from "./data";
 import {
   buildLayout,
@@ -82,6 +85,8 @@ export interface EcgViewerProps {
   /** Point and ask: a tap or click on a trace (or the keyboard cursor in calipers mode) offers this action for that
    * lead and time (ms from the start of the recording). Without it the viewer behaves as before. */
   onAsk?: (p: AskPoint) => void;
+  /** Our wave edges and intervals: caliper ends snap to the edges, and a span between two of them is compared with ours. */
+  caliperRef?: CaliperReference | null;
   /** The action's words for a point, e.g. "Ask about this T wave (V2)". */
   askLabel?: (p: AskPoint) => string;
 }
@@ -158,6 +163,7 @@ export const EcgViewer = forwardRef<EcgViewerHandle, EcgViewerProps>(function Ec
     className,
     onAsk,
     askLabel,
+    caliperRef,
   } = props;
 
   // Re-prepare only when the record's content changes, not whenever a parent
@@ -191,6 +197,7 @@ export const EcgViewer = forwardRef<EcgViewerHandle, EcgViewerProps>(function Ec
           maxHeight={maxHeight}
           onAsk={onAsk}
           askLabel={askLabel}
+          caliperRef={caliperRef ?? null}
         />
       ) : (
         <EmptyState title={prepared.title} detail={prepared.detail} handleRef={ref} />
@@ -252,6 +259,8 @@ interface BodyProps {
   rhythmLead: string;
   maxHeight?: number;
   onAsk?: (p: AskPoint) => void;
+  /** Our wave edges and intervals: caliper ends snap to the edges, and a span between two of them is compared with ours. */
+  caliperRef?: CaliperReference | null;
   askLabel?: (p: AskPoint) => string;
 }
 
@@ -407,6 +416,17 @@ function ViewerBody(props: BodyProps) {
   // Current values for event handlers, which outlive renders.
   const live = useRef({ vp, paper, scene, computeVp, toView, tool, caliper, kbCursor, kbAnchor, layoutName, speed, gain });
   live.current = { vp, paper, scene, computeVp, toView, tool, caliper, kbCursor, kbAnchor, layoutName, speed, gain };
+  // caliper ends snap to our wave edges when they come within SNAP_PX of one
+  const refRef = useRef(props.caliperRef);
+  refRef.current = props.caliperRef;
+  const snap = (pt: PaperPoint, v: Viewport = live.current.vp): PaperPoint => {
+    const r = refRef.current;
+    return r ? snapToEdge(live.current.paper, pt, r.edges, SNAP_PX / v.pxPerMm)?.pt ?? pt : pt;
+  };
+  const said = (a: PaperPoint, b: PaperPoint) => {
+    const m = measureCaliper(live.current.paper, a, b), c = compareCaliper(live.current.paper, a, b, refRef.current);
+    return `Calipers: ${formatMs(m.dtMs)}, ${formatBpm(m.bpm)}, ${formatMv(m.dMv, true)}.${c ? ` ${comparisonWords(c)}` : ""}`;
+  };
 
   /** Set the view and update the live copy at once, so quick successive events (wheel, drag) build on each other. */
   const applyView = useCallback((v: ViewState) => {
@@ -589,7 +609,7 @@ function ViewerBody(props: BodyProps) {
     }
     const measuring = e.button === 0 && (live.current.tool === "measure" || e.shiftKey || e.altKey);
     if (measuring) {
-      const a = screenToPaper(p.x, p.y, live.current.vp);
+      const a = snap(screenToPaper(p.x, p.y, live.current.vp));
       gesture.current = { kind: "measure", id: e.pointerId, a, x: p.x, y: p.y };
       setCaliper({ a, b: a });
       setKbAnchor(null);
@@ -638,7 +658,7 @@ function ViewerBody(props: BodyProps) {
       return;
     }
     if (g?.kind === "measure" && g.id === e.pointerId) {
-      setCaliper({ a: g.a, b: screenToPaper(p.x, p.y, cur) });
+      setCaliper({ a: g.a, b: snap(screenToPaper(p.x, p.y, cur), cur) });
     }
     if (e.pointerType === "mouse" || e.pointerType === "pen") {
       setHover(screenToPaper(p.x, p.y, cur));
@@ -655,10 +675,9 @@ function ViewerBody(props: BodyProps) {
       if (cancelled || moved < 3) {
         setCaliper(null);
       } else {
-        const b = screenToPaper(p.x, p.y, live.current.vp);
+        const b = snap(screenToPaper(p.x, p.y, live.current.vp));
         setCaliper({ a: g.a, b });
-        const m = measureCaliper(live.current.paper, g.a, b);
-        setAnnounce(`Calipers: ${formatMs(m.dtMs)}, ${formatBpm(m.bpm)}, ${formatMv(m.dMv, true)}.`);
+        setAnnounce(said(g.a, b));
       }
       gesture.current = null;
       return;
@@ -786,7 +805,7 @@ function ViewerBody(props: BodyProps) {
     }
     if (measuring && (key === "Enter" || key === " ")) {
       e.preventDefault();
-      const c = live.current.kbCursor ?? startCursor();
+      const c = snap(live.current.kbCursor ?? startCursor());
       setKbCursor(c);
       if (!live.current.kbAnchor) {
         setKbAnchor(c);
@@ -796,8 +815,7 @@ function ViewerBody(props: BodyProps) {
         const a = live.current.kbAnchor;
         setCaliper({ a, b: c });
         setKbAnchor(null);
-        const m = measureCaliper(pp, a, c);
-        setAnnounce(`Calipers: ${formatMs(m.dtMs)}, ${formatBpm(m.bpm)}, ${formatMv(m.dMv, true)}.`);
+        setAnnounce(said(a, c));
       }
       return;
     }
@@ -933,8 +951,9 @@ function ViewerBody(props: BodyProps) {
     if (!caliper) return null;
     const moved = Math.abs(caliper.a.xMm - caliper.b.xMm) + Math.abs(caliper.a.yMm - caliper.b.yMm);
     if (moved < 0.05) return null;
-    return { ...measureCaliper(paper, caliper.a, caliper.b), lead: caliperLeadLabel(paper, caliper.a) };
-  }, [caliper, paper]);
+    return { ...measureCaliper(paper, caliper.a, caliper.b), lead: caliperLeadLabel(paper, caliper.a), cmp: compareCaliper(paper, caliper.a, caliper.b, props.caliperRef) };
+  }, [caliper, paper, props.caliperRef]);
+  const [qtcF, setQtcF] = useState<QtcFormula>("fridericia");
 
   const tStart = paperXToTime(paper, Math.max(0, vp.panXmm));
   const tEnd = paperXToTime(paper, Math.min(paper.widthMm, vp.panXmm + vp.widthPx / vp.pxPerMm));
@@ -1109,6 +1128,22 @@ function ViewerBody(props: BodyProps) {
               <button type="button" className={styles.clearBtn} onClick={clearMeasure}>
                 Clear
               </button>
+              {measure.cmp && (
+                <span className={styles.compare} data-testid="caliper-compare">
+                  <span>{comparisonWords(measure.cmp)}</span>
+                  {measure.cmp.iv === "qt" && props.caliperRef?.rrMs && (
+                    <span className={styles.qtc}>
+                      <span className={styles.readValue}>QTc {Math.round(qtc(measure.dtMs, props.caliperRef.rrMs, qtcF))} ms</span>
+                      <span className={styles.formulas} role="radiogroup" aria-label="QTc formula">
+                        {(Object.keys(QTC_NAME) as QtcFormula[]).map((f) => (
+                          <button key={f} type="button" role="radio" aria-checked={f === qtcF} className={styles.formula} onClick={() => setQtcF(f)}>{QTC_NAME[f]}</button>
+                        ))}
+                      </span>
+                      <span className={styles.hint}>with our RR of {Math.round(props.caliperRef.rrMs)} ms</span>
+                    </span>
+                  )}
+                </span>
+              )}
             </>
           ) : (
             <span className={styles.hint}>

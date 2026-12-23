@@ -1,4 +1,5 @@
 "use client";
+import { caliperReference } from "@/lib/cardiosense/caliperRef";
 import { OwnLesson } from "./OwnLesson";
 import { useMemo } from "react";
 import { EcgViewer } from "@/components/ecg";
@@ -71,12 +72,13 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
   );
   const dock = useGuideDock(source, title);
   const askLabel = useAskLabel(source);
+  const calRef = useMemo(() => caliperReference(a), [a]);
   const photo = isPhotoAnalysis(a) ? a : null;
   const printUrgent = !!photo && anyUrgent(translatorRows(photo.printout, "en"));
   const viewer = (
     <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
       attributions={marks.length ? marks : null} attributionLabel={marks.length ? t("why.titleCaution") : undefined}
-      onAsk={dock.openWith} askLabel={askLabel} />
+      onAsk={dock.openWith} askLabel={askLabel} caliperRef={calRef} />
   );
   return (
     <article className="rd" aria-label={t("reading.readingOf", { title })}>

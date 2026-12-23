@@ -37,3 +37,84 @@ export function formatMv(mv: number, signed = false): string {
 }
 export const formatSeconds = (s: number) => `${s.toFixed(3)} s`;
 export const formatBpm = (bpm: number | null) => (bpm === null ? "—" : `${Math.round(bpm)} bpm`);
+
+// ── Snapping to our wave edges, and comparing with our numbers ──────────────────────────────────────────────────────
+
+export type EdgeKind = "p_on" | "qrs_on" | "qrs_off" | "t_end";
+/** One of our wave edges on the record's time axis (seconds). */
+export interface Edge { t: number; kind: EdgeKind }
+export type IntervalKey = "pr" | "qrs" | "qt" | "rr";
+/** What the viewer can snap to and compare with. `ours` holds only numbers the reading stands by (none it doubts). */
+export interface CaliperReference { edges: Edge[]; ours: Partial<Record<IntervalKey, number>>; rrMs: number | null }
+
+export const EDGE_NAME: Record<EdgeKind, string> = { p_on: "P start", qrs_on: "QRS start", qrs_off: "QRS end", t_end: "T end" };
+export const INTERVAL_NAME: Record<IntervalKey, string> = { pr: "PR interval", qrs: "QRS", qt: "QT interval", rr: "beat-to-beat (RR)" };
+/** How close (screen px) a caliper end must come to an edge to snap. */
+export const SNAP_PX = 12;
+
+/** The nearest edge within `tolMm` of the point on the paper, on the same page, moved onto it; null when none is near. */
+export function snapToEdge(layout: PaperLayout<unknown>, pt: PaperPoint, edges: readonly Edge[], tolMm: number): { pt: PaperPoint; edge: Edge } | null {
+  if (!edges.length) return null;
+  const pages = layout.pages;
+  let page = pages[0];
+  for (const p of pages) if (pt.xMm >= p.xMm) page = p;
+  if (!page) return null;
+  const t = paperXToTime(layout, pt.xMm), tol = tolMm / layout.speed;
+  let best: Edge | null = null;
+  for (const e of edges) if (e.t >= page.t0 && e.t < page.t1 && Math.abs(e.t - t) <= tol && (!best || Math.abs(e.t - t) < Math.abs(best.t - t))) best = e;
+  if (!best) return null;
+  return { pt: { ...pt, xMm: page.contentXmm + (best.t - page.t0) * layout.speed }, edge: best };
+}
+
+/** Which of our intervals two snapped ends span, if they span one exactly; same edge one beat apart is the RR. */
+export function intervalOf(a: Edge, b: Edge): IntervalKey | null {
+  const [x, y] = a.t <= b.t ? [a, b] : [b, a];
+  if (x.kind === "p_on" && y.kind === "qrs_on") return "pr";
+  if (x.kind === "qrs_on" && y.kind === "qrs_off") return "qrs";
+  if (x.kind === "qrs_on" && y.kind === "t_end") return "qt";
+  if (x.kind === y.kind && x.t !== y.t) return "rr";
+  return null;
+}
+
+export type QtcFormula = "bazett" | "fridericia" | "framingham" | "hodges";
+export const QTC_NAME: Record<QtcFormula, string> = { bazett: "Bazett", fridericia: "Fridericia", framingham: "Framingham", hodges: "Hodges" };
+/** QT corrected for heart rate (both in ms). Bazett QT/√RR; Fridericia QT/∛RR; Framingham QT + 154(1 − RR); Hodges
+ *  QT + 1.75(HR − 60); RR in seconds, HR in bpm (Rautaharju et al., AHA/ACCF/HRS 2009 Part IV). */
+export function qtc(qtMs: number, rrMs: number, f: QtcFormula): number {
+  const rr = rrMs / 1000;
+  switch (f) {
+    case "bazett": return qtMs / Math.sqrt(rr);
+    case "fridericia": return qtMs / Math.cbrt(rr);
+    case "framingham": return qtMs + 154 * (1 - rr);
+    case "hodges": return qtMs + 1.75 * (60 / rr - 60);
+  }
+}
+
+export interface Comparison { a: Edge | null; b: Edge | null; iv: IntervalKey | null; ours: number | null; diffMs: number | null }
+
+/** Which of our edges the caliper's ends sit on (snapped exactly), the interval they span, and ours to compare. */
+export function compareCaliper(layout: PaperLayout<unknown>, a: PaperPoint, b: PaperPoint, ref: CaliperReference | null | undefined): Comparison | null {
+  if (!ref) return null;
+  const on = (p: PaperPoint) => snapToEdge(layout, p, ref.edges, 0.02)?.edge ?? null;
+  const ea = on(a), eb = on(b);
+  if (!ea && !eb) return null;
+  let iv = ea && eb ? intervalOf(ea, eb) : null;
+  // the same edge on two beats is one RR only when no beat lies between them
+  if (iv === "rr" && ea && eb) {
+    const lo = Math.min(ea.t, eb.t), hi = Math.max(ea.t, eb.t);
+    if (ref.edges.some((e) => e.kind === ea.kind && e.t > lo + 1e-6 && e.t < hi - 1e-6)) iv = null;
+  }
+  const ours = iv ? ref.ours[iv] ?? null : null;
+  return { a: ea, b: eb, iv, ours, diffMs: ours != null ? measureCaliper(layout, a, b).dtMs - ours : null };
+}
+
+/** The comparison in words, for the readout and for screen readers. */
+export function comparisonWords(c: Comparison): string {
+  const ends = [c.a, c.b].filter((e): e is Edge => !!e).sort((x, y) => x.t - y.t).map((e) => EDGE_NAME[e.kind]);
+  const snapped = ends.length === 2 ? `From our ${ends[0]} to our ${ends[1]}` : `One end on our ${ends[0]}`;
+  if (!c.iv) return `${snapped}.`;
+  if (c.ours == null || c.diffMs == null) return `${snapped}: the ${INTERVAL_NAME[c.iv]}. The reading gives no number for it to compare.`;
+  const d = Math.round(c.diffMs);
+  const how = d === 0 ? "the same as ours" : `${Math.abs(d)} ms ${d > 0 ? "longer" : "shorter"} than ours`;
+  return `${snapped}: the ${INTERVAL_NAME[c.iv]}. Ours, from the typical beat: ${Math.round(c.ours)} ms; yours is ${how}.`;
+}

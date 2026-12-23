@@ -528,3 +528,43 @@
   outline: 2px solid var(--ecg-accent);
   outline-offset: 2px;
 }
+
+/* the caliper compared with our numbers, when both ends sit on our wave edges */
+.compare {
+  flex-basis: 100%;
+  display: grid;
+  gap: 6px;
+  color: var(--ecg-text-muted);
+  line-height: 1.45;
+}
+.qtc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--ecg-text);
+}
+.formulas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.formula {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ecg-text-muted);
+  border: 1px solid var(--ecg-line);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.formula:hover {
+  color: var(--ecg-text);
+  border-color: var(--ecg-text-muted);
+}
+.formula[aria-checked="true"] {
+  background: var(--ecg-text);
+  color: var(--bg);
+  border-color: var(--ecg-text);
+}
