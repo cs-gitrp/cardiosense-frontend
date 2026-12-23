@@ -20,6 +20,7 @@ export type ImageCard = {
 type State = { k: "loading" } | { k: "ok"; c: ImageCard } | { k: "missing" };
 
 const DB: [number, number] = [-5, 25];
+export const dateOf = (iso: string) => { const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
 const db = (v: number) => `${v.toFixed(1).replace("-", "−")} dB`;
 const REFUSE: Record<string, string> = {
   not_an_ecg_printout: "Not an ECG printout", layout_not_recognised: "Layout not recognised", unreadable: "Too little could be read", too_large: "Picture too large",
@@ -69,7 +70,10 @@ export function PhotoChecks() {
           </tbody>
         </table>
       </div>
-      <p className="ev-aside ev-ph-note">{c.end_to_end.caveat} Times are on a 4-core cloud computer.</p>
+      <p className="ev-aside ev-ph-note">
+        {kinds.length > 0 && <>{kinds[kinds.length - 1][0][0].toUpperCase() + kinds[kinds.length - 1][0].slice(1)} was the hardest kind of picture: a typical one scored {db(kinds[kinds.length - 1][1].median_snr_db)}. </>}
+        {c.end_to_end.caveat} Times are on a 4-core cloud computer.
+      </p>
 
       <div className="tbl" tabIndex={0} role="region" aria-label="By picture set">
         <table style={{ minWidth: 700 }}>
@@ -97,7 +101,7 @@ export function PhotoChecks() {
         </div>
         <div className="ev-aside">
           <ul className="ev-limits">{c.limits.map((l) => <li key={l}>{l}</li>)}</ul>
-          <p>Measured on {c.run_on} with <a className="pen-link" href={c.digitiser.repo} target="_blank" rel="noreferrer">{c.digitiser.name}</a> ({c.digitiser.licence}). {c.measure}.</p>
+          <p>Measured on {dateOf(c.run_on)} with <a className="pen-link" href={c.digitiser.repo} target="_blank" rel="noreferrer">{c.digitiser.name}</a> ({c.digitiser.licence}). {c.measure}.</p>
         </div>
       </div>
     </section>

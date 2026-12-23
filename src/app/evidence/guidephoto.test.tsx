@@ -13,6 +13,7 @@ it("CardioBot: every check with its interval, the widest stated in words, and ho
   render(<GuideChecks />);
   await screen.findByRole("heading", { name: "CardioBot, checked question by question" });
   const text = document.body.textContent!;
+  expect(text).toContain("on 21 Dec 2026 and scored by fixed rules");
   for (const c of guide.checks) {
     expect(screen.getByText(c.asked)).toBeTruthy();
     expect(text).toContain(`${c.k} of ${c.n}`);
@@ -36,6 +37,8 @@ it("photo reading: medians with their quartiles, the four-per-kind caveat, refus
   expect(text).toContain(image.refuses.provisional);
   expect(screen.getAllByRole("row").length).toBe(1 + Object.keys(image.end_to_end.by_kind).length + 1 + Object.keys(image.by_source).length);
   expect(text).toContain("0 dB is what drawing nothing at all would score");
+  expect(text).toContain("Phone photo was the hardest kind of picture: a typical one scored 0.0 dB.");
+  expect(text).toContain("Measured on 16 Dec 2026");
 });
 
 it("says the numbers are not loaded on this server, rather than implying they were never measured", async () => {

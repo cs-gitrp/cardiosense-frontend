@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
+import { dateOf } from "./PhotoChecks";
 
 type Share = { n: number; helpful: number; share: number; ci95: [number, number] };
 type Check = { id: string; asked: string; k: number; n: number; share: number; ci95: [number, number] };
@@ -53,7 +54,7 @@ export function GuideChecks() {
       <div className="ev-head">
         <h2 id="gd-h" className="display-m">CardioBot, checked question by question</h2>
         <p className="lede">
-          Its own set of {int(c.questions)} questions, asked once of the live models on {c.run_on} and scored by fixed rules.
+          Its own set of {int(c.questions)} questions, asked once of the live models on {dateOf(c.run_on)} and scored by fixed rules.
           {helpful && <> {int(helpful.k)} of {int(helpful.n)} answers met every rule.</>} {int(a.from_a_model)} of the answers came from a
           model ({a.accepted_first_try} accepted first time, {a.accepted_after_a_retry} after a retry, {a.fell_back_to_a_written_answer} fell back
           to a written answer); the other {a.the_rest_were_written_answers} were written answers.
