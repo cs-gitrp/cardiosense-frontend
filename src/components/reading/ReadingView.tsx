@@ -1,4 +1,6 @@
 "use client";
+import { TwoBeats } from "@/components/see/TwoBeats";
+import "@/components/twin/twin.css";
 import { caliperReference } from "@/lib/cardiosense/caliperRef";
 import { OwnLesson } from "./OwnLesson";
 import { useMemo } from "react";
@@ -121,6 +123,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
           <div data-guide-panel="measurements"><MeasurementsPanel m={a.measurements} sex={a.patient.sex} /></div>
         } />
       </div>
+      <TwoBeats analysis={a} />
       <OwnLesson analysis={a} />
       <NormalTwin twin={twinOf(a)} />
       <HeartAge analysis={a} />

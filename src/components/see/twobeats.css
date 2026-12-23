@@ -1,0 +1,33 @@
+/* Two beats, one on top of the other: the whole strip to pick from, then the pair on paper */
+.tb { display: grid; gap: 18px; margin-block: clamp(28px, 4vw, 56px); padding-top: 26px; border-top: 1px solid var(--line-strong); }
+.tb > * { min-width: 0; }
+.tb-head { display: grid; gap: 6px; max-width: 70ch; }
+.tb-lede { color: var(--ink-2); }
+.tb-strip { position: relative; height: 76px; }
+.tb-strip-svg { position: absolute; inset: 0; width: 100%; height: 60px; top: 14px; }
+.tb-strip-trace { fill: none; stroke: var(--trace); stroke-width: 1.2; }
+.tb-band { fill: transparent; transition: fill .2s; }
+.tb-band[data-on] { fill: color-mix(in srgb, var(--heart) 14%, transparent); }
+.tb-picks { position: absolute; inset: 0; }
+.tb-picks button { position: absolute; top: 0; bottom: 0; min-width: 24px; border-radius: 4px; cursor: pointer; }
+.tb-picks button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tb-picks button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tb-picks button:disabled { cursor: not-allowed; }
+.tb-flag { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font: 600 11px var(--font-hm); color: var(--unsure); white-space: nowrap; }
+.tb-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px clamp(24px, 3vw, 48px); align-items: start; }
+.tb-fig { display: grid; gap: 8px; justify-items: start; }
+.tb-svg { display: block; width: auto; max-width: 100%; height: min(320px, 72vw); box-shadow: var(--shadow-2); }
+.tb-typical { fill: none; stroke: var(--ink-3); stroke-width: .45; stroke-linejoin: round; }
+.tb-one { fill: none; stroke: var(--heart); stroke-width: .5; stroke-linejoin: round; }
+.tb-r { stroke: var(--ink-3); stroke-width: .15; stroke-dasharray: .8 .8; }
+.tb-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
+.tb-key span { display: inline-flex; align-items: center; gap: 6px; }
+.tb-key i { width: 18px; height: 2px; border-radius: 2px; }
+.tb-key i[data-k="one"] { background: var(--heart); }
+.tb-key i[data-k="typical"] { background: var(--ink-3); }
+.tb-lead { font-family: var(--font-hm); color: var(--ink-3); }
+.tb-say { display: grid; gap: 14px; max-width: 56ch; }
+.tb-say > p:first-child { font-size: 17px; line-height: 1.55; }
+.tb-fine { font-size: 13px; color: var(--ink-3); }
+.tb-leads .nt-lead:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 820px) { .tb-body { grid-template-columns: minmax(0, 1fr); } }
