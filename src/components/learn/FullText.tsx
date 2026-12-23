@@ -22,7 +22,7 @@ export function FullText({ code }: { code: string }) {
       </section>
       <section className="sp-full" aria-labelledby="next-h">
         <h2 id="next-h" className="display-m">What usually happens next</h2>
-        <ol className="sp-next">{f.next.map((n, i) => <li key={i}><Explain>{n}</Explain></li>)}</ol>
+        <ol className="sp-next">{f.next.map((n, i) => <li key={i}><span><Explain>{n}</Explain></span></li>)}</ol>
       </section>
       <section className="sp-full" aria-labelledby="quiz-h">
         <h2 id="quiz-h" className="display-m">Check yourself</h2>

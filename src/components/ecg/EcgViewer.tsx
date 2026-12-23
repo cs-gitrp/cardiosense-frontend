@@ -419,8 +419,11 @@ function ViewerBody(props: BodyProps) {
   // caliper ends snap to our wave edges when they come within SNAP_PX of one
   const refRef = useRef(props.caliperRef);
   refRef.current = props.caliperRef;
+  const [snapOn, setSnapOn] = useState(true);
+  const snapRef = useRef(snapOn);
+  snapRef.current = snapOn;
   const snap = (pt: PaperPoint, v: Viewport = live.current.vp): PaperPoint => {
-    const r = refRef.current;
+    const r = snapRef.current ? refRef.current : null;
     return r ? snapToEdge(live.current.paper, pt, r.edges, SNAP_PX / v.pxPerMm)?.pt ?? pt : pt;
   };
   const said = (a: PaperPoint, b: PaperPoint) => {
@@ -1128,6 +1131,12 @@ function ViewerBody(props: BodyProps) {
               <button type="button" className={styles.clearBtn} onClick={clearMeasure}>
                 Clear
               </button>
+              {props.caliperRef && (
+                <button type="button" className={styles.formula} aria-pressed={snapOn} onClick={() => setSnapOn((o) => !o)}
+                  title="Caliper ends jump to our wave edges when they come close">
+                  Snap to our edges: {snapOn ? "on" : "off"}
+                </button>
+              )}
               {measure.cmp && (
                 <span className={styles.compare} data-testid="caliper-compare">
                   <span>{comparisonWords(measure.cmp)}</span>

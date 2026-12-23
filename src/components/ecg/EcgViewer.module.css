@@ -563,7 +563,8 @@
   color: var(--ecg-text);
   border-color: var(--ecg-text-muted);
 }
-.formula[aria-checked="true"] {
+.formula[aria-checked="true"],
+.formula[aria-pressed="true"] {
   background: var(--ecg-text);
   color: var(--bg);
   border-color: var(--ecg-text);
