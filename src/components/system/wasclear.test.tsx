@@ -32,7 +32,7 @@ it("says plainly when counting isn't switched on, and keeps nothing", async () =
   serve(503);
   render(<WasClear page="/limits" />);
   fireEvent.click(screen.getByRole("button", { name: "Not really" }));
-  await screen.findByText(/Counting isn.t switched on here yet, so your answer wasn.t kept/);
+  await screen.findByText(/Counting isn.t working here right now, so your answer wasn.t kept/);
   expect(localStorage.getItem("cs-clear:/limits")).toBeNull();
 });
 

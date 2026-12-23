@@ -41,7 +41,7 @@ export function WasClear({ page, what = "page" }: { page: string; what?: string 
       ) : null}
       <p className="wc-said" role="status">
         {s.k === "done" && <>Thanks. {s.counts && s.counts.yes + s.counts.no > 0 ? <>{s.counts.yes} of {s.counts.yes + s.counts.no} people who answered found this {what} clear. {s.counts.caveat ?? "Rough counts: one answer per browser, nothing else is kept."}</> : <>Only that answer is kept: no name, no reading, nothing else.</>}{!s.clear && " What was unclear can be asked of CardioBot, at the bottom right."}</>}
-        {s.k === "off" && <>Thanks. Counting isn&rsquo;t switched on here yet, so your answer wasn&rsquo;t kept.</>}
+        {s.k === "off" && <>Thanks. Counting isn&rsquo;t working here right now, so your answer wasn&rsquo;t kept.</>}
         {s.k === "failed" && <>That couldn&rsquo;t be sent just now. <button type="button" className="pen-link" onClick={() => answer(s.clear)}>Try again</button></>}
       </p>
     </aside>
