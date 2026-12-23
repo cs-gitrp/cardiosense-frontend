@@ -276,3 +276,31 @@ body:has(.cs-top[data-away]) .lx-head { top: 92px; }
   .lx-way:last-child { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .lx-bar { transition: none; } }
+
+/* The atlas in full: the same side heading + body grid as "How to spot it" */
+.sp-fulls { display: grid; gap: clamp(44px, 5vw, 64px); }
+.sp-full { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 16px var(--gap); border-top: 1px solid var(--line-strong); padding-top: 26px; }
+.sp-full > * { min-width: 0; }
+.sp-full-body { display: grid; gap: 14px; max-width: 64ch; }
+.sp-full-body p { font-size: 17px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.sp-full-body p:first-child { font-size: 20px; line-height: 1.5; color: var(--ink); }
+.sp-full-body .sp-full-fine { font-size: 13px; color: var(--ink-3); }
+.sp-next { counter-reset: nx; display: grid; max-width: 64ch; }
+.sp-next li { counter-increment: nx; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.55; }
+.sp-next li:first-child { padding-top: 0; }
+.sp-next li::before { content: counter(nx); font: 640 23px/1.1 var(--font-display); color: var(--pen); }
+.fq > ol { display: grid; gap: 22px; max-width: 64ch; }
+.fq-ask { font: 600 20px/1.3 var(--font-display); letter-spacing: -.015em; margin-bottom: 10px; }
+.fq-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fq-opt { min-height: 44px; padding: 8px 18px; border-radius: 22px; text-align: left; font-weight: 600; color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.4px var(--line-strong); transition: transform .4s var(--ease-spring), box-shadow .2s, background-color .2s, color .2s; }
+.fq-opt:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.4px var(--ink-3); }
+.fq-opt:not(:disabled):active { transform: scale(.96); }
+.fq-opt:disabled { cursor: default; opacity: .55; }
+.fq-opt[data-right] { opacity: 1; background: var(--ok-soft); color: var(--ok); box-shadow: inset 0 0 0 1.6px var(--ok); }
+.fq-opt[data-wrong] { opacity: 1; background: var(--unsure-soft); color: var(--unsure); box-shadow: inset 0 0 0 1.6px var(--unsure); animation: fq-no .4s var(--ease-out); }
+@keyframes fq-no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.fq-why { margin-top: 10px; color: var(--ink-2); line-height: 1.55; }
+.fq-why b { color: var(--ink); }
+.fq-end { margin-top: 22px; font: 600 20px var(--font-display); }
+@media (max-width: 1080px) { .sp-full { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .fq-opt[data-wrong] { animation: none; } }

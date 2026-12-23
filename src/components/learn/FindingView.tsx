@@ -17,6 +17,7 @@ import { useLang, useLens } from "@/lib/prefs/useLens";
 import { IN_ORDER, loadBeats, type Beat } from "./beats";
 import { ExampleEcgs } from "./ExampleEcgs";
 import { Specimen } from "./Specimen";
+import { FullText } from "./FullText";
 import { Trace } from "./Trace";
 import "./learn.css";
 
@@ -154,6 +155,8 @@ export function FindingView({ code }: { code: string }) {
           <p><Explain>{f.spot}</Explain></p>
         </section>
       )}
+
+      <FullText code={code} />
 
       <div className="sp-figs"><Common code={code} /><Model code={code} /></div>
 
