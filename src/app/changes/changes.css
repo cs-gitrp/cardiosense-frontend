@@ -9,7 +9,7 @@
 .chg-item:first-child { padding-top: 0; }
 .chg-item p { color: var(--ink-2); max-width: 64ch; margin-top: 4px; line-height: 1.55; }
 .chg-item .pen-link { display: inline-block; margin-top: 8px; font-size: 15px; }
-.chg-kind { justify-self: start; margin-top: 3px; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--ink-2); box-shadow: inset 0 0 0 1.2px var(--line-strong); }
+.chg-kind { justify-self: start; align-self: start; margin-top: 3px; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--ink-2); box-shadow: inset 0 0 0 1.2px var(--line-strong); }
 .chg-item[data-kind="new"] .chg-kind { color: var(--heart); box-shadow: inset 0 0 0 1.2px var(--heart); }
 .chg-item[data-kind="fixed"] .chg-kind { color: var(--ok); box-shadow: inset 0 0 0 1.2px var(--ok); }
 @media (max-width: 900px) { .chg-day { grid-template-columns: minmax(0, 1fr); } .chg-date { position: static; } }
