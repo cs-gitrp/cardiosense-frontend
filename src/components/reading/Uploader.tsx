@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { isWatchInput } from "@/lib/watch/importer";
 import { PHOTO_EXT, checkPhoto, isPdf, isPhotoFile } from "@/lib/cardiosense/photo";
 import { setPendingPhotoFiles } from "@/lib/keep/pendingPhotos";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export interface UploadRequest {
   files: File[];
@@ -45,7 +45,6 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   onPhoto?: (file: File) => void;
 }) {
   const t = useT();
-  const router = useRouter();
   const say = useCheckText();
   const [files, setFiles] = useState<File[]>([]);
   const [drag, setDrag] = useState(false);
@@ -157,7 +156,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
           // several printouts: not an error, a different job, which My heart does one after another
           <div role="status" className="space-y-2 rounded-sm border border-line bg-surface-2 px-4 py-3 text-sm">
             <p className="text-ink">{files.length} printouts. This page reads one at a time; My heart can read them all, one after another, and lay them on a timeline by date.</p>
-            <button type="button" className="btn-primary" onClick={() => { setPendingPhotoFiles(files); router.push("/my-heart/photos"); }}>Read all {files.length} into My heart</button>
+            <Link href="/my-heart/photos" className="btn-primary" onClick={() => setPendingPhotoFiles(files)}>Read all {files.length} into My heart</Link>
           </div>
         ) : (
           <p role="alert" className="rounded-sm border border-[color:var(--heart-line)] bg-heart-soft px-4 py-3 text-sm text-ink">

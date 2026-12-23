@@ -224,10 +224,11 @@ describe("uploading a photo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Read this photo" }));
     expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: "ecg.jpg" }));
   });
-  it("refuses two pictures at once", async () => {
+  it("reads one picture here, and offers to read several into My heart one after another", async () => {
     renderIn("me", <Uploader onSubmit={vi.fn()} busy={false} onPhoto={vi.fn()} />);
     pick([new File(["x"], "a.jpg"), new File(["y"], "b.jpg")]);
-    expect(await screen.findByText("One photo or PDF at a time.")).toBeTruthy();
+    const go = await screen.findByRole("link", { name: "Read all 2 into My heart" });
+    expect(go.getAttribute("href")).toBe("/my-heart/photos");
     expect((screen.getByRole("button", { name: "Read this photo" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("asks whether a PDF is a paper ECG or a watch ECG, then sends it the right way", async () => {
