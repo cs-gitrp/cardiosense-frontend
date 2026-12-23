@@ -36,7 +36,7 @@ function Reason({ r }: { r: CouncilReason }) {
   const g = ruler(r), unit = r.unit ? ` ${r.unit}` : "";
   return (
     <li>
-      <p><b>{r.words}</b> <span>{r.value != null && Number.isFinite(r.value) ? `${num(r.value)}${unit}` : "could not be measured"}</span></p>
+      <p><b>{r.words}</b> <span>{r.value != null && Number.isFinite(r.value) ? `${num(r.value)}${unit}` : "none measurable"}</span></p>
       {g && <i className="cn-rule" aria-hidden><u style={{ left: `${g.from}%`, width: `${Math.max(1.5, g.to - g.from)}%` }} /><b style={{ left: `${g.at}%` }} /></i>}
       <small>{r.effect === "lowered" ? "Speaks against it. " : ""}{r.usual ? (r.usual[0] === r.usual[1] ? `Normal ECGs here: ${num(r.usual[0])}${unit}` : `Normal ECGs here: ${num(r.usual[0])} to ${num(r.usual[1])}${unit}`) : ""}</small>
     </li>

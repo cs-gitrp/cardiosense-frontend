@@ -39,10 +39,12 @@ export function walkSteps(code: string, a: Pick<Analysis, "council" | "criteria"
     const toward = r.effect === "lowered" ? "against" : "towards";
     out.push({
       lead: leadIn(r.measurement), part: partOf(r.measurement),
-      title: measured ? `${words}: ${num(r.value!)}${unit}` : `${words}: could not be measured`,
+      // an absent value is evidence the second reader was trained to read (no P terminal force is what AF looks like),
+      // so it is told as a finding, not as a failed measurement
+      title: measured ? `${words}: ${num(r.value!)}${unit}` : `No measurable ${r.words}`,
       text: measured
         ? (r.effect === "lowered" ? "This one spoke against the finding." : "This moved the second reader towards the finding.")
-        : `It could not be measured on this recording, and that itself moved the second reader ${toward} the finding. Shaded: where it would be.`,
+        : `None could be measured on this recording, and the second reader, trained to read an absence too, was moved ${toward} the finding by it. Shaded: where it would be.`,
       usual: r.usual && r.usual.every((u) => u != null && Number.isFinite(u))
         ? (r.usual[0] === r.usual[1] ? `${num(r.usual[0])}${unit}` : `${num(r.usual[0])} to ${num(r.usual[1])}${unit}`) : undefined,
     });
