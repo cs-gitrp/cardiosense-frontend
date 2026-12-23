@@ -6,11 +6,12 @@
 import type { Statement } from "@/lib/cardiosense/types";
 import type { BeatTimings } from "./signal";
 
-export const REGIONS = ["sa", "ra", "la", "av", "his", "rbb", "lbb", "septum", "rv", "lv", "acc"] as const;
+/** `lbb` is the left bundle's trunk; `laf` and `lpf` its anterior and posterior fascicles. */
+export const REGIONS = ["sa", "ra", "la", "av", "his", "rbb", "lbb", "laf", "lpf", "septum", "rv", "lv", "acc"] as const;
 export type Region = (typeof REGIONS)[number];
 
 /** Animation variants, from likely findings. Order is display priority. */
-export const VARIANTS = ["afib", "aflt", "wpw", "crbbb", "clbbb", "paced", "avb1", "pvc"] as const;
+export const VARIANTS = ["afib", "aflt", "avb3", "wpw", "crbbb", "clbbb", "lafb", "lpfb", "ivcd", "paced", "avb1", "pvc"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 export const VARIANT_OF: Record<string, Variant> = {
@@ -23,6 +24,10 @@ export const VARIANT_OF: Record<string, Variant> = {
   ILBBB: "clbbb",
   PACE: "paced",
   "1AVB": "avb1",
+  "3AVB": "avb3",
+  LAFB: "lafb",
+  LPFB: "lpfb",
+  IVCD: "ivcd",
   PVC: "pvc",
 };
 
@@ -37,8 +42,14 @@ export function variantsFrom(statements: Statement[] | null | undefined): { vari
   }
   // one rhythm story at a time: fibrillation wins over flutter; a paced heart has no native bundle block to show
   if (set.has("afib")) set.delete("aflt");
-  if (set.has("paced")) { set.delete("crbbb"); set.delete("clbbb"); }
+  if (set.has("paced")) for (const v of ["crbbb", "clbbb", "lafb", "lpfb", "ivcd"] as const) set.delete(v);
   if (set.has("crbbb") && set.has("clbbb")) set.delete("crbbb");
+  // a blocked left trunk already stops both fascicles; IVCD means no bundle branch pattern; one fascicle story at a time
+  if (set.has("clbbb")) { set.delete("lafb"); set.delete("lpfb"); }
+  if (set.has("crbbb") || set.has("clbbb")) set.delete("ivcd");
+  if (set.has("lafb")) set.delete("lpfb");
+  // complete block: no impulse gets through, so a long PR has nothing to say
+  if (set.has("avb3")) set.delete("avb1");
   return { variants: VARIANTS.filter((v) => set.has(v)), codes, names };
 }
 
@@ -56,7 +67,7 @@ export interface HeartPlan {
   path: [number, PathPoint][];
 }
 
-export type PathPoint = "sa" | "av" | "his" | "rbbEnd" | "lbbEnd" | "apex" | "rvFocus" | "lvBase";
+export type PathPoint = "sa" | "av" | "his" | "rbbEnd" | "lbbEnd" | "lafEnd" | "apex" | "rvFocus" | "lvBase";
 
 export type Scene = "usual" | "early";
 
@@ -88,22 +99,26 @@ export function heartPlan(t: BeatTimings, variants: Variant[], window: { start: 
 
   const atria: HeartPlan["atria"] = has("afib") ? "fibrillation" : has("aflt") ? "flutter" : "sinus";
   const path: [number, PathPoint][] = [];
+  const avb3 = has("avb3");
   if (atria === "sinus" && t.pOn !== null && t.pOff !== null) {
     const pd = t.pOff - t.pOn;
     spans.sa = { on: t.pOn, full: t.pOn + 8, rec: t.pOn + 20, recEnd: t.pOn + 50 };
     spans.ra = { on: t.pOn, full: t.pOn + 0.65 * pd, rec: qOn, recEnd: qOn + Q };
     spans.la = { on: t.pOn + 0.3 * pd, full: t.pOff, rec: qOn, recEnd: qOn + Q };
-    spans.av = { on: t.pOn + 0.5 * pd, full: qOn - 10, rec: qOn + 20, recEnd: qOn + 60 };
-    path.push([t.pOn, "sa"], [t.pOn + 0.5 * pd, "av"]);
+    spans.av = { on: t.pOn + 0.5 * pd, full: qOn - 10, rec: qOn + 20, recEnd: qOn + 60, blocked: avb3 };
+    if (!avb3) path.push([t.pOn, "sa"], [t.pOn + 0.5 * pd, "av"]);
   } else {
     // no single P: the node passes an impulse shortly before the QRS
-    spans.av = { on: qOn - 60, full: qOn - 10, rec: qOn + 20, recEnd: qOn + 60 };
-    path.push([qOn - 60, "av"]);
+    spans.av = { on: qOn - 60, full: qOn - 10, rec: qOn + 20, recEnd: qOn + 60, blocked: avb3 };
+    if (!avb3) path.push([qOn - 60, "av"]);
   }
-  path.push([qOn - 10, "av"], [qOn, "his"]);
+  // complete block: nothing crosses the node; the beat starts from an escape focus below it, on its own
+  if (avb3) path.push([qOn - 15, "his"]);
+  else path.push([qOn - 10, "av"], [qOn, "his"]);
 
   spans.his = { on: qOn - 15, full: qOn, rec: qOn + 30, recEnd: qOn + 80 };
   const bundle = (blocked = false): Span => ({ on: qOn, full: qOn + 0.25 * Q, rec: qOn + 40, recEnd: qOn + 90, blocked });
+  const fascicles = (laf: boolean, lpf: boolean) => { spans.laf = bundle(laf); spans.lpf = bundle(lpf); };
 
   if (has("paced")) {
     // a lead in the right ventricle's tip starts the beat: right side first, left side late, no bundles used
@@ -121,10 +136,33 @@ export function heartPlan(t: BeatTimings, variants: Variant[], window: { start: 
   } else if (has("clbbb")) {
     spans.rbb = bundle();
     spans.lbb = bundle(true);
+    fascicles(true, true);
     spans.septum = vent(qOn, qOn + 0.4 * Q);
     spans.rv = vent(qOn + 0.1 * Q, qOn + 0.55 * Q);
     spans.lv = vent(qOn + 0.4 * Q, qOn + Q);
     path.push([qOn + 0.25 * Q, "rbbEnd"], [qOn + 0.55 * Q, "apex"], [qOn + Q, "lbbEnd"]);
+  } else if (has("lafb")) {
+    // the front-upper fascicle is silent: the left ventricle is reached from below, its upper wall last (left axis)
+    spans.rbb = bundle(); spans.lbb = bundle(); fascicles(true, false);
+    spans.septum = vent(qOn, qOn + 0.3 * Q);
+    spans.rv = vent(qOn + 0.15 * Q, qOn + 0.75 * Q);
+    spans.lv = vent(qOn + 0.15 * Q, qOn + 0.95 * Q);
+    path.push([qOn + 0.25 * Q, "lbbEnd"], [qOn + 0.5 * Q, "apex"], [qOn + 0.95 * Q, "lvBase"]);
+  } else if (has("lpfb")) {
+    // the back-lower fascicle is silent: the left ventricle is reached from above, its lower wall last (right axis)
+    spans.rbb = bundle(); spans.lbb = bundle(); fascicles(false, true);
+    spans.septum = vent(qOn, qOn + 0.3 * Q);
+    spans.rv = vent(qOn + 0.15 * Q, qOn + 0.75 * Q);
+    spans.lv = vent(qOn + 0.15 * Q, qOn + 0.95 * Q);
+    path.push([qOn + 0.25 * Q, "lafEnd"], [qOn + 0.45 * Q, "lvBase"], [qOn + 0.95 * Q, "apex"]);
+  } else if (has("ivcd")) {
+    // every branch conducts, but the wave creeps through the muscle: everything lights up slowly
+    spans.rbb = { ...bundle(), full: qOn + 0.4 * Q }; spans.lbb = { ...bundle(), full: qOn + 0.4 * Q };
+    spans.laf = spans.lbb; spans.lpf = spans.lbb;
+    spans.septum = vent(qOn, qOn + 0.5 * Q);
+    spans.rv = vent(qOn + 0.2 * Q, qOn + 0.95 * Q);
+    spans.lv = vent(qOn + 0.2 * Q, qOn + Q);
+    path.push([qOn + 0.4 * Q, "lbbEnd"], [qOn + 0.85 * Q, "apex"]);
   } else {
     spans.rbb = bundle();
     spans.lbb = bundle();
@@ -133,6 +171,9 @@ export function heartPlan(t: BeatTimings, variants: Variant[], window: { start: 
     spans.rv = vent(qOn + 0.15 * Q, qOn + 0.75 * Q);
     path.push([qOn + 0.25 * Q, "lbbEnd"], [qOn + 0.6 * Q, "apex"]);
   }
+  // the fascicles follow the trunk unless a variant set them
+  if (!spans.laf && spans.lbb) spans.laf = spans.lbb;
+  if (!spans.lpf && spans.lbb) spans.lpf = spans.lbb;
 
   if (has("wpw")) {
     // an extra bridge lets part of the left ventricle start before the normal route arrives (the delta wave)

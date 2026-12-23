@@ -10,6 +10,7 @@ const P: Record<PathPoint, [number, number]> = {
   his: [116, 130],
   rbbEnd: [120, 210],
   lbbEnd: [166, 208],
+  lafEnd: [190, 154],
   apex: [152, 234],
   rvFocus: [68, 162],
   lvBase: [186, 136],
@@ -52,6 +53,10 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
   );
   const rbbBlocked = plan.spans.rbb?.blocked;
   const lbbBlocked = plan.spans.lbb?.blocked;
+  // a fascicle drawn blocked on its own (the trunk itself conducting)
+  const lafBlocked = !lbbBlocked && plan.spans.laf?.blocked;
+  const lpfBlocked = !lbbBlocked && plan.spans.lpf?.blocked;
+  const avBlocked = plan.spans.av?.blocked;
   const text = (x: number, y: number, s: string, anchor: "start" | "middle" | "end" = "middle") => (
     <text x={x} y={y} textAnchor={anchor} className="fill-[color:var(--ink)]" stroke="var(--bg)" strokeWidth={3.5}
       paintOrder="stroke" strokeLinejoin="round" style={{ font: "600 11px var(--font-ht), sans-serif" }}>{s}</text>
@@ -76,10 +81,15 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
       {plan.atria === "sinus" && line(lv.sa + lv.ra, `M${P.sa.join(" ")} L${P.av.join(" ")}`)}
       {line(lv.his, `M${P.av.join(" ")} L${P.his.join(" ")}`)}
       {line(lv.rbb, `M${P.his.join(" ")} L111 168 L${P.rbbEnd.join(" ")}`, rbbBlocked)}
-      {line(lv.lbb, `M${P.his.join(" ")} L138 164 L${P.lbbEnd.join(" ")}`, lbbBlocked)}
+      {line(lv.lbb, `M${P.his.join(" ")} L138 164`, lbbBlocked)}
+      {line(lv.lpf, `M138 164 L${P.lbbEnd.join(" ")}`, lbbBlocked || lpfBlocked)}
+      {line(lv.laf, `M138 164 L${P.lafEnd.join(" ")}`, lbbBlocked || lafBlocked)}
       {plan.spans.acc && line(lv.acc, "M180 98 L186 136", false)}
       {rbbBlocked && <path d="M106 163 l11 11 m0 -11 l-11 11" stroke="var(--ink)" strokeWidth={2} />}
       {lbbBlocked && <path d="M133 159 l11 11 m0 -11 l-11 11" stroke="var(--ink)" strokeWidth={2} />}
+      {lafBlocked && <path d="M158 151 l10 10 m0 -10 l-10 10" stroke="var(--ink)" strokeWidth={2} data-blocked="laf" />}
+      {lpfBlocked && <path d="M146 181 l10 10 m0 -10 l-10 10" stroke="var(--ink)" strokeWidth={2} data-blocked="lpf" />}
+      {avBlocked && <path d="M100 119 l10 10 m0 -10 l-10 10" stroke="var(--ink)" strokeWidth={2} data-blocked="av" />}
       <circle cx={P.sa[0]} cy={P.sa[1]} r={5} fill={lv.sa > 0.05 ? "var(--pen)" : "var(--surface)"} stroke="var(--ink-2)" strokeWidth={1.5} data-region="sa" />
       <circle cx={P.av[0]} cy={P.av[1]} r={5} fill={lv.av > 0.05 ? "var(--pen)" : "var(--surface)"} stroke="var(--ink-2)" strokeWidth={1.5} data-region="av" />
       {dotXY && <circle cx={dotXY[0]} cy={dotXY[1]} r={small ? 6 : 5} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} />}
@@ -97,6 +107,9 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
           {text(46, 78, t("see.heart.sa"), "end")}
           {text(124, 119, t("see.heart.av"), "start")}
           {(rbbBlocked || lbbBlocked) && text(rbbBlocked ? 100 : 150, 164, t("see.heart.blocked"), rbbBlocked ? "end" : "start")}
+          {lafBlocked && text(172, 146, t("see.heart.blocked"), "start")}
+          {lpfBlocked && text(160, 196, t("see.heart.blocked"), "start")}
+          {avBlocked && text(98, 128, t("see.heart.blocked"), "end")}
         </>
       ))}
     </svg>

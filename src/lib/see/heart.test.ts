@@ -97,3 +97,43 @@ describe("still frames for reduced motion", () => {
     expect(stillFrames(T, "fibrillation")[0].phase).toBe("rest");
   });
 });
+
+describe("fascicles, slow spread and complete block", () => {
+  it("keeps one coherent story: a blocked left trunk beats a fascicle, a bundle block beats IVCD, complete block beats a long PR", () => {
+    expect(variantsFrom([st("LAFB"), st("CLBBB")]).variants).toEqual(["clbbb"]);
+    expect(variantsFrom([st("IVCD"), st("CRBBB")]).variants).toEqual(["crbbb"]);
+    expect(variantsFrom([st("3AVB"), st("1AVB")]).variants).toEqual(["avb3"]);
+    expect(variantsFrom([st("LAFB"), st("CRBBB")]).variants).toEqual(["crbbb", "lafb"]);
+    expect(variantsFrom([st("PACE"), st("LAFB"), st("IVCD")]).variants).toEqual(["paced"]);
+  });
+  it("LAFB: the front fascicle is silent and the wave climbs to the upper left wall last", () => {
+    const p = heartPlan(T, ["lafb"], W);
+    expect(p.spans.laf?.blocked).toBe(true);
+    expect(p.spans.lpf?.blocked).toBeFalsy();
+    expect(p.path.map(([, at]) => at).slice(-3)).toEqual(["lbbEnd", "apex", "lvBase"]);
+  });
+  it("LPFB: the back fascicle is silent and the wave comes down from above", () => {
+    const p = heartPlan(T, ["lpfb"], W);
+    expect(p.spans.lpf?.blocked).toBe(true);
+    expect(p.path.map(([, at]) => at).slice(-3)).toEqual(["lafEnd", "lvBase", "apex"]);
+  });
+  it("IVCD: nothing is blocked, but the ventricles fill in later than usual", () => {
+    const usual = heartPlan(T, [], W), slow = heartPlan(T, ["ivcd"], W);
+    const mid = T.qrsOn + 0.5 * T.qrsMs;
+    expect(heartStateAt(slow, mid).lv).toBeLessThan(heartStateAt(usual, mid).lv);
+    expect(Object.values(slow.spans).some((s) => s?.blocked)).toBe(false);
+  });
+  it("complete block: the atria still fire, the node passes nothing, and the dot starts below it", () => {
+    const p = heartPlan(T, ["avb3"], W);
+    expect(heartStateAt(p, T.pOn! + 40).ra).toBeGreaterThan(0);
+    expect(p.spans.av?.blocked).toBe(true);
+    expect(heartStateAt(p, T.qrsOn - 20).av).toBe(0);
+    expect(p.path[0][1]).toBe("his");
+    expect(dotAt(p, T.pOn! + 50)).toBeNull();
+  });
+  it("without a fascicle variant the fascicles follow the trunk", () => {
+    const p = heartPlan(T, [], W);
+    expect(p.spans.laf).toEqual(p.spans.lbb);
+    expect(heartPlan(T, ["clbbb"], W).spans.laf?.blocked).toBe(true);
+  });
+});
