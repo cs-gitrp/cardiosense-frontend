@@ -17,3 +17,17 @@ export function WatchDoor({ profileId, count }: { profileId: string; count: numb
     </section>
   );
 }
+
+/** Old printouts, many at once: the door to /my-heart/photos for this person. */
+export function PrintoutsDoor({ profileId }: { profileId: string }) {
+  const p = encodeURIComponent(profileId);
+  return (
+    <section className="kp-part" aria-labelledby="pd-card">
+      <h2 id="pd-card" className="display-m">Old printouts</h2>
+      <p className="kp-part-say">Photos or scans of paper ECGs from over the years, read one after another and laid on the timeline by the date each was recorded.</p>
+      <div className="kp-part-acts">
+        <Link href={`/my-heart/photos?p=${p}`} className="btn-secondary">Add old printouts <ArrowRight size={15} aria-hidden /></Link>
+      </div>
+    </section>
+  );
+}

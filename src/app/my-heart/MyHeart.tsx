@@ -10,7 +10,7 @@ import { LifeStrip } from "@/components/keep/LifeStrip";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
 import { Toast } from "@/components/keep/Toast";
 import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
-import { WatchDoor } from "@/components/keep/WatchDoor";
+import { PrintoutsDoor, WatchDoor } from "@/components/keep/WatchDoor";
 import { WhenForm } from "@/components/keep/WhenForm";
 import { useReducedMotion } from "@/components/see/hooks";
 import { Working } from "@/components/system/States";
@@ -120,6 +120,7 @@ export default function MyHeart() {
 
       <div className="kp-parts">
         <WatchDoor profileId={current.id} count={myStrips.length} />
+        <PrintoutsDoor profileId={current.id} />
         <DataPanel onMessage={(m) => setNote({ message: m })} />
       </div>
 
