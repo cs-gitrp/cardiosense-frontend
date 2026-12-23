@@ -171,3 +171,4 @@
 
 .ev-tw { margin-top: 30px; } .ev-tw .cal { color: var(--ink); font-size: 20px; line-height: 1.4; }
 .ev-limits { list-style: disc; padding-left: 20px; gap: 8px; font-size: 15px; line-height: 1.5; max-width: 76ch; }
+.ev-bt tbody th { min-width: 240px; } .ev-bt td small + small { margin-top: 2px; }

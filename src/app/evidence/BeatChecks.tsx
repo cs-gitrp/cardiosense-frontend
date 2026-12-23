@@ -49,8 +49,8 @@ export function BeatChecks() {
           chambers but only {per100(watch.classes.S.se)} in 100 from the upper chambers.</>}
         </p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="How the beat classifier did on each test">
-        <table style={{ minWidth: 820 }}>
+      <div className="tbl ev-bt" tabIndex={0} role="region" aria-label="How the beat classifier did on each test">
+        <table style={{ minWidth: 900 }}>
           <thead>
             <tr><th scope="col">Test</th>{CLASSES.map(([k, name]) => <th key={k} scope="col">{name}: found</th>)}</tr>
           </thead>
@@ -65,7 +65,8 @@ export function BeatChecks() {
                     return (
                       <td key={k} className="n" data-few={x.se < 0.5 || undefined}>
                         <span className="ev-cell"><b>{per100(x.se)} in 100</b><Whisker v={x.se} lo={x.se_ci95[0]} hi={x.se_ci95[1]} min={0} max={1} /></span>
-                        <small>{int(x.tp)} of {int(x.true)}{x.ppv != null ? `; right ${per100(x.ppv)} times in 100 when called` : ""}</small>
+                        <small>{int(x.tp)} of {int(x.true)}</small>
+                        {x.ppv != null && <small>right {per100(x.ppv)} in 100 when called</small>}
                       </td>
                     );
                   })}
