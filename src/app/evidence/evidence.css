@@ -172,3 +172,10 @@
 .ev-tw { margin-top: 30px; } .ev-tw .cal { color: var(--ink); font-size: 20px; line-height: 1.4; }
 .ev-limits { list-style: disc; padding-left: 20px; gap: 8px; font-size: 15px; line-height: 1.5; max-width: 76ch; }
 .ev-bt tbody th { min-width: 240px; } .ev-bt td small + small { margin-top: 2px; }
+/* failure gallery: who to show */
+.gl-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 0; border-block: 1px solid var(--line); }
+.gl-filters .hr-note { flex-basis: 100%; margin: 0; }
+.gl-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.gl-seg button { min-height: 34px; padding: 0 13px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: background-color .2s, color .2s; }
+.gl-seg button:hover { color: var(--ink); }
+.gl-seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }

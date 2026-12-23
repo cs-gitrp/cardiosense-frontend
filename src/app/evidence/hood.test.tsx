@@ -135,6 +135,21 @@ describe("failure gallery", () => {
     expect(screen.getByRole("heading", { name: "Reasons, all cases" })).toBeTruthy();
     expect(inventedNumbers(pageText(container), afib)).toEqual([]);
   });
+  it("narrows the cases shown by sex and age, and says the counts are still for everyone", async () => {
+    replies["/v1/failures/AFIB"] = { status: 200, body: afib };
+    ui(<Gallery code="AFIB" />);
+    await screen.findByTestId("gal-stats");
+    expect(screen.getByText(/Narrows the 20 cases shown below; the counts are always for everyone/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Women" }));
+    expect(screen.getByText("8 of the 20 cases shown below match. The counts are still for everyone.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "80 and over" }));
+    expect(screen.getByText(/^2 of the 20 cases/)).toBeTruthy();
+    expect(screen.getByText("None of the 6 shown here match the filter above.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Everyone" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Under 40" }));
+    expect(screen.getByText(/^1 of the 20 cases/)).toBeTruthy();
+  });
+
   it("opening a trace loads it from public/failures", async () => {
     replies["/v1/failures/AFIB"] = { status: 200, body: afib };
     replies["/failures/afib/"] = { status: 200, body: { ecg: { fs: 100, leads: ["I"], signal: [[0], [0.1]] } } };

@@ -94,9 +94,45 @@ function Lead({ d }: { d: FailureEntry }) {
 
 function Body({ d }: { d: FailureEntry }) {
   const t = useT();
-  const lens = useLens();
   if (d.no_test_positives && !d.counts.false_alarms) return <p className="cal">{t("hood.gal.noPositives")}</p>;
   if (!d.has_calls) return <p className="cal">{t("hood.gal.noCalls")}</p>;
+  return <Lists d={d} />;
+}
+
+/** Who to show: the cases listed here (up to `show` of each kind), never the counts, which are always for everyone. */
+export type Who = { sex: "all" | "female" | "male"; age: "all" | "u40" | "40" | "60" | "80" };
+const AGES: [Who["age"], string, number, number][] = [["all", "Any age", 0, 999], ["u40", "Under 40", 0, 39], ["40", "40 to 59", 40, 59], ["60", "60 to 79", 60, 79], ["80", "80 and over", 80, 999]];
+const SEXES: [Who["sex"], string][] = [["all", "Everyone"], ["female", "Women"], ["male", "Men"]];
+export function matches(c: FailureCase, f: Who): boolean {
+  if (f.sex !== "all" && (c.sex ?? "").toLowerCase() !== f.sex) return false;
+  if (f.age === "all") return true;
+  const [, , lo, hi] = AGES.find(([k]) => k === f.age)!;
+  return c.age != null && c.age >= lo && c.age <= hi;
+}
+
+function Filters({ f, setF, d }: { f: Who; setF: (f: Who) => void; d: FailureEntry }) {
+  const shown = FAILURE_KINDS.reduce((n, k) => n + (d.cases[k]?.length ?? 0), 0);
+  const kept = FAILURE_KINDS.reduce((n, k) => n + (d.cases[k]?.filter((c) => matches(c, f)).length ?? 0), 0);
+  if (!shown) return null;
+  return (
+    <div className="gl-filters" role="group" aria-label="Show cases by sex and age">
+      <div className="gl-seg" role="radiogroup" aria-label="Sex">
+        {SEXES.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={f.sex === k} onClick={() => setF({ ...f, sex: k })}>{name}</button>)}
+      </div>
+      <div className="gl-seg" role="radiogroup" aria-label="Age">
+        {AGES.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={f.age === k} onClick={() => setF({ ...f, age: k })}>{name}</button>)}
+      </div>
+      <p className="hr-note" aria-live="polite">
+        {f.sex === "all" && f.age === "all" ? `Narrows the ${shown} cases shown below; the counts are always for everyone.` : `${kept} of the ${shown} cases shown below match. The counts are still for everyone.`}
+      </p>
+    </div>
+  );
+}
+
+function Lists({ d }: { d: FailureEntry }) {
+  const t = useT();
+  const lens = useLens();
+  const [f, setF] = useState<Who>({ sex: "all", age: "all" });
   return (
     <>
       <section className="gl-sum">
@@ -110,15 +146,17 @@ function Body({ d }: { d: FailureEntry }) {
           })}
         </p>
       </section>
-      {FAILURE_KINDS.map((k) => <KindList key={k} d={d} kind={k} />)}
+      <Filters f={f} setF={setF} d={d} />
+      {FAILURE_KINDS.map((k) => <KindList key={k} d={d} kind={k} f={f} />)}
       {lens !== "me" && <ReasonCounts d={d} />}
     </>
   );
 }
 
-function KindList({ d, kind }: { d: FailureEntry; kind: FailureKind }) {
+function KindList({ d, kind, f }: { d: FailureEntry; kind: FailureKind; f: Who }) {
   const t = useT();
-  const cases = d.cases[kind] ?? [];
+  const all = d.cases[kind] ?? [];
+  const cases = all.filter((c) => matches(c, f));
   const total = d.counts[kind];
   return (
     <section aria-labelledby={`h-${kind}`} id={`k-${kind}`}>
@@ -126,11 +164,11 @@ function KindList({ d, kind }: { d: FailureEntry; kind: FailureKind }) {
         <span className="figure" aria-hidden>{int(total)}</span>
         <div><h2 id={`h-${kind}`} className="display-m">{t(`hood.gal.kind.${kind}.title`)}</h2><p className="hr-text">{t(`hood.gal.kind.${kind}.about`)}</p></div>
       </div>
-      {cases.length === 0 ? <p className="hr-note">{t("hood.gal.empty")}</p> : (
+      {all.length > 0 && cases.length === 0 ? <p className="hr-note">None of the {all.length} shown here match the filter above.</p> : cases.length === 0 ? <p className="hr-note">{t("hood.gal.empty")}</p> : (
         <>
           <ul className="gl-cases">{cases.map((c) => <CaseCard key={c.ecg_id} code={d.code} kind={kind} c={c} rare={d.rare_below_train_positives} />)}</ul>
           {cases.some((c) => !hasTrace(d.code, kind, c.ecg_id)) && <p className="hr-note">{t("hood.gal.noTrace")}</p>}
-          {total > cases.length && <p className="hr-note">{t("hood.gal.shown", { shown: cases.length, total: int(total) })}</p>}
+          {total > all.length && <p className="hr-note">{t("hood.gal.shown", { shown: all.length, total: int(total) })}</p>}
         </>
       )}
     </section>
