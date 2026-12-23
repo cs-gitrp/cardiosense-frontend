@@ -188,3 +188,37 @@
 .tbl .ev-ph-group th small { font: 400 13px var(--font-body); letter-spacing: 0; }
 .tbl tr[data-total] th, .tbl tr[data-total] td { border-top: 1px solid var(--line-strong); }
 #photos .ev-cell > b { min-width: 5.2em; }
+
+/* Finding by finding, abroad: small multiples on one scale; the column is the identity, one hue for the data */
+.ab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 14px; }
+.ab-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.ab-key span { display: inline-flex; align-items: center; gap: 6px; }
+.ab-wrap { position: relative; }
+.ab-tbl table { min-width: 1000px; }
+.ab-tbl thead th.ab-col { min-width: 140px; }
+.ab-tbl thead th small { display: block; font-weight: 400; }
+.ab-tbl tbody th { min-width: 210px; position: sticky; left: 0; z-index: 1; background: var(--bg); }
+.ab-tbl tbody th a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ab-tbl tbody th a:hover { color: var(--heart); }
+.ab-tbl tbody td, .ab-tbl tbody th { padding-top: 4px; padding-bottom: 4px; vertical-align: middle; }
+.ab-cell { cursor: default; }
+.ab-cell svg, .ab-axis svg { display: block; overflow: visible; }
+.ab-cell:hover svg .ab-dot { r: 5; }
+.ab-grid { stroke: var(--line); stroke-width: 1; }
+.ab-home { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
+.ab-ci { stroke: var(--heart); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.ab-dot { fill: var(--heart); stroke: var(--bg); stroke-width: 2; transition: r .2s var(--ease-out); }
+.ab-dot[data-few] { fill: var(--bg); stroke: var(--heart); stroke-width: 1.8; }
+.ab-cell[data-home] .ab-dot { fill: var(--ink-2); }
+.ab-cell[data-home] .ab-ci { stroke: var(--ink-2); }
+.ab-cell[data-home] .ab-dot[data-few] { fill: var(--bg); stroke: var(--ink-2); }
+.ab-val { font: 600 10.5px var(--font-hm); fill: var(--ink); }
+.ab-none { color: var(--ink-3); text-align: center; }
+.ab-num b { font-family: var(--font-hm); }
+.ab-num[data-drop] b { color: var(--unsure); }
+.ab-axis text { font: 10px var(--font-hm); fill: var(--ink-3); }
+.ab-tip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 8px)); display: grid; gap: 2px; min-width: 190px; max-width: 280px; padding: 9px 12px; border-radius: 8px; background: var(--ink); color: var(--bg); pointer-events: none; box-shadow: var(--shadow-2); }
+.ab-tip b { font: 640 20px/1.1 var(--font-display); }
+.ab-tip span { font-size: 13px; font-weight: 600; }
+.ab-tip small { font-size: 12px; opacity: .8; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .ab-dot { transition: none; } }

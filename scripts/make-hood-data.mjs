@@ -12,7 +12,8 @@
  *   src/lib/cardiosense/hood/fixtures/  (tests only)
  *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
  *
- * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>]
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external]
+ *   --only external   rewrite external.json alone (leaves the map assets and other snapshots untouched)
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -36,12 +37,14 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(FIX, { recursive: true });
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const write = (p, obj) => writeFileSync(p, JSON.stringify(obj, null, 1) + "\n");
+const ONLY = arg("--only", null);
 let commit = "unknown";
 try {
   commit = execSync("git rev-parse --short HEAD", { cwd: BACKEND }).toString().trim();
 } catch { /* not a git checkout */ }
 
 // ------------------------------------------------------------------------------------------------ the map
+if (!ONLY) {
 const MAP_SRC = resolve(ML, "results/evidence/map");
 const MAP_OUT = resolve(ROOT, "public/map");
 const meta = readJson(resolve(MAP_SRC, "meta.json"));
@@ -83,6 +86,8 @@ write(resolve(OUT, "criteria.json"), {
   }])),
 });
 
+console.log(`map: ${Object.keys(meta.files).length - 1} files + meta.json, ${(mapBytes / 1e6).toFixed(2)} MB in public/map`);
+}
 // ------------------------------------------------------------------------------------------------ external
 const ext = resolve(ML, "results/external");
 const served = [readJson(resolve(ext, "external_served.json")), readJson(resolve(ext, "external_served_ningbo.json")),
@@ -95,6 +100,10 @@ for (const file of served) {
       macro_auc_answered: d.macro_auc_answered, macro_auc_all_records: d.macro_auc_all_records,
       wrong_likely_per_record_mapped: d.wrong_likely_per_record_mapped, missed_per_record_mapped: d.missed_per_record_mapped,
       statements_scored: Object.keys(d.statements ?? {}).length, statements_mapped: file.statements.length,
+      // each finding scored there: ECGs that had it, AUC on the answered records, its bootstrap 95% interval
+      statements: Object.fromEntries(Object.entries(d.statements ?? {}).map(([code, v]) => [code, {
+        n_pos: v.n_pos, auc: v.auc_answered, ci95: [v.ci95?.low ?? null, v.ci95?.high ?? null], n_resamples: v.ci95?.n_resamples ?? null,
+      }])),
     };
   }
 }
@@ -117,6 +126,7 @@ write(resolve(OUT, "external.json"), {
 });
 
 // ------------------------------------------------------------------------------------------------ research
+if (!ONLY) {
 const findings = readFileSync(resolve(ML, "FINDINGS.md"), "utf8").replace(/\r\n/g, "\n");
 const protocol = readFileSync(resolve(PLANS, "paper1-pilot-protocol.md"), "utf8").replace(/\r\n/g, "\n");
 write(resolve(OUT, "research.json"), {
@@ -146,5 +156,5 @@ write(resolve(FIX, "failures-afib.json"), { ...head, statement: statements.AFIB,
 const golden = readJson(resolve(BACKEND, "api/tests/data/served_golden.json"));
 write(resolve(FIX, "map-golden.json"), Object.fromEntries(Object.entries(golden).filter(([, v]) => v.map).map(([k, v]) => [k, v.map])));
 
-console.log(`map: ${Object.keys(meta.files).length - 1} files + meta.json, ${(mapBytes / 1e6).toFixed(2)} MB in public/map`);
+}
 console.log(`snapshots from ${BACKEND} @ ${commit}: ${readdirSync(OUT).join(", ")}`);

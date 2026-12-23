@@ -16,6 +16,7 @@ import { Ladder } from "./Ladder";
 import { Readers } from "./Readers";
 import { SubgroupsSection } from "./Subgroups";
 import { BeatChecks } from "./BeatChecks";
+import { AbroadGrid } from "./AbroadGrid";
 import { GuideChecks } from "./GuideChecks";
 import { PhotoChecks } from "./PhotoChecks";
 
@@ -61,6 +62,7 @@ export default function Evidence() {
       <GuideChecks />
       <PhotoChecks />
       <ExternalSection />
+      <AbroadGrid />
       <SubgroupsSection />
       <CriteriaSection />
       <HeartAgeEvidence />
