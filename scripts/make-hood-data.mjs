@@ -12,8 +12,8 @@
  *   src/lib/cardiosense/hood/fixtures/  (tests only)
  *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
  *
- * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external]
- *   --only external   rewrite external.json alone (leaves the map assets and other snapshots untouched)
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external|research]
+ *   --only <name>     rewrite that one snapshot alone (leaves the map assets and the other snapshots untouched)
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -89,6 +89,7 @@ write(resolve(OUT, "criteria.json"), {
 console.log(`map: ${Object.keys(meta.files).length - 1} files + meta.json, ${(mapBytes / 1e6).toFixed(2)} MB in public/map`);
 }
 // ------------------------------------------------------------------------------------------------ external
+if (!ONLY || ONLY === "external") {
 const ext = resolve(ML, "results/external");
 const served = [readJson(resolve(ext, "external_served.json")), readJson(resolve(ext, "external_served_ningbo.json")),
   readJson(resolve(ext, "external_served_sph.json"))];
@@ -125,14 +126,17 @@ write(resolve(OUT, "external.json"), {
     macro_auc: extra.code_test.macro_auc, statements: Object.keys(extra.code_test.statements).length },
 });
 
+}
 // ------------------------------------------------------------------------------------------------ research
-if (!ONLY) {
+if (!ONLY || ONLY === "research") {
 const findings = readFileSync(resolve(ML, "FINDINGS.md"), "utf8").replace(/\r\n/g, "\n");
 const protocol = readFileSync(resolve(PLANS, "paper1-pilot-protocol.md"), "utf8").replace(/\r\n/g, "\n");
 write(resolve(OUT, "research.json"), {
   source: { findings: "ml/FINDINGS.md", protocol: "plans/paper1-pilot-protocol.md" }, commit,
   findings, protocol,
 });
+}
+if (!ONLY) {
 
 // ------------------------------------------------------------------------------------------------ PTB-XL facts
 if (existsSync(resolve(META, "ptbxl_database.csv"))) {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, it } from "vitest";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import { modelTestFor } from "@/lib/cardiosense/findings/atlas";
-import { AbroadGrid, clearDrop } from "./AbroadGrid";
+import { AbroadGrid, DROP, clearDrop } from "./AbroadGrid";
 
 afterEach(cleanup);
 type S = Record<string, { statements: Record<string, { n_pos: number; auc: number; ci95: [number, number] }> }>;
@@ -21,16 +21,17 @@ it("has a row for every finding scored abroad, a column per hospital, and nothin
 
 it("counts a clear drop only when the whole interval sits below home, and says how many", () => {
   const home = { auc: 0.95, lo: 0.94, hi: 0.96, n: 100 };
-  expect(clearDrop(home, { auc: 0.9, lo: 0.88, hi: 0.93, n: 50 })).toBe(true);
+  expect(clearDrop(home, { auc: 0.89, lo: 0.87, hi: 0.93, n: 50 })).toBe(true);
+  expect(clearDrop(home, { auc: 0.92, lo: 0.91, hi: 0.93, n: 50 })).toBe(false);   // below, but by less than DROP
   expect(clearDrop(home, { auc: 0.9, lo: 0.8, hi: 0.97, n: 50 })).toBe(false);
   let n = 0, cells = 0;
   for (const d of Object.values(served)) for (const [code, v] of Object.entries(d.statements)) {
     cells++;
     const m = modelTestFor(code);
-    if (m && v.ci95[1] != null && v.ci95[1] < m.auc) n++;
+    if (m && v.ci95[1] != null && v.ci95[1] < m.auc && m.auc - v.auc > DROP) n++;
   }
   render(<AbroadGrid />);
-  expect(document.body.textContent).toContain(`${n} of ${cells} results sit clearly below home`);
+  expect(document.body.textContent).toContain(`${n} of ${cells} results fell by more than ${DROP} with the whole interval below home`);
 });
 
 it("sorts by the biggest drop or A to Z, and switches to a table of every number", () => {

@@ -20,6 +20,7 @@ const LO = 0.5, HI = 1, W = 132, H = 30, PAD = 6;
 const FEW = 30;
 const x = (v: number) => PAD + ((Math.min(HI, Math.max(LO, v)) - LO) / (HI - LO)) * (W - 2 * PAD);
 const f2 = (v: number) => v.toFixed(2);
+const lower = (s: string) => s[0].toLowerCase() + s.slice(1);
 const range = (c: Cell) => (c.lo != null && c.hi != null ? `${f2(c.lo)} to ${f2(c.hi)}` : "no interval");
 
 type Served = Record<string, { statements?: Record<string, { n_pos: number; auc: number; ci95: [number | null, number | null] }> }>;
@@ -44,8 +45,10 @@ export function useAbroad() {
   }, []);
 }
 
-/** A clear drop: the whole interval abroad sits below the home score. */
-export const clearDrop = (home: Cell | null, c: Cell | null) => !!home && !!c && c.hi != null && c.hi < home.auc;
+/** How far a result must fall before it is labelled: more than this, with the whole interval below home. */
+export const DROP = 0.05;
+/** A clear drop: the whole interval abroad sits below the home score, and the score fell by more than DROP. */
+export const clearDrop = (home: Cell | null, c: Cell | null) => !!home && !!c && c.hi != null && c.hi < home.auc && home.auc - c.auc > DROP;
 
 export function AbroadGrid() {
   const t = useT();
@@ -77,7 +80,7 @@ export function AbroadGrid() {
         <p className="lede">
           Each row is one finding; each column, one hospital the models never trained on, beside PTB-XL at home. The dot is
           how well it was read there, the line its 95% interval, and the dashed tick the same finding at home.
-          {" "}{drops.length} of {cells} results sit clearly below home{biggest ? <>; the largest drop is {nameFor(biggest.code).toLowerCase()} at {sites.find((s) => s.key === biggest.worstAt)?.name}, {f2(biggest.home!.auc)} at home and {f2(biggest.abroad[biggest.worstAt]!.auc)} there.</> : "."}
+          {" "}{drops.length} of {cells} results fell by more than {DROP} with the whole interval below home, and carry their number{biggest ? <>; the largest drop is {lower(nameFor(biggest.code))} at {sites.find((s) => s.key === biggest.worstAt)?.name}, {f2(biggest.home!.auc)} at home and {f2(biggest.abroad[biggest.worstAt]!.auc)} there.</> : "."}
         </p>
       </div>
 
@@ -91,6 +94,7 @@ export function AbroadGrid() {
           <span><svg width="28" height="12"><line x1="2" x2="26" y1="6" y2="6" className="ab-ci" /><circle cx="14" cy="6" r="4" className="ab-dot" /></svg>AUC and its 95% interval</span>
           <span><svg width="14" height="14"><line x1="7" x2="7" y1="1" y2="13" className="ab-home" /></svg>At home</span>
           <span><svg width="14" height="12"><circle cx="7" cy="6" r="4" className="ab-dot" data-few /></svg>Fewer than {FEW} ECGs had it</span>
+          <span><b className="ab-key-n">0.66</b>Fell by more than {DROP}</span>
         </p>
       </div>
 

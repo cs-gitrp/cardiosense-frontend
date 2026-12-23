@@ -222,3 +222,5 @@
 .ab-tip span { font-size: 13px; font-weight: 600; }
 .ab-tip small { font-size: 12px; opacity: .8; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .ab-dot { transition: none; } }
+.ab-key-n { font: 600 10.5px var(--font-hm); color: var(--ink); }
+@media (max-width: 600px) { .ab-tbl tbody th { min-width: 118px; max-width: 128px; font-size: 13px; } }

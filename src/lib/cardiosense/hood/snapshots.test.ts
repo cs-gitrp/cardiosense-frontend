@@ -16,7 +16,11 @@ describe("research desk snapshot", () => {
     const headings = (research.findings.match(/^## /gm) ?? []).length;
     expect(ENTRIES.length).toBe(headings);
     expect(ENTRIES.length).toBeGreaterThan(20);
-    expect(ENTRIES[0].date).toBe("17 Dec 2026");
+    // newest first: the first dated entry is at least as recent as every other (not a fixed date: the log grows)
+    const when = (d: string) => Date.parse(`${d} UTC`);
+    const dated = ENTRIES.filter((e) => !Number.isNaN(when(e.date)));
+    expect(dated.length).toBeGreaterThan(20);
+    for (const e of dated) expect(when(dated[0].date)).toBeGreaterThanOrEqual(when(e.date));
     expect(PROTOCOL).toMatch(/^# Paper 1 pilot/);
   });
   it("parses headings into date and title", () => {

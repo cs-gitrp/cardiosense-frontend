@@ -7,6 +7,7 @@ import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
 import { WorldMap, type Marker } from "@/components/hood/WorldMap";
 import { f2, f3, int, pc, signed3 } from "@/lib/cardiosense/hood/format";
 import { IMAGE_DB } from "@/lib/cardiosense/hood/datasets";
+import { ASKS, SOURCES, sourceOf } from "@/lib/cardiosense/hood/sources";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
@@ -17,14 +18,14 @@ type Served = { n_files: number; answered: number; macro_auc_answered: number; s
  * Ningbo is drawn a little south-east so it does not hide Shaoxing. */
 export const SITES: { id: string; lon: number; lat: number; kind: Marker["kind"]; source?: string; licence?: string }[] = [
   { id: "ptbxl", lon: 13.4, lat: 52.5, kind: "learned", source: "https://doi.org/10.13026/kfzx-aw45", licence: "CC BY 4.0" },
-  { id: "georgia_us", lon: -84.4, lat: 33.7, kind: "tested", source: "https://physionet.org/content/challenge-2021/" },
-  { id: "code_test", lon: -43.9, lat: -19.9, kind: "tested", source: "https://doi.org/10.5281/zenodo.3765780" },
-  { id: "cpsc2018_china", lon: 104, lat: 35, kind: "tested", source: "https://physionet.org/content/challenge-2021/" },
-  { id: "sph_shandong_china", lon: 117, lat: 36.7, kind: "tested" },
-  { id: "chapman_shaoxing_china", lon: 120.6, lat: 30, kind: "tested", source: "https://physionet.org/content/challenge-2021/" },
-  { id: "ningbo_china", lon: 125, lat: 26.5, kind: "tested", source: "https://physionet.org/content/challenge-2021/" },
+  { id: "georgia_us", lon: -84.4, lat: 33.7, kind: "tested", source: "https://physionet.org/content/challenge-2021/", licence: "CC BY 4.0" },
+  { id: "code_test", lon: -43.9, lat: -19.9, kind: "tested", source: "https://doi.org/10.5281/zenodo.3765780", licence: "CC BY 4.0" },
+  { id: "cpsc2018_china", lon: 104, lat: 35, kind: "tested", source: "https://physionet.org/content/challenge-2021/", licence: "CC BY 4.0" },
+  { id: "sph_shandong_china", lon: 117, lat: 36.7, kind: "tested", source: "https://doi.org/10.6084/m9.figshare.c.5779802", licence: "CC0" },
+  { id: "chapman_shaoxing_china", lon: 120.6, lat: 30, kind: "tested", source: "https://physionet.org/content/challenge-2021/", licence: "CC BY 4.0" },
+  { id: "ningbo_china", lon: 125, lat: 26.5, kind: "tested", source: "https://physionet.org/content/challenge-2021/", licence: "CC BY 4.0" },
   { id: "chongqing", lon: 106.5, lat: 29.6, kind: "tested", source: "https://doi.org/10.6084/m9.figshare.29925314", licence: "CC0" },
-  { id: "image_db", lon: 10.9, lat: 59.9, kind: "photos", source: "https://physionet.org/content/ecg-image-database/" },
+  { id: "image_db", lon: 10.9, lat: 59.9, kind: "photos", source: "https://arxiv.org/abs/2409.16612" },
 ];
 
 export default function DataMap() {
@@ -122,8 +123,40 @@ export default function DataMap() {
         <h2 id="photos-h" className="display-m">{t("hood.data.photos")}</h2>
         <div className="hr-text">
           <p>{t("hood.data.imageDb", { d0: int(IMAGE_DB.d0), d0test: int(IMAGE_DB.d0Test) })}</p>
-          <p className="hr-fine"><a href={SITES[SITES.length - 1].source} target="_blank" rel="noopener noreferrer">{t("hood.data.source")}</a></p>
+          <p className="hr-fine"><a href={SITES[SITES.length - 1].source} target="_blank" rel="noopener noreferrer">The database&rsquo;s paper</a>. {sourceOf("image_db")!.note}</p>
         </div>
+      </section>
+
+      <section aria-labelledby="beats-h" className="hr-two">
+        <h2 id="beats-h" className="display-m">Watch strips: learned in Boston, tested in St Petersburg</h2>
+        <div className="hr-text">
+          <p>
+            Watch strips are read beat by beat by a separate, single-lead classifier. It learned from MIT-BIH, recorded in Boston
+            between 1975 and 1979, and was tested on MIT-BIH recordings from people it never saw and on INCART, from St Petersburg.
+            Watches record lead I, which MIT-BIH does not have, so its lead I numbers come from INCART alone.
+          </p>
+          <p className="hr-fine"><Link href="/evidence#extra-beats" className="pen-link">How well it reads extra beats</Link></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="src-h">
+        <h2 id="src-h" className="display-m">Every source, and what its licence asks of us</h2>
+        <div className="tbl hr-gap dm-src" tabIndex={0} role="region" aria-label="Every source and its licence">
+          <table style={{ minWidth: 820 }}>
+            <thead><tr><th scope="col">Source</th><th scope="col">What we use it for</th><th scope="col">Licence</th><th scope="col">What the licence asks</th></tr></thead>
+            <tbody>
+              {SOURCES.map((s) => (
+                <tr key={s.id}>
+                  <th scope="row"><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a><small>{s.where}{s.kind === "software" ? " · software" : ""}</small></th>
+                  <td>{s.use}</td>
+                  <td>{s.licence ? <span className="dm-lic">{s.licence}</span> : <span className="dm-lic" data-none>Not stated</span>}</td>
+                  <td className="hr-fine">{s.licence ? ASKS[s.licence] : s.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="hr-note">Licences as each source states them, checked on 23 December 2026. Nothing here is a person&rsquo;s own upload: those are never kept.</p>
       </section>
 
       <section aria-labelledby="claim-h">
