@@ -31,11 +31,16 @@ it("photo reading: medians with their quartiles, the four-per-kind caveat, refus
   render(<PhotoChecks />);
   await screen.findByRole("heading", { name: "Reading a photo of an ECG" });
   const text = document.body.textContent!;
-  const d0 = image.by_source.D0.all.snr_db;
+  const d0 = image.by_source.D0.variants.all.snr_db;
   expect(text).toContain(`a quarter below ${d0.q25.toFixed(1)} dB, a quarter above ${d0.q75.toFixed(1)} dB`);
   expect(text).toContain(image.end_to_end.caveat);
   expect(text).toContain(image.refuses.provisional);
-  expect(screen.getAllByRole("row").length).toBe(1 + Object.keys(image.end_to_end.by_kind).length + 1 + Object.keys(image.by_source).length);
+  // a heading row per set, then every variant (same-named captures kept apart), then "all together"
+  const variants = Object.values(image.by_source).reduce((n, v) => n + Object.keys(v.variants).length, 0);
+  expect(screen.getAllByRole("row").length).toBe(1 + Object.keys(image.end_to_end.by_kind).length + 1 + Object.keys(image.by_source).length + variants);
+  expect(screen.getAllByText(/^Clean render/).length).toBeGreaterThanOrEqual(2);
+  expect(screen.getByText("Clean render, another capture")).toBeTruthy();
+  expect(text).toMatch(/a phone photo scored 2\.8 dB in set D0 but −3\.6 dB in set D1/);
   expect(text).toContain("0 dB is what drawing nothing at all would score");
   expect(text).toContain("Phone photo was the hardest kind of picture: a typical one scored 0.0 dB.");
   expect(text).toContain("Measured on 16 Dec 2026");

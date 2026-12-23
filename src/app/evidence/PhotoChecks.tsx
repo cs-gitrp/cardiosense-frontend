@@ -8,11 +8,11 @@ import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
 
 type Snr = { median: number; q25: number; q75: number };
-type Src = { n: number; nothing_recovered: number; failure_rate: number; snr_db: Snr };
+type Src = { name?: string; n: number; nothing_recovered: number; failure_rate: number; snr_db: Snr };
 export type ImageCard = {
   what: string; measure: string; item: string; run_on: string;
   digitiser: { name: string; repo: string; licence: string };
-  by_source: Record<string, Record<string, Src>>;
+  by_source: Record<string, { what: string; variants: Record<string, Src> }>;
   end_to_end: { what: string; by_kind: Record<string, { n: number; median_snr_db: number; median_seconds: number; statuses: Record<string, number> }>; refused_for_an_unknown_layout?: number; caveat: string };
   refuses: Record<string, string>;
   limits: string[];
@@ -43,7 +43,9 @@ export function PhotoChecks() {
     </section>
   );
   const c = s.c, kinds = Object.entries(c.end_to_end.by_kind).sort((x, y) => y[1].median_snr_db - x[1].median_snr_db);
-  const sources = Object.entries(c.by_source).map(([k, v]) => [k, v.all] as const).filter(([, v]) => v);
+  const sources = Object.entries(c.by_source).filter(([, v]) => v?.variants);
+  // the same kind of picture at two sources: the pair shows how little these numbers carry over
+  const phone = sources.map(([k, v]) => [k, Object.values(v.variants).find((x) => x.name === "phone photo")] as const).filter(([, x]) => x);
   const { provisional, ...rules } = c.refuses;
   return (
     <section className="ev-sec" aria-labelledby="ph-h" id="photos">
@@ -78,20 +80,29 @@ export function PhotoChecks() {
       <div className="tbl" tabIndex={0} role="region" aria-label="By picture set">
         <table style={{ minWidth: 700 }}>
           <thead><tr><th scope="col">Picture set (ECG-Image-Database)</th><th scope="col">Middle half of results</th><th scope="col">Nothing recovered</th></tr></thead>
-          <tbody>
-            {sources.map(([k, v]) => (
-              <tr key={k}>
-                <th scope="row">Set {k}<small>{int(v.n)} {k === "D2" ? "ECGs (two pages each)" : "pictures"}</small></th>
-                <td className="n">
-                  <span className="ev-cell"><b>{db(v.snr_db.median)}</b><Whisker v={v.snr_db.median} lo={v.snr_db.q25} hi={v.snr_db.q75} min={DB[0]} max={DB[1]} /></span>
-                  <small>a quarter below {db(v.snr_db.q25)}, a quarter above {db(v.snr_db.q75)}</small>
-                </td>
-                <td className="n" data-few={v.nothing_recovered > 0 || undefined}><small>{v.nothing_recovered} of {int(v.n)}</small></td>
-              </tr>
-            ))}
-          </tbody>
+          {sources.map(([k, src]) => {
+            const rows = Object.entries(src.variants).filter(([code]) => code !== "all"), all = src.variants.all, seen = new Map<string, number>();
+            return (
+              <tbody key={k}>
+                <tr className="ev-ph-group"><th scope="rowgroup" colSpan={3}>Set {k}<small>{src.what}</small></th></tr>
+                {rows.map(([code, v]) => {
+                  const name = v.name ?? code, again = seen.get(name) ?? 0;
+                  seen.set(name, again + 1);
+                  return <SrcRow key={code} name={`${name[0].toUpperCase()}${name.slice(1)}${again ? ", another capture" : ""}`} v={v} unit={k === "D2" ? "ECGs" : "pictures"} />;
+                })}
+                {all && <SrcRow name="All together" v={all} unit={k === "D2" ? "ECGs (two pages each)" : "pictures"} total />}
+              </tbody>
+            );
+          })}
         </table>
       </div>
+
+      {phone.length >= 2 && (
+        <p className="ev-aside ev-ph-note">
+          The same kind of picture does not score the same everywhere: a phone photo scored {phone.map(([k, x], i) => <span key={k}>{i ? (i === phone.length - 1 ? " but " : ", ") : ""}{db(x!.snr_db.median)} in set {k}</span>)}, with
+          another hospital&rsquo;s printouts and another phone. Take these numbers as a guide to which pictures are harder, not as what your picture will get.
+        </p>
+      )}
 
       <div className="ev-abroad ev-tw">
         <div className="cal">
@@ -105,5 +116,18 @@ export function PhotoChecks() {
         </div>
       </div>
     </section>
+  );
+}
+
+function SrcRow({ name, v, unit, total }: { name: string; v: Src; unit: string; total?: boolean }) {
+  return (
+    <tr data-total={total || undefined}>
+      <th scope="row">{name}<small>{int(v.n)} {unit}</small></th>
+      <td className="n">
+        <span className="ev-cell"><b>{db(v.snr_db.median)}</b><Whisker v={v.snr_db.median} lo={v.snr_db.q25} hi={v.snr_db.q75} min={DB[0]} max={DB[1]} /></span>
+        <small>a quarter below {db(v.snr_db.q25)}, a quarter above {db(v.snr_db.q75)}</small>
+      </td>
+      <td className="n" data-few={v.nothing_recovered > 0 || undefined}><small>{v.nothing_recovered} of {int(v.n)}</small></td>
+    </tr>
   );
 }
