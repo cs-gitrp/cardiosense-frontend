@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import type { WatchBeat } from "@/lib/watch/types";
 
 /** Paper scale: 25 mm/s, 10 mm/mV, drawn in an SVG whose units are millimetres. */
-const SPEED = 25;
-const GAIN = 10;
-const HEIGHT = 36;
-const BASE = 23;
+export const SPEED = 25;
+export const GAIN = 10;
+export const HEIGHT = 36;
+export const BASE = 23;
 const MARK_Y = 4.2;
 
 const f = (n: number) => Math.round(n * 100) / 100;

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import type { StripMeta } from "@/lib/watch/types";
-import { labelSentence, stripTime, ticks, trendsOf } from "@/lib/watch/trends";
+import { labelSentence, stripAt, ticks, trendsOf } from "@/lib/watch/trends";
 import { Trends } from "./Trends";
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ it("puts every strip on one time line, newest last, with its extra beats a minut
   expect(trendsOf(three.slice(0, 2))).toBeNull();                       // fewer than three: no trend to draw
   const t = trendsOf([three[2], three[0], three[1]])!;
   expect(t.points.map((p) => p.id)).toEqual(["a", "b", "c"]);
-  expect(t.points[1].at).toBe(stripTime({ recorded: null, day: "2026-11-20" }));   // no time: noon of its day
+  expect(t.points[1].at).toBe(stripAt({ recorded: null, day: "2026-11-20" }));   // no time: noon of its day
   expect(t.points[0].extraPerMin).toBeCloseTo(2, 6);                    // 1 extra beat in 30 s
   expect(trendsOf([...three.slice(0, 2), strip("d", null, "2026-12-01", 70, 0, 0, "sinus", false)])!.points[2].extraPerMin).toBeNull();
   expect(labelSentence(t)).toBe("Of 3 strips, the watch said sinus rhythm on 1, inconclusive on 1 and possible atrial fibrillation on 1.");

@@ -15,7 +15,7 @@ export interface TrendPoint {
 export interface Trends { points: TrendPoint[]; from: number; to: number; labels: Partial<Record<LabelKind, number>> }
 
 /** The time a strip was recorded (its own clock), or noon of its day when the watch gave no time. */
-export function stripTime(m: Pick<StripMeta, "recorded" | "day">): number {
+export function stripAt(m: Pick<StripMeta, "recorded" | "day">): number {
   const t = m.recorded ? Date.parse(m.recorded) : NaN;
   return Number.isFinite(t) ? t : Date.parse(`${m.day}T12:00:00`);
 }
@@ -23,7 +23,7 @@ export function stripTime(m: Pick<StripMeta, "recorded" | "day">): number {
 export function trendsOf(strips: StripMeta[]): Trends | null {
   if (strips.length < 3) return null;
   const points = strips.map((m) => ({
-    id: m.id, at: stripTime(m), day: m.day,
+    id: m.id, at: stripAt(m), day: m.day,
     avg: m.rate?.avg ?? null, min: m.rate?.min ?? null, max: m.rate?.max ?? null,
     extraPerMin: m.typed && m.seconds > 0 ? ((m.counts.S + m.counts.V) / m.seconds) * 60 : null,
     s: m.counts.S, v: m.counts.V, seconds: m.seconds, label: m.labelKind,

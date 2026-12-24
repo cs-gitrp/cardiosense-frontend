@@ -3,7 +3,7 @@ import "@/components/watch/watch.css";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { FileDown, Trash2 } from "lucide-react";
 import { Dialog } from "@/components/keep/Dialog";
 import { ProfileChoice } from "@/components/keep/Profiles";
 import { EmergencyHelp, SymptomEditor } from "@/components/keep/Symptoms";
@@ -96,6 +96,7 @@ export default function StripView({ id }: { id: string }) {
               <ProfileChoice profiles={profiles} value={meta.profileId} label={t("watch.strip.move")} onChange={(p) => void mutate((s) => s.moveStrip(meta.id, p))} />
             </div>
           )}
+          <Link href={`/my-heart/watch/s/${encodeURIComponent(meta.id)}/print`} className="btn-secondary"><FileDown size={15} aria-hidden /> A page for your doctor</Link>
           <button type="button" className="wt-plain" onClick={() => setAsk(true)}><Trash2 size={15} aria-hidden /> {t("watch.strip.delete")}</button>
         </section>
       </div>

@@ -1,0 +1,23 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import response from "@/lib/watch/fixtures/watch-response.json";
+import type { StripMeta, WatchStrip } from "@/lib/watch/types";
+import { StripSheet } from "./StripSheet";
+
+afterEach(cleanup);
+const s = (response as unknown as { strips: WatchStrip[] }).strips[1];
+const meta = { id: "x", profileId: "self", day: "2026-12-20", note: null } as unknown as StripMeta;
+
+it("puts the whole strip on paper in 10-second rows at true scale, with every extra beat marked", () => {
+  const { container } = render(<StripSheet meta={meta} strip={s} personName="Papa" note={{ tags: ["palpitations"], text: "fluttering after tea", updatedAt: "2026-12-20T10:00:00Z" } as never} />);
+  const rows = container.querySelectorAll("svg");
+  expect(rows).toHaveLength(3);                                         // 30 s in three rows of 10
+  expect(rows[0].getAttribute("style")).toContain("width: 250mm");      // 10 s at 25 mm/s
+  const marks = Array.from(container.querySelectorAll("svg text")).map((t) => t.textContent).filter((t) => t === "S" || t === "V");
+  expect(marks).toHaveLength(s.beats.counts.S + s.beats.counts.V);
+  expect(screen.getByText(/The watch said:/).parentElement?.textContent).toContain(s.watch.label!);
+  expect(container.textContent).toContain("Why the watch could not decide:");
+  expect(container.textContent).toContain("How it felt: palpitations, fluttering after tea");
+  expect(container.textContent).toContain("Papa · Apple Watch");
+  expect(container.textContent).toContain("not a medical device");
+});
