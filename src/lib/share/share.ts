@@ -41,7 +41,7 @@ export function fromBase64Url(s: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-async function through(bytes: Uint8Array<ArrayBuffer>, stream: GenericTransformStream, max = Infinity): Promise<Uint8Array<ArrayBuffer>> {
+export async function through(bytes: Uint8Array<ArrayBuffer>, stream: GenericTransformStream, max = Infinity): Promise<Uint8Array<ArrayBuffer>> {
   const w = stream.writable.getWriter();
   void w.write(bytes).then(() => w.close()).catch(() => undefined);
   const r = stream.readable.getReader(), parts: Uint8Array[] = [];
