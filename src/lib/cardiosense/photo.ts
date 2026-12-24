@@ -213,6 +213,8 @@ export interface PhotoRefusal {
   /** Did the reader find lead labels (I, aVR, V3...) on the page? Null from a server that does not say. When false,
    *  the picture may not be a printout at all, so the words and the layout choice say so. */
   ecgFound: boolean | null;
+  /** unreadable only: "too_small" (refused on its size, nothing examined) or "too_little_traced". */
+  reason: string | null;
   status: number | null;
 }
 
@@ -226,8 +228,10 @@ export function photoRefusal(e: unknown): PhotoRefusal | null {
   if (!code || !(REFUSAL_CODES as readonly string[]).includes(code)) return null;
   const layouts = Array.isArray(b.layouts) ? (b.layouts.filter((l) => (LAYOUTS as readonly string[]).includes(String(l))) as PhotoLayout[]) : [];
   const leads = b.leads && typeof b.leads === "object" ? (b.leads as Record<string, LeadQuality>) : null;
+  // absent means the page was never examined for lead labels, not that none were found
   const ecgFound = typeof b.ecg_found === "boolean" ? b.ecg_found : null;
-  return { code: code as PhotoRefusalCode, said: e.message, layouts: code === "layout_unknown" && !layouts.length ? [...LAYOUTS] : layouts, leads, ecgFound, status: e.status };
+  const reason = typeof b.reason === "string" ? b.reason : null;
+  return { code: code as PhotoRefusalCode, said: e.message, layouts: code === "layout_unknown" && !layouts.length ? [...LAYOUTS] : layouts, leads, ecgFound, reason, status: e.status };
 }
 
 // ── overlay geometry ─────────────────────────────────────────────

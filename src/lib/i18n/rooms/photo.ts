@@ -45,6 +45,8 @@ export const photoEn = {
       // the same refusals when the reader found no lead labels at all: it may not be a printout (ecg_found false)
       layout_unknown_bare: { cause: "We couldn't read this as an ECG printout: we found lines across the page, but no lead labels.", t1: "Send a photo of the whole printout, flat on a table and in good light.", t2: "Make sure the lead labels (I, II, V1...) are in the picture." },
       unreadable_bare: { cause: "We couldn't trace enough of the leads, and we found no lead labels, so this may not be an ECG printout." },
+      // unreadable with reason "too_small": refused on its size before anything was looked at
+      unreadable_small: { cause: "This picture is too small to read: it is under 300 pixels on its shorter side.", t1: "Send the original photo, not a thumbnail or a screenshot of one.", t2: "If you share it from your phone, choose the full size, not small or medium." },
       digitiser_failed: { cause: "The tracing tool stopped on this picture.", t1: "Try again: it sometimes runs out of memory on a busy server.", t2: "A smaller or straighter photo is easier for it." },
       digitiser_unavailable: { cause: "Reading photos isn't available on this server right now.", t1: "Upload the ECG file itself instead, if you have it.", t2: "Or try again later." },
       layout: {
@@ -229,6 +231,7 @@ export const photoHinglish: typeof photoEn = {
       unreadable: { cause: "Hum itne leads trace nahi kar paaye ki yeh ECG padh sakein.", t1: "Dobara lein: seedha, barabar roshni mein, frame bhar kar.", t2: "Traces par fold, parchhai aur chamak na ho.", t3: "Clinic ka scan ya PDF phone photo se kaafi behtar padha jaata hai." },
       layout_unknown_bare: { cause: "Hum ise ECG printout ki tarah nahi padh paaye: page par lines mili, par koi lead label nahi.", t1: "Poore printout ki photo bhejein, table par seedha rakh kar, achhi roshni mein.", t2: "Dhyan dein ki lead labels (I, II, V1...) photo mein hon." },
       unreadable_bare: { cause: "Hum itne leads trace nahi kar paaye, aur koi lead label bhi nahi mila, isliye yeh shayad ECG printout nahi hai." },
+      unreadable_small: { cause: "Yeh photo padhne ke liye bahut chhoti hai: chhoti taraf se 300 pixel se kam.", t1: "Asli photo bhejein, thumbnail ya uska screenshot nahi.", t2: "Phone se share karte waqt full size chunein, small ya medium nahi." },
       digitiser_failed: { cause: "Tracing tool is photo par ruk gaya.", t1: "Dobara try karein: busy server par kabhi kabhi memory khatam ho jaati hai.", t2: "Chhoti ya seedhi photo uske liye aasaan hoti hai." },
       digitiser_unavailable: { cause: "Is server par abhi photos padhna available nahi hai.", t1: "Agar ECG file ho to wahi upload karein.", t2: "Ya baad mein try karein." },
       layout: {

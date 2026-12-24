@@ -35,7 +35,8 @@ export function LayoutPicture({ layout }: { layout: PhotoLayout }) {
  * "Why couldn't we read this photo?": the cause, tips for a better picture, what was traced (unreadable), and for a
  * layout the reader couldn't tell, the person's own pick, which reads the same photo again. When the reader found no lead
  * labels at all (`ecgFound` false) the picture may not be a printout: the words say so, a better photo leads, and the
- * layout choice waits behind "it is a printout".
+ * layout choice waits behind "it is a printout". A picture refused for its size (reason "too_small") was never looked at:
+ * it asks for the original photo and says nothing about leads.
  */
 export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = false }: {
   r: PhotoRefusal; onLayout?: (l: PhotoLayout) => void; onAnother: () => void; onRetry?: () => void; busy?: boolean;
@@ -44,17 +45,19 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
   const lang = useLang();
   const lens = useLens();
   const [pick, setPick] = useState<PhotoLayout | null>(null);
-  const bare = r.ecgFound === false && (r.code === "layout_unknown" || r.code === "unreadable");
+  const small = r.code === "unreadable" && r.reason === "too_small";
+  const bare = !small && r.ecgFound === false && (r.code === "layout_unknown" || r.code === "unreadable");
   const [choosing, setChoosing] = useState(!bare);
   // opening the door removes the button that had focus: hand it to the first layout instead
   const opened = useRef(false), group = useRef<HTMLDivElement>(null);
   useEffect(() => { if (choosing && opened.current) group.current?.querySelector<HTMLElement>("[role=radio]")?.focus(); }, [choosing]);
   const base = `photo.why.${r.code}` as const;
-  const cause = (bare ? `photo.why.${r.code}_bare.cause` : `${base}.cause`) as Key;
-  // a layout_unknown without labels gets its own tips (a better photo first); unreadable keeps its retake tips
-  const tips = bare && r.code === "layout_unknown" ? "photo.why.layout_unknown_bare" : base;
-  const n = REFUSAL_TIPS[r.code];
-  const read = r.code === "unreadable" ? photoLeadsRead(r) : null;
+  const cause = (small ? "photo.why.unreadable_small.cause" : bare ? `photo.why.${r.code}_bare.cause` : `${base}.cause`) as Key;
+  // a layout_unknown without labels gets its own tips (a better photo first); a tiny picture needs the original;
+  // unreadable otherwise keeps its retake tips
+  const tips = small ? "photo.why.unreadable_small" : bare && r.code === "layout_unknown" ? "photo.why.layout_unknown_bare" : base;
+  const n = small ? 2 : REFUSAL_TIPS[r.code];
+  const read = r.code === "unreadable" && !small ? photoLeadsRead(r) : null;
   const retry = r.code === "digitiser_failed" || r.code === "digitiser_unavailable";
   return (
     <section role="alert" className="panel ph-sec" aria-labelledby="ph-why">

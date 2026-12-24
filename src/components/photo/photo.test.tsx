@@ -75,6 +75,10 @@ describe("why we couldn't read this photo", () => {
     expect(screen.getByText(w.unreadable_bare.cause)).toBeTruthy();
     expect(screen.getByText(w.unreadable.t1)).toBeTruthy();
     cleanup();
+    // labels read but traces too faint: the plain wording, which is true there
+    renderIn("me", <PhotoRefusalPanel r={refusal("unreadable", { reason: "too_little_traced", ecg_found: true, leads: {} })} onAnother={() => {}} />);
+    expect(screen.getByText(w.unreadable.cause)).toBeTruthy();
+    cleanup();
     // labels found, or a server that does not say: the words and the choice as before
     for (const extra of [{ ecg_found: true }, {}]) {
       renderIn("me", <PhotoRefusalPanel r={refusal("layout_unknown", { layouts: ["3x4"], ...extra })} onLayout={onLayout} onAnother={() => {}} />);
@@ -82,6 +86,18 @@ describe("why we couldn't read this photo", () => {
       expect(screen.getByRole("radiogroup")).toBeTruthy();
       cleanup();
     }
+  });
+
+  it("too small: asks for the original photo and claims nothing about leads or labels", () => {
+    const w = photoEn.photo.why;
+    renderIn("me", <PhotoRefusalPanel r={refusal("unreadable", { reason: "too_small" })} onAnother={() => {}} />);
+    expect(screen.getByText(w.unreadable_small.cause)).toBeTruthy();
+    expect(screen.getByText(w.unreadable_small.t1)).toBeTruthy();
+    expect(screen.getByText(w.unreadable_small.t2)).toBeTruthy();
+    expect(screen.queryByText(w.unreadable.cause)).toBeNull();
+    expect(screen.queryByText(w.leadsNone)).toBeNull();
+    expect(screen.queryByText(/lead labels/)).toBeNull();
+    expect(screen.getByRole("button", { name: /Try another photo/ }).className).toContain("btn-primary");
   });
 
   it("unreadable: says which leads were still traced; Clinician sees the server's words; Hinglish", () => {
