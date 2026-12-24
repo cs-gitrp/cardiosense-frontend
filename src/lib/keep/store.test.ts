@@ -246,6 +246,26 @@ describe("photo readings", () => {
     await t.importAll(JSON.parse(JSON.stringify(file)));
     expect((await t.readings())[0].source).toEqual({ kind: "photo", name: "ecg.png" });
   });
+  it("puts kept pictures in the export only when asked, and an import brings them back, but only real pictures", async () => {
+    const s = make();
+    const [me] = await s.profiles();
+    await s.save({ analysis: A(norm), title: "ecg.png", source: { kind: "photo", name: "ecg.png" }, profileId: me.id, photo: kept });
+    expect((await s.usage()).photos).toBe(1);
+    const file = JSON.parse(JSON.stringify(await s.exportAll({ photos: true })));
+    expect(file.readings[0].photo).toEqual(kept);
+    const t = make();
+    await t.importAll(file);
+    const [r] = await t.readings();
+    expect(r.photoBytes).toBe(3);
+    expect((await t.reading(r.id))!.photo).toEqual(kept);
+    // something that is not a picture never comes in as one
+    const sneaky = { ...file, readings: [{ ...file.readings[0], id: "x2", photo: { ...kept, dataUrl: "data:text/html;base64,PHNjcmlwdD4=" } }] };
+    const u = make();
+    await u.importAll(sneaky);
+    const [r2] = await u.readings();
+    expect(r2.photoBytes).toBeUndefined();
+    expect((await u.reading(r2.id))!.photo).toBeNull();
+  });
   it("undo after delete brings the picture back; forgetting it keeps the reading", async () => {
     const s = make();
     const [me] = await s.profiles();

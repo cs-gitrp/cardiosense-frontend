@@ -287,14 +287,16 @@ export class KeepStore {
     await this.backend.write(ops);
   }
 
-  /** Everything in one file, except kept photos: they stay on this device (large, and a picture can show a name). */
-  async exportAll(): Promise<ExportFile> {
+  /** Everything in one file. Kept photos only when asked for (`photos`): they are large, and a picture of a printout can
+   *  show a name, so the person chooses each time. */
+  async exportAll(opts: { photos?: boolean } = {}): Promise<ExportFile> {
     const [profiles, metas, analyses] = await Promise.all([
       this.profiles(),
       this.backend.all<ReadingMeta>("readings"),
       this.backend.all<StoredAnalysis>("analyses"),
     ]);
     const byId = new Map(analyses.map((a) => [a.id, a.analysis]));
+    const photoOf = new Map(analyses.filter((a) => a.photo).map((a) => [a.id, a.photo!]));
     return {
       kind: EXPORT_KIND,
       schema: SCHEMA_VERSION,
@@ -304,7 +306,8 @@ export class KeepStore {
       readings: metas.sort(byNewest).filter((m) => byId.has(m.id)).map((m) => {
         const { photoBytes: _kept, ...rest } = m;
         void _kept;
-        return { ...rest, analysis: byId.get(m.id)! };
+        const photo = opts.photos ? photoOf.get(m.id) : undefined;
+        return { ...rest, analysis: byId.get(m.id)!, ...(photo ? { photo } : {}) };
       }),
       strips: await this.exportStrips(),
     };
@@ -433,7 +436,10 @@ export class KeepStore {
         note,
         bytes: JSON.stringify(analysis).length,
       };
-      ops.push({ store: "readings", put: meta }, { store: "analyses", put: { id: meta.id, analysis } });
+      // a kept picture comes back only as a picture or PDF of sensible size: never anything else smuggled into a file
+      const photo = keptPhotoOf(raw.photo);
+      if (photo) { meta.bytes += photo.dataUrl.length; meta.photoBytes = photo.bytes; }
+      ops.push({ store: "readings", put: meta }, { store: "analyses", put: photo ? { id: meta.id, analysis, photo } : { id: meta.id, analysis } });
       readings++;
     }
     let strips = 0;
@@ -466,15 +472,24 @@ export class KeepStore {
     ]);
   }
 
-  async usage(): Promise<{ readings: number; strips: number; bytes: number }> {
+  async usage(): Promise<{ readings: number; strips: number; bytes: number; photos: number }> {
     const all = await this.backend.all<ReadingMeta>("readings");
     const strips = await this.backend.all<StripMeta>("strips");
     return {
       readings: all.length,
       strips: strips.length,
+      photos: all.filter((r) => r.photoBytes).length,
       bytes: all.reduce((s, r) => s + (r.bytes || 0) + 600, 0) + strips.reduce((s, r) => s + (r.bytes || 0) + 600, 0),
     };
   }
+}
+
+/** A kept picture from an import file, if it is one: an image or PDF data URL under 30 MB, with its name and type. */
+export function keptPhotoOf(x: unknown): KeptPhoto | null {
+  if (!isObj(x) || !isStr(x.dataUrl) || !isStr(x.type) || !isStr(x.name) || typeof x.bytes !== "number") return null;
+  if (!/^data:(image\/(png|jpeg|webp|heic|heif)|application\/pdf);base64,/.test(x.dataUrl) || x.dataUrl.length > 40_000_000) return null;
+  if (!/^(image\/|application\/pdf)/.test(x.type)) return null;
+  return { dataUrl: x.dataUrl, type: x.type, name: x.name.slice(0, 200), bytes: Math.max(0, Math.round(x.bytes)) };
 }
 
 /** "1.2 MB", "340 KB". */

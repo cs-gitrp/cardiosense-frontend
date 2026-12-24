@@ -265,3 +265,4 @@ body:has(.kp-choose) .kp-toast { bottom: 92px; }
 .kp-back:hover { color: var(--heart); }
 .kp-back svg { transition: transform .5s var(--ease-spring); }
 .kp-back:hover svg { transform: translateX(-4px); }
+.kp-photo-opt { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--ink-2); line-height: 1.45; cursor: pointer; max-width: 60ch; } .kp-photo-opt input { margin-top: 2px; width: 16px; height: 16px; flex: none; accent-color: var(--heart); }

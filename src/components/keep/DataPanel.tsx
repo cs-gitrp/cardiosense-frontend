@@ -42,8 +42,9 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
   const [confirm, setConfirm] = useState(false);
   const shared = useMyShares().length;
 
+  const [withPhotos, setWithPhotos] = useState(false);
   const exportAll = async () => {
-    const data = await mutate((s) => s.exportAll());
+    const data = await mutate((s) => s.exportAll({ photos: withPhotos }));
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -68,6 +69,12 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
         <li>
           <button type="button" className="kp-act" onClick={() => void exportAll()} disabled={!u || (u.readings === 0 && u.strips === 0)}>{t("keep.data.export")}</button>
           <p>{t("keep.data.exportHint")}</p>
+          {u && u.photos > 0 && (
+            <label className="kp-photo-opt">
+              <input type="checkbox" checked={withPhotos} onChange={(e) => setWithPhotos(e.target.checked)} />
+              <span>Include the {u.photos === 1 ? "kept picture" : `${u.photos} kept pictures`} of printouts. They make the file larger, and a picture can show a name printed on the page, so they are left out unless you tick this.</span>
+            </label>
+          )}
         </li>
         <li>
           <button type="button" className="kp-act" onClick={backup.open}>{t("keep.data.import")}</button>

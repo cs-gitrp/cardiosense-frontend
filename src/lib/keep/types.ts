@@ -96,7 +96,7 @@ export interface ExportFile {
   schema: number;
   exportedAt: string;
   profiles: Profile[];
-  readings: (ReadingMeta & { analysis: Analysis })[];
+  readings: (ReadingMeta & { analysis: Analysis; photo?: KeptPhoto })[];
   /** From schema 2: the watch strips. Files from schema 1 have none. */
   strips?: (StripMeta & { strip: WatchStrip })[];
 }
