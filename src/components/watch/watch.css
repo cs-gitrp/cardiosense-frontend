@@ -94,11 +94,12 @@
 .wt-trends { display: grid; gap: 10px; margin-bottom: clamp(24px, 3vw, 40px); padding: 18px 0 8px; border-block: 1px solid var(--line); }
 .wt-trends-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .wt-trends-fine { font-size: 15px; color: var(--ink-3); max-width: 70ch; }
+.wt-trends, .wt-tr, .wt-tr figure { min-width: 0; }
 .wt-tr { position: relative; display: grid; gap: 14px; }
 .wt-tr figure { display: grid; gap: 4px; }
 .wt-tr figcaption { font-size: 15px; font-weight: 600; color: var(--ink); }
 .wt-tr figcaption span { display: block; font-size: 13px; font-weight: 400; color: var(--ink-3); }
-.wt-tr svg { display: block; overflow: visible; touch-action: pan-y; }
+.wt-tr svg { display: block; max-width: 100%; overflow: visible; touch-action: pan-y; }
 .wt-tr-grid { stroke: var(--line); stroke-width: 1; }
 .wt-tr-base { stroke: var(--line-strong); stroke-width: 1; }
 .wt-tr-band { fill: var(--ink); opacity: .05; }

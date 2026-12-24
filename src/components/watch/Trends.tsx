@@ -12,7 +12,7 @@ const when = (t: number, withYear: boolean) => new Date(t).toLocaleDateString("e
 
 function useWidth<E extends HTMLElement>() {
   const ref = useRef<E>(null);
-  const [w, setW] = useState(640);
+  const [w, setW] = useState(320);   // a safe start: the chart must never set its own container's width
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;

@@ -54,6 +54,7 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
             `Noise: ${s.noise.verdict}${s.noise.noisy_seconds ? ` (${Math.round(s.noise.noisy_seconds)} s)` : ""}`].filter(Boolean).join("  ·  ")}
         </p>
         <div style={{ display: "grid", gap: "2mm", justifyContent: "center" }}>{rows.map(([a, b]) => <Row key={a} s={s} t0={a} t1={b} />)}</div>
+        {total < s.seconds - 0.5 && <p style={{ ...fine, marginTop: "1mm" }}>The file holds {Math.round(total)} s of the {Math.round(s.seconds)} s recording, so that is what is drawn.</p>}
         <p style={{ ...fine, marginTop: "2mm" }}>25 mm/s, 10 mm/mV, 1 mm squares. S and V above the trace mark the extra beats the classifier found. {s.display.filter ? `Filtered: ${s.display.filter}.` : ""}</p>
         {s.explanation?.applies && s.explanation.reason && <p style={{ marginTop: "2mm" }}><b>Why the watch could not decide:</b> {s.explanation.reason}</p>}
         {note && (note.tags.length > 0 || note.text) && <p style={{ marginTop: "2mm" }}><b>How it felt:</b> {[...note.tags, note.text].filter(Boolean).join(", ")}</p>}

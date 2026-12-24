@@ -21,3 +21,10 @@ it("puts the whole strip on paper in 10-second rows at true scale, with every ex
   expect(container.textContent).toContain("Papa · Apple Watch");
   expect(container.textContent).toContain("not a medical device");
 });
+
+it("says when the file holds less signal than the recording's length, instead of implying all of it is drawn", () => {
+  const short = (response as unknown as { strips: WatchStrip[] }).strips[2];
+  const { container } = render(<StripSheet meta={meta} strip={short} personName="" note={null} />);
+  expect(container.querySelectorAll("svg")).toHaveLength(1);
+  expect(container.textContent).toContain("The file holds 10 s of the 30 s recording, so that is what is drawn.");
+});
