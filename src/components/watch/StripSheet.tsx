@@ -1,5 +1,6 @@
 /** One watch strip on paper for a doctor: who, when and on which watch; what the watch said and what CardioSense read;
- *  the whole strip at true scale (25 mm/s, 10 mm/mV) in 10-second rows with the extra beats marked; the person's note;
+ *  the whole strip at true scale (25 mm/s, 10 mm/mV) in 10-second rows, each opening with a 1 mV calibration pulse, the extra
+ *  beats marked and a 5 cm check bar so a ruler can confirm nothing was scaled; the person's note;
  *  and what one lead cannot show. A4 landscape, the same paper as a reading's sheet (PRINT_CSS). */
 import type { StripMeta, WatchStrip } from "@/lib/watch/types";
 import type { SymptomNote } from "@/lib/keep/types";
@@ -9,20 +10,36 @@ const ROW_S = 10;
 const VENDOR: Record<string, string> = { apple: "Apple Watch", kardia: "Kardia", samsung: "Samsung", withings: "Withings", fitbit: "Fitbit" };
 const grey = { color: "#48525f" } as const, fine = { fontSize: "8pt", color: "#48525f" } as const;
 
+/** The 1 mV calibration pulse at the head of each row: 10 mm tall, 200 ms (5 mm) wide, so the scale can be checked on the paper. */
+const CAL = 7;
+const PULSE = `M0 ${BASE}H1V${BASE - 10}H6V${BASE}H${CAL}`;
+
 function Row({ s, t0, t1 }: { s: WatchStrip; t0: number; t1: number }) {
-  const w = (t1 - t0) * SPEED, v = s.display.signal, fs = s.display.fs;
+  const w = (t1 - t0) * SPEED, v = s.display.signal, fs = s.display.fs, W = CAL + w;
   const minor: string[] = [], major: string[] = [];
-  for (let x = 0; x <= w + 1e-6; x += 1) (Math.round(x) % 5 === 0 ? major : minor).push(`M${x} 0V${HEIGHT}`);
-  for (let y = 1; y <= HEIGHT; y += 1) ((BASE - y) % 5 === 0 ? major : minor).push(`M0 ${y}H${w}`);
+  for (let x = 0; x <= W + 1e-6; x += 1) (Math.round(x) % 5 === 0 ? major : minor).push(`M${x} 0V${HEIGHT}`);
+  for (let y = 1; y <= HEIGHT; y += 1) ((BASE - y) % 5 === 0 ? major : minor).push(`M0 ${y}H${W}`);
   const marks = s.beats.list.filter((b) => b.t >= t0 && b.t < t1 && b.class !== "N");
   return (
-    <svg viewBox={`0 0 ${w} ${HEIGHT}`} style={{ width: `${w}mm`, height: `${HEIGHT}mm`, display: "block" }} aria-hidden>
-      <rect width={w} height={HEIGHT} fill="#fff" />
+    <svg viewBox={`0 0 ${W} ${HEIGHT}`} style={{ width: `${W}mm`, height: `${HEIGHT}mm`, display: "block" }} aria-hidden>
+      <rect width={W} height={HEIGHT} fill="#fff" />
       <path d={minor.join("")} stroke="#f3c9c1" strokeWidth={0.1} fill="none" />
       <path d={major.join("")} stroke="#e79a8c" strokeWidth={0.22} fill="none" />
-      <path d={tracePath(v, fs, t0, t1)} stroke="#0e141b" strokeWidth={0.3} fill="none" strokeLinejoin="round" />
-      {marks.map((b, i) => <text key={i} x={(b.t - t0) * SPEED} y={4} fontSize={3} fontWeight={700} textAnchor="middle" fill="#b23a1c">{b.class}</text>)}
-      <text x={1} y={HEIGHT - 1.2} fontSize={2.6} fill="#636d7b">{t0}–{t1} s</text>
+      <path data-cal d={PULSE} stroke="#0e141b" strokeWidth={0.3} fill="none" strokeLinejoin="miter" />
+      <g transform={`translate(${CAL} 0)`}>
+        <path d={tracePath(v, fs, t0, t1)} stroke="#0e141b" strokeWidth={0.3} fill="none" strokeLinejoin="round" />
+        {marks.map((b, i) => <text key={i} x={(b.t - t0) * SPEED} y={4} fontSize={3} fontWeight={700} textAnchor="middle" fill="#b23a1c">{b.class}</text>)}
+        <text x={1} y={HEIGHT - 1.2} fontSize={2.6} fill="#636d7b">{t0}–{t1} s</text>
+      </g>
+    </svg>
+  );
+}
+
+/** A 5 cm bar with centimetre ticks: if a ruler says otherwise, the printer scaled the page. */
+function CheckBar() {
+  return (
+    <svg data-check viewBox="0 0 50 3" style={{ width: "50mm", height: "3mm", display: "block", flexShrink: 0 }} aria-hidden>
+      <path d="M0.15 0V3M10 1.4V3M20 1.4V3M30 1.4V3M40 1.4V3M49.85 0V3M0 2.85H50" stroke="#0e141b" strokeWidth={0.3} fill="none" />
     </svg>
   );
 }
@@ -55,7 +72,13 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
         </p>
         <div style={{ display: "grid", gap: "2mm", justifyContent: "center" }}>{rows.map(([a, b]) => <Row key={a} s={s} t0={a} t1={b} />)}</div>
         {total < s.seconds - 0.5 && <p style={{ ...fine, marginTop: "1mm" }}>The file holds {Math.round(total)} s of the {Math.round(s.seconds)} s recording, so that is what is drawn.</p>}
-        <p style={{ ...fine, marginTop: "2mm" }}>25 mm/s, 10 mm/mV, 1 mm squares. S and V above the trace mark the extra beats the classifier found. {s.display.filter ? `Filtered: ${s.display.filter}.` : ""}</p>
+        <div style={{ display: "flex", gap: "5mm", alignItems: "flex-end", marginTop: "2mm" }}>
+          <p style={{ ...fine, flex: 1 }}>25 mm/s, 10 mm/mV, 1 mm squares; each row opens with a 1 mV calibration pulse (10 mm tall, 200 ms wide). S and V above the trace mark the extra beats the classifier found. {s.display.filter ? `Filtered: ${s.display.filter}.` : ""}</p>
+          <div style={{ flexShrink: 0 }}>
+            <CheckBar />
+            <p style={{ ...fine, fontSize: "7pt", marginTop: "0.8mm", maxWidth: "50mm" }}>This bar is 5 cm. If it measures less, the page was scaled: print at 100% (actual size).</p>
+          </div>
+        </div>
         {s.explanation?.applies && s.explanation.reason && <p style={{ marginTop: "2mm" }}><b>Why the watch could not decide:</b> {s.explanation.reason}</p>}
         {note && (note.tags.length > 0 || note.text) && <p style={{ marginTop: "2mm" }}><b>How it felt:</b> {[...note.tags, note.text].filter(Boolean).join(", ")}</p>}
         <p style={{ ...fine, marginTop: "2mm" }}>
