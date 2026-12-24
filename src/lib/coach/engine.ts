@@ -10,7 +10,8 @@ export interface Checker {
   read(im: ImageBitmap, at: number, still?: boolean): Promise<{ reading: Reading; ms: number }>;
   dispose(): void;
 }
-export type ModelState = { status: "loading" } | { status: "ready"; bundle: CoachBundle } | { status: "absent"; reason: string };
+/** `bytes` is the model file's size, once its bundle has said it. */
+export type ModelState = { status: "loading"; bytes?: number } | { status: "ready"; bundle: CoachBundle } | { status: "absent"; reason: string };
 export interface Model {
   state: ModelState;
   /** Null when there is no model; takes over the bitmap. */
@@ -79,6 +80,7 @@ export function createModel(base: string): Model {
     w.onmessage = (e: MessageEvent<ModelReply>) => {
       const m = e.data;
       if (m.type === "ready") set({ status: "ready", bundle: m.bundle });
+      else if (m.type === "fetching") set({ status: "loading", bytes: m.bytes });
       else if (m.type === "absent") { set({ status: "absent", reason: m.reason }); give(); }
       else { const p = waiting.get(m.id); waiting.delete(m.id); p?.resolve(m.type === "reading" ? m.reading : null); }
     };

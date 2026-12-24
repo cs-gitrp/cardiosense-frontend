@@ -3,7 +3,7 @@ import { TILES_X, TILES_Y } from "./checks";
 import { FAST_MS, Pace, SLOW_MS } from "./engine";
 import { LEADS } from "./layouts";
 import { makeReport, uncheckedReport } from "./report";
-import { HINT_MS, HOLD_MS, judge, readOutputs, startFlow, step, type Flow, type Verdict } from "./score";
+import { HINT_MS, HOLD_MS, judge, readOutputs, startFlow, step, TENDS_SHOW, TENDS_TEXT, type Flow, type Verdict } from "./score";
 import { bundle, model, reading } from "./testreading";
 
 describe("one hint, about the worst problem", () => {
@@ -42,18 +42,24 @@ describe("one hint, about the worst problem", () => {
 });
 
 describe("the learned score", () => {
-  it("has the last word when it passed its tests", () => {
+  it("never holds a photo back or names a lead: it speaks about kinds of picture, not this photo", () => {
     const v = judge(reading(), model({ pageDb: 2, leadDb: { ...model().leadDb, V2: 0, V3: 1 } }), bundle);
-    expect(v.worst).toBe("learned");
-    expect(v.leads).toEqual(["V2", "V3"]);
-    expect(v.ready).toBe(false);
+    expect([v.ready, v.worst, v.leads, v.tends]).toEqual([true, "hold", [], true]);
+    expect(judge(reading(), model({ pageDb: 9 }), bundle).tends).toBe(false);
   });
-  it("decides nothing when it did not pass, or is about an older view", () => {
+  it("has no view when it did not pass, or is about an older view, and the camera does not wait for it", () => {
     const off = { ...bundle, score_ships: false };
-    expect(judge(reading(), model({ pageDb: null, leadDb: null }), off).ready).toBe(true);
-    const old = judge(reading({}, { at: 5000 }), model({ pageDb: 2 }), bundle);
-    expect(old.ready).toBe(false); // waits for a fresh opinion
-    expect(old.worst).toBe("hold");
+    expect(judge(reading(), model({ pageDb: null, leadDb: null }), off)).toMatchObject({ ready: true, tends: null });
+    expect(judge(reading({}, { at: 5000 }), model({ pageDb: 2 }), bundle)).toMatchObject({ ready: true, tends: null });
+  });
+  it("one frame's opinion never shows; a steady one does", () => {
+    const low = judge(reading(), model({ pageDb: 2 }), bundle), none = judge(reading(), null, bundle);
+    let f = step(startFlow(), low, 0);
+    expect(f.tends).toBeLessThan(TENDS_SHOW);
+    for (let t = 1; t < 12; t++) f = step(f, t % 2 ? none : low, t * 100);
+    expect(f.tends).toBeLessThan(TENDS_SHOW);  // frames without an opinion add nothing
+    for (let t = 12; t < 30; t++) f = step(f, low, t * 100);
+    expect(f.tends).toBeGreaterThanOrEqual(TENDS_SHOW);
   });
   it("an unsure layout is not shown", () => {
     expect(judge(reading(), model({ sure: 0.5 }), bundle).layout).toBeNull();
@@ -117,6 +123,11 @@ describe("the report that goes with the photo", () => {
     const r = makeReport({ reading: reading(), model: model({ at: 0 }), bundle, how: "auto", source: "video" });
     expect(r).toMatchObject({ version: 1, passed: true, checked: true, warnings: [], layout: "3x4", width: 1920 });
     expect(r.predicted).toMatchObject({ pageDb: 9, thresholdDb: 6 });
+    expect(r.note).toBeNull();
+  });
+  it("a low learned score adds a note about pictures like this one, and fails nothing", () => {
+    const r = makeReport({ reading: reading(), model: model({ at: 0, pageDb: 2 }), bundle, how: "auto", source: "video" });
+    expect([r.passed, r.warnings, r.note]).toEqual([true, [], TENDS_TEXT]);
   });
   it("an early photo carries every problem, as facts", () => {
     const r = makeReport({ reading: reading({ sharp: 0.1, near: 0.2 }), model: null, bundle: null, how: "manual", source: "video" });

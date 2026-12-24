@@ -11,5 +11,6 @@ export type ModelReply =
   | { type: "ready"; bundle: CoachBundle; loadMs: number }
   /** No model on this site (or it failed its checksum): the coach goes on with its classical checks. */
   | { type: "absent"; reason: string }
+  | { type: "fetching"; bytes: number }
   | { type: "reading"; id: number; reading: ModelReading }
   | { type: "error"; id: number; message: string };

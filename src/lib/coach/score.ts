@@ -69,7 +69,7 @@ export function trustedLayout(m: ModelReading | null, b: CoachBundle | null): Co
 
 // ── hints ────────────────────────────────────────────────────────
 
-export type HintCode = "find" | "notEcg" | "whole" | "upright" | "near" | "level" | "steady" | "dark" | "shadow" | "glare" | "sharp" | "learned" | "hold";
+export type HintCode = "find" | "notEcg" | "whole" | "upright" | "near" | "level" | "steady" | "dark" | "shadow" | "glare" | "sharp" | "hold";
 export interface Hint { code: HintCode; text: string }
 
 /** Which complaint wins when two are equally bad: fix the framing before the light, the light before the focus. */
@@ -101,7 +101,6 @@ export function hintFor(code: HintCode, r: Reading | null, leads: Lead[] = []): 
     case "shadow": return "There's a shadow across the page: move so you're not blocking the light";
     case "glare": return leads.length ? `Glare over ${nameLeads(leads)}: tilt the phone a little` : `Glare${r ? whereGlare(r) : ""}: tilt the phone a little`;
     case "sharp": return "Blurry: hold still, or move back a little until it is sharp";
-    case "learned": return leads.length ? `${nameLeads(leads)} may be hard to read: smooth the page and get more even light` : "Nearly there: smooth the page flat and get more even light";
     case "hold": return "That's good: hold still";
   }
 }
@@ -124,7 +123,18 @@ export interface Verdict {
   /** Leads the hint is about. */
   leads: Lead[];
   layout: CoachLayout | null;
+  /** The learned score's view of this frame: true when pictures like it tend to read poorly, null when it has none. */
+  tends: boolean | null;
 }
+
+/**
+ * What the learned score may say, and how. Its pre-registered test (backend ml/results/coach, 24 Dec) passed pooled
+ * over kinds of picture but failed within most kinds: it knows which KINDS of picture read badly, not which photo of a
+ * kind is the bad one. So it never holds a capture back, never names a lead, never shows a number, and speaks only
+ * about pictures like this one, once it has held that view for a while (Flow.tends).
+ */
+export const TENDS_TEXT = "Pictures like this one often read less well. Smoothing the paper flat and evening out the light can help, and you can still take it.";
+export const TENDS_SHOW = 0.6;
 
 const CODE: Record<CheckName, HintCode> = { page: "find", whole: "whole", upright: "upright", near: "near", level: "level", steady: "steady", light: "dark", shadow: "shadow", glare: "glare", sharp: "sharp" };
 
@@ -163,18 +173,9 @@ export function judge(r: Reading, m: ModelReading | null, b: CoachBundle | null)
   let quality = worst === "hold" ? 1 : 0.9 * (0.6 * oks + 0.4 * (low / OK_SCORE > 1 ? 1 : low / OK_SCORE));
   if (worst === "find") quality = Math.min(quality, 0.08);
   if (worst === "notEcg") quality = 0.15;
-  if (worst === "hold" && b?.score_ships) {
-    // the learned score has the last word, when it is there and has been heard for this view
-    if (!fresh || fresh.pageDb === null) quality = 0.92;
-    else if (fresh.pageDb < b.threshold_db) {
-      worst = "learned";
-      const weak = Object.entries(fresh.leadDb ?? {}).filter(([, v]) => v! < b.threshold_db - 2).map(([l]) => l as Lead);
-      leads = weak.length <= 4 ? weak : [];
-      quality = 0.55 + 0.37 * Math.max(0, Math.min(1, (fresh.pageDb - SNR_MIN) / (b.threshold_db - SNR_MIN)));
-    }
-  }
   const ready = worst === "hold" && quality >= 1;
-  return { quality, ready, worst, hint: { code: worst, text: hintFor(worst, r, leads) }, leads, layout };
+  const tends = b?.score_ships && fresh && fresh.pageDb !== null ? fresh.pageDb < b.threshold_db : null;
+  return { quality, ready, worst, hint: { code: worst, text: hintFor(worst, r, leads) }, leads, layout, tends };
 }
 
 // ── over time ────────────────────────────────────────────────────
@@ -185,9 +186,11 @@ const FORGIVE_MS = 180;
 /** A hint stays at least this long, so that words do not flicker. */
 export const HINT_MS = 900;
 
-export interface Flow { hint: Hint; hintSince: number; pending: { code: HintCode; since: number } | null; goodSince: number | null; lastGood: number | null; quality: number; capture: boolean; frames: number }
+export interface Flow { hint: Hint; hintSince: number; pending: { code: HintCode; since: number } | null; goodSince: number | null; lastGood: number | null; quality: number; capture: boolean; frames: number;
+  /** 0 to 1: how steadily the learned score has said pictures like this read poorly; shown from TENDS_SHOW. */
+  tends: number }
 
-export const startFlow = (): Flow => ({ hint: { code: "find", text: hintFor("find", null) }, hintSince: -1e9, pending: null, goodSince: null, lastGood: null, quality: 0, capture: false, frames: 0 });
+export const startFlow = (): Flow => ({ hint: { code: "find", text: hintFor("find", null) }, hintSince: -1e9, pending: null, goodSince: null, lastGood: null, quality: 0, capture: false, frames: 0, tends: 0 });
 
 export function step(f: Flow, v: Verdict, at: number): Flow {
   let { goodSince, lastGood } = f;
@@ -203,7 +206,9 @@ export function step(f: Flow, v: Verdict, at: number): Flow {
   }
   // the ring eases towards the frame's quality instead of jumping
   const quality = v.ready ? Math.min(1, Math.max(f.quality, 0.6) + 0.15) : f.quality + (v.quality - f.quality) * 0.35;
-  return { hint, hintSince, pending, goodSince, lastGood, quality, capture, frames };
+  // a slow average, so that one frame's opinion never shows; frames without an opinion leave it as it was
+  const tends = v.tends === null ? f.tends : f.tends + ((v.tends ? 1 : 0) - f.tends) * 0.12;
+  return { hint, hintSince, pending, goodSince, lastGood, quality, capture, frames, tends };
 }
 
 /** Leads whose cell holds a point (for tapping the overlay). */

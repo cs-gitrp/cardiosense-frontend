@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Camera, Flashlight, FlashlightOff, ImageUp, RotateCcw } from "lucide-react";
 import { PHOTO_EXT, checkPhoto } from "@/lib/cardiosense/photo";
-import { LEADS } from "@/lib/coach/layouts";
+import { TENDS_SHOW, TENDS_TEXT } from "@/lib/coach/score";
 import type { CoachReport } from "@/lib/coach/report";
 import { realDeps, useCoach, type CoachDeps, type Phase } from "./useCoach";
 import { Overlay } from "./Overlay";
@@ -17,7 +17,7 @@ export interface CameraCoachProps {
   onPhoto: (file: File, report: CoachReport) => void;
   /** Adds a Close button; the camera is off before it is called. */
   onClose?: () => void;
-  /** Clinicians also see the predicted error of each lead (only when a model that passed its tests is on the site). */
+  /** Clinicians are also told why the learned score speaks only about kinds of picture. */
   lens?: "me" | "learner" | "clinician";
   /** Take the photo by itself when it is good (the person can switch it off). Default true. */
   autoCapture?: boolean;
@@ -88,7 +88,8 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
   const viewing = k === "starting" || k === "live" || k === "taking";
   const v = live?.verdict, q = live?.flow.quality ?? 0;
   const hint = k === "starting" ? "Starting the camera…" : k === "taking" ? "Taking the photo…" : live?.flow.hint.text ?? "Point the camera at the whole ECG page";
-  const predicted = lens === "clinician" && live?.model?.leadDb ? live.model : null;
+  const tends = k === "live" && (live?.flow.tends ?? 0) >= TENDS_SHOW;
+  const fetching = modelState.status === "loading" ? { bytes: modelState.bytes } : null;
 
   return (
     <section aria-labelledby={`${id}-t`} className="panel p-4 sm:p-5" data-phase={k} data-testid="camera-coach">
@@ -131,14 +132,11 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
         {takeFailed && <p role="alert" className="mt-2 text-center text-sm text-danger">The photo couldn&apos;t be saved. Press the button to try again.</p>}
         {slow && k === "live" && <p className="mt-2 text-center text-xs text-ink-3">This device is checking more slowly: give each hint a moment.</p>}
         {v?.layout && k === "live" && <p className="mt-2 text-center text-xs text-ink-3" data-testid="coach-layout">Layout seen: {v.layout.replace("_", ", ")}</p>}
-        {predicted && (
-          <div className="mt-3 overflow-x-auto">
-            <table className="mx-auto font-mono text-xs text-ink-2">
-              <caption className="mb-1 font-sans">Expected signal-to-noise ratio of each lead once read (dB). An estimate, not a measurement.</caption>
-              <thead><tr>{LEADS.filter((l) => l in predicted.leadDb!).map((l) => <th key={l} scope="col" className="px-1.5 font-medium">{l}</th>)}</tr></thead>
-              <tbody><tr>{LEADS.filter((l) => l in predicted.leadDb!).map((l) => <td key={l} className="px-1.5 text-center">{predicted.leadDb![l]!.toFixed(0)}</td>)}</tr></tbody>
-            </table>
-          </div>
+        {tends && (
+          <p className="mx-auto mt-3 max-w-md text-center text-sm text-ink-2" data-testid="coach-tends">
+            {TENDS_TEXT}
+            {lens === "clinician" && " The learned score tells kinds of picture apart (creased, thermal, rephotographed) far better than it tells one photo of a kind from another, so it never blocks a photo or scores this one."}
+          </p>
         )}
       </div>
 
@@ -163,7 +161,7 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
         <button type="button" className={k === "problem" ? "btn-primary" : "btn-ghost"} disabled={k === "taking" || k === "checking"} onClick={() => picker.current?.click()}><ImageUp size={16} aria-hidden /> Choose a photo instead</button>
         {fileError && <p role="alert" className="mt-2 text-sm text-danger">{fileError}</p>}
         <p className="mt-2 text-xs text-ink-3">The camera&apos;s picture is checked on this device. Nothing is sent until you press &ldquo;Use this photo&rdquo;.
-          {modelState.status === "loading" ? " Loading the photo-quality model…" : ""}</p>
+          {fetching ? ` Fetching the learned photo check${fetching.bytes ? ` (${(fetching.bytes / 1e6).toFixed(1)} MB, once)` : ", once"}; the camera's own checks work meanwhile.` : ""}</p>
       </div>
     </section>
   );
@@ -186,6 +184,7 @@ function Review({ phase, onUse, onRetake }: { phase: Extract<Phase, { k: "review
             <p className="mt-1.5 text-sm text-ink-2">You can still use it. The warning stays with the reading.</p>
           </div>
         ) : <p className="text-sm text-ok">No problems found with this photo. The reading can still get leads wrong.</p>}
+      {r.note && <p className="text-sm text-ink-2" data-testid="coach-note">{r.note}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-primary" onClick={onUse}>Use this photo</button>
         <button type="button" className="btn-secondary" onClick={onRetake}><RotateCcw size={15} aria-hidden /> Take another</button>

@@ -21,6 +21,7 @@ async function load(base: string) {
   const res = await fetch(`${base}/models/coach/bundle.json`);
   if (!res.ok) return post({ type: "absent", reason: "no model on this site" });
   const b = (await res.json()) as CoachBundle;
+  post({ type: "fetching", bytes: b.model.bytes });
   const file = await fetch(`${base}/models/coach/${b.model.file}`);
   if (!file.ok) return post({ type: "absent", reason: `model file: HTTP ${file.status}` });
   const buf = await file.arrayBuffer();

@@ -178,13 +178,23 @@ describe("choosing a file instead", () => {
 });
 
 describe("with the model", () => {
-  it("shows the layout, and the predicted error to clinicians only", async () => {
+  it("shows the layout only when it passed its tests, and never a number for this photo", async () => {
     const r = rig({ view: () => reading({ near: 0.1 }), modelState: { status: "ready", bundle } });
-    const { rerender } = render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} />);
+    const { unmount } = render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} lens="clinician" />);
     await waitFor(() => expect(screen.getByTestId("coach-layout").textContent).toContain("3x4"));
     expect(screen.queryByRole("table")).toBeNull();
-    rerender(<CameraCoach onPhoto={vi.fn()} deps={r.deps} lens="clinician" />);
-    expect(screen.getByRole("table").textContent).toContain("V6");
+    expect(screen.getByTestId("camera-coach").textContent).not.toMatch(/\bdB\b/);
+    const shy = rig({ view: () => reading({ near: 0.1 }), modelState: { status: "ready", bundle: { ...bundle, layout_ships: false } } });
+    unmount();
+    render(<CameraCoach onPhoto={vi.fn()} deps={shy.deps} lens="clinician" />);
+    await live();
+    expect(screen.queryByTestId("coach-layout")).toBeNull();
+  });
+  it("says what it is fetching, and the camera works meanwhile", async () => {
+    const r = rig({ modelState: { status: "loading", bytes: 8_300_000 } });
+    render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} />);
+    await live();
+    expect(screen.getByText(/Fetching the learned photo check \(8\.3 MB, once\); the camera's own checks work meanwhile\./)).toBeTruthy();
   });
   it("turns the light on", async () => {
     const r = rig({ view: () => reading({ light: 0.1 }) });

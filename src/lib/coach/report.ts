@@ -1,7 +1,7 @@
 /** What leaves the coach with the photo: the checks as they stood, in words and numbers, for the reading to carry. */
 import { LAYOUTS, type PhotoLayout } from "@/lib/cardiosense/photo";
 import type { Check, CheckName, Reading } from "./checks";
-import { hintFor, judge, type CoachBundle, type HintCode, type ModelReading } from "./score";
+import { hintFor, judge, TENDS_TEXT, type CoachBundle, type HintCode, type ModelReading } from "./score";
 import { glareLeads } from "./checks";
 import { nameLeads, type CoachLayout, type Lead } from "./layouts";
 
@@ -27,7 +27,10 @@ export interface CoachReport {
   pxPerMm: number | null;
   /** The layout the coach is sure of, in the photo reader's own words (what `readPhoto`'s `layout` takes), or null. */
   layout: PhotoLayout | null;
-  /** The learned model's expected digitisation SNR; null unless the model is there and passed its tests. */
+  /** The learned score's word on pictures like this one (TENDS_TEXT), or null. Not a warning: it fails no photo. */
+  note: string | null;
+  /** The learned model's expected digitisation SNR; null unless the model is there and passed its tests. Carried
+   *  for research only: never shown as a number, because it does not tell one photo of a kind from another. */
   predicted: { pageDb: number; leadDb: Partial<Record<Lead, number>>; thresholdDb: number; model: string } | null;
 }
 
@@ -46,7 +49,6 @@ export function warningText(code: HintCode, leads: Lead[]): string {
     case "sharp": return "The photo is blurry.";
     case "level": return "The page was photographed from an angle.";
     case "shadow": return "A shadow falls across the page.";
-    case "learned": return leads.length ? `${nameLeads(leads)} may be read poorly.` : "This photo may be read poorly.";
     default: return hintFor(code, null);
   }
 }
@@ -69,19 +71,16 @@ export function makeReport(a: { reading: Reading; model: ModelReading | null; bu
     if (name === "page") break;
   }
   if (v.worst === "notEcg") warnings.unshift({ code: "notEcg", text: warningText("notEcg", []), leads: [] });
-  if (m && m.pageDb !== null && b && m.pageDb < b.threshold_db && !warnings.some((w) => w.code === "find" || w.code === "notEcg")) {
-    const weak = Object.entries(m.leadDb ?? {}).filter(([, d]) => d! < b.threshold_db - 2).map(([l]) => l as Lead);
-    warnings.push({ code: "learned", text: warningText("learned", weak), leads: weak });
-  }
+  const note = v.tends && !warnings.some((w) => w.code === "find" || w.code === "notEcg") ? TENDS_TEXT : null;
   return {
     version: 1, at: (a.at ?? new Date()).toISOString(), how: a.how, source: a.source, width: r.width, height: r.height,
     checked: true, passed: warnings.length === 0, quality: v.quality, warnings, checks: r.checks, pxPerMm: r.pxPerMm,
-    layout: photoLayout(v.layout),
+    layout: photoLayout(v.layout), note,
     predicted: m && b && m.pageDb !== null && m.leadDb ? { pageDb: m.pageDb, leadDb: m.leadDb, thresholdDb: b.threshold_db, model: b.name } : null,
   };
 }
 
 /** A file the browser cannot look into: passed on as it is, and said so. */
 export function uncheckedReport(at = new Date()): CoachReport {
-  return { version: 1, at: at.toISOString(), how: "chosen", source: "file", width: null, height: null, checked: false, passed: false, quality: null, warnings: [], checks: null, pxPerMm: null, layout: null, predicted: null };
+  return { version: 1, at: at.toISOString(), how: "chosen", source: "file", width: null, height: null, checked: false, passed: false, quality: null, warnings: [], checks: null, pxPerMm: null, layout: null, note: null, predicted: null };
 }
