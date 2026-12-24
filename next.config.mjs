@@ -8,6 +8,12 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  // Next starts page-generation workers per CPU (24 node processes at once on this 12-thread PC, measured 24 Dec), each
+  // loading the whole app, while other sessions share the machine. A few workers build the 177 pages about as fast.
+  // CS_BUILD_CPUS overrides it (CI has its own machine).
+  experimental: {
+    cpus: Number(process.env.CS_BUILD_CPUS) || 3,
+  },
   // pages of the old site that moved: old links and bookmarks still land somewhere useful
   async redirects() {
     return [
