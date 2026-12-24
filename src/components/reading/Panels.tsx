@@ -1,4 +1,5 @@
 "use client";
+import { TriedOn } from "./Formats";
 import { Explain } from "@/components/system/Explain";
 import {
   SCENARIO_COPY,
@@ -258,6 +259,7 @@ export function RecordingPanel({ a }: { a: Inspection }) {
       {s.leads_missing.length > 0 && <p className="mt-3 text-sm text-ink-2">{t("recording.missing")}: <span className="font-mono">{s.leads_missing.join(", ")}</span></p>}
       {s.leads_derived.length > 0 && <p className="mt-1 text-sm text-ink-2">{t("recording.derived")}: <span className="font-mono">{s.leads_derived.join(", ")}</span></p>}
       {s.notes.length > 0 && <ul className="mt-3 space-y-1 text-xs text-ink-2">{s.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+      <TriedOn source={s.source} />
     </Panel>
   );
 }
