@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Camera, RotateCw, Wrench } from "lucide-react";
+import { Camera, ChevronDown, RotateCw, Wrench } from "lucide-react";
 import { REFUSAL_TIPS, type PhotoLayout, type PhotoRefusal } from "@/lib/cardiosense/photo";
 import { photoLeadsRead } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
@@ -33,7 +33,9 @@ export function LayoutPicture({ layout }: { layout: PhotoLayout }) {
 
 /**
  * "Why couldn't we read this photo?": the cause, tips for a better picture, what was traced (unreadable), and for a
- * layout the reader couldn't tell, the person's own pick, which reads the same photo again.
+ * layout the reader couldn't tell, the person's own pick, which reads the same photo again. When the reader found no lead
+ * labels at all (`ecgFound` false) the picture may not be a printout: the words say so, a better photo leads, and the
+ * layout choice waits behind "it is a printout".
  */
 export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = false }: {
   r: PhotoRefusal; onLayout?: (l: PhotoLayout) => void; onAnother: () => void; onRetry?: () => void; busy?: boolean;
@@ -42,7 +44,12 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
   const lang = useLang();
   const lens = useLens();
   const [pick, setPick] = useState<PhotoLayout | null>(null);
+  const bare = r.ecgFound === false && (r.code === "layout_unknown" || r.code === "unreadable");
+  const [choosing, setChoosing] = useState(!bare);
   const base = `photo.why.${r.code}` as const;
+  const cause = (bare ? `photo.why.${r.code}_bare.cause` : `${base}.cause`) as Key;
+  // a layout_unknown without labels gets its own tips (a better photo first); unreadable keeps its retake tips
+  const tips = bare && r.code === "layout_unknown" ? "photo.why.layout_unknown_bare" : base;
   const n = REFUSAL_TIPS[r.code];
   const read = r.code === "unreadable" ? photoLeadsRead(r) : null;
   const retry = r.code === "digitiser_failed" || r.code === "digitiser_unavailable";
@@ -52,7 +59,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
         <Wrench size={17} className="text-ink-2" aria-hidden /> {t("photo.why.title")}
       </h2>
       <div className="text-sm">
-        <p className="text-ink">{t(`${base}.cause` as Key)}</p>
+        <p className="text-ink">{t(cause)}</p>
         {(lang !== "en" || lens === "clinician") && r.said && <p className="mt-1 text-xs text-ink-3">{t("photo.why.said", { msg: r.said })}</p>}
         {read && <p className="mt-2 text-ink-2">{read.length ? t("photo.why.leadsRead", { leads: read.join(", ") }) : t("photo.why.leadsNone")}</p>}
       </div>
@@ -60,12 +67,19 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
         <div>
           <p className="text-sm font-medium text-ink">{t("photo.why.tipsTitle")}</p>
           <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-ink-2">
-            {Array.from({ length: n }, (_, j) => <li key={j}>{t(`${base}.t${j + 1}` as Key)}</li>)}
+            {Array.from({ length: n }, (_, j) => <li key={j}>{t(`${tips}.t${j + 1}` as Key)}</li>)}
           </ul>
         </div>
       )}
 
-      {r.code === "layout_unknown" && onLayout && (
+      {r.code === "layout_unknown" && onLayout && !choosing && (
+        <div className="border-t border-line pt-3">
+          <button type="button" className="btn-ghost" aria-expanded={false} onClick={() => setChoosing(true)}>
+            <ChevronDown size={15} aria-hidden /> {t("photo.why.layout.open")}
+          </button>
+        </div>
+      )}
+      {r.code === "layout_unknown" && onLayout && choosing && (
         <div className="space-y-3 border-t border-line pt-4">
           <div>
             <p id="ph-layout" className="text-sm font-medium text-ink">{t("photo.why.layout.title")}</p>
@@ -87,7 +101,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
               );
             })}
           </div>
-          <button type="button" className="btn-primary" disabled={!pick || busy} onClick={() => pick && onLayout(pick)}>
+          <button type="button" className={bare ? "btn-secondary" : "btn-primary"} disabled={!pick || busy} onClick={() => pick && onLayout(pick)}>
             {t("photo.why.layout.go")}
           </button>
         </div>
@@ -97,7 +111,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
         {retry && onRetry && (
           <button type="button" className="btn-primary" onClick={onRetry} disabled={busy}><RotateCw size={15} aria-hidden /> {t("errors.tryAgain")}</button>
         )}
-        <button type="button" className={r.code === "layout_unknown" || (retry && onRetry) ? "btn-secondary" : "btn-primary"} onClick={onAnother}>
+        <button type="button" className={(r.code === "layout_unknown" && !bare) || (retry && onRetry) ? "btn-secondary" : "btn-primary"} onClick={onAnother}>
           <Camera size={15} aria-hidden /> {t("photo.why.retake")}
         </button>
       </div>

@@ -57,6 +57,32 @@ describe("why we couldn't read this photo", () => {
     expect(onLayout).toHaveBeenCalledWith("6x2");
   });
 
+  it("no lead labels found: says it may not be a printout, leads with a better photo, and keeps the layout choice behind a door", () => {
+    const onLayout = vi.fn(), w = photoEn.photo.why;
+    renderIn("me", <PhotoRefusalPanel r={refusal("layout_unknown", { layouts: ["3x4", "6x2", "12x1"], ecg_found: false })} onLayout={onLayout} onAnother={() => {}} />);
+    expect(screen.getByText(w.layout_unknown_bare.cause)).toBeTruthy();
+    expect(screen.queryByText(w.layout_unknown.cause)).toBeNull();
+    expect(screen.getByText(w.layout_unknown_bare.t1)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Try another photo/ }).className).toContain("btn-primary");
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /It is an ECG printout: let me pick its layout/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /12x1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Read with this layout" }));
+    expect(onLayout).toHaveBeenCalledWith("12x1");
+    cleanup();
+    renderIn("me", <PhotoRefusalPanel r={refusal("unreadable", { ecg_found: false })} onAnother={() => {}} />);
+    expect(screen.getByText(w.unreadable_bare.cause)).toBeTruthy();
+    expect(screen.getByText(w.unreadable.t1)).toBeTruthy();
+    cleanup();
+    // labels found, or a server that does not say: the words and the choice as before
+    for (const extra of [{ ecg_found: true }, {}]) {
+      renderIn("me", <PhotoRefusalPanel r={refusal("layout_unknown", { layouts: ["3x4"], ...extra })} onLayout={onLayout} onAnother={() => {}} />);
+      expect(screen.getByText(w.layout_unknown.cause)).toBeTruthy();
+      expect(screen.getByRole("radiogroup")).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it("unreadable: says which leads were still traced; Clinician sees the server's words; Hinglish", () => {
     const r = refusal("unreadable", { leads: { II: { recovered: 0.95, confidence: 0.5, level: "full" }, V1: { recovered: 0.1, confidence: 0.2, level: "little" } } });
     renderIn("clinician", <PhotoRefusalPanel r={r} onAnother={() => {}} />);

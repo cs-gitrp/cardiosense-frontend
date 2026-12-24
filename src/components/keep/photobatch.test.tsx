@@ -35,7 +35,7 @@ describe("the queue", () => {
     s = reducer(s, { t: "read", id: b.id, analysis: ambiguous, at: 150_000, today: TODAY });
     expect(s.items[1]).toMatchObject({ date: "", dateFirst: "2024-03-05", dateOther: "2024-05-03", dateText: "05-03-24" });
     s = reducer(s, { t: "start", id: c.id, at: 150_000 });
-    s = reducer(s, { t: "refused", id: c.id, refusal: { code: "not_ecg", said: "", layouts: [], leads: null, status: 422 }, at: 160_000 });
+    s = reducer(s, { t: "refused", id: c.id, refusal: { code: "not_ecg", said: "", layouts: [], leads: null, ecgFound: false, status: 422 }, at: 160_000 });
     expect(s.items[2]).toMatchObject({ status: "refused", keep: false });
     expect(reducer(s, { t: "set", id: c.id, keep: true }).items[2].keep).toBe(false);   // a refused picture can't be kept
   });
