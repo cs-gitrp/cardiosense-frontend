@@ -66,6 +66,7 @@ describe("why we couldn't read this photo", () => {
     expect(screen.getByRole("button", { name: /Try another photo/ }).className).toContain("btn-primary");
     expect(screen.queryByRole("radiogroup")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /It is an ECG printout: let me pick its layout/ }));
+    expect(document.activeElement?.textContent).toContain("3x4");   // focus goes to the first layout, not to the page
     fireEvent.click(screen.getByRole("radio", { name: /12x1/ }));
     fireEvent.click(screen.getByRole("button", { name: "Read with this layout" }));
     expect(onLayout).toHaveBeenCalledWith("12x1");

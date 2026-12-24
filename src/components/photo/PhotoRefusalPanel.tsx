@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronDown, RotateCw, Wrench } from "lucide-react";
 import { REFUSAL_TIPS, type PhotoLayout, type PhotoRefusal } from "@/lib/cardiosense/photo";
 import { photoLeadsRead } from "@/lib/cardiosense/explain";
@@ -46,6 +46,9 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
   const [pick, setPick] = useState<PhotoLayout | null>(null);
   const bare = r.ecgFound === false && (r.code === "layout_unknown" || r.code === "unreadable");
   const [choosing, setChoosing] = useState(!bare);
+  // opening the door removes the button that had focus: hand it to the first layout instead
+  const opened = useRef(false), group = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (choosing && opened.current) group.current?.querySelector<HTMLElement>("[role=radio]")?.focus(); }, [choosing]);
   const base = `photo.why.${r.code}` as const;
   const cause = (bare ? `photo.why.${r.code}_bare.cause` : `${base}.cause`) as Key;
   // a layout_unknown without labels gets its own tips (a better photo first); unreadable keeps its retake tips
@@ -74,7 +77,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
 
       {r.code === "layout_unknown" && onLayout && !choosing && (
         <div className="border-t border-line pt-3">
-          <button type="button" className="btn-ghost" aria-expanded={false} onClick={() => setChoosing(true)}>
+          <button type="button" className="btn-ghost -ml-5" aria-expanded={false} onClick={() => { opened.current = true; setChoosing(true); }}>
             <ChevronDown size={15} aria-hidden /> {t("photo.why.layout.open")}
           </button>
         </div>
@@ -85,7 +88,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
             <p id="ph-layout" className="text-sm font-medium text-ink">{t("photo.why.layout.title")}</p>
             <p className="text-xs text-ink-3">{t("photo.why.layout.hint")}</p>
           </div>
-          <div role="radiogroup" aria-labelledby="ph-layout" className="grid gap-2 sm:grid-cols-3">
+          <div ref={group} role="radiogroup" aria-labelledby="ph-layout" className="grid gap-2 sm:grid-cols-3">
             {r.layouts.map((l) => {
               const on = pick === l;
               return (
