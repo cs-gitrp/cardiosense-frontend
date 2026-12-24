@@ -1,7 +1,9 @@
 "use client";
 /** The watch diary's place on My heart: the thread that runs beside the strip. */
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { loadSession } from "@/lib/sync/auth";
 import { useT } from "@/lib/i18n/useT";
 
 export function WatchDoor({ profileId, count }: { profileId: string; count: number }) {
@@ -27,6 +29,30 @@ export function PrintoutsDoor({ profileId }: { profileId: string }) {
       <p className="kp-part-say">Photos or scans of paper ECGs from over the years, read one after another and laid on the timeline by the date each was recorded.</p>
       <div className="kp-part-acts">
         <Link href={`/my-heart/photos?p=${p}`} className="btn-secondary">Add old printouts <ArrowRight size={15} aria-hidden /></Link>
+      </div>
+    </section>
+  );
+}
+
+/** Keeping the same heart on several devices: the door to /my-heart/sync, saying where this browser stands. */
+export function SyncDoor() {
+  const [on, setOn] = useState<null | { since: string | null }>(null);
+  useEffect(() => {
+    const s = loadSession();
+    if (!s) return;
+    let since: string | null = null;
+    try { since = localStorage.getItem(`cs-sync-last:${s.account}`); } catch { /* nothing */ }
+    setOn({ since });
+  }, []);
+  return (
+    <section className="kp-part" aria-labelledby="sy-card">
+      <h2 id="sy-card" className="display-m">On your other devices</h2>
+      <p className="kp-part-say">
+        {on ? (on.since ? `Kept in sync, last on ${new Date(on.since).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Signed in for sync on this browser.")
+          : "Your phone and laptop can show the same timeline. Each reading leaves this browser sealed with a key only you hold; we can\u2019t open it."}
+      </p>
+      <div className="kp-part-acts">
+        <Link href="/my-heart/sync" className="btn-secondary">{on ? "Sync now" : "Keep in sync"} <ArrowRight size={15} aria-hidden /></Link>
       </div>
     </section>
   );

@@ -4,6 +4,13 @@ export interface Change { title: string; what: string; href?: string; kind: "new
 export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
+  { date: "2026-12-24", changes: [
+    { kind: "new", title: "The same heart on every device", what: "Sign in, keep a recovery key, and your readings and watch strips appear on your phone and laptop alike. Each one leaves your browser sealed with that key; our server cannot open it, and nothing else on the site needs an account.", href: "/my-heart/sync" },
+    { kind: "new", title: "Your watch over the weeks", what: "Heart rate and extra beats from every watch strip, laid out over the weeks, with a table to read it as numbers.", href: "/my-heart/watch" },
+    { kind: "new", title: "A page for your doctor", what: "Any watch strip printed on A4 at the paper speed and size doctors read, with its marks, your note and its limits.", href: "/my-heart/watch" },
+    { kind: "better", title: "Pictures in your export, if you choose", what: "An export can now carry the pictures you kept of paper printouts. It is off unless you tick it, since a picture can show a name." },
+    { kind: "better", title: "How well each file type is tested", what: "A reading from a file type we have not tried on public records now says so beside the recording." },
+  ] },
   { date: "2026-12-23", changes: [
     { kind: "new", title: "Old printouts, many at once", what: "Choose photos or scans of paper ECGs from over the years; they are read one after another, each says how it went, and the ones you keep go on the timeline by the date printed on them.", href: "/my-heart/photos" },
     { kind: "fixed", title: "A reading page that would not open", what: "A reading whose second reader could not measure a value, such as a P wave in atrial fibrillation, stopped the whole page opening. It now says there was nothing to measure, which is itself evidence." },
