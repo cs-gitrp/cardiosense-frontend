@@ -18,7 +18,10 @@ export function useBackup(onMessage: (m: string) => void) {
     try {
       const json = JSON.parse(await f.text());
       const r = await mutate((s) => s.importAll(json));
-      const n = r.readings + r.strips, got = n === 1 ? t("keep.data.reading") : t("keep.data.readings", { n });
+      // readings and watch strips named apart: "10 readings and 28 watch strips"
+      const rd = r.readings === 1 ? t("keep.data.reading") : t("keep.data.readings", { n: r.readings });
+      const st = r.strips === 1 ? t("keep.data.strip") : t("keep.data.strips", { n: r.strips });
+      const got = r.strips === 0 ? rd : r.readings === 0 ? st : t("keep.data.andStrips", { r: rd, s: st });
       const added = r.profiles === 0 ? t("keep.data.imported", { r: got }) : t("keep.data.importedWith", { r: got, p: r.profiles === 1 ? t("keep.data.person") : t("keep.data.people", { n: r.profiles }) });
       onMessage(r.skipped ? `${added} ${t("keep.data.skipped", { s: r.skipped })}` : added);
     } catch (e) {
