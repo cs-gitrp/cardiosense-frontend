@@ -50,7 +50,9 @@ function Charts({ t }: { t: T }) {
     const r = e.currentTarget.getBoundingClientRect();
     setHot(near(((e.clientX - r.left) / r.width) * w));
   };
-  const xt = Array.from({ length: Math.min(5, t.points.length) }, (_, i) => t.from + (span * i) / Math.max(1, Math.min(5, t.points.length) - 1));
+  // as many date labels as fit without touching: about one per 160 px, three at least on a phone
+  const nx = Math.min(t.points.length, Math.max(3, Math.min(5, Math.floor((w - PAD.l - PAD.r) / 160))));
+  const xt = Array.from({ length: nx }, (_, i) => t.from + (span * i) / Math.max(1, nx - 1));
   // heart rate
   const rates = t.points.flatMap((p) => [p.min, p.max, p.avg]).filter((v): v is number => v != null);
   const rLo = Math.min(50, ...rates) - 5, rHi = Math.max(110, ...rates) + 5;
