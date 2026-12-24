@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n/useT";
 import { latestCalm } from "@/lib/watch/calm";
 import { NO_FILTERS, buildDays, calendar, type Filters } from "@/lib/watch/timeline";
 import { Calendar } from "@/components/watch/Calendar";
+import { Trends } from "@/components/watch/Trends";
 import type { Profile } from "@/lib/keep/types";
 
 export default function Diary() {
@@ -84,6 +85,7 @@ export default function Diary() {
               </div>
             )}
 
+            <Trends strips={mine} />
             <div className="wt-filter" role="group" aria-label={t("watch.diary.filters")}>
               <button type="button" aria-pressed={!filters.inconclusive && !filters.symptoms} onClick={() => setFilters(NO_FILTERS)}>{t("watch.diary.all")}</button>
               <button type="button" aria-pressed={filters.inconclusive} onClick={() => toggle("inconclusive")}>{t("watch.diary.inconclusive")}</button>
