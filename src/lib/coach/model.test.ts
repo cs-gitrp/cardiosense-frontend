@@ -51,6 +51,10 @@ describe("the camera coach model", () => {
     expect(bundle.layouts).toEqual(["3x4", "6x2", "12x1", "6x1_limb", "6x1_chest", "none"]);
   });
 
+  it("is the model the sample outputs came from (backend code 4d331ab); a new bundle needs new fixtures", () => {
+    expect((bundle as CoachBundle & { code?: string }).code).toBe("4d331ab");
+  });
+
   it.each(expected.map((e) => [e.key, e] as const))("this site's page score is the one the test measured (%s)", (_k, e) => {
     expect(readOutputs(e, bundle).pageDb).toBeCloseTo(e.page_score, 5);
   });
