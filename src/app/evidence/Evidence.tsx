@@ -5,6 +5,7 @@ import { HeartAgeEvidence } from "@/components/age/HeartAgeEvidence";
 import { getModels } from "@/lib/cardiosense/client";
 import { getFailureIndex, type FailureIndex } from "@/lib/cardiosense/hood/api";
 import type { ModelInfo } from "@/lib/cardiosense/types";
+import { Part } from "@/components/system/Part";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
@@ -53,20 +54,20 @@ export default function Evidence() {
         </div>
       </header>
       {error ? <ErrorState error={error} onRetry={load} /> : failed ? <ErrorState error={failed} onRetry={loadIndex} />
-        : index && n ? <Field index={index} n={n} /> : <div className="ev-wait"><Working label={t("hood.ev.models.loading")} /></div>}
-      {models && selected && <Readers models={models} selected={selected} onSelect={setChosen} />}
-      {selected && <Ladder m={selected} />}
-      <CouncilWorth />
-      <TwinChecks />
-      <BeatChecks />
-      <GuideChecks />
-      <PhotoChecks />
-      <ExternalSection />
-      <AbroadGrid />
-      <SubgroupsSection />
-      <CriteriaSection />
-      <HeartAgeEvidence />
-      <GallerySection index={index} failed={failed} retry={loadIndex} />
+        : index && n ? <Part name="The crowd of test ECGs"><Field index={index} n={n} /></Part> : <div className="ev-wait"><Working label={t("hood.ev.models.loading")} /></div>}
+      {models && selected && <Part name="The readers"><Readers models={models} selected={selected} onSelect={setChosen} /></Part>}
+      {selected && <Part name="The findings, ranked"><Ladder m={selected} /></Part>}
+      <Part name="What the three readers' agreement is worth"><CouncilWorth /></Part>
+      <Part name="The normal twin's results"><TwinChecks /></Part>
+      <Part name="The beat classifier's results" at="extra-beats"><BeatChecks /></Part>
+      <Part name="CardioBot's results" at="cardiobot"><GuideChecks /></Part>
+      <Part name="The photo reading results" at="photos"><PhotoChecks /></Part>
+      <Part name="The results at other hospitals"><ExternalSection /></Part>
+      <Part name="Finding by finding, abroad" at="abroad"><AbroadGrid /></Part>
+      <Part name="The results by sex and age"><SubgroupsSection /></Part>
+      <Part name="The textbook rules' results"><CriteriaSection /></Part>
+      <Part name="Heart age's results"><HeartAgeEvidence /></Part>
+      <Part name="The failure gallery"><GallerySection index={index} failed={failed} retry={loadIndex} /></Part>
       {primary && (
         <section className="ev-last">
           <p className="title-sub">{primary.intended_use}</p>

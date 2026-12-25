@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { Part } from "@/components/system/Part";
 import guide from "./guide.fixture.json";
 import image from "./image.fixture.json";
 import { GuideChecks } from "./GuideChecks";
@@ -44,6 +45,25 @@ it("photo reading: medians with their quartiles, the four-per-kind caveat, refus
   expect(text).toContain("0 dB is what drawing nothing at all would score");
   expect(text).toContain("Phone photo was the hardest kind of picture: a typical one scored 0.0 dB.");
   expect(text).toContain("Measured on 16 Dec 2026");
+});
+
+it("photo reading: draws what happened with ordinary photographs, and prints only words as words", async () => {
+  const { provisional: _, ...refuses } = image.refuses;
+  const measured = { measured: true, n: 200, refused: 200, run_on: "2026-12-25T12:04:14+00:00", not_claimed: "Everyday photographs are not an adversary.", by_code: { not_ecg: 184 } };
+  serve({ ...image, refuses: { ...refuses, measured_on_ordinary_photos: measured, something_new: { a: 1 } } });
+  render(<PhotoChecks />);
+  expect(await screen.findByText("Shown 200 ordinary photographs, it refused every one")).toBeTruthy();
+  expect(document.body.textContent).toContain("on 25 Dec 2026. Everyday photographs are not an adversary.");
+  expect(document.body.textContent).not.toContain("something new");
+});
+
+it("a part that can't be drawn says so and leaves the rest of the page up", () => {
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+  const Bad = () => <p>{{ a: 1 } as unknown as string}</p>;
+  render(<><Part name="The photo reading results" at="photos"><Bad /></Part><p>next section</p></>);
+  expect(document.getElementById("photos")!.textContent).toContain("The photo reading results can’t be shown right now");
+  expect(screen.getByText("next section")).toBeTruthy();
+  quiet.mockRestore();
 });
 
 it("says the numbers are not loaded on this server, rather than implying they were never measured", async () => {

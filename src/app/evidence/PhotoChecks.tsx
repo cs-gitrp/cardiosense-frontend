@@ -14,9 +14,11 @@ export type ImageCard = {
   digitiser: { name: string; repo: string; licence: string };
   by_source: Record<string, { what: string; variants: Record<string, Src> }>;
   end_to_end: { what: string; by_kind: Record<string, { n: number; median_snr_db: number; median_seconds: number; statuses: Record<string, number> }>; refused_for_an_unknown_layout?: number; caveat: string };
-  refuses: Record<string, string>;
+  /** the rules in words, and (since 25 Dec 2026) what happened with ordinary photographs */
+  refuses: Record<string, unknown> & { provisional?: string; measured_on_ordinary_photos?: Ordinary };
   limits: string[];
 };
+type Ordinary = { measured?: boolean; n?: number; refused?: number; wrongly_accepted?: number; run_on?: string; not_claimed?: string };
 type State = { k: "loading" } | { k: "ok"; c: ImageCard } | { k: "missing" };
 
 const DB: [number, number] = [-5, 25];
@@ -46,7 +48,8 @@ export function PhotoChecks() {
   const sources = Object.entries(c.by_source).filter(([, v]) => v?.variants);
   // the same kind of picture at two sources: the pair shows how little these numbers carry over
   const phone = sources.map(([k, v]) => [k, Object.values(v.variants).find((x) => x.name === "phone photo")] as const).filter(([, x]) => x);
-  const { provisional, ...rules } = c.refuses;
+  const { provisional, measured_on_ordinary_photos: o, ...rest } = c.refuses;
+  const rules = Object.entries(rest).filter((r): r is [string, string] => typeof r[1] === "string");   // a newer server may send more than words
   return (
     <section className="ev-sec" aria-labelledby="ph-h" id="photos">
       <div className="ev-head">
@@ -107,8 +110,13 @@ export function PhotoChecks() {
       <div className="ev-abroad ev-tw">
         <div className="cal">
           <p>It refuses a picture rather than guess when:</p>
-          <ul className="ev-limits">{Object.entries(rules).map(([k, v]) => <li key={k}><b>{REFUSE[k] ?? k.replace(/_/g, " ")}</b>: {v}</li>)}</ul>
-          {provisional && <p className="ev-ph-prov">{provisional}</p>}
+          <ul className="ev-limits">{rules.map(([k, v]) => <li key={k}><b>{REFUSE[k] ?? k.replace(/_/g, " ")}</b>: {v}</li>)}</ul>
+          {typeof provisional === "string" && <p className="ev-ph-prov">{provisional}</p>}
+          {o?.measured && o.n != null && o.refused != null && (
+            <p className="ev-ph-prov">
+              <b>Shown {int(o.n)} ordinary photographs, it refused {o.refused === o.n ? "every one" : `${int(o.refused)} and wrongly read ${int(o.n - o.refused)}`}</b>{o.run_on ? `, on ${dateOf(o.run_on)}` : ""}.{o.not_claimed ? ` ${o.not_claimed}` : ""}
+            </p>
+          )}
         </div>
         <div className="ev-aside">
           <ul className="ev-limits">{c.limits.map((l) => <li key={l}>{l}</li>)}</ul>
