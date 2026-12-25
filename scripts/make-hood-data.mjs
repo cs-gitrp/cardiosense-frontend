@@ -29,7 +29,7 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : fallback;
 };
-const BACKEND = arg("--backend", "E:/chandan/CardioSense/cs-be-map");
+const BACKEND = arg("--backend", "E:/chandan/CardioSense/cardiosense-backend");
 const PLANS = arg("--plans", "E:/chandan/CardioSense/plans");
 const META = arg("--meta", "E:/chandan/.tools/data-ext/ptbxl-meta");
 const ML = resolve(BACKEND, "ml");

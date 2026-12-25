@@ -1,5 +1,6 @@
 {
- "source": "ml/results/external/external_macro.json (Kaggle repeat of 25 Dec 2026, per-ECG answers kept; every published AUC repeated)",
+ "source": "ml/results/external/external_macro.json",
+ "commit": "96ca918",
  "what": "Each hospital's average AUC with one interval, beside home (PTB-XL fold 10) averaged over the same findings, and the drop between them.",
  "method": {
   "resampled": "whole ECGs",

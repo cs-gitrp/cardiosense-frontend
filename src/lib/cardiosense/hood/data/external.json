@@ -1,6 +1,6 @@
 {
  "source": "ml/results/external (external_served*.json, external_chongqing.json, extra_evals.json); PTB-XL from the combined bundle.json",
- "commit": "9ca6db5",
+ "commit": "96ca918",
  "ptbxl_fold10": {
   "bundle": "ptbxl71-combined",
   "dataset": "PTB-XL fold 10, inputs built by serving.py",
