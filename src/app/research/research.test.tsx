@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import type { Lang, Lens } from "@/lib/prefs/prefs";
+import { fair } from "@/lib/cardiosense/hood/fair";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
 import { BUILT, entriesOf, figure } from "@/lib/cardiosense/hood/desk";
@@ -95,16 +96,16 @@ describe("/data", () => {
     expect(screen.getByText(/21,799 ECGs from 18,869 people, recorded 1984 to 2001/)).toBeTruthy();
     expect(screen.getByRole("img", { name: /World map/ })).toBeTruthy();
   });
-  it("every external test with its number, its difference from Germany, and what must not be claimed", () => {
+  it("every external test with its number, its drop on the same findings, and what must not be claimed", () => {
     const { container } = ui(<DataMap />, "clinician");
     const text = pageText(container);
     const tested = screen.getAllByRole("region", { name: "Where they were tested without retraining" })[0];
     expect(within(tested).getAllByRole("row")).toHaveLength(SITES.filter((s) => s.kind === "tested").length + 1);
     expect(text).toContain("0.875");
-    expect(text).toContain("−0.063");
+    for (const r of Object.values(fair.sites)) expect(text).toContain(`−${r.drop.auc.toFixed(3)}`);
+    expect(text).not.toMatch(/\+0\.\d{3}/);   // no hospital did better than home on the same findings
     expect(screen.getByTestId("claim-acs").textContent).toContain("STEMI at 0.85 and NSTEMI at 0.62");
-    // the differences are computed on the page from two snapshot numbers
-    const drops = Object.values(external.served).map((d) => d.macro_auc_answered - external.ptbxl_fold10.macro_auc);
+    const drops = Object.values(fair.sites).map((r) => -r.drop.auc);
     // the sources table: versions and licences from sources.ts, MIT-BIH's years from the beat classifier's card, the check date
     expect(inventedNumbers(text, external, ptbxl, IMAGE_DB, drops, SITES.map((_, i) => i + 1), SOURCES, [1975, 1979, 23, 2026])).toEqual([]);
   });

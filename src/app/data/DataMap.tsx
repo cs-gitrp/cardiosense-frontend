@@ -2,6 +2,7 @@
 import "@/components/hood/rooms.css";
 import { useState } from "react";
 import Link from "next/link";
+import { fair } from "@/lib/cardiosense/hood/fair";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
 import { WorldMap, type Marker } from "@/components/hood/WorldMap";
@@ -37,7 +38,7 @@ export default function DataMap() {
   const slotsAcs = { stemi: f2(cq.STEMI.any_infarct), nstemi: f2(cq.NSTEMI.any_infarct) };
   const markers: Marker[] = SITES.map((s, i) => ({ id: s.id, n: i + 1, lon: s.lon, lat: s.lat, kind: s.kind, label: `${i + 1}. ${t(`hood.data.sites.${s.id}` as Key)}, ${t(`hood.data.places.${s.id}` as Key)}` }));
   const result = (id: string): { text: string; drop?: string } => {
-    if (served[id]) return { text: `${f3(served[id].macro_auc_answered)} · ${t("hood.data.answered", { a: pc(served[id].answered) })}`, drop: signed3(served[id].macro_auc_answered - ref) };
+    if (served[id]) return { text: `${f3(fair.sites[id]?.there.auc ?? served[id].macro_auc_answered)} · ${t("hood.data.answered", { a: pc(served[id].answered) })}`, drop: fair.sites[id] ? signed3(-fair.sites[id].drop.auc) : undefined };
     if (id === "code_test") return { text: t("hood.data.codeResult", { auc: f3(external.code_test.macro_auc), k: external.code_test.statements }) };
     if (id === "chongqing") return { text: t("hood.data.acsResult", slotsAcs) };
     return { text: "" };
@@ -64,7 +65,7 @@ export default function DataMap() {
           <div className="dm-now" aria-live="polite" key={on}>
             <p className="kick">{site.kind === "learned" ? t("hood.data.legendLearned") : site.kind === "tested" ? t("hood.data.legendTested") : t("hood.data.photos")}</p>
             <p className="title-sub">{t(`hood.data.places.${on}` as Key)}</p>
-            {served[on] ? <p className="dm-score"><span className="figure">{f3(served[on].macro_auc_answered)}</span><span>macro AUC on {int(served[on].n_files)} ECGs<small>{here.drop} {t("hood.data.cols.drop")}</small></span></p>
+            {served[on] ? <p className="dm-score"><span className="figure">{f3(fair.sites[on]?.there.auc ?? served[on].macro_auc_answered)}</span><span>macro AUC on {int(served[on].n_files)} ECGs<small>{here.drop} {t("hood.data.cols.drop")}</small></span></p>
               : on === "ptbxl" ? <p className="dm-score"><span className="figure">{f3(ref)}</span><span>macro AUC on the {int(ptbxl.test_fold_records)} ECGs kept back for testing</span></p>
               : here.text ? <p>{here.text}</p> : null}
           </div>

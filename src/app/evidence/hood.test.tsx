@@ -4,6 +4,8 @@ import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
 import type { Lang, Lens } from "@/lib/prefs/prefs";
 import subgroups from "@/lib/cardiosense/hood/fixtures/subgroups.json";
 import failuresFx from "@/lib/cardiosense/hood/fixtures/failures-afib.json";
+import { fair } from "@/lib/cardiosense/hood/fair";
+import { modelTestFor } from "@/lib/cardiosense/findings/atlas";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import criteria from "@/lib/cardiosense/hood/data/criteria.json";
 import { inventedNumbers, pageText } from "@/lib/cardiosense/hood/testFacts";
@@ -89,9 +91,24 @@ describe("external hospitals and the textbook criteria (snapshots)", () => {
   it("every hospital with its number; heart attacks not claimed", () => {
     const { container } = ui(<ExternalSection />);
     const text = container.textContent!;
-    for (const v of ["0.875", "0.934", "0.910", "0.913", "0.950"]) expect(text).toContain(v);
+    const rows = Object.entries(fair.sites);
+    expect(rows).toHaveLength(5);
+    for (const [, r] of rows) for (const v of [r.there.auc, r.home.auc]) expect(text).toContain(v.toFixed(3));
     expect(text).toContain("STEMI ranked at 0.85, NSTEMI at 0.62");
-    expect(inventedNumbers(pageText(container), external)).toEqual([]);
+    const drops = Array.from(container.querySelectorAll(".ex-drop b")).map((b) => Number(b.textContent));
+    expect(drops).toEqual([...drops].sort((x, y) => y - x));            // the biggest drop first
+    expect(text).not.toContain(external.ptbxl_fold10.macro_auc.toFixed(3));   // home over all 71 findings is not what a hospital is set beside
+  });
+  it("home is always averaged over exactly the findings scored at that hospital", () => {
+    const served = external.served as unknown as Record<string, { statements: Record<string, { auc: number }> }>;
+    for (const [k, r] of Object.entries(fair.sites)) {
+      expect([...r.findings].sort()).toEqual(Object.keys(served[k].statements).sort());
+      const home = r.findings.reduce((n, c) => n + modelTestFor(c)!.auc, 0) / r.findings.length;
+      expect(Math.abs(home - r.home.auc)).toBeLessThan(0.002);          // the same score the findings' own pages carry
+      expect(Math.abs(r.home.auc - r.there.auc - r.drop.auc)).toBeLessThan(2e-5);
+      for (const v of [r.home, r.there, r.drop]) { expect(v.ci95[0]).toBeLessThan(v.auc); expect(v.ci95[1]).toBeGreaterThan(v.auc); }
+      for (const v of [r.home, r.there]) expect(v.ci95[0]).toBeGreaterThan(0.8);   // nothing may fall off the drawn scale
+    }
   });
   it("each rule with sensitivity, PPV and intervals; care flags", () => {
     const { container } = ui(<CriteriaSection />, "clinician");

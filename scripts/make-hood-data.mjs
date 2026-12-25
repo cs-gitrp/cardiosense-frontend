@@ -110,6 +110,10 @@ for (const file of served) {
     };
   }
 }
+// each hospital beside home on the same findings, with one range per average; the copy in the repo stays until the
+// backend carries the file
+const macro = resolve(ext, "external_macro.json");
+if (existsSync(macro)) write(resolve(OUT, "external-macro.json"), { source: "ml/results/external/external_macro.json", commit, ...readJson(macro) });
 const cq = readJson(resolve(ext, "external_chongqing.json"));
 const extra = readJson(resolve(ext, "extra_evals.json"));
 const bundle = readJson(resolve(ML, "registry/ptbxl71-combined-v1/bundle.json"));

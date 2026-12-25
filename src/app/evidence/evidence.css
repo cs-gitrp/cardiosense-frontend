@@ -224,3 +224,26 @@
 @media (prefers-reduced-motion: reduce) { .ab-dot { transition: none; } }
 .ab-key-n { font: 600 10.5px var(--font-hm); color: var(--ink); }
 @media (max-width: 600px) { .ab-tbl tbody th { min-width: 118px; max-width: 128px; font-size: 13px; } }
+
+/* hospitals it never trained on: home (open) and there (solid) on one scale, the fall between them in pen */
+.ex-key { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 12px; font-size: 15px; color: var(--ink-3); } .ex-key span { display: inline-flex; align-items: center; gap: 9px; }
+.ex-key .ex-dot, .ex-key .ex-bar { position: static; margin: 0; } .ex-key .ex-bar { width: 26px; }
+.ex > li, .ex-axis { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 250px; gap: 4px clamp(28px, 4vw, 64px); }
+.ex > li { align-items: center; padding: 20px 0 18px; border-top: 1px solid var(--line); }
+.ex-name p { font-size: 15px; color: var(--ink-3); }
+.ex-line { position: relative; height: 62px; background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%, linear-gradient(var(--line), var(--line)) 100% 0 / 1px 100% no-repeat; }
+.ex-line > span[data-home], .ex-line > span:not(.ex-fall) { position: absolute; inset: 0; }
+.ex-fall { position: absolute; top: 30px; height: 2px; background: var(--pen); }
+.ex-dot { position: absolute; top: 24px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--pen); box-shadow: 0 0 0 2px var(--bg); flex: none; }
+.ex-dot[data-home], [data-home] > .ex-dot { background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
+.ex-bar { position: absolute; top: 27px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--pen) 30%, var(--bg)); flex: none; }
+[data-home] > .ex-bar { background: color-mix(in srgb, var(--ink) 24%, var(--bg)); }
+.ex-line em { position: absolute; top: 0; transform: translateX(-50%); font: 500 14px/1.4 var(--font-hm); color: var(--ink); } .ex-line [data-home] em { top: auto; bottom: 0; color: var(--ink-3); }
+.ex-drop { display: flex; align-items: center; gap: 14px; } .ex-drop .figure { color: var(--heart); font-size: clamp(30px, 2.5vw, 40px); } .ex-drop span { font-size: 15px; line-height: 1.35; } .ex-drop small { display: block; font-size: 14px; color: var(--ink-3); }
+.ex-fine { grid-column: 2 / -1; font-size: 14px; color: var(--ink-3); }
+.ex-axis { padding-top: 8px; border-top: 1px solid var(--line-strong); } .ex-axis > span:last-child { position: relative; height: 20px; } .ex-axis i { position: absolute; transform: translateX(-50%); font: 13px var(--font-hm); color: var(--ink-3); }
+.ex-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 64px; margin-top: 34px; color: var(--ink-2); } .ex-notes > * { max-width: 68ch; align-self: start; }
+@media (max-width: 900px) {
+  .ex > li, .ex-axis { grid-template-columns: minmax(0, 1fr); } .ex-fine { grid-column: 1; } .ex-axis > span:first-child { display: none; }
+  .ex-line, .ex-axis > span:last-child { margin-inline: 18px; } .ex-notes { grid-template-columns: minmax(0, 1fr); }
+}

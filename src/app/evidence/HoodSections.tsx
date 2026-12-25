@@ -3,6 +3,7 @@
  * (GET /v1/failures). Every number comes from src/lib/cardiosense/hood/data (scripts/make-hood-data.mjs) or the API. */
 import Link from "next/link";
 import external from "@/lib/cardiosense/hood/data/external.json";
+import { fair } from "@/lib/cardiosense/hood/fair";
 import criteria from "@/lib/cardiosense/hood/data/criteria.json";
 import type { FailureIndex } from "@/lib/cardiosense/hood/api";
 import { f2, f3, int, pc } from "@/lib/cardiosense/hood/format";
@@ -15,44 +16,58 @@ import { MoreRows, useMore } from "./MoreRows";
 import { Whisker } from "./Whisker";
 
 export const SERVED_ORDER = ["georgia_us", "cpsc2018_china", "chapman_shaoxing_china", "ningbo_china", "sph_shandong_china"] as const;
-type Served = { n_files: number; answered: number; macro_auc_answered: number; statements_mapped: number };
+type Served = { n_files: number; answered: number };
 
+/** 0.8 to 1 for every row, so hospitals compare by eye; a score below the scale would sit on its edge, so none may. */
+const LO = 0.8, HI = 1, at = (v: number) => `${((Math.min(HI, Math.max(LO, v)) - LO) / (HI - LO)) * 100}%`;
+const in100 = (v: number) => Math.round(v * 100);
+
+/** Hospitals the models never trained on: each one's average score beside home's average over the SAME findings, both
+ *  with their 95% range, and the drop between them. (Until 25 Dec 2026 home was the average over all 71 findings, which
+ *  made every drop look smaller than it is, and one hospital look better than home.) */
 export function ExternalSection() {
   const t = useT();
-  const served = external.served as Record<string, Served>, home = external.ptbxl_fold10.macro_auc;
-  const cq = external.chongqing.targets;
+  const lens = useLens();
+  const served = external.served as Record<string, Served>, cq = external.chongqing.targets;
+  const rows = SERVED_ORDER.filter((k) => fair.sites[k]).map((k) => ({ k, ...fair.sites[k] })).sort((a, b) => b.drop.auc - a.drop.auc);
+  const least = rows[rows.length - 1], most = rows[0], below = rows.filter((r) => r.drop.ci95[0] > 0).length;
   return (
-    <section aria-labelledby="ext-h" className="ev-sec">
+    <section aria-labelledby="ext-h" className="ev-sec" id="hospitals">
       <div className="ev-head">
         <h2 id="ext-h" className="display-m">{t("hood.ev.ext.title")}</h2>
-        <p className="lede">{t("hood.ev.ext.lead")}</p>
+        <p className="lede">{t(below === rows.length ? "hood.ev.ext.leadAll" : "hood.ev.ext.leadSome", { k: below, n: rows.length, least: f2(least.drop.auc), most: f2(most.drop.auc) })}</p>
       </div>
-      <div className="ev-abroad">
-        <div>
-          <div className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.ext.title")}>
-            <table style={{ minWidth: 640 }}>
-              <thead><tr>
-                <th scope="col">{t("hood.ev.ext.cols.place")}</th><th scope="col">{t("hood.ev.ext.cols.auc")}</th>
-                <th scope="col">{t("hood.ev.ext.cols.records")}</th><th scope="col">{t("hood.ev.ext.cols.answered")}</th><th scope="col">{t("hood.ev.ext.cols.mapped")}</th>
-              </tr></thead>
-              <tbody>
-                {SERVED_ORDER.filter((k) => served[k]).map((k) => (
-                  <tr key={k}>
-                    <th scope="row">{t(`hood.data.sites.${k}`)}<small>{t(`hood.data.places.${k}`)}</small></th>
-                    <td className="n"><span className="ev-cell"><b>{f3(served[k].macro_auc_answered)}</b><Whisker v={served[k].macro_auc_answered} min={0.8} max={1} mark={home} /></span></td>
-                    <td className="n">{int(served[k].n_files)}</td><td className="n">{pc(served[k].answered)}</td><td className="n">{served[k].statements_mapped}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="ev-foot">The tick on each line is the score at home, on PTB-XL: {f3(home)}.</p>
-        </div>
-        <div className="ev-aside">
-          <p className="cal ev-warn">{t("hood.ev.ext.acs", { stemi: f2(cq.STEMI.any_infarct), nstemi: f2(cq.NSTEMI.any_infarct) })}</p>
-          <p>{t("hood.ev.ext.code", { n: int(external.code_test.n), auc: f3(external.code_test.macro_auc), k: external.code_test.statements })}</p>
-          <p><Link href="/data" className="pen-link">{t("hood.ev.ext.more")}</Link></p>
-        </div>
+      <div className="ex-key" aria-hidden>
+        <span><i className="ex-dot" data-home />{t("hood.ev.ext.home")}</span><span><i className="ex-dot" />{t("hood.ev.ext.there")}</span><span><i className="ex-bar" />{t("hood.ev.ext.range")}</span>
+      </div>
+      <ul className="ex">
+        {rows.map((r) => (
+          <li key={r.k}>
+            <div className="ex-name"><h3 className="title-item">{t(`hood.data.sites.${r.k}`)}</h3><p>{t(`hood.data.places.${r.k}`)}</p></div>
+            <div className="ex-line" aria-hidden>
+              <span className="ex-fall" style={{ left: at(r.there.auc), right: `calc(100% - ${at(r.home.auc)})` }} />
+              {([["home", r.home], ["there", r.there]] as const).map(([who, v]) => (
+                <span key={who} data-home={who === "home" || undefined}>
+                  <i className="ex-bar" style={{ left: at(v.ci95[0]), right: `calc(100% - ${at(v.ci95[1])})` }} />
+                  <b className="ex-dot" style={{ left: at(v.auc) }} /><em style={{ left: at(v.auc) }}>{f3(v.auc)}</em>
+                </span>
+              ))}
+            </div>
+            <p className="ex-drop"><b className="figure">{f2(r.drop.auc)}</b><span>{t("hood.ev.ext.lower")}<small>{t("hood.ev.ext.between", { lo: f2(r.drop.ci95[0]), hi: f2(r.drop.ci95[1]) })}</small></span></p>
+            <p className="ex-fine">
+              <span className="sr-only">{t("hood.ev.ext.aria", { there: f3(r.there.auc), home: f3(r.home.auc) })} </span>
+              {t("hood.ev.ext.row", { lo: f3(r.there.ci95[0]), hi: f3(r.there.ci95[1]), hlo: f3(r.home.ci95[0]), hhi: f3(r.home.ci95[1]), k: r.findings.length, n: int(served[r.k].n_files), a: pc(served[r.k].answered) })}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div className="ex-axis" aria-hidden><span /><span>{[0.8, 0.85, 0.9, 0.95, 1].map((v) => <i key={v} style={{ left: at(v) }}>{v.toFixed(2)}</i>)}</span></div>
+      <div className="ex-notes">
+        <p>{t("hood.ev.ext.meaning", { home: in100(most.home.auc), there: in100(most.there.auc), place: t(`hood.data.sites.${most.k}`) })}{lens !== "me" ? ` ${t("hood.ev.ext.method", { boot: int(fair.method.n_boot) })}` : ""}</p>
+        <p>{t("hood.ev.ext.why")}</p>
+        <p className="cal ev-warn">{t("hood.ev.ext.acs", { stemi: f2(cq.STEMI.any_infarct), nstemi: f2(cq.NSTEMI.any_infarct) })}</p>
+        <p>{t("hood.ev.ext.code", { n: int(external.code_test.n), auc: f3(external.code_test.macro_auc), k: external.code_test.statements })}</p>
+        <p><Link href="/data" className="pen-link">{t("hood.ev.ext.more")}</Link></p>
       </div>
     </section>
   );

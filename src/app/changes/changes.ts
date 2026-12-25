@@ -5,6 +5,8 @@ export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
   { date: "2026-12-25", changes: [
+    { kind: "fixed", title: "The drop at other hospitals was bigger than we showed", what: "Each outside hospital was set beside our average over all 71 findings, though it was scored on 6 to 17 of them. On the same findings the drop is larger at all five, and one hospital that looked better than home is not. Every average now carries its 95% range too.", href: "/evidence#hospitals" },
+    { kind: "fixed", title: "The evidence and research pages stay up", what: "A new kind of result from the server could stop either page opening. Now a part that can't be drawn says so, and the rest stays." },
     { kind: "new", title: "Where your watch and CardioSense disagree", what: "The watch diary now puts the two answers on either side of the recording they are both about. Point at any mark on the charts to see that strip, and what the numbers can't say stays on the page with them.", href: "/my-heart/watch" },
     { kind: "new", title: "Photograph a printout", what: "On Read, the camera now guides you to a photo that can be read: it finds the page, says what to change, ticks off whole page, straight on, even light and sharp, and takes the picture by itself when all four hold. It is checked on your device; nothing is sent until you choose to use it.", href: "/read" },
     { kind: "better", title: "One cursor everywhere", what: "The pulse cursor from the home page now follows you through the whole site. Over text fields and real recordings it steps aside, so nothing is ever drawn on a measured trace." },
