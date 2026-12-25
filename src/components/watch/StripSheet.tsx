@@ -51,7 +51,7 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
   const c = s.beats.counts, rate = s.rate;
   const when = s.recorded ? new Date(s.recorded).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : meta.day;
   return (
-    <div className="keep-paper">
+    <div className="keep-paper" data-trace>
       <section className="keep-page shadow-2" aria-label="A watch ECG for your doctor">
         <div style={{ display: "flex", justifyContent: "space-between", gap: "6mm", alignItems: "flex-start", marginBottom: "3mm" }}>
           <div style={{ minWidth: 0 }}>

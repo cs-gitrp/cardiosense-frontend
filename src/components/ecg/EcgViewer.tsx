@@ -180,7 +180,7 @@ export const EcgViewer = forwardRef<EcgViewerHandle, EcgViewerProps>(function Ec
   }, [theme]);
 
   return (
-    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-theme={theme}>
+    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-theme={theme} data-trace>
       {prepared.ok ? (
         <ViewerBody
           ecg={prepared.ecg}

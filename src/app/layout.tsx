@@ -5,6 +5,7 @@ import "@/components/layout/shell.css";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
 import { Offline } from "@/components/system/Offline";
+import { PulseCursor } from "@/components/system/PulseCursor";
 import { Companion } from "@/components/guide/Companion";
 import SiteShell from "@/components/layout/SiteShell";
 import { fontVars } from "./fonts";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </SiteShell>
           <Companion />
           <Offline />
+          <PulseCursor />
         </PrefsProvider>
       </body>
     </html>

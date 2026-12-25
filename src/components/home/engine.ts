@@ -463,17 +463,20 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
   on(root, "click", (e: MouseEvent) => { const a = (e.target as Element).closest('a[href^="#"]'); if (!a) return; const el = document.getElementById(a.getAttribute("href")!.slice(1)); if (!el) return; e.preventDefault(); const y = el.getBoundingClientRect().top + scrollY; if (REDUCED || !FINE) window.scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" }); else { SC.cur = scrollY; SC.target = clamp(y, 0, document.documentElement.scrollHeight - innerHeight); SC.active = true; } });
 
   // ── cursor: a ring; a word when the thing under it can do something ──
-  const cur = $("[data-cur]"), curLab = $("[data-curlab]"); const CU = { x: -100, y: -100, rx: -100, ry: -100, lab: "", mode: "" };
+  const cur = $("[data-cur]"), curLab = $("[data-curlab]"), curDot = $("[data-curdot]"); const CU = { x: -100, y: -100, rx: -100, ry: -100, lab: "", mode: "" };
   if (FINE && !REDUCED) {
+    // the ring replaces the system cursor (system/cursor.css), and an exact dot shows where a click lands
+    html.classList.add("pc-on"); offs.push(() => html.classList.remove("pc-on"));
     on(window, "pointermove", (e: PointerEvent) => {
-      CU.x = e.clientX; CU.y = e.clientY; cur.classList.add("on");
+      CU.x = e.clientX; CU.y = e.clientY; cur.classList.add("on"); curDot.classList.add("on");
+      curDot.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
       const t = e.target as Element, labEl = t.closest?.("[data-cursor]") as HTMLElement | null, hov = t.closest?.("a,button");
       const lab = labEl && !hov && !booting ? labEl.dataset.cursor! : "", mode = lab ? "lab" : hov ? "hov" : "";
       if (lab !== CU.lab) { CU.lab = lab; curLab.textContent = lab; }
-      if (mode !== CU.mode) { cur.classList.toggle("lab", mode === "lab"); cur.classList.toggle("hov", mode === "hov"); CU.mode = mode; }
+      if (mode !== CU.mode) { cur.classList.toggle("lab", mode === "lab"); cur.classList.toggle("hov", mode === "hov"); curDot.dataset.mode = mode === "hov" ? "hov" : ""; CU.mode = mode; }
       root.querySelectorAll<HTMLElement>("[data-magnet]").forEach((m) => { const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), near = Math.hypot(dx, dy) < Math.max(r.width, r.height) * 0.9; m.style.setProperty("--mx", near ? `${clamp(dx * 0.18, -8, 8).toFixed(1)}px` : "0px"); m.style.setProperty("--my", near ? `${clamp(dy * 0.25, -6, 6).toFixed(1)}px` : "0px"); });
     }, { passive: true });
-    on(document, "pointerleave", () => cur.classList.remove("on"));
+    on(document, "pointerleave", () => { cur.classList.remove("on"); curDot.classList.remove("on"); });
     on(window, "pointerdown", () => cur.classList.add("down")); on(window, "pointerup", () => cur.classList.remove("down"));
   }
   if (FINE && !REDUCED) {

@@ -60,7 +60,7 @@ export function BeatStrip({ mb, timings, lead, clock, phaseText, playing, onPlay
   const round = Math.round(ms), px = x(ms), py = geo.yAt(ms);
   return (
     <div>
-      <div ref={box} className="beat" data-hot={hot ?? undefined}>
+      <div ref={box} className="beat" data-hot={hot ?? undefined} data-trace>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={caption}>
           <defs><clipPath id={clip}><rect x="0" y="0" width={Math.max(0, px)} height={H} /></clipPath></defs>
           <path d={geo.fine} className="beat-fine" /><path d={geo.bold} className="beat-bold" />

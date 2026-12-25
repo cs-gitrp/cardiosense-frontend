@@ -68,7 +68,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
   }, [sig, ownPage]);
 
   return (
-    <div className="keep-paper">
+    <div className="keep-paper" data-trace>
       <section className="keep-page shadow-2" aria-label={T("keep.print.sheet.title")}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "6mm", alignItems: "flex-start", marginBottom: "3mm" }}>
           <div style={{ minWidth: 0 }}>

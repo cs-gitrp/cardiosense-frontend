@@ -1,0 +1,40 @@
+/* The site's cursor (PulseCursor.tsx): the home page's ring, with an exact dot, on every other page. A thin halo in
+   the page's own colour keeps it readable over the dark stages and photos that sit inside a light page. */
+:root { --pc-halo: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+/* the system cursor is hidden while ours is on, except in fields, on whatever is peeked or passed through, and
+   whenever a modal dialog or popover is open (the top layer would cover a drawn cursor) */
+html.pc-on:not(:has(:modal, :popover-open)) *:not(.pc-peek, .pc-peek *, input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image]), textarea, select, [contenteditable=""], [contenteditable="true"]) {
+  cursor: none !important;
+}
+html:has(:modal, :popover-open) :is(.pc-ring, .pc-dot, .pc-trail) { display: none; }
+
+.pc-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 85; pointer-events: none; }
+.pc-ring, .pc-dot { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; }
+.pc-ring.on, .pc-dot.on { opacity: 1; }
+
+.pc-ring::before {
+  content: ""; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box;
+  box-shadow: inset 0 0 0 1.4px var(--ink), inset 0 0 0 2.4px var(--pc-halo), 0 0 0 1px var(--pc-halo); border: 0 dashed transparent;
+  transition: transform .45s var(--ease-spring), box-shadow .3s, border-color .3s;
+}
+.pc-dot::before { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.2px var(--pc-halo); transition: transform .3s var(--ease-spring), background-color .3s; }
+
+/* something to press: the ring opens out in the pen colour, the dot takes the colour too */
+.pc-ring[data-mode="hov"]::before { transform: scale(1.5); box-shadow: inset 0 0 0 1px var(--pen), 0 0 0 1px var(--pc-halo); }
+.pc-dot[data-mode="hov"]::before { background: var(--pen); }
+/* something to drag: a dashed ring */
+.pc-ring[data-mode="grab"]::before { transform: scale(1.3); box-shadow: 0 0 0 1px var(--pc-halo), inset 0 0 0 2.4px var(--pc-halo); border: 1.4px dashed var(--ink); }
+/* something to slide: arrows either side */
+.pc-ring[data-mode="ew"]::after, .pc-ring[data-mode="ns"]::after {
+  content: "\2039\00a0\00a0\00a0\00a0\00a0\203A"; position: absolute; left: 0; top: 0; transform: translate(-50%, -54%);
+  font: 600 18px/1 var(--font-display); color: var(--pen); white-space: nowrap;
+  text-shadow: 0 0 2px var(--bg), 0 0 1px var(--bg);
+}
+.pc-ring[data-mode="ns"]::after { transform: translate(-50%, -54%) rotate(90deg); }
+/* the system cursor says it better (a text field, a crosshair, "not allowed"): ours steps aside */
+.pc-ring[data-mode="native"], .pc-dot[data-mode="native"] { opacity: 0 !important; }
+.pc-ring.down::before { transform: scale(.7); }
+.pc-ring[data-mode="grab"].down::before { transform: scale(1.05); border-style: solid; }
+
+@media print { .pc-ring, .pc-dot, .pc-trail { display: none; } }

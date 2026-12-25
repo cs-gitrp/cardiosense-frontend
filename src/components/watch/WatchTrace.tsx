@@ -67,7 +67,7 @@ export function Trace({ values, fs, seconds, beats = [], noise = [], rows = [5, 
   const grid = { minor: minor.join(""), major: major.join("") };
 
   return (
-    <div ref={ref} role="img" aria-label={label} className={className}>
+    <div ref={ref} role="img" aria-label={label} className={className} data-trace>
       {Array.from({ length: n }, (_, r) => {
         const t0 = r * sec, t1 = Math.min(total, t0 + sec);
         const w = (t1 - t0) * SPEED;

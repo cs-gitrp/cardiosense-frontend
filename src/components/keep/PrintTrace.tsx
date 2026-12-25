@@ -13,7 +13,7 @@ export function PrintTrace({ display, notRecorded = "not recorded" }: { display:
   for (let x = 0; x <= L.widthMm; x += 1) (x % 5 === 0 ? major : minor).push(`M${x} 0V${L.heightMm}`);
   for (let y = 0; y <= L.heightMm; y += 1) (y % 5 === 0 ? major : minor).push(`M0 ${y}H${L.widthMm}`);
   return (
-    <svg data-testid="print-trace" width={`${L.widthMm}mm`} height={`${L.heightMm}mm`} viewBox={`0 0 ${L.widthMm} ${L.heightMm}`}
+    <svg data-testid="print-trace" data-trace width={`${L.widthMm}mm`} height={`${L.heightMm}mm`} viewBox={`0 0 ${L.widthMm} ${L.heightMm}`}
       role="img" aria-label="12-lead ECG at 25 mm/s and 10 mm/mV" style={{ display: "block", maxWidth: "none" }}>
       <rect width={L.widthMm} height={L.heightMm} fill="#ffffff" />
       <path d={minor.join("")} stroke={MINOR} strokeWidth={0.1} fill="none" />

@@ -127,7 +127,7 @@ export function Theatre({ see, name, bpm, title, children, chooser }: {
           </div>
         </div>
       </div>
-      <div className="stage-strip">
+      <div className="stage-strip" data-trace>
         <canvas ref={strip} aria-hidden />
         <input ref={range} type="range" min={0} max={Math.floor(secs * 100) - 1} step={5} defaultValue={0} aria-label="Moment in the recording"
           onChange={(e) => { setPlaying(false); now.current = Number(e.target.value) / 100; e.target.setAttribute("aria-valuetext", `${now.current.toFixed(1)} seconds`); drawStrip(place(now.current)); }} />

@@ -168,6 +168,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
       <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><i className="needle" data-needle /></nav>
       <canvas className="trail" data-trail aria-hidden />
       <div className="cur" data-cur aria-hidden><div className="ring" /><span className="lab" data-curlab /></div>
+      <div className="pc-dot" data-curdot aria-hidden />
       <div className="partlabel" data-partlabel role="status" aria-live="polite" />
     </div>
   );
