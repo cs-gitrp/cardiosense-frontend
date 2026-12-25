@@ -4,6 +4,11 @@ export interface Change { title: string; what: string; href?: string; kind: "new
 export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
+  { date: "2026-12-25", changes: [
+    { kind: "new", title: "Photograph a printout", what: "On Read, the camera now guides you to a photo that can be read: it finds the page, says what to change, ticks off whole page, straight on, even light and sharp, and takes the picture by itself when all four hold. It is checked on your device; nothing is sent until you choose to use it.", href: "/read" },
+    { kind: "better", title: "One cursor everywhere", what: "The pulse cursor from the home page now follows you through the whole site. Over text fields and real recordings it steps aside, so nothing is ever drawn on a measured trace." },
+    { kind: "better", title: "Clearer words when a photo can't be read", what: "A picture with no lead labels on it is no longer told it holds an ECG, and a picture too small to read asks for the original photo." },
+  ] },
   { date: "2026-12-24", changes: [
     { kind: "new", title: "The same heart on every device", what: "Sign in, keep a recovery key, and your readings and watch strips appear on your phone and laptop alike. Each one leaves your browser sealed with that key; our server cannot open it, and nothing else on the site needs an account.", href: "/my-heart/sync" },
     { kind: "new", title: "Your watch over the weeks", what: "Heart rate and extra beats from every watch strip, laid out over the weeks, with a table to read it as numbers.", href: "/my-heart/watch" },
