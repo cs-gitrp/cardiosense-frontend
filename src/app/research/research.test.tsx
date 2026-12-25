@@ -44,6 +44,14 @@ describe("/research", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^Did not work/ }));
     expect(screen.getAllByRole("article")).toHaveLength(no);
   });
+  it("stays up when the live register sends a figure that is not a number", async () => {
+    const e = { ...xs[0], numbers: { "how many": { value: 12, from: "a.json", at: "n" }, "nothing moved": { value: true, from: "a.json", at: "same" } } };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", experiments: [e] }), { status: 200 })));
+    ui(<Research />);
+    await screen.findByText(/Live from the research log at abc1234/);
+    expect(screen.getByText("how many")).toBeTruthy();
+    expect(screen.queryByText("nothing moved")).toBeNull();
+  });
   it("shows every figure as served, rounded but never converted, and leaves out one that did not resolve", () => {
     offline();
     const e = xs.find((x) => x.id === "twin-generative")!;

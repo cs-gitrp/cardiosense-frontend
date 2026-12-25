@@ -6,6 +6,7 @@
 import "@/components/hood/rooms.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Lock } from "lucide-react";
+import { Part } from "@/components/system/Part";
 import { Markdown } from "@/components/system/Markdown";
 import { PROTOCOL } from "@/lib/cardiosense/hood/research";
 import { STATUS, day, entriesOf, entryOf, figure, useDesk, type Experiment } from "@/lib/cardiosense/hood/desk";
@@ -27,7 +28,8 @@ const SHOW: [Show, string][] = [["all", "All"], ["yes", "Worked"], ["no", "Did n
 
 function Card({ e, entry }: { e: Experiment; entry?: Entry }) {
   const st = STATUS[e.status] ?? { word: e.status, worked: "open" as const };
-  const figs = Object.entries(e.numbers ?? {}).filter(([, f]) => f && f.value != null && !f.missing);
+  // a figure is a number: a newer server may also send a true or false, which means nothing beside its label
+  const figs = Object.entries(e.numbers ?? {}).filter(([, f]) => f && typeof f.value === "number" && !f.missing);
   return (
     <article className="rs-one" data-worked={st.worked} aria-labelledby={`card-${e.id}`}>
       <div className="rs-when">
@@ -125,7 +127,7 @@ export default function Research() {
         <div className="rs-filter" role="radiogroup" aria-label="Show">
           {SHOW.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={show === k} onClick={() => setShow(k)}>{name} <span>{count(k)}</span></button>)}
         </div>
-        <div className="rs-book">{shown.map((e) => <Card key={e.id} e={e} entry={entryOf(e, entries)} />)}</div>
+        <div className="rs-book">{shown.map((e) => <Part key={e.id} name={`“${e.question}”`}><Card e={e} entry={entryOf(e, entries)} /></Part>)}</div>
       </section>
 
       <section aria-labelledby="log-h">
