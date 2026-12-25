@@ -15,7 +15,17 @@ import { latestCalm } from "@/lib/watch/calm";
 import { NO_FILTERS, buildDays, calendar, type Filters } from "@/lib/watch/timeline";
 import { Calendar } from "@/components/watch/Calendar";
 import { Trends } from "@/components/watch/Trends";
+import { afibCall } from "@/lib/watch/strip";
+import type { StripMeta } from "@/lib/watch/types";
+import type { KeepStore } from "@/lib/keep/store";
 import type { Profile } from "@/lib/keep/types";
+
+/** Strips saved before the diary compared the two readers don't carry CardioSense's answer: read it from the recording. */
+const withAfib = (s: KeepStore, metas: StripMeta[]) => Promise.all(metas.map(async (m) => {
+  if (m.rhythm.afib !== undefined) return m;
+  const full = await s.strip(m.id);
+  return { ...m, rhythm: { ...m.rhythm, afib: full ? afibCall(full.strip) : null } };
+}));
 
 export default function Diary() {
   const t = useT();
@@ -23,7 +33,7 @@ export default function Diary() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), strips: await s.strips(), readings: await s.readings() }), []);
+  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), strips: await withAfib(s, await s.strips()), readings: await s.readings() }), []);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [day, setDay] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -75,6 +85,8 @@ export default function Diary() {
           <Link href={importHref} className="btn-primary"><Upload size={15} aria-hidden /> {t("watch.diary.add")}</Link>
         </EmptyDay>
       ) : (
+        <>
+        <Trends key={current.id} strips={mine} />
         <div className="wt-book">
           <section aria-label={t("watch.title")} className="min-w-0">
             {calm && (
@@ -85,7 +97,6 @@ export default function Diary() {
               </div>
             )}
 
-            <Trends strips={mine} />
             <div className="wt-filter" role="group" aria-label={t("watch.diary.filters")}>
               <button type="button" aria-pressed={!filters.inconclusive && !filters.symptoms} onClick={() => setFilters(NO_FILTERS)}>{t("watch.diary.all")}</button>
               <button type="button" aria-pressed={filters.inconclusive} onClick={() => toggle("inconclusive")}>{t("watch.diary.inconclusive")}</button>
@@ -121,6 +132,7 @@ export default function Diary() {
           </section>
           <aside><Calendar months={months} selected={day} onSelect={setDay} /></aside>
         </div>
+        </>
       )}
 
       {adding && (

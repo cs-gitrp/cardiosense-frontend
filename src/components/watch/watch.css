@@ -90,16 +90,42 @@
   .dl-mark { width: 40px; margin-left: -15px; } .dl-line span:nth-child(even) { display: none; }
 }
 
-/* Over the weeks: one hue, thin marks, recessive axes; hover finds the nearest strip */
-.wt-trends { display: grid; gap: 10px; margin-bottom: clamp(24px, 3vw, 40px); padding: 18px 0 8px; border-block: 1px solid var(--line); }
-.wt-trends-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.wt-trends-fine { font-size: 15px; color: var(--ink-3); max-width: 70ch; }
-.wt-trends, .wt-tr, .wt-tr figure { min-width: 0; }
-.wt-tr { position: relative; display: grid; gap: 14px; }
-.wt-tr figure { display: grid; gap: 4px; }
-.wt-tr figcaption { font-size: 15px; font-weight: 600; color: var(--ink); }
-.wt-tr figcaption span { display: block; font-size: 13px; font-weight: 400; color: var(--ink-3); }
-.wt-tr svg { display: block; max-width: 100%; overflow: visible; touch-action: pan-y; }
+/* All the strips together: two readers of one recording, and three charts on one time line. One hue, thin marks. */
+.wa { display: grid; gap: clamp(40px, 4.4vw, 68px); padding-top: 26px; border-top: 1.5px solid var(--ink); }
+.wa > *, .wa-grid > *, .wa-differ > *, .wt-tr, .wt-tr figure { min-width: 0; }
+.wa-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 18px 60px; }
+.wa-head h2 { max-width: 11ch; }
+.wa-head > div { display: grid; gap: 12px; } .wa-head p { max-width: 68ch; color: var(--ink-2); }
+.wa-head .wa-lede { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
+.wa-lede b { font-weight: 650; color: var(--heart); }
+.wa-fine { font-size: 15px; color: var(--ink-3); }
+
+/* the same recording between its two answers: the watch above the paper on the left, CardioSense under it on the right */
+.wa-differ { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 26px 60px; }
+.wa-differ > :first-child { align-self: start; position: sticky; top: 110px; } .wa-differ > :first-child p { margin-top: 10px; font-size: 16px; color: var(--ink-2); max-width: 36ch; }
+.wa-differ > .pen-link { grid-column: 2; justify-self: start; }
+.wa-differ ol { display: grid; gap: clamp(40px, 4vw, 60px); }
+.wa-differ li { display: grid; }
+.wa-said { position: relative; display: grid; gap: 1px; justify-self: start; padding: 0 0 12px 18px; }
+.wa-said small { font-size: 15px; color: var(--ink-3); } .wa-said b { font: 640 clamp(20px, 1.8vw, 26px)/1.2 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.wa-said::before { content: ""; position: absolute; left: 0; top: 4px; bottom: -14px; width: 2px; background: var(--ink); z-index: 1; }
+.wa-said[data-ours] { justify-self: end; text-align: right; padding: 12px 18px 0 0; } .wa-said[data-ours] b { color: var(--heart); }
+.wa-said[data-ours]::before { left: auto; right: 0; top: -14px; bottom: 4px; background: var(--pen); }
+.wa-differ li > .pen-link { justify-self: start; margin-top: 6px; } .wa-differ li > .wa-fine:not(.wa-paper) { margin-top: 8px; }
+.wa-paper { overflow: hidden; border-block: 1px solid var(--grid-major); background: var(--paper); container-type: inline-size; }
+/* the sheet keeps its place while a strip is read; the trace turns to two rows of five seconds under 560 px */
+.wa-sheet { aspect-ratio: 250 / 36; } @container (max-width: 559.9px) { .wa-sheet { aspect-ratio: 125 / 72; } }
+.wa-paper.wa-fine { padding: 22px 18px; }
+
+.wa-over { display: grid; gap: 22px; }
+.wa-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wa-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 34px clamp(34px, 4.4vw, 76px); align-items: start; }
+.wt-tr { display: grid; gap: 22px; }
+.wt-tr figure { display: grid; gap: 6px; }
+.wt-tr figcaption { font-size: 16px; font-weight: 600; color: var(--ink); }
+.wt-tr figcaption span { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.wt-tr figcaption .wa-key { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 2px; } .wa-key i { display: inline-flex; align-items: center; gap: 6px; font-style: normal; } .wa-key svg { flex: none; }
+.wt-tr figure > svg { display: block; max-width: 100%; overflow: visible; touch-action: pan-y; cursor: pointer; }
 .wt-tr-grid { stroke: var(--line); stroke-width: 1; }
 .wt-tr-base { stroke: var(--line-strong); stroke-width: 1; }
 .wt-tr-band { fill: var(--ink); opacity: .05; }
@@ -108,7 +134,23 @@
 .wt-tr-dot { fill: var(--heart); stroke: var(--bg); stroke-width: 2; transition: r .15s; }
 [data-hot] > .wt-tr-dot, .wt-tr-dot[data-hot] { r: 6; }
 .wt-tr-cross { stroke: var(--ink-3); stroke-width: 1; }
-.wt-tr-tip { position: absolute; top: 0; z-index: 3; display: grid; gap: 2px; width: 200px; padding: 9px 12px; border-radius: 8px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow-2); font-size: 13px; }
-.wt-tr-tip b { font: 640 20px/1.1 var(--font-display); }
-.wt-tr-tip .pen-link { color: var(--bg); margin-top: 4px; }
-@media (prefers-reduced-motion: reduce) { .wt-tr-dot { transition: none; } }
+.wa-ans { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8; } .wa-ans[data-said="af"] { fill: var(--ink); }
+.wa-none { stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; }
+.wa-tie { stroke: var(--line-strong); stroke-width: 1.5; } .wa-tie[data-differ] { stroke: var(--pen); stroke-width: 3; }
+[data-hot] > .wa-ans { r: 6.5; }
+
+.wa-reader { position: sticky; top: 110px; display: grid; gap: 14px; }
+.wa-turn { display: flex; align-items: center; gap: 12px; font: 500 15px var(--font-hm); color: var(--ink-3); }
+.wa-turn button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--ink); transition: background-color .2s, transform .4s var(--ease-spring); }
+.wa-turn button:hover:not(:disabled) { background: var(--surface-2); } .wa-turn button:active:not(:disabled) { transform: scale(.92); } .wa-turn button:disabled { opacity: .35; }
+.wa-reader dl { display: grid; } .wa-reader dl > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.wa-reader dt { font-size: 15px; color: var(--ink-3); } .wa-reader dd { font-weight: 550; overflow-wrap: anywhere; }
+.wa-reader > .pen-link { justify-self: start; }
+.wa-mark { display: block; font-size: 14px; color: var(--heart); }
+.wa-limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 50px; padding-top: 18px; border-top: 1px solid var(--line-strong); font-size: 15px; color: var(--ink-3); } .wa-limits b { color: var(--ink); }
+
+@media (max-width: 1000px) { .wa-grid, .wa-limits { grid-template-columns: minmax(0, 1fr); } .wa-reader { position: static; } }
+@media (max-width: 760px) {
+  .wa-head, .wa-differ { grid-template-columns: minmax(0, 1fr); } .wa-differ > :first-child { position: static; } .wa-differ > .pen-link { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .wt-tr-dot, .wa-turn button { transition: none; } }

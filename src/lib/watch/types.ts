@@ -145,7 +145,8 @@ export interface StripMeta {
   noise: string;
   noisySeconds: number;
   reason: { applies: boolean; rule: string | null; strength: Strength | null };
-  rhythm: { status: DiagnosisStatus; likely: { code: string; name: string; probability: number }[] };
+  /** `afib`: what this reading called atrial fibrillation, or null when it gave no answer. Absent on strips saved before 25 Dec 2026. */
+  rhythm: { status: DiagnosisStatus; likely: { code: string; name: string; probability: number }[]; afib?: Call | null };
   note: SymptomNote | null;
   bytes: number;
   beatTest: BeatTest | null;

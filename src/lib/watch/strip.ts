@@ -2,6 +2,7 @@
  * One watch strip's facts, worked out once when it is saved: what the diary lists, how it is grouped and filtered,
  * and the calm status it shows. Pure functions.
  */
+import type { Call } from "../cardiosense/types";
 import type { SymptomNote } from "../keep/types";
 import {
   NEEDS_EXPLAINING,
@@ -37,6 +38,12 @@ export function stripMoment(s: Pick<StripMeta, "recorded" | "savedAt">): number 
 
 export const needsReason = (k: LabelKind) => NEEDS_EXPLAINING.includes(k);
 
+/** What this reading called atrial fibrillation on the strip; null when it could not read it or gave no call. */
+export function afibCall(s: Pick<WatchStrip, "rhythm">): Call | null {
+  if (s.rhythm?.status !== "ok" && s.rhythm?.status !== "caution") return null;
+  return s.rhythm.statements?.find((x) => x.code === "AFIB")?.call ?? null;
+}
+
 export function summarizeStrip(s: WatchStrip, ids: { id: string; profileId: string; savedAt: string; note?: SymptomNote | null; beatTest: BeatTest | null }): StripMeta {
   const avg = fin(s.rate?.average_bpm);
   const st = s.rhythm?.statements ?? [];
@@ -70,6 +77,7 @@ export function summarizeStrip(s: WatchStrip, ids: { id: string; profileId: stri
       status: s.rhythm?.status ?? "unavailable",
       likely: read ? st.filter((x) => x.call === "likely").sort((a, b) => b.probability - a.probability)
         .map((x) => ({ code: x.code, name: x.name, probability: x.probability })) : [],
+      afib: afibCall(s),
     },
     note: ids.note ?? null,
     bytes: JSON.stringify(s).length,

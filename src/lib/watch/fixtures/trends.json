@@ -1,0 +1,1078 @@
+{
+ "strips": [
+  {
+   "file": "s1.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-20T21:30:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Atrial Fibrillation",
+    "kind": "af",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 104.0,
+    "min_bpm": 99.0,
+    "max_bpm": 111.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 3,
+     "V": 0
+    },
+    "early_beats": 3,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "unlikely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s2.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-10-02T08:00:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Sinus Rhythm",
+    "kind": "sinus",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 64.0,
+    "min_bpm": 59.0,
+    "max_bpm": 71.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "unlikely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s3.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-12-15T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Sinus Rhythm",
+    "kind": "sinus",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 88.0,
+    "min_bpm": 83.0,
+    "max_bpm": 95.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 1,
+     "V": 0
+    },
+    "early_beats": 1,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "likely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s4.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-01T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Atrial Fibrillation",
+    "kind": "af",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 112.0,
+    "min_bpm": 107.0,
+    "max_bpm": 119.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "likely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s5.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-05T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Inconclusive",
+    "kind": "inconclusive",
+    "classified": false,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 71.0,
+    "min_bpm": 66.0,
+    "max_bpm": 78.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 2,
+     "V": 0
+    },
+    "early_beats": 2,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "likely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s6.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": null,
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Sinus Rhythm",
+    "kind": "sinus",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 70.0,
+    "min_bpm": 65.0,
+    "max_bpm": 77.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "unlikely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s7.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-09T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Poor Recording",
+    "kind": "poor_recording",
+    "classified": false,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": null,
+    "min_bpm": null,
+    "max_bpm": null
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [
+       "very noisy"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [
+       "very noisy"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [
+       "very noisy"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [
+       "very noisy"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 20.0,
+    "noisy_fraction": 0.6666666666666666,
+    "verdict": "mostly noisy"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "unlikely"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s8.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-12T07:10:00+05:30",
+   "seconds": 25.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Sinus Rhythm",
+    "kind": "sinus",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 75.5,
+    "min_bpm": 70.5,
+    "max_bpm": 82.5
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [
+       "very noisy"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 5.0,
+    "noisy_fraction": 0.16666666666666666,
+    "verdict": "partly noisy"
+   },
+   "rhythm": {
+    "status": "refused",
+    "statements": []
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s9.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-11-25T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Atrial Fibrillation",
+    "kind": "af",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 96.0,
+    "min_bpm": 91.0,
+    "max_bpm": 103.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "can't tell"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  },
+  {
+   "file": "s10.csv",
+   "vendor": "apple",
+   "source": "csv",
+   "recorded": "2026-12-01T07:10:00+05:30",
+   "seconds": 30.0,
+   "fs": 512,
+   "lead": "I",
+   "watch": {
+    "label": "Sinus Rhythm",
+    "kind": "sinus",
+    "classified": true,
+    "software_version": "2",
+    "device": null
+   },
+   "rate": {
+    "average_bpm": 68.0,
+    "min_bpm": 63.0,
+    "max_bpm": 75.0
+   },
+   "beats": {
+    "list": [],
+    "counts": {
+     "N": 30,
+     "S": 0,
+     "V": 0
+    },
+    "early_beats": 0,
+    "classifier": {
+     "name": "b",
+     "version": "1"
+    }
+   },
+   "noise": {
+    "segments": [
+     {
+      "start_s": 0,
+      "end_s": 5,
+      "issues": [
+       "baseline wander"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 5,
+      "end_s": 10,
+      "issues": [
+       "baseline wander"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 10,
+      "end_s": 15,
+      "issues": [
+       "baseline wander"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 15,
+      "end_s": 20,
+      "issues": [
+       "baseline wander"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 20,
+      "end_s": 25,
+      "issues": [
+       "baseline wander"
+      ],
+      "noise_ratio": 0.1
+     },
+     {
+      "start_s": 25,
+      "end_s": 30,
+      "issues": [],
+      "noise_ratio": 0.1
+     }
+    ],
+    "noisy_seconds": 0.0,
+    "noisy_fraction": 0.0,
+    "verdict": "clean"
+   },
+   "rhythm": {
+    "status": "ok",
+    "statements": [
+     {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "probability": 0.5,
+      "threshold": 0.5,
+      "call": "can't tell"
+     }
+    ]
+   },
+   "irregularity": {},
+   "explanation": null,
+   "display": {
+    "fs": 125,
+    "units": "mV",
+    "signal": []
+   },
+   "notes": []
+  }
+ ],
+ "trends": {
+  "strips": 10,
+  "span": {
+   "first": "2026-10-02T08:00:00+05:30",
+   "last": "2026-12-15T07:10:00+05:30",
+   "days": 74.0,
+   "strips_without_a_date": 1
+  },
+  "recorded_seconds": 295.0,
+  "heart_rate": {
+   "per_strip": [
+    {
+     "recorded": "2026-10-02T08:00:00+05:30",
+     "bpm": 64.0
+    },
+    {
+     "recorded": "2026-11-01T07:10:00+05:30",
+     "bpm": 112.0
+    },
+    {
+     "recorded": "2026-11-05T07:10:00+05:30",
+     "bpm": 71.0
+    },
+    {
+     "recorded": "2026-11-12T07:10:00+05:30",
+     "bpm": 75.5
+    },
+    {
+     "recorded": "2026-11-20T21:30:00+05:30",
+     "bpm": 104.0
+    },
+    {
+     "recorded": "2026-11-25T07:10:00+05:30",
+     "bpm": 96.0
+    },
+    {
+     "recorded": "2026-12-01T07:10:00+05:30",
+     "bpm": 68.0
+    },
+    {
+     "recorded": "2026-12-15T07:10:00+05:30",
+     "bpm": 88.0
+    },
+    {
+     "recorded": null,
+     "bpm": 70.0
+    }
+   ],
+   "median_bpm": 75.5,
+   "lowest_bpm": 64.0,
+   "highest_bpm": 112.0,
+   "what_it_is": "the average rate of each strip, in the order they were recorded"
+  },
+  "watch_said": {
+   "Sinus Rhythm": 5,
+   "Atrial Fibrillation": 3,
+   "Inconclusive": 1,
+   "Poor Recording": 1
+  },
+  "this_reading_said": {
+   "no finding called likely": 6,
+   "AFIB": 3
+  },
+  "disagreements": [
+   {
+    "recorded": "2026-11-20T21:30:00+05:30",
+    "file": "s1.csv",
+    "watch_said": "Atrial Fibrillation",
+    "this_reading_said": "no finding called likely"
+   },
+   {
+    "recorded": "2026-12-15T07:10:00+05:30",
+    "file": "s3.csv",
+    "watch_said": "Sinus Rhythm",
+    "this_reading_said": "AFIB"
+   }
+  ],
+  "extra_beats": {
+   "strips_with_any": 3,
+   "most_in_one_strip": 3,
+   "total": 6
+  },
+  "hard_to_read": {
+   "strips": 1,
+   "what_it_is": "strips where at least 50% of the five-second segments had a noise problem: a fact about the recording, not about the heart"
+  },
+  "limits": [
+   "These are the recordings you took, not a sample of your heart: people record when they feel something, when the watch asks them to, and when they remember. The quiet times are missing, so nothing here is a rate per day.",
+   "Each strip is about 30 seconds of one lead from your wrist. A normal strip does not mean a normal day, and the gaps between strips hold no information at all.",
+   "Where this reading and the watch disagree, neither is a diagnosis. Both are reading the same short recording, and a doctor looking at it may say something different from either."
+  ]
+ }
+}
