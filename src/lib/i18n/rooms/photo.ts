@@ -29,6 +29,7 @@ export const photoEn = {
       working: "Working",
       waiting: "Waiting",
     },
+    coach: { open: "Photograph a printout" },
     why: {
       title: "Why we couldn't read this photo",
       said: "The reader said: {msg}",
@@ -216,6 +217,7 @@ export const photoHinglish: typeof photoEn = {
       working: "Chal raha hai",
       waiting: "Intezaar",
     },
+    coach: { open: "Printout ki photo lein" },
     why: {
       title: "Hum yeh photo kyun nahi padh paaye",
       said: "Reader ne kaha: {msg}",

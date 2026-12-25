@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Camera, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { PaperTrace } from "./PaperTrace";
 import { ACCEPTED, checkUpload, type UploadCheck } from "@/lib/cardiosense/reading";
 import { Segmented } from "@/components/ui/Segmented";
@@ -10,6 +11,13 @@ import { isWatchInput } from "@/lib/watch/importer";
 import { PHOTO_EXT, checkPhoto, isPdf, isPhotoFile } from "@/lib/cardiosense/photo";
 import { setPendingPhotoFiles } from "@/lib/keep/pendingPhotos";
 import Link from "next/link";
+import type { PhotoLayout } from "@/lib/cardiosense/photo";
+import { useLens } from "@/lib/prefs/useLens";
+
+// the camera coach and its model load only when someone asks for the camera
+const CameraCoach = dynamic(() => import("@/components/coach").then((m) => m.CameraCoach), {
+  ssr: false, loading: () => <p className="feed-cam-wait" role="status">Opening the camera coach…</p>,
+});
 
 export interface UploadRequest {
   files: File[];
@@ -41,8 +49,8 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; rateMessage?: string | null;
   /** Watch ECGs (an Apple Health export, Apple ECG CSVs, watch PDFs) go to the watch diary instead. */
   onWatch?: (files: File[]) => void;
-  /** A photo, scan or PDF of a paper ECG goes to the photo reader. */
-  onPhoto?: (file: File) => void;
+  /** A photo, scan or PDF of a paper ECG goes to the photo reader, with the layout the camera coach was sure of. */
+  onPhoto?: (file: File, layout?: PhotoLayout | null) => void;
 }) {
   const t = useT();
   const say = useCheckText();
@@ -55,6 +63,13 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   const ids = { rate: useId(), units: useId(), help: useId(), pdf: useId() };
   const showMore = more || !!askRate;
   const [watch, setWatch] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const lens = useLens();
+  const cam = useRef<HTMLDivElement>(null);
+  // bring the camera into view as it opens, just under the header
+  useEffect(() => {
+    if (camera) requestAnimationFrame(() => cam.current?.scrollIntoView?.({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  }, [camera]);
   useEffect(() => {
     let live = true;
     setWatch(false);
@@ -91,6 +106,13 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
 
   return (
     <form onSubmit={submit} className="feed" aria-describedby={ids.help} data-drag={drag ? "" : undefined} data-has={files.length ? "" : undefined}>
+      {camera && onPhoto ? (
+        <div ref={cam} className="feed-cam">
+          <div className="feed-cam-in">
+            <CameraCoach lens={lens} onClose={() => setCamera(false)} onPhoto={(f, report) => { setCamera(false); onPhoto(f, report.layout); }} />
+          </div>
+        </div>
+      ) : (
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
@@ -101,7 +123,12 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
         <div className="feed-say">
           <p className="feed-drop">{drag ? t("upload.dropping") : t("upload.drop")}</p>
           <p id={ids.help} className="feed-help">{t("upload.formats")}</p>
-          <button type="button" className={files.length ? "btn-secondary" : "btn-primary"} onClick={() => input.current?.click()}>{files.length ? "Choose more files" : t("upload.choose")}</button>
+          <div className="feed-acts">
+            <button type="button" className={files.length ? "btn-secondary" : "btn-primary"} onClick={() => input.current?.click()}>{files.length ? "Choose more files" : t("upload.choose")}</button>
+            {onPhoto && !files.length && (
+              <button type="button" className="btn-secondary" onClick={() => setCamera(true)}><Camera size={16} aria-hidden /> {t("photo.coach.open")}</button>
+            )}
+          </div>
         </div>
         <input
           ref={input}
@@ -114,6 +141,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
           onChange={(e) => { add(e.target.files); e.target.value = ""; }}
         />
       </div>
+      )}
 
       <div className="feed-set">
       {files.length > 0 && (

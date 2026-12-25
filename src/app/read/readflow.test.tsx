@@ -19,6 +19,16 @@ vi.mock("@/lib/cardiosense/photo", async (orig) => ({
   readPhoto: (...a: unknown[]) => readPhoto(...a),
 }));
 
+// the camera coach stands in for the camera: it hands over one photo and the layout it was sure of
+vi.mock("@/components/coach", () => ({
+  CameraCoach: ({ onPhoto, onClose }: { onPhoto: (f: File, r: { layout: string }) => void; onClose: () => void }) => (
+    <div data-testid="fake-coach">
+      <button type="button" onClick={() => onPhoto(new File(["x"], "camera.jpg", { type: "image/jpeg" }), { layout: "3x4" })}>Use this photo</button>
+      <button type="button" onClick={onClose}>Close</button>
+    </div>
+  ),
+}));
+
 import ReadFlow from "./ReadFlow";
 
 afterEach(() => { cleanup(); readPhoto.mockReset(); });
@@ -49,6 +59,21 @@ describe("/read with a photo", () => {
     expect(readPhoto.mock.calls[1][0]).toBe(file);
     expect(readPhoto.mock.calls[1][1].layout).toBe("12x1");
     expect(screen.getByText("Your photo (read in memory, not kept)")).toBeTruthy();
+  });
+
+  it("photograph a printout: the coach opens where the paper was, and its photo is read with the layout it was sure of", async () => {
+    readPhoto.mockImplementationOnce(async () => JSON.parse(JSON.stringify(answer)));
+    render(<PrefsProvider initial={{ theme: "light", lens: "me", lang: "en" }}><ReadFlow /></PrefsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /Photograph a printout/ }));
+    expect(await screen.findByTestId("fake-coach")).toBeTruthy();
+    expect(screen.queryByText(/Drop it on the paper/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(await screen.findByText(/Drop it on the paper/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Photograph a printout/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Use this photo" }));
+    await screen.findByRole("heading", { name: "Your photo, as we traced it" });
+    expect(readPhoto.mock.calls[0][0].name).toBe("camera.jpg");
+    expect(readPhoto.mock.calls[0][1].layout).toBe("3x4");
   });
 
   it("cancel goes back without an error", async () => {

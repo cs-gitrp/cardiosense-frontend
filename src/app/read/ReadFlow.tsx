@@ -238,7 +238,7 @@ export default function ReadFlow() {
       <div hidden={busy}>
         <section aria-labelledby="up-h">
           <h2 id="up-h" className="sr-only">{t("upload.yours")}</h2>
-          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} onPhoto={(f) => void readPhotoFile(f)} />
+          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} onPhoto={(f, layout) => void readPhotoFile(f, layout ?? null)} />
         </section>
         <section aria-labelledby="demo-h" className="rd-demos">
           <div className="rd-demos-head">
