@@ -69,7 +69,7 @@ describe("/see/map", () => {
   it("without WebGL the canvas says what it shows (the lists carry the content)", async () => {
     ui(<MapRoom />);
     expect(await screen.findByRole("application")).toBeTruthy();
-    expect(screen.getByRole("application").textContent).toMatch(/3D map of 21,799 ECGs/);
+    await waitFor(() => expect(screen.getByRole("application").textContent).toMatch(/3D map of 21,799 ECGs/));
   });
   it("placing a demo ECG in the browser gives the server's neighbours", async () => {
     ui(<MapRoom />, "clinician");
