@@ -5,7 +5,7 @@ import type { Lang, Lens } from "@/lib/prefs/prefs";
 import { fair } from "@/lib/cardiosense/hood/fair";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
-import { BUILT, entriesOf, figure } from "@/lib/cardiosense/hood/desk";
+import { BUILT, entriesOf, figure, figuresOf, percent } from "@/lib/cardiosense/hood/desk";
 import { IMAGE_DB } from "@/lib/cardiosense/hood/datasets";
 import { inventedNumbers, pageText } from "@/lib/cardiosense/hood/testFacts";
 import Research from "./Research";
@@ -29,7 +29,8 @@ describe("/research", () => {
       const card = screen.getByRole("article", { name: e.question });
       expect(within(card).getByText(e.rule)).toBeTruthy();
       expect(within(card).getByText(e.rule_source)).toBeTruthy();
-      expect(within(card).getByText(e.result)).toBeTruthy();
+      expect(card.querySelector(".rs-came")!.textContent).toContain(e.result.replaceAll("**", ""));
+      expect(card.querySelector(".rs-came")!.textContent).not.toContain("**");
     }
     const when = Array.from(document.querySelectorAll(".rs-when")).map((el) => el.textContent);
     expect(when.filter((w) => /^Rule written \d+ \w{3} 2026, before the answer$/.test(w ?? ""))).toHaveLength(xs.length);
@@ -53,13 +54,19 @@ describe("/research", () => {
     expect(screen.getByText("how many")).toBeTruthy();
     expect(screen.queryByText("nothing moved")).toBeNull();
   });
-  it("shows every figure as served, rounded but never converted, and leaves out one that did not resolve", () => {
+  it("shows every figure as served, rounded, and leaves out one that did not resolve", () => {
     offline();
     const e = xs.find((x) => x.id === "twin-generative")!;
     const [label, f] = Object.entries(e.numbers!)[0];
     ui(<Research />);
     const card = screen.getByRole("article", { name: e.question });
-    expect(within(card).getByText(label).nextElementSibling?.textContent).toBe(figure(f.value!));
+    expect(f.value).toBeGreaterThan(0);
+    expect(within(card).getByText(label).nextElementSibling?.firstChild?.textContent).toBe(percent(f.value!));
+    // no figure is dropped: each is either a row or the bar on one
+    for (const x of xs) {
+      const all = Object.entries(x.numbers ?? {}).filter(([, g]) => typeof g.value === "number"), rows = figuresOf(x.numbers).map((r) => r.label);
+      for (const [l, g] of all) expect(rows.includes(l) || g.bar_for!.every((j) => rows.includes(j)), `${x.id}: ${l}`).toBe(true);
+    }
     expect([figure(0.8098), figure(1192), figure(0.00864), figure(0.95)]).toEqual(["0.81", "1,192", "0.0086", "0.95"]);
     cleanup();
     const broken = { ...desk, experiments: [{ ...e, numbers: { [label]: { value: null, missing: true } } }] };
@@ -79,6 +86,26 @@ describe("/research", () => {
     const lost = n["served model, clean recordings"].value! - n["wander-trained model, clean recordings"].value!;
     fireEvent.click(screen.getByRole("button", { name: "It was not" }));
     expect(document.body.textContent).toContain(`on clean recordings it lost ${figure(lost)}`);
+  });
+  it("writes a share as a percent and puts each bar with the figure it judges", () => {
+    const share = { value: 0.8098, kind: "share" as const }, auc = { value: 0.9334, kind: "score" as const };
+    expect(figuresOf({ a: share, auc })).toEqual([{ label: "a", text: "81%" }, { label: "auc", text: "0.93" }]);
+    const bar = (...l: string[]) => ({ value: 0.95, kind: "share" as const, bar_for: l });
+    expect(figuresOf({ a: share, b: share, "the bar": bar("a", "b") })).toEqual([{ label: "a", text: "81%", bar: "95%" }, { label: "b", text: "81%", bar: "95%" }]);
+    // the figure it judges did not resolve: the bar is still shown, on its own
+    expect(figuresOf({ a: { value: null, missing: true }, "the bar": bar("a") })).toEqual([{ label: "the bar", text: "95%" }]);
+    expect(figuresOf({ a: { value: 0.8098 } })[0].text).toBe("0.81");   // an older server says no kind
+    expect([1, 0, 0.0472, 0.9998, 0.0001].map(percent)).toEqual(["100%", "0%", "4.7%", "over 99.9%", "under 0.1%"]);
+  });
+  it("counts what only partly worked on its own, not as worked", () => {
+    offline();
+    ui(<Research />);
+    const n = xs.filter((e) => e.status === "partial").length;
+    expect(n).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("radio", { name: /^Partly/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(n);
+    fireEvent.click(screen.getByRole("radio", { name: /^Worked/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(xs.filter((e) => e.status === "passed").length);
   });
   it("renders every log entry and the protocol", () => {
     offline();

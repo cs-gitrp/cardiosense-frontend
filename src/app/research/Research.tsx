@@ -9,7 +9,7 @@ import { Lock } from "lucide-react";
 import { Part } from "@/components/system/Part";
 import { Markdown } from "@/components/system/Markdown";
 import { PROTOCOL } from "@/lib/cardiosense/hood/research";
-import { STATUS, day, entriesOf, entryOf, figure, useDesk, type Experiment } from "@/lib/cardiosense/hood/desk";
+import { STATUS, day, entriesOf, entryOf, figure, figuresOf, useDesk, type Experiment, type Worked } from "@/lib/cardiosense/hood/desk";
 import type { Entry } from "@/lib/cardiosense/hood/research";
 
 /** Tables inside rendered Markdown scroll sideways on phones: make each scrolling box reachable by keyboard. */
@@ -23,13 +23,16 @@ function useFocusableScrollers() {
   return ref;
 }
 
-type Show = "all" | "yes" | "no" | "open";
-const SHOW: [Show, string][] = [["all", "All"], ["yes", "Worked"], ["no", "Did not work"], ["open", "Still being measured"]];
+type Show = "all" | Worked;
+const SHOW: [Show, string][] = [["all", "All"], ["yes", "Worked"], ["partly", "Partly"], ["no", "Did not work"], ["open", "Still being measured"]];
+
+/** A result line may set words in **bold**; everything else in it is plain text. */
+const bold = (s: string) => s.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
 
 function Card({ e, entry }: { e: Experiment; entry?: Entry }) {
   const st = STATUS[e.status] ?? { word: e.status, worked: "open" as const };
   // a figure is a number: a newer server may also send a true or false, which means nothing beside its label
-  const figs = Object.entries(e.numbers ?? {}).filter(([, f]) => f && typeof f.value === "number" && !f.missing);
+  const figs = figuresOf(e.numbers);
   return (
     <article className="rs-one" data-worked={st.worked} aria-labelledby={`card-${e.id}`}>
       <div className="rs-when">
@@ -44,11 +47,11 @@ function Card({ e, entry }: { e: Experiment; entry?: Entry }) {
       <div className="rs-came">
         <p className="rs-verdict">{st.word}</p>
         {e.ships != null && <p className="rs-ships" data-ships={e.ships || undefined}>{e.ships ? "In the product" : "Not in the product"}</p>}
-        <p>{e.result}</p>
+        <p>{bold(e.result)}</p>
         {figs.length > 0 && (
           <dl className="rs-figs">
-            {figs.map(([label, f]) => (
-              <div key={label}><dt>{label}</dt><dd>{figure(f.value!)}</dd></div>
+            {figs.map(({ label, text, bar }) => (
+              <div key={label}><dt>{label}</dt><dd>{text}{bar && <span className="rs-bar">bar {bar}</span>}</dd></div>
             ))}
           </dl>
         )}
@@ -125,7 +128,7 @@ export default function Research() {
       <section aria-labelledby="desk-h">
         <h2 id="desk-h" className="sr-only">Experiments</h2>
         <div className="rs-filter" role="radiogroup" aria-label="Show">
-          {SHOW.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={show === k} onClick={() => setShow(k)}>{name} <span>{count(k)}</span></button>)}
+          {SHOW.filter(([k]) => k === show || count(k) > 0).map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={show === k} onClick={() => setShow(k)}>{name} <span>{count(k)}</span></button>)}
         </div>
         <div className="rs-book">{shown.map((e) => <Part key={e.id} name={`“${e.question}”`}><Card e={e} entry={entryOf(e, entries)} /></Part>)}</div>
       </section>

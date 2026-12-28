@@ -4,6 +4,9 @@ export interface Change { title: string; what: string; href?: string; kind: "new
 export interface Day { date: string; changes: Change[] }
 
 export const CHANGES: Day[] = [
+  { date: "2026-12-28", changes: [
+    { kind: "new", title: "Four more experiments, two that miss their bar", what: "How often an ordinary photo is refused, how closely the overlay sits on your printed trace, and how well the printed words are read and sorted. What only partly worked now has its own button, instead of counting as worked.", href: "/research" },
+  ] },
   { date: "2026-12-25", changes: [
     { kind: "fixed", title: "The drop at other hospitals was bigger than we showed", what: "Each outside hospital was set beside our average over all 71 findings, though it was scored on 6 to 17 of them. On the same findings the drop is larger at all five, and one hospital that looked better than home is not. Every average now carries its 95% range too.", href: "/evidence#hospitals" },
     { kind: "fixed", title: "The evidence and research pages stay up", what: "A new kind of result from the server could stop either page opening. Now a part that can't be drawn says so, and the rest stays." },
