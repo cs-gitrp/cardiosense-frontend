@@ -13,12 +13,13 @@
 .now-line small a:hover { color: var(--ink); }
 
 /* a measurement that needs a doctor today: the strongest ink on the page after a 112 banner */
-.today { margin: 18px 0 6px; padding: 20px 24px 22px; background: var(--heart-soft); box-shadow: inset 0 0 0 1.5px var(--heart-line), inset 6px 0 0 var(--pen); border-radius: 4px 16px 16px 4px; max-width: 64ch; }
-.today-h { margin-bottom: 10px; font: 640 clamp(21px, 1.9vw, 27px)/1.1 var(--font-display); font-variation-settings: "wdth" 110; letter-spacing: -.03em; color: var(--heart); }
-.today li + li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--heart-line); }
-.today li p { font-size: 17px; line-height: 1.45; color: var(--ink); }
-.today li a { display: inline-block; margin-top: 5px; font-size: 13px; line-height: 1.4; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-.today li a:hover { color: var(--ink); }
+.dr { margin: 20px 0 6px; padding: 22px 26px 24px; background: var(--heart-soft); box-shadow: inset 0 0 0 1.5px var(--heart-line); border-radius: 4px 20px 20px 20px; max-width: 64ch; }
+.dr-h { margin-bottom: 10px; font: 640 clamp(21px, 1.9vw, 27px)/1.1 var(--font-display); font-variation-settings: "wdth" 110; letter-spacing: -.03em; color: var(--heart); }
+.dr li + li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--heart-line); }
+.dr li p { font: 560 clamp(18px, 1.45vw, 22px)/1.34 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.018em; color: var(--ink); text-wrap: pretty; }
+.dr li p.dr-of { font: 500 13px/1.4 var(--font-hm); letter-spacing: 0; color: var(--ink-2); }
+.dr li a { display: inline-block; margin-top: 9px; font-size: 13px; line-height: 1.4; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.dr li a:hover { color: var(--ink); }
 
 /* serious findings it can't settle: named, each with the mark every "can't tell" carries */
 .unset-and { margin-top: 22px; font-size: 17px; line-height: 1.45; color: var(--ink-2); max-width: 56ch; }
@@ -31,4 +32,4 @@
 .unset span { margin-left: auto; white-space: nowrap; font: 500 15px/1.3 var(--font-body); letter-spacing: 0; color: var(--ink-2); }
 .unset + p { margin-top: 12px; font-size: 15px; color: var(--ink-2); max-width: 56ch; }
 .unset + p a { text-decoration: underline; text-underline-offset: 3px; }
-.today-of { font: 500 13px/1.4 var(--font-hm); color: var(--ink-2); overflow-wrap: anywhere; }
+.dr-of { font: 500 13px/1.4 var(--font-hm); color: var(--ink-2); overflow-wrap: anywhere; }

@@ -94,7 +94,7 @@ export default function Research() {
           </p>
           <p className="hr-note" data-testid="desk-source">
             {live ? `Live from the research log at ${desk.commit ?? "an unknown commit"}.` : `From the copy made when this page was built (${desk.commit ?? "unknown commit"}); the live log could not be reached.`}{" "}
-            {desk.how_this_is_made}
+            The rule is quoted from the plan written before each result, and every number is read from its result file.
           </p>
         </div>
       </header>

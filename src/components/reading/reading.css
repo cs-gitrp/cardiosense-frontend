@@ -20,7 +20,7 @@
 @media (prefers-reduced-motion: reduce) { .feed-cam { animation: none; } }
 .feed-drop { font: 620 clamp(27px, 3.4vw, 50px)/1 var(--font-display); font-variation-settings: "wdth" 112; letter-spacing: -.04em; width: fit-content; }
 .feed-help { max-width: 62ch; margin: 12px 0 20px; font-size: 15px; color: var(--ink-2); }
-.feed-set { display: grid; gap: 16px; padding-top: 20px; }
+.feed-set { display: grid; gap: 16px; padding-top: 20px; scroll-margin-block: 80px 26px; }
 
 .rd-demos { margin-top: 90px; }
 .rd-demos-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 60px; align-items: end; margin-bottom: 22px; }

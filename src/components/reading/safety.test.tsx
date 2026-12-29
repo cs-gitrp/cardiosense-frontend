@@ -117,7 +117,8 @@ describe("a child's ECG", () => {
   it("says who CardioSense reads, and shows the trace without adult numbers or retake tips", () => {
     ui(<ReadingView analysis={real("child")} title="kid.csv" />);
     expect(h1()).toBe("CardioSense reads adults' hearts.");
-    expect(screen.getAllByText(/someone aged 9/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/someone aged 9/)).toHaveLength(1);
+    expect(screen.getByText(/Nothing was read from it/)).toBeTruthy();
     expect(screen.queryByText(/couldn't read this one|Not enough to go on/i)).toBeNull();
     expect(document.querySelector(".rd-heart, .rd-nums, #findings, #doctor")).toBeNull();
     expect(explain(real("child")).some((p) => p.kind === "other")).toBe(false);

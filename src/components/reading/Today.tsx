@@ -8,14 +8,14 @@ export function Today({ items, headed = true }: { items: Item[]; /** false when 
   const lang = useLang();
   if (!items.length) return null;
   return (
-    <section className="today" aria-label="See a doctor today" data-testid="today">
-      {headed && <p className="today-h">See a doctor today</p>}
+    <section className="dr" aria-label="See a doctor today" data-testid="today">
+      {headed && <p className="dr-h">See a doctor today</p>}
       <ul>
         {items.map((x) => {
           const s = webSource(x.source);
           return (
             <li key={x.code}>
-              {x.of && <p className="today-of">{x.of}</p>}
+              {x.of && <p className="dr-of">{x.of}</p>}
               <p>{said(x, lang)}</p>
               {s && <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>}
             </li>

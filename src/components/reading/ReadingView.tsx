@@ -8,7 +8,7 @@ import { EcgViewer } from "@/components/ecg";
 import { SeeYourHeart } from "@/components/see";
 import { WhereYouLand } from "@/components/hood/WhereYouLand";
 import { splitNotes } from "@/lib/cardiosense/reading";
-import { withDoubts } from "@/lib/cardiosense/safety";
+import { isChild, withDoubts } from "@/lib/cardiosense/safety";
 import { fullyMeasured } from "@/lib/cardiosense/words";
 import type { Analysis } from "@/lib/cardiosense/types";
 import "./reading.css";
@@ -93,8 +93,8 @@ export function ReadingView({ analysis, title, badge, actions, guide, whose, pho
 
       <div id="answer">
         <Opening a={a} title={title} demo={!!demoId} badge={badge} actions={actions}>
-          <div data-guide-panel="status"><StatusHeader d={d} /></div>
-          <RoutingNote d={d} />
+          {isChild(d) ? <p className="text-ink-2">The trace below is exactly what was recorded. Nothing was read from it.</p>
+            : <><div data-guide-panel="status"><StatusHeader d={d} /></div><RoutingNote d={d} /></>}
         </Opening>
       </div>
       {whose}

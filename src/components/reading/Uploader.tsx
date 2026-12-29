@@ -84,6 +84,13 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
   // a PDF may be a watch ECG (Kardia, Samsung, Apple) or a printout: we can't tell from outside, so we ask
   const [pdfAs, setPdfAs] = useState<"watch" | "paper" | null>(null);
   useEffect(() => { setPdfAs(null); }, [files]);
+  // a file was chosen, or the server asked something: the next step comes into view, just far enough
+  const set = useRef<HTMLDivElement>(null), chosen = files.length;
+  useEffect(() => {
+    if (!chosen) return;
+    const f = requestAnimationFrame(() => set.current?.scrollIntoView?.({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+    return () => cancelAnimationFrame(f);
+  }, [chosen, askRate, askUnits, watch, pdfAs]);
   const askPdf = !!onPhoto && watch && files.every(isPdf);
   const watchMode = watch && (!askPdf || pdfAs === "watch");
   const photoMode = !!onPhoto && !watchMode && (!askPdf || pdfAs === "paper") && files.some(isPhotoFile);
@@ -148,7 +155,7 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
       </div>
       )}
 
-      <div className="feed-set">
+      <div className="feed-set" ref={set}>
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("upload.chosen")}>
           {files.map((f) => (
@@ -231,7 +238,7 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
         </div>
       )}
 
-      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-7">
         {!askRate && !askUnits && !photoMode ? (
           <button type="button" className="text-left text-sm text-ink-2 underline-offset-4 hover:text-ink hover:underline" aria-expanded={showMore} onClick={() => setMore((m) => !m)}>
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
