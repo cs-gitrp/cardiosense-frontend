@@ -11,7 +11,7 @@ export function HeartAgeEvidence() {
       <div className="ev-head">
         <h2 id="heart-age-h" className="display-m">Heart age held its promise at home, less so away</h2>
         <p className="lede">
-          It gives a range meant to hold the person&apos;s real age 9 times in 10. On {int(D.test.overall.n)} ECGs it had never seen, it
+          It gives a range meant to hold the person&rsquo;s real age 9 times in 10. On {int(D.test.overall.n)} ECGs it had never seen, it
           did: {pct(D.test.overall.coverage)}. It learned from {int(D.trainedOn)} ECGs recorded in Brazilian primary care.
         </p>
       </div>

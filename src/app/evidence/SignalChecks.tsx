@@ -58,7 +58,7 @@ export function SignalChecks() {
         </p>
       </div>
       <figure className="sg">
-        <canvas ref={ref} role="img" aria-label={`${int(all)} P waves by distance from the cardiologists' mark. Half lie within ${isp.onsetMs.median} milliseconds of it, 9 in 10 within ${isp.onsetMs.p90}.`} />
+        <canvas ref={ref} role="img" aria-label={`${int(all)} P waves by distance from the cardiologists’ mark. Half lie within ${isp.onsetMs.median} milliseconds of it, 9 in 10 within ${isp.onsetMs.p90}.`} />
         <div className="sg-ax" aria-hidden>{["80 ms earlier", "40", "their mark", "40", "80 ms later"].map((x, i) => { const T = i === 2 ? "b" : "span"; return <T key={i} style={{ ["--x" as string]: `${i * 25}%` }}>{x}</T>; })}</div>
         <figcaption>One square is 40 ms, the smallest square on ECG paper. {pc(within / isp.found)} land within one square of the mark, half within {isp.onsetMs.median} ms.{out > 0 && <> {out} fell off this sheet.</>}</figcaption>
       </figure>

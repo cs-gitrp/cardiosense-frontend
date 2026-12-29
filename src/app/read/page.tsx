@@ -4,7 +4,7 @@ import ReadFlow from "./ReadFlow";
 
 export const metadata: Metadata = {
   title: "Read an ECG | CardioSense",
-  description: "Upload an ECG recording or open a demo, and see what the models read, and where they can't tell.",
+  description: "Upload an ECG recording or open a demo, and see what the models read, and where they can’t tell.",
 };
 
 export default function ReadPage() {

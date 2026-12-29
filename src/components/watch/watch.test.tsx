@@ -138,7 +138,7 @@ describe("strip page", () => {
     const why = await screen.findByTestId("why");
     expect(within(why).getByRole("heading", { name: "Why your watch said “Inconclusive”" })).toBeTruthy();
     expect(within(why).getByTestId("reason").textContent).toBe(
-      "We found 5 early (extra) beats in 30\u00a0s. Extra beats make the rhythm irregular, and an irregular rhythm the watch app isn't built to recognize can come back “Inconclusive”.");
+      "We found 5 early (extra) beats in 30\u00a0s. Extra beats make the rhythm irregular, and an irregular rhythm the watch app isn’t built to recognize can come back “Inconclusive”.");
     expect(within(why).getByText("A possible reason")).toBeTruthy();
     expect(within(why).queryByText("Possible: it may explain it")).toBeNull();   // the line above already says so
     expect(within(why).getByText(/It doesn’t name extra beats/)).toBeTruthy();
@@ -201,7 +201,7 @@ describe("strip page", () => {
     expect(within(calm).getByRole("heading", { name: "Nothing changed since your last strip" })).toBeTruthy();
     expect(within(calm).getByText("Previous strip, 08:00")).toBeTruthy();
     expect(within(calm).getByText("This strip, 08:04")).toBeTruthy();
-    expect(within(calm).getByTestId("calm-advice").textContent).toBe("You may record once more. If it says the same, stop for now: more strips won't tell you more.");
+    expect(within(calm).getByTestId("calm-advice").textContent).toBe("You may record once more. If it says the same, stop for now: more strips won’t tell you more.");
     expect(calm.textContent).toContain("twice the square root of their sum");
     cleanup();
     renderIn("me", <StripView id={tenth[2].id} />);
@@ -210,7 +210,7 @@ describe("strip page", () => {
 
   it("not found", async () => {
     renderIn("me", <StripView id="nope" />);
-    expect(await screen.findByText("This strip isn't in this browser")).toBeTruthy();
+    expect(await screen.findByText("This strip isn’t in this browser")).toBeTruthy();
   });
 });
 
@@ -294,7 +294,7 @@ describe("import", () => {
     const post = vi.fn(async () => { throw new ApiError("offline", "This device is offline."); });
     renderIn("me", <ImportPanel profiles={await store.profiles()} profileId={p.id} onProfile={vi.fn()} initialFiles={[new File([CSV], "a.csv")]} post={post} card={async () => CARD} />);
     fireEvent.click(await screen.findByRole("button", { name: "Send and save for Papa" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("You're offline");
+    expect((await screen.findByRole("alert")).textContent).toContain("You’re offline");
   });
 
   it("refuses files that aren't watch ECGs, in Hinglish too", async () => {

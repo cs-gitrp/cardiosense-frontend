@@ -7,7 +7,7 @@ export const TITLE = "Next to a normal ECG";
 export const INTRO: Record<Lens, string> = {
   me: "Your average heartbeat, next to one from a real person whose ECG doctors called normal and whose heart beats at about your speed. Switch between them to see what differs.",
   learner: "Your median beat and the median beat of the nearest normal ECG at a similar rate and axis, lined up where the QRS starts. Switch between them and watch which part moves.",
-  clinician: "Median beat beside the nearest cardiologist-labelled normal ECG (PTB-XL), matched on rate and frontal axis and nearest in the model's embedding. Aligned at QRS onset, 0.05 to 150 Hz, PR-segment baseline.",
+  clinician: "Median beat beside the nearest cardiologist-labelled normal ECG (PTB-XL), matched on rate and frontal axis and nearest in the model’s embedding. Aligned at QRS onset, 0.05 to 150 Hz, PR-segment baseline.",
 };
 
 export const SEGMENT: Record<Lens, Record<SegmentId, string>> = {

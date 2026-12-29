@@ -14,12 +14,12 @@ import { QrCode } from "./QrCode";
 
 export function shareProblem(e: unknown, doing: "make" | "stop"): string {
   if (e instanceof ApiError) {
-    if (e.kind === "offline") return "This device is offline. Try again when it's back.";
+    if (e.kind === "offline") return "This device is offline. Try again when it’s back.";
     if (e.kind === "rate_limited") return "That was a lot of links in a short time. Wait a minute, then try again.";
     if (e.kind === "too_large") return "This reading is too large for a link. The PDF still works.";
     if (e.message.startsWith("This browser would not remember")) return e.message;
   }
-  return doing === "make" ? "The link couldn't be made. Nothing was shared. Try again in a minute." : "The link couldn't be stopped, so it still works. Try again in a minute.";
+  return doing === "make" ? "The link couldn’t be made. Nothing was shared. Try again in a minute." : "The link couldn’t be stopped, so it still works. Try again in a minute.";
 }
 
 const signature = (readingId?: string) => JSON.stringify(myShares(readingId));
@@ -47,7 +47,7 @@ export function ShareReading({ meta, analysis, className = "btn-secondary" }: { 
   );
 }
 
-export const stillOpen = (n: number) => `${n === 1 ? "1 shared link" : `${n} shared links`} couldn't be stopped and still ${n === 1 ? "works" : "work"}. Stop ${n === 1 ? "it" : "them"} under "Links you've shared" when you're online.`;
+export const stillOpen = (n: number) => `${n === 1 ? "1 shared link" : `${n} shared links`} couldn’t be stopped and still ${n === 1 ? "works" : "work"}. Stop ${n === 1 ? "it" : "them"} under "Links you’ve shared" when you’re online.`;
 
 /** Every link this browser made that still works, for My heart's data panel. Renders nothing when there are none. */
 export function SharedLinks() {
@@ -55,7 +55,7 @@ export function SharedLinks() {
   if (!live.length) return null;
   return (
     <section aria-labelledby="shared-links-h" className="kp-shared">
-      <h2 id="shared-links-h" className="display-m">Links you&apos;ve shared</h2>
+      <h2 id="shared-links-h" className="display-m">Links you&rsquo;ve shared</h2>
       <p className="kp-part-say">Anyone with one of these can open that reading until its last day, or until you stop it here.</p>
       <ul className="sh-tickets">{live.map((s) => <Link key={s.id} s={s} fresh={false} />)}</ul>
     </section>
@@ -99,7 +99,7 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
         </ul>
       )}
       {on === "off" ? (
-        <p role="status" className="cal">Sharing isn&apos;t available right now. The PDF for your doctor works without it.</p>
+        <p role="status" className="cal">Sharing isn&rsquo;t available right now. The PDF for your doctor works without it.</p>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void make(); }}>
           {live.length > 0 && <h3 className="title-sub">Make another link</h3>}
@@ -125,7 +125,7 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
           <p className="cal sh-what">
             Anyone with the link can open it, so send it only to them. It carries {list(["the ECG", "the reading", "its date",
               analysis.patient?.age != null || analysis.patient?.sex ? "the age and sex in the file" : "", meta.note && withNote ? "your note" : ""])},
-            but no name and no file name. It is encrypted on this device, and our server can&apos;t read it. Stop it here whenever you like.
+            but no name and no file name. It is encrypted on this device, and our server can&rsquo;t read it. Stop it here whenever you like.
           </p>
           {problem && <p role="alert" className="font-semibold text-heart">{problem}</p>}
           <button type="submit" className="btn-primary sh-go" disabled={busy || on === "asking"}>{busy ? "Making the link" : "Make the link"}</button>

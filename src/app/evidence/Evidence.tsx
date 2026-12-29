@@ -63,17 +63,17 @@ export default function Evidence() {
       {models && selected && <Part name="The readers"><Readers models={models} selected={selected} onSelect={setChosen} /></Part>}
       {selected && <Part name="The findings, ranked"><Ladder m={selected} /></Part>}
       <Part name="The infarcts it raises" at="infarcts"><Infarcts /></Part>
-      <Part name="What the three readers' agreement is worth"><CouncilWorth /></Part>
-      <Part name="The normal twin's results"><TwinChecks /></Part>
+      <Part name="What the three readers’ agreement is worth"><CouncilWorth /></Part>
+      <Part name="The normal twin’s results"><TwinChecks /></Part>
       <Part name="How each beat and P wave is found" at="every-signal"><SignalChecks /></Part>
-      <Part name="The beat classifier's results" at="extra-beats"><BeatChecks /></Part>
-      <Part name="CardioBot's results" at="cardiobot"><GuideChecks /></Part>
+      <Part name="The beat classifier’s results" at="extra-beats"><BeatChecks /></Part>
+      <Part name="CardioBot’s results" at="cardiobot"><GuideChecks /></Part>
       <Part name="The photo reading results" at="photos"><PhotoChecks /></Part>
       <Part name="The results at other hospitals"><ExternalSection /></Part>
       <Part name="Finding by finding, abroad" at="abroad"><AbroadGrid /></Part>
       <Part name="The results by sex and age"><SubgroupsSection /></Part>
-      <Part name="The textbook rules' results"><CriteriaSection /></Part>
-      <Part name="Heart age's results"><HeartAgeEvidence /></Part>
+      <Part name="The textbook rules’ results"><CriteriaSection /></Part>
+      <Part name="Heart age’s results"><HeartAgeEvidence /></Part>
       <Part name="The failure gallery"><GallerySection index={index} failed={failed} retry={loadIndex} /></Part>
       {primary && (
         <section className="ev-last">

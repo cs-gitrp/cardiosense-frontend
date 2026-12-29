@@ -39,7 +39,7 @@ export function SpeakButton({ onText, onListening }: { onText: (t: string, final
     const R = Recognition(); if (!R) return;
     const r = new R(); rec.current = r; r.lang = "en-IN"; r.interimResults = true; r.continuous = false;
     r.onresult = (e) => { let t = "", fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; fin = fin || e.results[i].isFinal; } onText(t, fin); };
-    r.onerror = (e) => setProblem(e.error === "not-allowed" ? "The microphone was not allowed. You can still type." : "That didn't come through. Try again, or type.");
+    r.onerror = (e) => setProblem(e.error === "not-allowed" ? "The microphone was not allowed. You can still type." : "That didn’t come through. Try again, or type.");
     r.onend = () => { setOn(false); onListening?.(false); };
     setProblem(""); setOn(true); onListening?.(true); r.start();
   };

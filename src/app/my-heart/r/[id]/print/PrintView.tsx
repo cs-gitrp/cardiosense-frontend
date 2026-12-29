@@ -53,9 +53,9 @@ export default function PrintView({ id }: { id: string }) {
             <label className="pv-with"><input type="checkbox" checked={withQuestions} onChange={(e) => setWithQuestions(e.target.checked)} /><i aria-hidden />{t("guide.print.include")}</label>
           )}
           {forDoctor ? (
-            <label className="pv-with"><input type="checkbox" checked={withQr} onChange={(e) => setWithQr(e.target.checked)} /><i aria-hidden />Print the QR code of your doctor&apos;s link. Anyone who scans the page can open the reading.</label>
+            <label className="pv-with"><input type="checkbox" checked={withQr} onChange={(e) => setWithQr(e.target.checked)} /><i aria-hidden />Print the QR code of your doctor&rsquo;s link. Anyone who scans the page can open the reading.</label>
           ) : (
-            <p className="pv-fine">Want a QR code on it, so the doctor can open the reading? Make a doctor&apos;s link first, with Share on the reading.</p>
+            <p className="pv-fine">Want a QR code on it, so the doctor can open the reading? Make a doctor&rsquo;s link first, with Share on the reading.</p>
           )}
           {questions.state === "loading" && <p className="pv-fine" role="status">{t("guide.print.loading")}</p>}
           {questions.state === "failed" && <p className="pv-fine">{t("guide.print.failed")}</p>}

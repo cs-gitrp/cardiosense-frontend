@@ -11,7 +11,7 @@ export function findingFor(code: string): Finding | undefined {
  *  Its plain words (`me`) are written to someone whose ECG shows it, so "there are signs that" would be news about them. */
 export function aboutFinding(f: Finding, lang: "en" | "hinglish"): string {
   if (f.code === "NORM") return lang === "en"
-    ? "The name for an ECG where no abnormality was seen. It describes one recording; it can't rule out every heart problem."
+    ? "The name for an ECG where no abnormality was seen. It describes one recording; it can’t rule out every heart problem."
     : "Us ECG ka naam jisme koi abnormality nahi dikhi. Yeh sirf ek recording ki baat hai; isse har dil ki problem rule out nahi hoti.";
   return f.me[lang].replace(/^There are signs that /, "A sign that ");
 }

@@ -21,7 +21,7 @@ export const riskEn = {
     resultLabel: "Estimated chance of coronary artery disease",
     meResult: "About {n} in 100 people like this, among those referred for an angiogram, had a narrowed heart artery.",
     meaning: "More than 50% narrowing in a major vessel on angiography, for someone like this among the {rows} referred patients the score learned from.",
-    cutoff: "The score's cut-off is {p}.",
+    cutoff: "The score’s cut-off is {p}.",
     uncalibrated: "Not recalibrated: on held-out hospitals no calibration method beat the raw score.",
     addedUp: "What added up",
     raises: "raises risk",

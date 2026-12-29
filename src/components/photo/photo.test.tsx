@@ -148,7 +148,7 @@ describe("the photo panel", () => {
 
   it("without a picture (PDF, not kept) draws the lines on plain paper and says so", () => {
     renderIn("me", <PhotoPanel a={clone()} src={null} signal={null} />);
-    expect(screen.getByText(/The picture itself isn't shown here/)).toBeTruthy();
+    expect(screen.getByText(/The picture itself isn’t shown here/)).toBeTruthy();
   });
 
   it("shows measured accuracy by kind instead of a confidence, with the evidence link", () => {
@@ -246,7 +246,7 @@ describe("paper translator", () => {
 
   it("no text read: says so, and that handwriting isn't read", () => {
     renderIn("me", <Translator p={{ available: false, reason: "The printed text could not be read from this image.", header: null, statements: [] }} />);
-    expect(screen.getByText("We couldn't read any text on this printout.")).toBeTruthy();
+    expect(screen.getByText("We couldn’t read any text on this printout.")).toBeTruthy();
     expect(screen.getByText("Handwriting is not read.")).toBeTruthy();
   });
 });

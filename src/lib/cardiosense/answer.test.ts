@@ -17,7 +17,7 @@ describe("answerOf", () => {
   });
   it("puts what needs attention before a calmer, more probable finding", () => {
     expect(answerOf(d([st("SR", "Sinus rhythm", "likely", 0.99), st("IMI", "Inferior myocardial infarction", "likely", 0.7)])).lead?.code).toBe("IMI");
-    expect(answerOf(d([st("IMI", "Inferior myocardial infarction", "likely", 0.7)])).kick).toMatch(/worth a doctor's look/);
+    expect(answerOf(d([st("IMI", "Inferior myocardial infarction", "likely", 0.7)])).kick).toMatch(/worth a doctor’s look/);
   });
   it("names the bundle branch block in the routed demo", () => {
     expect(answerOf((routed as unknown as { diagnosis: Diagnosis }).diagnosis).head).toMatch(/right bundle branch block/i);

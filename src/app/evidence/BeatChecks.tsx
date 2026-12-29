@@ -15,7 +15,7 @@ type Card = { beats?: { name: string; version: string; test: Record<string, Test
 const ROWS: [string, string][] = [
   ["mitbih_ds2_mlii", "MIT-BIH, lead MLII, beats placed by experts"],
   ["mitbih_ds2_mlii_our_detector", "MIT-BIH, lead MLII, beats found by our own detector"],
-  ["mitbih_ds2_second_lead", "MIT-BIH, the recording's second lead"],
+  ["mitbih_ds2_second_lead", "MIT-BIH, the recording’s second lead"],
   ["incart_lead_I", "INCART, lead I (the lead a watch records)"],
   ["incart_lead_I_our_detector", "INCART, lead I, beats found by our own detector"],
   ["incart_lead_II", "INCART, lead II"],

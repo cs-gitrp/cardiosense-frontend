@@ -13,7 +13,7 @@ import { OpenError, openShare, type OpenProblem, type SharedReading } from "@/li
 const SAY: Record<OpenProblem, { title: string; body: string }> = {
   incomplete: { title: "This link is missing its last part", body: "The part after the # is the key that opens the reading. Some apps cut it off. Ask for the link again, or scan the QR code instead." },
   gone: { title: "This link no longer works", body: "It ran out of time, or the person who made it stopped it. Ask them for a new one." },
-  unreadable: { title: "This reading can't be opened", body: "The key in the link doesn't fit this reading, so the link was probably changed on the way. Ask for it again." },
+  unreadable: { title: "This reading can’t be opened", body: "The key in the link doesn’t fit this reading, so the link was probably changed on the way. Ask for it again." },
 };
 
 type State = { k: "opening" } | { k: "open"; r: SharedReading & { expiresAt: string } } | { k: "no"; why: OpenProblem } | { k: "error"; e: unknown };
@@ -56,7 +56,7 @@ export function SharedReadingView({ id }: { id: string }) {
         badge={
           <div className="sh-from">
             <p>{recordedAt ? <>Recorded <b>{formatDay(recordedAt)}</b>. </> : "No recording date was given. "}Shared {formatDay(sharedAt.slice(0, 10))}, opens until {formatDay(expiresAt.slice(0, 10))}.</p>
-            <p>Shared by whoever sent you this link. CardioSense doesn&apos;t know who they are or whose ECG this is.</p>
+            <p>Shared by whoever sent you this link. CardioSense doesn&rsquo;t know who they are or whose ECG this is.</p>
             <SymptomChips note={note} />
           </div>
         }

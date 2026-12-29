@@ -134,7 +134,7 @@ describe("Where your ECG lands (in the reading)", () => {
   it("an unfamiliar ECG is said plainly, without alarm", async () => {
     const p = { ...placement, familiarity: { ...placement.familiarity, score: 99, percentile: 100, unfamiliar: true } };
     ui(<WhereYouLand analysis={analysis(p)} title="x" />);
-    expect((await screen.findByTestId("familiarity")).textContent).toMatch(/doesn't look like the ones the model learned from/);
+    expect((await screen.findByTestId("familiarity")).textContent).toMatch(/doesn’t look like the ones the model learned from/);
   });
 });
 

@@ -44,7 +44,7 @@ export function shownAnswer(ans: GuideAnswer, src: GuideTopic, tapped: Tapped | 
   const g = guardAnswer(ans.answer, readingFacts(src.analysis, { citations: ans.citations, tapped }));
   if (g.ok) return { text: ans.answer, replaced: false };
   // only the count: the answer's text and numbers are the person's health data
-  console.warn(`guide: an answer failed the page's locked-facts check (${g.unknown.length} unknown number(s)) and was replaced`);
+  console.warn(`guide: an answer failed the page’s locked-facts check (${g.unknown.length} unknown number(s)) and was replaced`);
   return { text: translate(ans.language === "hinglish" ? "hinglish" : "en", "guide.replaced"), replaced: true };
 }
 

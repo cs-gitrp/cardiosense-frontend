@@ -25,15 +25,15 @@ const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
 describe("a serious finding it can't settle", () => {
   it("is the headline, by name, never under a calm one", () => {
     ui(<Opening a={real("two")} title="A recording" />);
-    expect(h1()).toBe("Two things here need a doctor's eye.");
+    expect(h1()).toBe("Two things here need a doctor’s eye.");
     const names = within(screen.getByTestId("unsettled")).getAllByRole("listitem").map((x) => x.textContent);
     expect(names).toEqual(["Anteroseptal myocardial infarctioncan\u2019t tell", "Inferior myocardial infarctioncan\u2019t tell"]);
-    expect(screen.getByText(/this recording alone can't settle it/)).toBeTruthy();
+    expect(screen.getByText(/this recording alone can.t settle it/)).toBeTruthy();
     expect(screen.queryByText(/Nothing stood out|Normal ECG/)).toBeNull();
   });
   it("one is said as one, and the clinician sees its numbers", () => {
     ui(<Opening a={real("one")} title="A recording" />, "clinician");
-    expect(h1()).toBe("One thing here needs a doctor's eye.");
+    expect(h1()).toBe("One thing here needs a doctor’s eye.");
     expect(screen.getByTestId("unsettled").textContent).toMatch(/Atrial fibrillation\d+\.\d%, cut-off \d+\.\d%/);
   });
   it("says it in Hinglish from the server's own words", () => {
@@ -46,7 +46,7 @@ describe("a serious finding it can't settle", () => {
     expect(answerOf(serious.diagnosis, serious.safety).kind).toBe("likely");
   });
   it("goes with the reading into My heart, even when only its summary can be opened", () => {
-    expect(digest(real("two"), 2).head).toMatch(/doctor's eye/);
+    expect(digest(real("two"), 2).head).toMatch(/doctor’s eye/);
     expect(summarize(real("two")).unsettled).toEqual(["Anteroseptal myocardial infarction", "Inferior myocardial infarction"]);
     expect("unsettled" in summarize(norm as unknown as Analysis)).toBe(false);
   });
@@ -71,7 +71,7 @@ describe("version 2 of the rules", () => {
   });
   it("a child's rate rule still speaks", () => {
     ui(<Opening a={{ ...real("child"), safety: { ...cases.child.safety, see_today: cases.fast.safety.see_today } } as unknown as Analysis} title="kid.csv" />);
-    expect(h1()).toBe("CardioSense reads adults' hearts.");
+    expect(h1()).toBe("CardioSense reads adults’ hearts.");
     expect(screen.getByTestId("today").textContent).toMatch(/150 times a minute/);
   });
   it("a rate that couldn't be measured tells you how to count it, calmly", () => {
@@ -102,7 +102,7 @@ describe("a measurement that needs a doctor today", () => {
   it("stands above the headline when a serious finding or an unsettled one leads", () => {
     const a = { ...real("two"), safety: { ...cases.two.safety, see_today: cases.fast.safety.see_today } } as unknown as Analysis;
     ui(<Opening a={a} title="A recording" />);
-    expect(h1()).toMatch(/doctor's eye/);
+    expect(h1()).toMatch(/doctor’s eye/);
     expect(screen.getByTestId("today").compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText("See a doctor today")).toBeTruthy();
   });
@@ -116,10 +116,10 @@ describe("a measurement that needs a doctor today", () => {
 describe("a child's ECG", () => {
   it("says who CardioSense reads, and shows the trace without adult numbers or retake tips", () => {
     ui(<ReadingView analysis={real("child")} title="kid.csv" />);
-    expect(h1()).toBe("CardioSense reads adults' hearts.");
+    expect(h1()).toBe("CardioSense reads adults’ hearts.");
     expect(screen.getAllByText(/someone aged 9/)).toHaveLength(1);
     expect(screen.getByText(/Nothing was read from it/)).toBeTruthy();
-    expect(screen.queryByText(/couldn't read this one|Not enough to go on/i)).toBeNull();
+    expect(screen.queryByText(/couldn’t read this one|Not enough to go on/i)).toBeNull();
     expect(document.querySelector(".rd-heart, .rd-nums, #findings, #doctor")).toBeNull();
     expect(explain(real("child")).some((p) => p.kind === "other")).toBe(false);
     expect(screen.getByTestId("now")).toBeTruthy();

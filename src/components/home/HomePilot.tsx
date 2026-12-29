@@ -72,7 +72,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
           </div>
           <p className="heartnote rv" style={{ ["--d" as string]: "300ms" }}><i data-pacedot /><span>A real recording, PTB-XL 57, beating at its own <b className="mono" data-hr>65</b> a minute. The coral loop is its electrical path this beat; the heart is drawn, not imaged.</span></p>
           <div className="orbit hero-orbit" data-orbit data-cursor="Drag to turn · tap a part" aria-hidden />
-          <div className="ribbon-hit" data-ribbon data-cursor="Drag the paper" tabIndex={0} role="slider" aria-label="The recording's lead II. Drag, or use the arrow keys, to stop on a beat." aria-valuemin={1} aria-valuemax={11} aria-valuenow={1} />
+          <div className="ribbon-hit" data-ribbon data-cursor="Drag the paper" tabIndex={0} role="slider" aria-label="The recording’s lead II. Drag, or use the arrow keys, to stop on a beat." aria-valuemin={1} aria-valuemax={11} aria-valuenow={1} />
           <div className="ribbon-meta"><span>Lead II, recorded · 25 mm/s</span><span className="ph" data-phase>Ventricles fire</span><button className="play" data-play hidden>Keep it running</button></div>
         </section>
 

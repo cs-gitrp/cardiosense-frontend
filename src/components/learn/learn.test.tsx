@@ -196,7 +196,7 @@ describe("finding page", () => {
     const fetchMock = vi.fn(async () => new Response("nope", { status: 404 }));
     vi.stubGlobal("fetch", fetchMock);
     renderIn("me", <FindingView code="NORM" />);
-    expect(await screen.findByText(/couldn't be loaded/)).toBeTruthy();
+    expect(await screen.findByText(/couldn’t be loaded/)).toBeTruthy();
     const before = fetchMock.mock.calls.length;   // the viewer's example, and the two recordings of the specimen above it
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(fetchMock).toHaveBeenCalledTimes(before + 1);

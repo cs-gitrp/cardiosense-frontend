@@ -159,7 +159,7 @@ export default function SavedReadingView({ id }: { id: string }) {
       {ask === "delete" && (
         <Dialog title={t("keep.reading.deleteTitle")} onClose={close}>
           <p>{t("keep.reading.deleteBody", { title: meta.title })}</p>
-          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&apos;ve shared to it will stop working too.</p>}
+          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&rsquo;ve shared to it will stop working too.</p>}
           <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={close}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {

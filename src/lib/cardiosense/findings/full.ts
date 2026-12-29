@@ -14,12 +14,12 @@ const CHEST = "Chest pain, pressure or tightness, breathlessness or fainting rig
 export const FULL: Record<string, Full> = {
   SR: {
     about: [
-      "Every normal heartbeat starts in a small patch of tissue in the upper right chamber, the sinus node: the heart's own pacemaker. When each beat starts there, the ECG shows a small P wave before every main spike, pointing the same way each time, and the rhythm is called sinus rhythm.",
+      "Every normal heartbeat starts in a small patch of tissue in the upper right chamber, the sinus node: the heart’s own pacemaker. When each beat starts there, the ECG shows a small P wave before every main spike, pointing the same way each time, and the rhythm is called sinus rhythm.",
       "Sinus rhythm describes where the beat starts, not whether everything else is normal. A heart in sinus rhythm can still have other findings, which the rest of a reading lists separately.",
     ],
     next: ["Nothing, on its own. It is the rhythm a healthy heart is expected to have."],
     quiz: [
-      { ask: "Where does a beat in sinus rhythm start?", options: ["In the sinus node, the heart's own pacemaker", "In the lower chambers", "Anywhere in the heart"], answer: 0, why: "The sinus node, in the upper right chamber, sets off every normal beat." },
+      { ask: "Where does a beat in sinus rhythm start?", options: ["In the sinus node, the heart’s own pacemaker", "In the lower chambers", "Anywhere in the heart"], answer: 0, why: "The sinus node, in the upper right chamber, sets off every normal beat." },
       { ask: "What does the ECG show before every main spike in sinus rhythm?", options: ["Nothing", "A small P wave, the same each time", "A tall T wave"], answer: 1, why: "A P wave before each QRS, all alike, is the sign that each beat started in the sinus node." },
       { ask: "Does sinus rhythm mean the whole ECG is normal?", options: ["Yes", "No, it only says where the beat starts"], answer: 1, why: "Sinus rhythm is about the rhythm only; other findings are listed separately." },
     ],
@@ -27,15 +27,15 @@ export const FULL: Record<string, Full> = {
   NORM: {
     about: [
       "A normal ECG means the readers found nothing outside the usual ranges: the rhythm starts in the sinus node, the intervals are of normal length, the axis is normal, and the waves have their usual shapes.",
-      "It is good news about this one recording, taken over about ten seconds at rest. It cannot rule out a rhythm problem that comes and goes, narrowed arteries that only show during exercise, or problems an ECG doesn't measure, such as most valve conditions.",
+      "It is good news about this one recording, taken over about ten seconds at rest. It cannot rule out a rhythm problem that comes and goes, narrowed arteries that only show during exercise, or problems an ECG doesn’t measure, such as most valve conditions.",
     ],
     next: [
       "Nothing because of the ECG itself.",
-      "If you had symptoms that brought you here, such as palpitations or dizziness, a normal ECG between episodes doesn't explain them; tell your doctor, who may suggest a longer recording.",
+      "If you had symptoms that brought you here, such as palpitations or dizziness, a normal ECG between episodes doesn’t explain them; tell your doctor, who may suggest a longer recording.",
       CHEST,
     ],
     quiz: [
-      { ask: "How much of your heart's activity does one ordinary ECG record?", options: ["About ten seconds", "A whole day", "A week"], answer: 0, why: "A resting 12-lead ECG captures about ten seconds, which is why something that comes and goes can be missed." },
+      { ask: "How much of your heart’s activity does one ordinary ECG record?", options: ["About ten seconds", "A whole day", "A week"], answer: 0, why: "A resting 12-lead ECG captures about ten seconds, which is why something that comes and goes can be missed." },
       { ask: "Can a normal ECG rule out every heart problem?", options: ["Yes", "No"], answer: 1, why: "It describes one short recording at rest; some problems only appear at other times or need other tests." },
       { ask: "You have chest pain now, but an ECG earlier was normal. What should you do?", options: ["Wait and see", "Call 112"], answer: 1, why: "Symptoms now are what matter: an earlier normal ECG says nothing about this moment." },
     ],
@@ -43,7 +43,7 @@ export const FULL: Record<string, Full> = {
   ABQRS: {
     about: [
       "The QRS is the main spike of each beat: the lower chambers being switched on. This statement says its shape is unusual, such as notched, slurred or split, without matching any more specific named pattern.",
-      "On its own it doesn't point to a cause. It can come with old scarring, thickened muscle, a slower conduction path or simply the shape of a person's chest, and it often means little when everything else is normal.",
+      "On its own it doesn’t point to a cause. It can come with old scarring, thickened muscle, a slower conduction path or simply the shape of a person’s chest, and it often means little when everything else is normal.",
     ],
     next: [
       "Mention it to your doctor at your next visit. They will usually look at the whole ECG and, if they have one, compare it with an older ECG: a shape that has always been there matters less than a new one.",
@@ -51,7 +51,7 @@ export const FULL: Record<string, Full> = {
     ],
     quiz: [
       { ask: "What does the QRS show?", options: ["The upper chambers firing", "The lower chambers being switched on", "The heart resting"], answer: 1, why: "The QRS is the lower chambers (ventricles) switching on." },
-      { ask: "Does an unusual QRS shape name a cause?", options: ["Yes", "No, on its own it doesn't"], answer: 1, why: "It describes a shape; the cause, if any, needs other findings or tests." },
+      { ask: "Does an unusual QRS shape name a cause?", options: ["Yes", "No, on its own it doesn’t"], answer: 1, why: "It describes a shape; the cause, if any, needs other findings or tests." },
       { ask: "What helps a doctor most in judging it?", options: ["An older ECG to compare with", "A blood pressure reading"], answer: 0, why: "A shape that has always been there usually matters less than one that is new." },
     ],
   },
@@ -67,7 +67,7 @@ export const FULL: Record<string, Full> = {
     ],
     quiz: [
       { ask: "Which wall of the heart do the inferior leads (II, III, aVF) look at?", options: ["The bottom wall", "The front wall", "The back of the upper chambers"], answer: 0, why: "Leads II, III and aVF face the bottom (inferior) wall." },
-      { ask: "Can the ECG tell when an old heart attack happened?", options: ["Yes, to the month", "No"], answer: 1, why: "Q waves can stay for years; their age can't be read from the ECG." },
+      { ask: "Can the ECG tell when an old heart attack happened?", options: ["Yes, to the month", "No"], answer: 1, why: "Q waves can stay for years; their age can’t be read from the ECG." },
       { ask: "Is this pattern always from a heart attack?", options: ["Yes", "No, other things can look similar"], answer: 1, why: "Lead placement, heart position and normal variants can make similar Q waves; doctors confirm with other tests." },
     ],
   },
@@ -89,7 +89,7 @@ export const FULL: Record<string, Full> = {
   },
   LVH: {
     about: [
-      "The left ventricle is the main pumping chamber. When it has to work against high pressure for years, most often from high blood pressure and sometimes from a narrowed aortic valve, its wall thickens, and the ECG's waves grow taller.",
+      "The left ventricle is the main pumping chamber. When it has to work against high pressure for years, most often from high blood pressure and sometimes from a narrowed aortic valve, its wall thickens, and the ECG’s waves grow taller.",
       "An ECG is a rough guide to wall thickness: it misses many thickened hearts and over-calls some thin ones, especially in young, slim or athletic people. An echocardiogram measures the wall directly.",
     ],
     next: [
@@ -104,7 +104,7 @@ export const FULL: Record<string, Full> = {
   },
   NDT: {
     about: [
-      "The T wave is the heart's recovery after each beat. This statement says the T waves look slightly unusual, flatter or a little different in shape, but not in a way that points to any particular cause.",
+      "The T wave is the heart’s recovery after each beat. This statement says the T waves look slightly unusual, flatter or a little different in shape, but not in a way that points to any particular cause.",
       "Such changes are common and come and go with posture, breathing, food, anxiety and many medicines. On their own they usually mean little.",
     ],
     next: ["Usually nothing. If an older ECG exists, a doctor may compare the two, and a change that is new matters more than one that has always been there."],
@@ -116,12 +116,12 @@ export const FULL: Record<string, Full> = {
   },
   LAFB: {
     about: [
-      "The signal reaches the left ventricle through two main branches. In left anterior fascicular block, the front (anterior) branch conducts slowly, so the signal arrives by the other one and the heart's electrical direction, its axis, swings far to the left.",
+      "The signal reaches the left ventricle through two main branches. In left anterior fascicular block, the front (anterior) branch conducts slowly, so the signal arrives by the other one and the heart’s electrical direction, its axis, swings far to the left.",
       "It is common, especially with age, and on its own usually causes no symptoms and needs no treatment. Doctors note it because, together with other conduction delays, it can matter more.",
     ],
     next: ["Usually nothing on its own. A doctor may look at the rest of the ECG for other conduction delays, such as a right bundle branch block, and ask about dizziness or fainting."],
     quiz: [
-      { ask: "Which way does the axis swing in left anterior fascicular block?", options: ["Far to the left", "Far to the right", "It doesn't change"], answer: 0, why: "With the front branch slow, the signal spreads from below and the axis turns leftward (about -45° or beyond)." },
+      { ask: "Which way does the axis swing in left anterior fascicular block?", options: ["Far to the left", "Far to the right", "It doesn’t change"], answer: 0, why: "With the front branch slow, the signal spreads from below and the axis turns leftward (about -45° or beyond)." },
       { ask: "Does it usually cause symptoms on its own?", options: ["Yes", "No"], answer: 1, why: "On its own it is usually silent and harmless." },
       { ask: "When does it matter more?", options: ["Together with other conduction delays", "After a large meal"], answer: 0, why: "Combined delays in the wiring are what doctors watch for." },
     ],
@@ -167,7 +167,7 @@ export const FULL: Record<string, Full> = {
       "Fainting, or extra beats with chest pain or breathlessness, needs a doctor straight away.",
     ],
     quiz: [
-      { ask: "Where does a PVC start?", options: ["In the lower chambers", "In the sinus node"], answer: 0, why: "It starts early in a ventricle, not in the heart's normal pacemaker." },
+      { ask: "Where does a PVC start?", options: ["In the lower chambers", "In the sinus node"], answer: 0, why: "It starts early in a ventricle, not in the heart’s normal pacemaker." },
       { ask: "How does it usually look on the ECG?", options: ["Wide and oddly shaped, with no P wave before it", "Exactly like the other beats"], answer: 0, why: "Starting in the ventricle, it spreads slowly and looks wide." },
       { ask: "Which test counts how many extra beats you have in a day?", options: ["A monitor worn for 24 hours or more", "A single 10-second ECG"], answer: 0, why: "A longer recording gives the number (the burden), which is what decides whether they matter." },
     ],
@@ -213,8 +213,8 @@ export const FULL: Record<string, Full> = {
   },
   STACH: {
     about: [
-      "Sinus tachycardia is a normal rhythm, starting in the sinus node, that is faster than 100 beats a minute. It is the heart's ordinary response to exercise, fever, pain, anxiety, caffeine, dehydration or blood loss.",
-      "It is usually a sign of something else going on rather than a heart problem in itself. A fast rate at rest that doesn't settle can point to an overactive thyroid, anaemia or other conditions.",
+      "Sinus tachycardia is a normal rhythm, starting in the sinus node, that is faster than 100 beats a minute. It is the heart’s ordinary response to exercise, fever, pain, anxiety, caffeine, dehydration or blood loss.",
+      "It is usually a sign of something else going on rather than a heart problem in itself. A fast rate at rest that doesn’t settle can point to an overactive thyroid, anaemia or other conditions.",
     ],
     next: [
       "Often nothing: repeat the ECG after resting quietly. If it stays fast at rest, a doctor may look for a cause with blood tests such as a blood count and thyroid test.",
@@ -239,7 +239,7 @@ export const FULL: Record<string, Full> = {
   },
   "2AVB": {
     about: [
-      "Each beat starts as a signal in the upper chambers and has to pass one gate, the AV node, to reach the lower ones. In second-degree AV block some signals get through and some don't, so now and then a P wave stands alone with no beat after it.",
+      "Each beat starts as a signal in the upper chambers and has to pass one gate, the AV node, to reach the lower ones. In second-degree AV block some signals get through and some don’t, so now and then a P wave stands alone with no beat after it.",
       "Doctors look at how it fails. If the PR interval changes around the lost beat, usually longer each time and then short again, it is Mobitz type I, also called Wenckebach. If the PR stays the same and a beat drops without warning, it is Mobitz type II. When two or more signals in a row are lost, it is called advanced or high-grade block.",
       "The difference matters because it hints at where the gate is failing. Type I is usually in the AV node itself, and can come from a strong calming nerve signal, as in sleep or in highly trained athletes. Type II and high-grade block more often mean trouble lower down, in the wiring of the lower chambers.",
     ],
@@ -262,8 +262,8 @@ export const FULL: Record<string, Full> = {
     next: ["Mention it to your doctor. They may compare with older ECGs and, if there are other clues, arrange an echocardiogram."],
     quiz: [
       { ask: "What is wider than usual?", options: ["The QRS", "The P wave"], answer: 0, why: "Slow spread through the ventricles widens the QRS." },
-      { ask: "Does it have a bundle branch block's pattern?", options: ["No", "Yes"], answer: 0, why: "That is what makes it 'non-specific'." },
-      { ask: "Which test looks at the heart's size and pumping?", options: ["An echocardiogram", "A hearing test"], answer: 0, why: "An echo shows the chambers and their movement." },
+      { ask: "Does it have a bundle branch block’s pattern?", options: ["No", "Yes"], answer: 0, why: "That is what makes it 'non-specific'." },
+      { ask: "Which test looks at the heart’s size and pumping?", options: ["An echocardiogram", "A hearing test"], answer: 0, why: "An echo shows the chambers and their movement." },
     ],
   },
   SARRH: {
@@ -280,12 +280,12 @@ export const FULL: Record<string, Full> = {
   },
   NST_: {
     about: [
-      "The ST segment, the flat stretch after the main spike, shows small changes that don't meet the criteria for any particular cause.",
-      "Such changes are common and can come from posture, breathing, medicines, body salts or the heart's shape. On their own they usually mean little.",
+      "The ST segment, the flat stretch after the main spike, shows small changes that don’t meet the criteria for any particular cause.",
+      "Such changes are common and can come from posture, breathing, medicines, body salts or the heart’s shape. On their own they usually mean little.",
     ],
     next: ["Mention it to your doctor. They may compare with an older ECG; a new change matters more than an old one. " + CHEST],
     quiz: [
-      { ask: "What does 'non-specific' mean here?", options: ["It doesn't point to one cause", "It is very serious"], answer: 0, why: "The change doesn't match any particular pattern." },
+      { ask: "What does 'non-specific' mean here?", options: ["It doesn’t point to one cause", "It is very serious"], answer: 0, why: "The change doesn’t match any particular pattern." },
       { ask: "What helps a doctor judge it?", options: ["Comparing with an older ECG", "Your shoe size"], answer: 0, why: "Old versus new is the key question." },
       { ask: "Are small ST changes common?", options: ["Yes", "No"], answer: 0, why: "They come and go with many everyday things." },
     ],
@@ -324,7 +324,7 @@ export const FULL: Record<string, Full> = {
       "A Q wave is the small first dip of the main spike. Here some related leads show Q waves that are wider or deeper than usual.",
       "Such Q waves can be left by an old heart attack, but they also occur in normal hearts (in leads III and aVR particularly), with a thickened wall, or from electrode placement. On their own they are a reason to look closer.",
     ],
-    next: ["Mention it to your doctor. Comparing with an older ECG helps most; if there's doubt, an echocardiogram shows whether the walls move normally."],
+    next: ["Mention it to your doctor. Comparing with an older ECG helps most; if there’s doubt, an echocardiogram shows whether the walls move normally."],
     quiz: [
       { ask: "What is a Q wave?", options: ["The first dip of the main spike", "The last wave of the beat"], answer: 0, why: "It is the first downward part of the QRS." },
       { ask: "Can Q waves be normal?", options: ["Yes, in some leads", "Never"], answer: 0, why: "Small Q waves are normal in several leads, and larger ones can be normal in III and aVR." },
@@ -333,19 +333,19 @@ export const FULL: Record<string, Full> = {
   },
   CRBBB: {
     about: [
-      "In complete right bundle branch block the right branch of the heart's wiring doesn't conduct, so the right ventricle is switched on late, by the signal spreading slowly across from the left. The QRS is 120 ms or wider, with an M-shaped rSR' in V1.",
+      "In complete right bundle branch block the right branch of the heart’s wiring doesn’t conduct, so the right ventricle is switched on late, by the signal spreading slowly across from the left. The QRS is 120 ms or wider, with an M-shaped rSR' in V1.",
       "It is common, more so with age, and on its own is often harmless. It can also come with lung conditions, strain on the right side of the heart, or other heart disease, and a new one in someone with symptoms is looked at more closely.",
     ],
     next: ["Mention it to your doctor. They may compare with older ECGs and, if there are other clues such as breathlessness, arrange an echocardiogram."],
     quiz: [
-      { ask: "Which side of the heart is switched on late?", options: ["The right", "The left"], answer: 0, why: "The right bundle branch isn't conducting." },
+      { ask: "Which side of the heart is switched on late?", options: ["The right", "The left"], answer: 0, why: "The right bundle branch isn’t conducting." },
       { ask: "How wide is the QRS in a complete block?", options: ["120 ms or more", "Under 100 ms"], answer: 0, why: "Complete block widens the QRS to 120 ms or more." },
       { ask: "Is it often harmless on its own?", options: ["Yes", "No"], answer: 0, why: "Many people have it without heart disease." },
     ],
   },
   CLBBB: {
     about: [
-      "In complete left bundle branch block the left branch of the wiring doesn't conduct, so the main pumping chamber is switched on late and slowly. The QRS is 120 ms or wider, with broad, notched R waves in the leads on the left side.",
+      "In complete left bundle branch block the left branch of the wiring doesn’t conduct, so the main pumping chamber is switched on late and slowly. The QRS is 120 ms or wider, with broad, notched R waves in the leads on the left side.",
       "Unlike a right bundle branch block, it more often comes with an underlying heart condition, such as high blood pressure, narrowed arteries or a weakened heart muscle. It also hides other ECG signs, which makes the ECG harder to read.",
     ],
     next: [
@@ -353,7 +353,7 @@ export const FULL: Record<string, Full> = {
       "A new left bundle branch block together with chest pain is treated as an emergency: call 112.",
     ],
     quiz: [
-      { ask: "Which chamber is switched on late?", options: ["The left ventricle, the main pump", "The right atrium"], answer: 0, why: "The left bundle branch isn't conducting." },
+      { ask: "Which chamber is switched on late?", options: ["The left ventricle, the main pump", "The right atrium"], answer: 0, why: "The left bundle branch isn’t conducting." },
       { ask: "Which test is usually arranged?", options: ["An echocardiogram", "None"], answer: 0, why: "An echo checks how well the heart pumps." },
       { ask: "What makes it urgent?", options: ["Being new together with chest pain", "Being found at a routine check"], answer: 0, why: "Chest pain is an emergency on its own, and a left bundle branch block can hide the usual signs of a heart attack, so doctors act quickly." },
     ],
@@ -361,7 +361,7 @@ export const FULL: Record<string, Full> = {
   ILMI: {
     about: [
       "This pattern, Q waves in the leads facing the bottom wall (II, III, aVF) and the side wall (V5, V6), is what an old heart attack involving both areas can leave behind.",
-      "As with other old heart attack patterns, the ECG can't tell when it happened, and similar Q waves can come from other causes. It is a reason for a doctor to look closer.",
+      "As with other old heart attack patterns, the ECG can’t tell when it happened, and similar Q waves can come from other causes. It is a reason for a doctor to look closer.",
     ],
     next: [
       "See a doctor soon (it is not an emergency on its own). They usually compare with older ECGs and may arrange an echocardiogram, and look at blood pressure, cholesterol, blood sugar and smoking.",
@@ -369,7 +369,7 @@ export const FULL: Record<string, Full> = {
     ],
     quiz: [
       { ask: "Which walls are involved?", options: ["The bottom and side walls", "Only the front wall"], answer: 0, why: "II, III, aVF face the bottom wall; V5, V6 the side." },
-      { ask: "Can the ECG date the event?", options: ["No", "Yes"], answer: 0, why: "Old Q waves can't be dated from the ECG." },
+      { ask: "Can the ECG date the event?", options: ["No", "Yes"], answer: 0, why: "Old Q waves can’t be dated from the ECG." },
       { ask: "Which test checks whether those walls move normally?", options: ["An echocardiogram", "A blood count"], answer: 0, why: "An echo watches the walls move." },
     ],
   },

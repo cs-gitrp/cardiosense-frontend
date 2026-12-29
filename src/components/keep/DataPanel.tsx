@@ -96,7 +96,7 @@ export function DataPanel({ onMessage }: { onMessage: (m: string) => void }) {
       {confirm && (
         <Dialog title={t("keep.data.deleteAllTitle")} onClose={() => setConfirm(false)}>
           <p>{t("keep.data.deleteAllBody")}</p>
-          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&apos;ve shared will stop working too.</p>}
+          {shared > 0 && <p>The {shared === 1 ? "link" : `${shared} links`} you&rsquo;ve shared will stop working too.</p>}
           <div className="kp-dialog-acts">
             <button type="button" className="btn-secondary" data-autofocus onClick={() => setConfirm(false)}>{t("keep.profiles.cancel")}</button>
             <button type="button" className="btn-primary" onClick={async () => {

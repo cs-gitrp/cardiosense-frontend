@@ -1351,7 +1351,7 @@ function AttributionLegend({
             <span>high</span>
           </span>
           <span className={styles.legendNote}>
-            Shaded behind {leadCount} lead{leadCount === 1 ? "" : "s"}, scaled to this record&apos;s strongest value
+            Shaded behind {leadCount} lead{leadCount === 1 ? "" : "s"}, scaled to this record&rsquo;s strongest value
           </span>
         </>
       ) : (

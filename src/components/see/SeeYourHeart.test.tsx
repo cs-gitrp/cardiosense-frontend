@@ -226,7 +226,7 @@ describe("Hear it", () => {
   it("without Web Audio, says so and keeps the description", () => {
     vi.stubGlobal("AudioContext", undefined);
     renderIn("me", <SeeYourHeart analysis={A(example)} />);
-    expect(screen.getByText(/Sound isn't available in this browser/)).toBeTruthy();
+    expect(screen.getByText(/Sound isn’t available in this browser/)).toBeTruthy();
     expect(screen.getByTestId("rhythm-description").textContent).toMatch(/beats in 10 seconds/);
   });
 });

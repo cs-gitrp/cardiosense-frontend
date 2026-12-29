@@ -93,7 +93,7 @@ describe("taking a photo", () => {
     const r = rig();
     r.deps.encode = vi.fn(() => Promise.reject(new Error("disk")));
     render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} sound={false} />);
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/couldn't be saved/), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/couldn’t be saved/), { timeout: 5000 });
     await new Promise((f) => setTimeout(f, 1200));
     expect(r.deps.encode).toHaveBeenCalledTimes(1);
   });
@@ -109,7 +109,7 @@ describe("when the camera is not there", () => {
     expect(screen.getByText(/For a photo that can be read/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Try the camera again/ })).toBeNull();
   });
-  it.each([["NotAllowedError", /blocked/], ["NotFoundError", /No camera/], ["NotReadableError", /in use/], ["Odd", /didn't start/]])("%s", async (name, title) => {
+  it.each([["NotAllowedError", /blocked/], ["NotFoundError", /No camera/], ["NotReadableError", /in use/], ["Odd", /didn’t start/]])("%s", async (name, title) => {
     const r = rig({ fail: () => Object.assign(new Error("x"), { name }) });
     render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} />);
     await waitFor(() => expect(screen.getByRole("heading", { level: 2 }).textContent).toMatch(title));
@@ -162,7 +162,7 @@ describe("choosing a file instead", () => {
     await waitFor(() => expect(phase()).toBe("review"));
     expect(screen.getByTestId("coach-warnings").textContent).toContain("dark");
     choose(new File(["x"], "ecg.pdf", { type: "application/pdf" }));
-    await waitFor(() => expect(screen.getByText(/can't check this kind of file/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/can’t check this kind of file/)).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Use this photo" }));
     expect(onPhoto.mock.calls[0][0].name).toBe("ecg.pdf");
     expect(onPhoto.mock.calls[0][1]).toMatchObject({ how: "chosen", source: "file", checked: false });
@@ -173,7 +173,7 @@ describe("choosing a file instead", () => {
     render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} />);
     choose(new File(["x"], "ecg.heic"));
     await waitFor(() => expect(phase()).toBe("review"));
-    expect(screen.getByText(/can't check this kind of file/)).toBeTruthy();
+    expect(screen.getByText(/can’t check this kind of file/)).toBeTruthy();
   });
 });
 
@@ -194,7 +194,7 @@ describe("with the model", () => {
     const r = rig({ modelState: { status: "loading", bytes: 8_300_000 } });
     render(<CameraCoach onPhoto={vi.fn()} deps={r.deps} />);
     await live();
-    expect(screen.getByText(/Fetching the learned photo check \(8\.3 MB, once\); the camera's own checks work meanwhile\./)).toBeTruthy();
+    expect(screen.getByText(/Fetching the learned photo check \(8\.3 MB, once\); the camera’s own checks work meanwhile\./)).toBeTruthy();
   });
   it("turns the light on", async () => {
     const r = rig({ view: () => reading({ light: 0.1 }) });

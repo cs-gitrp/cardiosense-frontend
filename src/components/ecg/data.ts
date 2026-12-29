@@ -63,15 +63,15 @@ export function prepareEcg(data: unknown): PrepareResult {
   const fs = d.fs;
   if (typeof fs !== "number" || !Number.isFinite(fs) || fs < DATA_LIMITS.minFs || fs > DATA_LIMITS.maxFs) {
     return fail(
-      "This ECG can't be shown",
+      "This ECG can’t be shown",
       `The sampling rate is missing or out of range (got ${String(fs)}). It should be a number of samples per second, such as 500.`,
     );
   }
   if (!Array.isArray(d.leads) || d.leads.length === 0) {
-    return fail("This ECG can't be shown", "The recording does not list any leads.");
+    return fail("This ECG can’t be shown", "The recording does not list any leads.");
   }
   if (!Array.isArray(d.signal)) {
-    return fail("This ECG can't be shown", "The recording has no signal array.");
+    return fail("This ECG can’t be shown", "The recording has no signal array.");
   }
   const n = d.signal.length;
   if (n === 0) {
@@ -82,7 +82,7 @@ export function prepareEcg(data: unknown): PrepareResult {
   const firstRow = d.signal[0];
   if (n <= width && Array.isArray(firstRow) && firstRow.length > Math.max(4 * width, 16)) {
     return fail(
-      "This ECG can't be shown",
+      "This ECG can’t be shown",
       `The signal looks transposed: ${n} rows of ${firstRow.length} values. It should be one row per sample, each row holding one value per lead.`,
     );
   }
@@ -132,7 +132,7 @@ export function prepareEcg(data: unknown): PrepareResult {
     }
   }
   if (badRows === n) {
-    return fail("This ECG can't be shown", "None of the samples is a list of lead values.");
+    return fail("This ECG can’t be shown", "None of the samples is a list of lead values.");
   }
   if (badRows > 0) notes.push(`${badRows} malformed sample row${badRows === 1 ? "" : "s"} treated as missing.`);
 

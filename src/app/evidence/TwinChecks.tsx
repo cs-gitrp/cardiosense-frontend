@@ -12,7 +12,7 @@ type Card = { library?: { n: number }; preregistration?: string; validation?: { 
 /** The checks in reading order, with what each asked, in plain words. */
 const ROWS: [string, string][] = [
   ["V1_available", "A twin is found for a full 12-lead reading"],
-  ["V3_rate_and_axis", "The twin's heart rate and axis are close to yours"],
+  ["V3_rate_and_axis", "The twin’s heart rate and axis are close to yours"],
   ["V2_twin_reads_normal", "Our own model also reads the twin as normal"],
   ["V5_false_highlights", "Normal ECGs get no mark (a mark here is a false alarm)"],
   ["V4_segment.BBB", "Marks point at the right part: bundle branch block"],

@@ -104,7 +104,7 @@ export function digest(a: Analysis, seconds: number): Digest {
 function fromSummary({ summary: s }: ReadingMeta): Digest {
   const ans = answerOf({ status: s.status, statements: [] }), [first, ...also] = s.likely;
   // a serious finding it could not settle never goes back to "Normal ECG" because the rest can't be opened
-  if (s.unsettled?.length) return { kind: "unsettled", kick: "Can't tell, and it matters", head: "Something here needs a doctor's eye.", also: [], possible: [], unsettled: s.unsettled, cantTell: s.cantTell, trace: null };
+  if (s.unsettled?.length) return { kind: "unsettled", kick: "Can’t tell, and it matters", head: "Something here needs a doctor’s eye.", also: [], possible: [], unsettled: s.unsettled, cantTell: s.cantTell, trace: null };
   return { kind: first ? "likely" : ans.kind, kick: first ? "Likely" : ans.kick, head: first?.name ?? ans.head, also: also.map((l) => l.name), possible: [], unsettled: [], cantTell: s.cantTell, trace: null };
 }
 

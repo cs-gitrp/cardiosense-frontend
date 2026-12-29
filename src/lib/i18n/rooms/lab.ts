@@ -31,13 +31,13 @@ export const labEn = {
     limit: "Each change is read on the server; to stay within its limits a new reading starts a moment after you stop moving a slider.",
   },
   limits: {
-    title: "What CardioSense won't do",
+    title: "What CardioSense won’t do",
     intro: "What it leaves to you and your doctor, and why.",
     why: "Why",
     items: {
       alarm: {
         title: "No \"heart attack right now\" alarm",
-        body: "If you have chest pain, breathlessness, sweating or fainting, call 112. Don't wait for an app.",
+        body: "If you have chest pain, breathlessness, sweating or fainting, call 112. Don’t wait for an app.",
         why: "Our models were not trained to spot a heart attack as it happens. On angiography-confirmed cases from a Chinese hospital they ranked STEMI at AUC {stemi} and NSTEMI at {nstemi}. An emergency needs better than that: blood tests, repeat ECGs and a doctor.",
       },
       diagnosis: {
@@ -51,13 +51,13 @@ export const labEn = {
         why: "Treatment depends on far more than one recording. CardioBot refuses these questions, and the habits page gives general, cited guidance only.",
       },
       keeping: {
-        title: "It doesn't keep your ECG unless you ask",
+        title: "It doesn’t keep your ECG unless you ask",
         body: "An uploaded file is read in memory and forgotten. Saved readings stay on your own device.",
         why: "Heart recordings are health data. Nothing leaves your device for storage unless you choose to sync it.",
       },
       children: {
-        title: "Not for children's ECGs",
-        body: "Children's ECGs look different from adults', and the usual ranges here are for adults.",
+        title: "Not for children’s ECGs",
+        body: "Children’s ECGs look different from adults', and the usual ranges here are for adults.",
         why: "Only {kids} of the {total} training ECGs are from people under 18.",
       },
       paced: {
@@ -68,12 +68,12 @@ export const labEn = {
       population: {
         title: "It reads some hospitals' ECGs better than others",
         body: "The models learned from German recordings and were checked, unchanged, on hospitals abroad. In the US and China they read less well than at home; in Brazil the yes/no calls were too cautious. If your ECG was recorded anywhere else, India included, give the reading less weight.",
-        why: "A model can behave differently on people and machines it hasn't seen. The evidence page shows each test and its numbers.",
+        why: "A model can behave differently on people and machines it hasn’t seen. The evidence page shows each test and its numbers.",
       },
       photos: {
         title: "A PDF reads better than a photo",
         body: "PDFs and clean printout images come out close to the true signal, scans roughly, and phone photos lose the most. Every photo reading draws its traced lines over your picture, so check them by eye before you rely on it, and use the PDF if you can get it.",
-        why: "A picture loses detail, and the tracing tool's own confidence doesn't show when it went wrong. Measured on real pages (median SNR, 4 pages of each kind): PDF {pdf} dB, scan {scan} dB, phone photo {phone} dB.",
+        why: "A picture loses detail, and the tracing tool’s own confidence doesn’t show when it went wrong. Measured on real pages (median SNR, 4 pages of each kind): PDF {pdf} dB, scan {scan} dB, phone photo {phone} dB.",
       },
     },
     evidence: "See the evidence",

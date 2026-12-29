@@ -91,17 +91,17 @@ function whereGlare(r: Reading): string {
 export function hintFor(code: HintCode, r: Reading | null, leads: Lead[] = []): string {
   switch (code) {
     case "find": return "Point the camera at the whole ECG page";
-    case "notEcg": return "This doesn't look like an ECG page: find the sheet with the red or pink grid";
+    case "notEcg": return "This doesn’t look like an ECG page: find the sheet with the red or pink grid";
     case "whole": return (r?.page?.cut.filter(Boolean).length ?? 0) >= 3 ? "Move back: the edges of the page are cut off" : `Move ${cutSide(r)}: part of the page is cut off`;
     case "upright": return "The page is sideways: turn it, or your phone, so the writing is upright";
     case "near": return "Move closer, so the page fills the picture";
     case "level": return (Math.abs(r?.grid?.angle ?? 0) > 8) ? "Straighten the page in the picture" : "Hold the phone flat above the page";
     case "steady": return "Hold still";
     case "dark": return "Too dark: turn on a light or move to a window";
-    case "shadow": return "There's a shadow across the page: move so you're not blocking the light";
+    case "shadow": return "There’s a shadow across the page: move so you’re not blocking the light";
     case "glare": return leads.length ? `Glare over ${nameLeads(leads)}: tilt the phone a little` : `Glare${r ? whereGlare(r) : ""}: tilt the phone a little`;
     case "sharp": return "Blurry: hold still, or move back a little until it is sharp";
-    case "hold": return "That's good: hold still";
+    case "hold": return "That’s good: hold still";
   }
 }
 

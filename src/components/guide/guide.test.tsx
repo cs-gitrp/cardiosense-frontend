@@ -214,7 +214,7 @@ describe("the conversation", () => {
     expect(habit.getAttribute("href")).toBe("https://www.who.int/x");
     expect(habit.getAttribute("target")).toBe("_blank");
     expect(habit.getAttribute("rel")).toContain("noopener");
-    expect(screen.getByText("Built from your reading's facts")).toBeTruthy();
+    expect(screen.getByText("Built from your reading’s facts")).toBeTruthy();
     // the history goes back with the next message, without citation markers
     await ask("Is it serious?");
     await screen.findByText(/Before I answer/);
@@ -266,7 +266,7 @@ describe("the conversation", () => {
     inPrefs(<Harness />);
     await screen.findByText(/I have your reading/);
     await ask("Invent");
-    expect(await screen.findByText(/I can't show this answer safely/)).toBeTruthy();
+    expect(await screen.findByText(/I can’t show this answer safely/)).toBeTruthy();
     expect(screen.queryByText(/777/)).toBeNull();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0][0])).not.toMatch(/777|QRS/);
@@ -293,7 +293,7 @@ describe("the conversation", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     (fetch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(async () => { throw new TypeError("Failed to fetch"); });
     await ask("anything");
-    expect(await screen.findByText(/You're offline/)).toBeTruthy();
+    expect(await screen.findByText(/You’re offline/)).toBeTruthy();
   });
 
   it("sends a tapped wave with the question, and a default question for it", async () => {
@@ -481,7 +481,7 @@ describe("before your appointment", () => {
     const { rerender } = render(<PrintSheet meta={meta} analysis={A} personName="" questions={loadQuestions("r1")!.questions} />);
     const list = screen.getByTestId("print-questions");
     expect(list.textContent).toContain("Is my QRS something to watch?");
-    expect(screen.getByText("Questions I'd like to ask")).toBeTruthy();
+    expect(screen.getByText("Questions I’d like to ask")).toBeTruthy();
     rerender(<PrintSheet meta={meta} analysis={A} personName="" />);
     expect(screen.queryByTestId("print-questions")).toBeNull();
   });

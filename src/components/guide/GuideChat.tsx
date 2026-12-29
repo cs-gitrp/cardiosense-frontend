@@ -242,7 +242,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, 
         {configured === false && (
           <div className="gc-note" data-testid="guide-not-configured">
             <Info size={16} aria-hidden />
-            <p><b>{t("guide.notSetUp.title")}.</b> {general ? "Answers come straight from CardioSense's own library: shorter, but checked the same way." : t("guide.notSetUp.body")}</p>
+            <p><b>{t("guide.notSetUp.title")}.</b> {general ? "Answers come straight from CardioSense’s own library: shorter, but checked the same way." : t("guide.notSetUp.body")}</p>
           </div>
         )}
         {turns.map((turn, i) =>

@@ -70,7 +70,7 @@ function Body({ h, fileAge }: { h: HeartAgeReading; fileAge: number | null }) {
             aria-invalid={bad} aria-describedby={`${id}-hint`} onChange={(e) => setTyped(e.target.value)} />
           <p id={`${id}-hint`}>
             {bad ? `Type an age from ${MIN_AGE} to ${MAX_AGE}. Heart age was never tested on anyone younger than ${MIN_AGE}.`
-              : "To compare with the range. It isn't saved or sent."}
+              : "To compare with the range. It isn’t saved or sent."}
           </p>
         </div>
       ) : null}
@@ -124,7 +124,7 @@ function Compare({ h, age }: { h: HeartAgeReading; age: number }) {
         : (
           <p>
             That happens without anything being wrong: about {outsideTest} in 100 people fell outside their range in testing
-            {outsideElsewhere !== null && `, and up to ${outsideElsewhere} in 100 at other hospitals`}. It doesn&apos;t say
+            {outsideElsewhere !== null && `, and up to ${outsideElsewhere} in 100 at other hospitals`}. It doesn&rsquo;t say
             what the reason is, and it is not a diagnosis. The reading itself is what matters; take any question about it to
             your doctor.
           </p>
@@ -173,8 +173,8 @@ function Moves({ h }: { h: HeartAgeReading }) {
 function Cannot() {
   return (
     <div className="ha-say ha-cannot">
-      <h3 className="ha-h">What it can&apos;t tell you</h3>
-      <p>Whether your heart is healthy, how long you will live, or whether a habit is working. Don&apos;t use it to track progress.</p>
+      <h3 className="ha-h">What it can&rsquo;t tell you</h3>
+      <p>Whether your heart is healthy, how long you will live, or whether a habit is working. Don&rsquo;t use it to track progress.</p>
     </div>
   );
 }

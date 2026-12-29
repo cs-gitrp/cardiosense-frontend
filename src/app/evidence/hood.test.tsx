@@ -145,7 +145,7 @@ describe("failure gallery", () => {
     const stats = await screen.findByTestId("gal-stats");
     const s = afib as unknown as { counts: Record<string, number>; positives: number };
     expect(stats.textContent).toContain(`${s.positives} labelled test ECGs: ${s.counts.missed} missed`);
-    for (const h of ["Confident misses", "False alarms", "Can't tell, but it was there"]) expect(screen.getByRole("heading", { name: new RegExp(h) })).toBeTruthy();
+    for (const h of ["Confident misses", "False alarms", "Can’t tell, but it was there"]) expect(screen.getByRole("heading", { name: new RegExp(h) })).toBeTruthy();
     const buttons = screen.getAllByRole("button", { name: "Show the ECG" });
     expect(buttons.length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText(/Traces are kept for the first cases/).length).toBeGreaterThan(0);

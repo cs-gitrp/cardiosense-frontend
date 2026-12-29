@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CardioSense",
     short_name: "CardioSense",
-    description: "Read an ECG in plain words, and see when it can't tell.",
+    description: "Read an ECG in plain words, and see when it can’t tell.",
     start_url: "/",
     scope: "/",
     display: "standalone",

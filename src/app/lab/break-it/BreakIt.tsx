@@ -246,7 +246,7 @@ function Calls({ a, order }: { a: Analysis; order: string[] }) {
   return (
     <figure className="bk-calls">
       <div aria-hidden>{order.map((code, i) => <i key={code} data-call={call.get(code) ?? "none"} style={{ transitionDelay: `${i * 6}ms` }} />)}</div>
-      <figcaption>{st.length ? `${n("likely") - weak} likely, ${weak ? `${weak} possible, ` : ""}${n("can't tell")} can't tell, ${n("unlikely")} unlikely` : "No findings given, so nothing here can mislead."}</figcaption>
+      <figcaption>{st.length ? `${n("likely") - weak} likely, ${weak ? `${weak} possible, ` : ""}${n("can't tell")} can’t tell, ${n("unlikely")} unlikely` : "No findings given, so nothing here can mislead."}</figcaption>
     </figure>
   );
 }

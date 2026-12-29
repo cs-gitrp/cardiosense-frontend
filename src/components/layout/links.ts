@@ -34,10 +34,10 @@ export const ROOMS: readonly { verb: string; places: readonly Place[] }[] = [
   ] },
   { verb: "Check", places: [
     { href: "/evidence", name: "Evidence", what: "How well each finding is read" },
-    { href: "/see/map", name: "The model's map", what: "21,799 ECGs, placed by likeness" },
+    { href: "/see/map", name: "The model’s map", what: "21,799 ECGs, placed by likeness" },
     { href: "/research", name: "Research desk", what: "Every idea, and the rule it had to meet" },
     { href: "/data", name: "Data map", what: "Where the recordings came from" },
-    { href: "/limits", name: "Limits", what: "What CardioSense won't do" },
+    { href: "/limits", name: "Limits", what: "What CardioSense won’t do" },
     { href: "/changes", name: "What changed", what: "New and fixed, day by day" },
   ] },
 ];

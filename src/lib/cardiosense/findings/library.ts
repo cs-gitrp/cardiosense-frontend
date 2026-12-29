@@ -31,7 +31,7 @@ export const GROUPS: Record<Group, { en: string; hinglish: string; blurb: string
   conduction: { en: "Conduction", hinglish: "Conduction (signal ka raasta)", blurb: "How the electrical signal travels through the heart." },
   muscle: { en: "Heart muscle and chambers", hinglish: "Dil ki muscle aur chambers", blurb: "Thickened walls and enlarged chambers." },
   "blood-supply": { en: "Blood supply", hinglish: "Khoon ki supply", blurb: "Signs of reduced blood flow to the heart muscle, now or in the past." },
-  waves: { en: "Wave shapes", hinglish: "Waves ki shape", blurb: "Descriptions of a wave's size or shape, without naming a cause." },
+  waves: { en: "Wave shapes", hinglish: "Waves ki shape", blurb: "Descriptions of a wave’s size or shape, without naming a cause." },
 };
 
 export const FINDINGS: Finding[] = [
@@ -39,7 +39,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "NORM", group: "normal", care: "calm",
     me: {
-      en: "No abnormality was seen in this recording. It describes this one ECG; it can't rule out every heart problem.",
+      en: "No abnormality was seen in this recording. It describes this one ECG; it can’t rule out every heart problem.",
       hinglish: "Is recording mein koi abnormality nahi dikhi. Yeh sirf is ECG ki baat hai; isse har dil ki problem rule out nahi hoti.",
     },
     spot: "Sinus rhythm 50-100 bpm, PR 120-200 ms, QRS under 120 ms, QTc within limits, normal axis, and no Q waves, ST or T changes beyond normal variants.",
@@ -50,7 +50,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "SR", group: "rhythm", care: "calm",
     me: {
-      en: "Each beat starts in the heart's natural pacemaker, the way it should.",
+      en: "Each beat starts in the heart’s natural pacemaker, the way it should.",
       hinglish: "Har dhadkan dil ke natural pacemaker se shuru ho rahi hai, jaisa hona chahiye.",
     },
     spot: "A P wave before every QRS, upright in leads I and II, at 50-100 bpm.",
@@ -62,7 +62,7 @@ export const FINDINGS: Finding[] = [
       en: "A normal rhythm, but slower than 50 beats a minute. Common in fit people and during sleep.",
       hinglish: "Rhythm normal hai, par 50 beats per minute se dheemi. Fit logon mein aur neend mein yeh aam hai.",
     },
-    spot: "Sinus P waves with a rate below 50 bpm (the 2018 guideline's threshold; older texts use 60).",
+    spot: "Sinus P waves with a rate below 50 bpm (the 2018 guideline’s threshold; older texts use 60).",
     sources: ["brady-2018"],
   },
   {
@@ -196,7 +196,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "LPR", group: "conduction", care: "calm",
     me: {
-      en: "The gap between the upper and lower chambers' signals is longer than usual. Often harmless on its own.",
+      en: "The gap between the upper and lower chambers’ signals is longer than usual. Often harmless on its own.",
       hinglish: "Upar aur neeche ke chambers ke signal ke beech ka gap normal se lamba hai. Akele mein aksar nuksaan-deh nahi.",
     },
     spot: "PR interval above 200 ms (a measurement statement; compare first-degree AV block).",
@@ -205,7 +205,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "2AVB", group: "conduction", care: "soon",
     me: {
-      en: "Some signals from the upper chambers don't reach the lower chambers, so beats are skipped. Worth seeing a doctor about soon.",
+      en: "Some signals from the upper chambers don’t reach the lower chambers, so beats are skipped. Worth seeing a doctor about soon.",
       hinglish: "Upar ke chambers ke kuch signal neeche tak nahi pahunch rahe, isliye kuch beats chhoot jaati hain. Jaldi doctor ko dikhayein.",
     },
     spot: "Some P waves are not followed by a QRS: with gradual PR lengthening before the dropped beat (Mobitz I) or without it (Mobitz II).",
@@ -214,7 +214,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "3AVB", group: "conduction", care: "urgent",
     me: {
-      en: "The signals from the upper chambers seem not to reach the lower chambers at all. This needs a doctor's attention promptly; if you feel faint or breathless, seek emergency help.",
+      en: "The signals from the upper chambers seem not to reach the lower chambers at all. This needs a doctor’s attention promptly; if you feel faint or breathless, seek emergency help.",
       hinglish: "Upar ke chambers ke signal neeche tak bilkul nahi pahunch rahe lagte. Ise jaldi doctor ko dikhana zaroori hai; chakkar ya saans phoolne par emergency help lein.",
     },
     spot: "P waves and QRS complexes march independently (AV dissociation), with more P waves than QRS complexes and a slow escape rhythm.",
@@ -241,7 +241,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "CLBBB", group: "conduction", care: "mention",
     me: {
-      en: "The signal reaches the left side of your heart late. It can come with other heart conditions, so it's worth discussing with your doctor.",
+      en: "The signal reaches the left side of your heart late. It can come with other heart conditions, so it’s worth discussing with your doctor.",
       hinglish: "Signal dil ke left side tak der se pahunch raha hai. Yeh doosri dil ki conditions ke saath ho sakta hai, isliye doctor se zaroor baat karein.",
     },
     spot: "QRS 120 ms or wider; broad notched or slurred R in I, aVL, V5 and V6; absent q waves in I, V5 and V6; ST and T opposite to the QRS.",
@@ -259,7 +259,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "LAFB", group: "conduction", care: "calm",
     me: {
-      en: "One branch of the left-side wiring conducts more slowly, shifting the heart's electrical direction to the left. Often harmless on its own.",
+      en: "One branch of the left-side wiring conducts more slowly, shifting the heart’s electrical direction to the left. Often harmless on its own.",
       hinglish: "Left side ki wiring ki ek branch dheere signal le ja rahi hai, jisse dil ki electrical direction left ki taraf ho jaati hai. Akele mein aksar nuksaan-deh nahi.",
     },
     spot: "Frontal axis -45 to -90 degrees; qR in aVL; rS in II, III and aVF; QRS under 120 ms.",
@@ -268,7 +268,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "LPFB", group: "conduction", care: "mention",
     me: {
-      en: "One branch of the left-side wiring conducts more slowly, shifting the heart's electrical direction to the right. Worth mentioning to your doctor.",
+      en: "One branch of the left-side wiring conducts more slowly, shifting the heart’s electrical direction to the right. Worth mentioning to your doctor.",
       hinglish: "Left side ki wiring ki ek branch dheere signal le ja rahi hai, jisse dil ki electrical direction right ki taraf ho jaati hai. Doctor ko zaroor batayein.",
     },
     spot: "Frontal axis +90 to +180 degrees; rS in I and aVL; qR in III and aVF; QRS under 120 ms; other causes of right axis excluded.",
@@ -593,7 +593,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "ABQRS", group: "waves", care: "mention",
     me: {
-      en: "The main spike of the beat has an unusual shape. On its own it doesn't say why; worth mentioning to your doctor.",
+      en: "The main spike of the beat has an unusual shape. On its own it doesn’t say why; worth mentioning to your doctor.",
       hinglish: "Beat ke main spike ki shape thodi alag hai. Akele mein yeh kaaran nahi batata; doctor ko zaroor batayein.",
     },
     spot: "An abnormal QRS morphology not meeting a more specific statement.",
@@ -629,7 +629,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "NT_", group: "waves", care: "calm",
     me: {
-      en: "Small changes in the T waves that don't point to any one cause. Usually means little on its own.",
+      en: "Small changes in the T waves that don’t point to any one cause. Usually means little on its own.",
       hinglish: "T waves mein chhote badlav jo kisi ek kaaran ki taraf ishaara nahi karte. Akele mein aksar iska zyada matlab nahi.",
     },
     spot: "Non-specific T-wave changes (flattening or minor inversion) not meeting criteria for ischemia or another cause.",
@@ -647,7 +647,7 @@ export const FINDINGS: Finding[] = [
   {
     code: "NST_", group: "waves", care: "mention",
     me: {
-      en: "Small changes in the ST segment that don't point to any one cause. Worth mentioning to your doctor.",
+      en: "Small changes in the ST segment that don’t point to any one cause. Worth mentioning to your doctor.",
       hinglish: "ST segment mein chhote badlav jo kisi ek kaaran ki taraf ishaara nahi karte. Doctor ko zaroor batayein.",
     },
     spot: "Non-specific ST changes: minor ST deviation not meeting criteria for injury or ischemia.",

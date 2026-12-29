@@ -8,7 +8,7 @@ import { Stop } from "./Stop";
 import { WasClear } from "@/components/system/WasClear";
 import "./limits.css";
 
-export const metadata: Metadata = { title: "What CardioSense won't do | CardioSense" };
+export const metadata: Metadata = { title: "What CardioSense won’t do | CardioSense" };
 
 const ITEMS = ["alarm", "diagnosis", "treatment", "keeping", "children", "paced", "population", "photos"] as const;
 

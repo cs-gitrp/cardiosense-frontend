@@ -143,7 +143,7 @@ function Group({ group, items, open: startOpen, limit, criteria, measured, analy
         <svg viewBox="0 0 24 12" width="24" height="12" aria-hidden><path d={open ? "M2 9 L12 2 L22 9" : "M2 3 L12 10 L22 3"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div id={id} hidden={!open} className="call-body">
-        <p className="call-hint">{group === "possible" ? "The models flagged these, but on test ECGs a flag like this was mostly a false alarm. They are shown because a rare finding can still matter: ask, don't worry." : t(`reading.calls.${group}Hint`)}</p>
+        <p className="call-hint">{group === "possible" ? "The models flagged these, but on test ECGs a flag like this was mostly a false alarm. They are shown because a rare finding can still matter: ask, don’t worry." : t(`reading.calls.${group}Hint`)}</p>
         <ul>
           {shown.map((s) => <StatementRow key={s.code} s={s} group={group} criteria={criteria} measured={measured} analysis={analysis} />)}
         </ul>

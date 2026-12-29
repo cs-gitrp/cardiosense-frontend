@@ -26,7 +26,7 @@ export function InsteadScreen({ title, what, today }: InsteadProps) {
 }
 
 export const TODAY = {
-  read: { href: "/read", label: "Read a recording", detail: "A file, a photo, a scan or a watch strip, and what the models can and can't tell from it." },
+  read: { href: "/read", label: "Read a recording", detail: "A file, a photo, a scan or a watch strip, and what the models can and can’t tell from it." },
   keep: { href: "/my-heart", label: "My heart", detail: "Keep readings on this device, compare them over time and print a page for your doctor." },
   evidence: { href: "/evidence", label: "Evidence", detail: "How each model scored on test ECGs it never saw, finding by finding." },
 } as const;

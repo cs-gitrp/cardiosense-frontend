@@ -13,7 +13,7 @@ export interface HabitSource {
 export const HABIT_SOURCES = {
   whoActivity: { org: "WHO", title: "Physical activity (fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity" },
   whoDiet: { org: "WHO", title: "Healthy diet (fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/healthy-diet" },
-  nin: { org: "ICMR-NIN", title: "Let's Commit to Better Health & Adopt the Dietary Guidelines for Indians (2024 booklet)", url: "https://nin.res.in/downloads/DGI_Booklet_English_CMYK.pdf" },
+  nin: { org: "ICMR-NIN", title: "Let’s Commit to Better Health & Adopt the Dietary Guidelines for Indians (2024 booklet)", url: "https://nin.res.in/downloads/DGI_Booklet_English_CMYK.pdf" },
   ahaSleep: { org: "AHA", title: "Sleep", url: "https://www.heart.org/en/healthy-living/healthy-lifestyle/sleep" },
   ahaStressHeart: { org: "AHA", title: "Stress and Heart Health", url: "https://www.heart.org/en/healthy-living/healthy-lifestyle/stress-management/stress-and-heart-health" },
   ahaStress: { org: "AHA", title: "Stress Management", url: "https://www.heart.org/en/healthy-living/healthy-lifestyle/stress-management" },

@@ -171,7 +171,7 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
         </div>
 
         <Checks live={k === "live" || k === "taking" ? live : null} />
-        {takeFailed && <p role="alert" className="cc-say cc-bad">The photo couldn&apos;t be saved. Press the button to try again.</p>}
+        {takeFailed && <p role="alert" className="cc-say cc-bad">The photo couldn&rsquo;t be saved. Press the button to try again.</p>}
         {slow && k === "live" && <p className="cc-fine">This device is checking more slowly: give each hint a moment.</p>}
         {v?.layout && k === "live" && <p className="cc-fine" data-testid="coach-layout">Layout seen: {v.layout.replace("_", ", ")}</p>}
         {tends && (
@@ -202,8 +202,8 @@ export function CameraCoach({ onPhoto, onClose, lens = "me", autoCapture = true,
         <input ref={picker} type="file" accept={PHOTO_EXT.join(",")} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} data-testid="coach-file" />
         <button type="button" className={k === "problem" ? "btn-primary" : "btn-ghost cc-pick"} disabled={k === "taking" || k === "checking"} onClick={() => picker.current?.click()}><ImageUp size={16} aria-hidden /> Choose a photo instead</button>
         {fileError && <p role="alert" className="cc-say cc-bad">{fileError}</p>}
-        <p className="cc-fine">The camera&apos;s picture is checked on this device. Nothing is sent until you press &ldquo;Use this photo&rdquo;.
-          {fetching ? ` Fetching the learned photo check${fetching.bytes ? ` (${(fetching.bytes / 1e6).toFixed(1)} MB, once)` : ", once"}; the camera's own checks work meanwhile.` : ""}</p>
+        <p className="cc-fine">The camera&rsquo;s picture is checked on this device. Nothing is sent until you press &ldquo;Use this photo&rdquo;.
+          {fetching ? ` Fetching the learned photo check${fetching.bytes ? ` (${(fetching.bytes / 1e6).toFixed(1)} MB, once)` : ", once"}; the camera’s own checks work meanwhile.` : ""}</p>
       </footer>
     </section>
   );
@@ -221,17 +221,17 @@ function Review({ phase, onUse, onRetake }: { phase: Extract<Phase, { k: "review
           : <p className="cc-noimg">{file.name}</p>}
       </div>
       <div className="cc-verdict">
-        {!r.checked ? <p className="cc-say">We can&apos;t check this kind of file here. It can still be read.</p>
+        {!r.checked ? <p className="cc-say">We can&rsquo;t check this kind of file here. It can still be read.</p>
           : r.warnings.length ? (
             <div className="cc-warn" data-testid="coach-warnings">
               <p className="cc-v-title">This photo may be hard to read</p>
               <ul>{r.warnings.map((w) => <li key={w.code}>{w.text}</li>)}</ul>
-              <p className="cc-v-sub">You can still use it: the reading says plainly when it can&apos;t tell.</p>
+              <p className="cc-v-sub">You can still use it: the reading says plainly when it can&rsquo;t tell.</p>
             </div>
           ) : (
             <div className="cc-good">
               <p className="cc-v-title"><span className="cc-tick" aria-hidden><Tick size={12} strokeWidth={3} /></span> No problems found with this photo.</p>
-              <p className="cc-v-sub">The whole page, straight on, in even light and sharp. The reading can still get leads wrong, and it will say so when it can&apos;t tell.</p>
+              <p className="cc-v-sub">The whole page, straight on, in even light and sharp. The reading can still get leads wrong, and it will say so when it can&rsquo;t tell.</p>
             </div>
           )}
         {r.note && <p className="cc-note" data-testid="coach-note"><b>Worth knowing.</b> {r.note.replace(/,? and you can still take it\.?$/, ".")}</p>}

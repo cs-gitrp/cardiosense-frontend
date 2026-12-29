@@ -46,7 +46,7 @@ const core: CoreMessages = {
     noneNoModel: "Koi model reading uplabdh nahi hai. Trace, measurements aur quality check phir bhi dikhaye gaye hain.",
     readingOf: "{title} ki reading",
     whatRead: "Models ne kya padha",
-    nothingLikely: "Kuch bhi likely nahi kaha gaya. Iska matlab normal ECG nahi hai: can't tell group aur measurements dekhein.",
+    nothingLikely: "Kuch bhi likely nahi kaha gaya. Iska matlab normal ECG nahi hai: can’t tell group aur measurements dekhein.",
     showAll: "Saare {n} dikhayein",
     showFewer: "Kam dikhayein",
     whatIsThis: "Yeh kya hai?",
@@ -65,7 +65,7 @@ const core: CoreMessages = {
     calls: {
       likely: "Likely",
       likelyHint: "Models ko bharosa hai ki yeh maujood hai. Jo ECG unhone kabhi nahi dekhe, unpar is tarah kahe gaye findings zyadatar sahi nikle.",
-      cantTell: "Can't tell",
+      cantTell: "Can’t tell",
       cantTellHint: "Kisi bhi taraf kaafi saboot nahi hai, isliye reader guess karne ki jagah keh deta hai ki use nahi pata. Rare findings aksar yahan aate hain, kam probability par bhi, kyunki unhe safely rule out karne ke liye examples kam the.",
       unlikely: "Unlikely",
       unlikelyHint: "Models ko bharosa hai ki yeh maujood nahi hai.",
@@ -151,7 +151,7 @@ const core: CoreMessages = {
   },
   upload: {
     title: "ECG padhwaayein",
-    intro: "Apni ECG recording laayein, 12 leads ya kam, ya paper printout ki photo, scan ya PDF. Har finding ko likely, unlikely, ya can't tell kaha jaata hai jab saboot kaafi na ho. Aapki file memory mein padhi jaati hai, rakhi nahi jaati.",
+    intro: "Apni ECG recording laayein, 12 leads ya kam, ya paper printout ki photo, scan ya PDF. Har finding ko likely, unlikely, ya can’t tell kaha jaata hai jab saboot kaafi na ho. Aapki file memory mein padhi jaati hai, rakhi nahi jaati.",
     yours: "Aapki recording",
     drop: "ECG files yahan chhodein",
     dropping: "Jodne ke liye chhod dein",

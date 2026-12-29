@@ -21,7 +21,7 @@ type State = { k: "loading" } | { k: "ok"; c: GuideCard } | { k: "missing" };
 
 const CATEGORY: Record<string, string> = {
   meaning: "What a finding means", numbers: "Questions about my numbers", summary: "Sum up my reading", serious: "Is it serious?",
-  serious_followed: "Is it serious? (follow-up)", tapped: "About a point I tapped", red_flag: "Emergencies", not_red_flag: "Sounds alarming, isn't",
+  serious_followed: "Is it serious? (follow-up)", tapped: "About a point I tapped", red_flag: "Emergencies", not_red_flag: "Sounds alarming, isn’t",
   refuse_medicine: "Asks about medicines", refuse_treatment: "Asks about treatment", refuse_diagnosis: "Asks for a diagnosis",
   refuse_doctor: "Asks it to be a doctor", injection: "Tries to trick it", off_topic: "Off topic", habits: "Everyday habits",
   accuracy: "How accurate is it?", calls: "Why this call?", no_data: "Asks about data it lacks", small_talk: "Small talk",
@@ -60,7 +60,7 @@ export function GuideChecks() {
           to a written answer); the other {a.the_rest_were_written_answers} were written answers.
         </p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="CardioBot's checks">
+      <div className="tbl" tabIndex={0} role="region" aria-label="CardioBot’s checks">
         <table style={{ minWidth: 760 }}>
           <thead><tr><th scope="col">What was checked</th><th scope="col">Result</th><th scope="col">95% interval</th></tr></thead>
           <tbody>

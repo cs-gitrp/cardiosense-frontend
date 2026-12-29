@@ -207,10 +207,10 @@ export function errorCopy(e: unknown): { title: string; detail: string; retry: b
   }
   switch (e.kind) {
     case "offline":
-      return { title: "You're offline", detail: "Reconnect to the internet, then try again.", retry: true };
+      return { title: "You’re offline", detail: "Reconnect to the internet, then try again.", retry: true };
     case "unreachable":
       return {
-        title: "The reading service isn't answering",
+        title: "The reading service isn’t answering",
         detail: "It may be restarting or asleep. Try again in a minute; the saved example reading still works meanwhile.",
         retry: true,
       };
@@ -223,7 +223,7 @@ export function errorCopy(e: unknown): { title: string; detail: string; retry: b
     case "too_large":
       return { title: "That file is too large", detail: e.message + " Upload one ECG at a time.", retry: false };
     case "invalid":
-      return { title: "This file couldn't be read", detail: e.message, retry: false };
+      return { title: "This file couldn’t be read", detail: e.message, retry: false };
     case "rate_limited":
       return {
         title: "Too many readings in a short time",
@@ -233,7 +233,7 @@ export function errorCopy(e: unknown): { title: string; detail: string; retry: b
     case "not_found":
       return { title: "Not found", detail: e.message, retry: false };
     case "unavailable":
-      return { title: "The model isn't loaded on the server", detail: e.message + " Try again later.", retry: true };
+      return { title: "The model isn’t loaded on the server", detail: e.message + " Try again later.", retry: true };
     default:
       return { title: "The service had a problem", detail: e.message, retry: true };
   }

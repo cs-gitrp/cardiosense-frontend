@@ -41,8 +41,8 @@ export const CALL_COPY = {
     hint: "The models are confident this is present: on held-out test ECGs, statements called this way were right most of the time.",
   },
   cantTell: {
-    title: "Can't tell",
-    hint: "Not enough evidence either way to call it: the reader says it doesn't know rather than guessing. Rare findings often land here even at a low probability, because there were too few examples to rule them out safely.",
+    title: "Can’t tell",
+    hint: "Not enough evidence either way to call it: the reader says it doesn’t know rather than guessing. Rare findings often land here even at a low probability, because there were too few examples to rule them out safely.",
   },
   unlikely: {
     title: "Unlikely",
@@ -205,7 +205,7 @@ export function checkUpload(files: { name: string; size: number }[]): UploadChec
       kind: "image",
       // photos, scans and PDFs go to the photo reader (lib/cardiosense/photo.ts) before this check; what is left here
       // is a picture in a format it can't open, or a picture mixed in with recording files
-      message: "Pictures go to the photo reader one at a time, as PNG, JPG, HEIC, WebP or PDF; recording files can't come with them.",
+      message: "Pictures go to the photo reader one at a time, as PNG, JPG, HEIC, WebP or PDF; recording files can’t come with them.",
     };
   }
   const bad = files.filter((f) => !(ACCEPTED as readonly string[]).includes(ext(f.name)));

@@ -64,7 +64,7 @@ describe("sharing a reading", () => {
     api.status.mockResolvedValue({ available: false });
     const { unmount } = render(<ShareReading meta={meta} analysis={analysis} />);
     await openDialog();
-    expect(await screen.findByText(/Sharing isn't available right now/)).toBeTruthy();
+    expect(await screen.findByText(/Sharing isn’t available right now/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make the link" })).toBeNull();
     unmount();
     api.status.mockRejectedValue(new ApiError("unreachable", "x")); // unknown: let them try
@@ -106,10 +106,10 @@ describe("opening a shared reading", () => {
     render(<SharedReadingView id="x" />);
     const page = await screen.findByTestId("shared-reading");
     expect(page.textContent).toMatch(/12 Dec 2026/);
-    expect(page.textContent).toMatch(/doesn't know who they are/);
+    expect(page.textContent).toMatch(/doesn’t know who they are/);
     expect(page.firstElementChild).toBe(screen.getByTestId("emergency"));
   });
-  it.each([["gone", /no longer works/], ["incomplete", /missing its last part/], ["unreadable", /can't be opened/]] as const)("explains a link that is %s", async (why, said) => {
+  it.each([["gone", /no longer works/], ["incomplete", /missing its last part/], ["unreadable", /can’t be opened/]] as const)("explains a link that is %s", async (why, said) => {
     api.open.mockRejectedValue(new OpenError(why));
     render(<SharedReadingView id="x" />);
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toMatch(said);

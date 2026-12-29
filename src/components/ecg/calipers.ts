@@ -117,7 +117,7 @@ export function compareCaliper(layout: PaperLayout<unknown>, a: PaperPoint, b: P
 /** The comparison in words, for the readout and for screen readers. */
 export function comparisonWords(c: Comparison): string {
   const ends = [c.a, c.b].filter((e): e is Edge => !!e).sort((x, y) => x.t - y.t).map((e) => EDGE_NAME[e.kind]);
-  if (ends.length < 2 || !c.iv) return ends.length === 2 ? "Near two of our edges that don't make one of our intervals." : `One end near our ${ends[0]}.`;
+  if (ends.length < 2 || !c.iv) return ends.length === 2 ? "Near two of our edges that don’t make one of our intervals." : `One end near our ${ends[0]}.`;
   const name = INTERVAL_NAME[c.iv];
   if (c.ours == null || c.diffMs == null) return `${c.exact ? "On" : "Near"} our ${ends[0]} and ${ends[1]}: the ${name}. The reading gives no number for it to compare.`;
   if (c.exact) return `On our ${ends[0]} and ${ends[1]}: the ${name} as we measured it, ${Math.round(c.ours)} ms on the typical beat. Turn snapping off to measure it yourself.`;

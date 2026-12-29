@@ -68,7 +68,7 @@ export function Trends({ strips }: { strips: StripMeta[] }) {
         </div>
         {table || !drawn ? <Table t={t} byId={byId} /> : <Charts t={t} byId={byId} />}
       </div>
-      <div className="wa-limits" role="note" aria-label="What these can't say">
+      <div className="wa-limits" role="note" aria-label="What these can’t say">
         <p><b>Not a sample of the heart.</b> People record when they feel something, when the watch asks, and when they remember. The quiet times are missing, so nothing here is a rate per day.</p>
         <p><b>About 30 seconds each.</b> One strip is one lead from the wrist or fingers. A normal strip doesn&rsquo;t mean a normal day, and the gaps between strips hold no information at all.</p>
         <p><b>Neither reader is a diagnosis.</b> Both read the same short recording, and a doctor looking at it may say something different from either.</p>
@@ -238,7 +238,7 @@ function Charts({ t, byId }: { t: T; byId: Map<string, StripMeta> }) {
 function Table({ t, byId }: { t: T; byId: Map<string, StripMeta> }) {
   const newest = [...t.dated].reverse(), rest = t.points.filter((p) => p.at == null);
   return (
-    <div className="tbl" tabIndex={0} role="region" aria-label="Every strip's numbers">
+    <div className="tbl" tabIndex={0} role="region" aria-label="Every strip’s numbers">
       <table>
         <thead><tr><th scope="col">Recorded</th><th scope="col">The watch said</th><th scope="col">CardioSense said</th><th scope="col">Average</th><th scope="col">Lowest to highest</th><th scope="col">Extra beats</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
         <tbody>

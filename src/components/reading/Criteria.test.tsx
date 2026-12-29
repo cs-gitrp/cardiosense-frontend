@@ -39,13 +39,13 @@ describe("textbook criteria", () => {
     expect(WITH_CARE.test("st_elevation_anterior")).toBe(true);
     expect(WITH_CARE.test("complete_rbbb")).toBe(false);
     inLens("learner", <CriteriaNote code="LNGQT" criteria={A.criteria} />);
-    expect(screen.getByText(/matched PTB-XL's cardiologists poorly/)).toBeTruthy();
+    expect(screen.getByText(/matched PTB-XL’s cardiologists poorly/)).toBeTruthy();
   });
 
   it("lists where the readers disagree, by finding name", () => {
     inLens("learner", <TwoReaders criteria={A.criteria} statements={A.diagnosis.statements} />);
     const panel = screen.getByRole("region", { name: "Two readers, side by side" });
-    expect(within(panel).getByText(/textbook criteria are met, the model doesn't call it/i)).toBeTruthy();
+    expect(within(panel).getByText(/textbook criteria are met, the model doesn’t call it/i)).toBeTruthy();
     expect(within(panel).getByText("Long QT-interval")).toBeTruthy();
     expect(within(panel).getByText(/secondary changes/)).toBeTruthy();  // the block explains the ST disagreements
   });

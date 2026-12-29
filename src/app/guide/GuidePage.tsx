@@ -26,7 +26,7 @@ type Loaded = { k: "none" } | { k: "loading" } | { k: "error"; error: unknown; r
 /** Ways in, for someone who doesn't know what to ask. Each is a question CardioBot can answer from its library. */
 const OPENERS: { about: string; ask: string[] }[] = [
   { about: "Hearts", ask: ["What does an ECG actually measure?", "What is atrial fibrillation?", "Does sleep matter for my heart?"] },
-  { about: "This site", ask: ["How do I take a good photo of my ECG?", "Where are my readings kept?", "When does CardioSense say it can't tell?"] },
+  { about: "This site", ask: ["How do I take a good photo of my ECG?", "Where are my readings kept?", "When does CardioSense say it can’t tell?"] },
 ];
 const DOING: Record<Mood, string> = { idle: "Here when you need me", listen: "Listening", think: "Looking it up", talk: "Talking", no: "Not one for me", care: "Please get help first" };
 

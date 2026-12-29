@@ -49,7 +49,7 @@ describe("each check on a page with one known fault", T, () => {
     ["out of focus", { blur: 5 }, ["sharp"]],
     ["a dark room", { gain: 0.2, noise: 5 }, ["light"]],
     ["a hard shadow", { shadow: { from: 0.6, keep: 0.25 } }, ["shadow"]],
-    ["a lamp's reflection", { glare: { x: 0.3, y: 0.6, r: 0.2 } }, ["glare"]],
+    ["a lamp’s reflection", { glare: { x: 0.3, y: 0.6, r: 0.2 } }, ["glare"]],
   ] as const)("%s: only that is reported", (_n, o, want) => {
     expect(bad(readScene(o as Parameters<typeof readScene>[0]))).toEqual([...want]);
   });

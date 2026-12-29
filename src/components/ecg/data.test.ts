@@ -22,15 +22,15 @@ describe("prepareEcg: invalid and empty input", () => {
     [null, "No ECG to show"],
     [undefined, "No ECG to show"],
     ["text", "No ECG to show"],
-    [{ fs: 0, leads: ["I"], signal: [[1]] }, "can't be shown"],
-    [{ fs: -500, leads: ["I"], signal: [[1]] }, "can't be shown"],
-    [{ fs: NaN, leads: ["I"], signal: [[1]] }, "can't be shown"],
-    [{ fs: "500", leads: ["I"], signal: [[1]] }, "can't be shown"],
-    [{ fs: 500, leads: [], signal: [[1]] }, "can't be shown"],
-    [{ fs: 500, leads: "I", signal: [[1]] }, "can't be shown"],
-    [{ fs: 500, leads: ["I"], signal: "x" }, "can't be shown"],
+    [{ fs: 0, leads: ["I"], signal: [[1]] }, "can’t be shown"],
+    [{ fs: -500, leads: ["I"], signal: [[1]] }, "can’t be shown"],
+    [{ fs: NaN, leads: ["I"], signal: [[1]] }, "can’t be shown"],
+    [{ fs: "500", leads: ["I"], signal: [[1]] }, "can’t be shown"],
+    [{ fs: 500, leads: [], signal: [[1]] }, "can’t be shown"],
+    [{ fs: 500, leads: "I", signal: [[1]] }, "can’t be shown"],
+    [{ fs: 500, leads: ["I"], signal: "x" }, "can’t be shown"],
     [{ fs: 500, leads: ["I"], signal: [] }, "No ECG to show"],
-    [{ fs: 500, leads: ["I"], signal: [1, 2, 3] }, "can't be shown"],
+    [{ fs: 500, leads: ["I"], signal: [1, 2, 3] }, "can’t be shown"],
   ])("rejects %j with a clear message", (data, title) => {
     const r = prepareEcg(data);
     expect(r.ok).toBe(false);
