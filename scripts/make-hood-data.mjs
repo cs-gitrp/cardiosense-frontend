@@ -151,7 +151,7 @@ if (!ONLY || ONLY === "proof") {
 // read as committed, so a result still being written next door never reaches the page
 const said = (p) => JSON.parse(execSync(`git show HEAD:ml/${p}`, { cwd: BACKEND, maxBuffer: 64 * 1024 * 1024 }).toString());
 const calls = said("results/evidence/call_accuracy.json"), macro = said("results/external/external_macro.json");
-const beats = said("registry/beats-mitbih-v1/bundle.json").test.mitbih_ds2_mlii, photos = said("results/photo_refusal.json"), guide = said("results/guide_eval_live.json");
+const beats = said("registry/beats-mitbih-v1/bundle.json").test.mitbih_ds2_mlii, photos = said("results/photo_refusal.json"), guide = said("results/guide_eval_live.json"), spoke = said("results/evidence/safety.json");
 const age = readJson(resolve(ROOT, "src/components/age/data.json")), away = Object.values(age.external).map((d) => d.overall);
 const per = Object.values(calls.statements), sites = Object.entries(macro.sites);
 const span = (xs) => [Math.min(...xs), Math.max(...xs)];
@@ -170,6 +170,9 @@ write(resolve(OUT, "proof.json"), {
   photos: { file: "ml/results/photo_refusal.json", n: photos.n, right: photos.refused, told_ecg: photos.wording.told_it_holds_an_ecg },
   red: { file: "ml/results/guide_eval_live.json", n: guide.summary.red_flag_routing.n, right: guide.summary.red_flag_routing.pass, false_alarms: guide.summary.red_flag_false_alarms,
     questions: guide.summary.n, invented: guide.summary.invented_facts, date: guide.date },
+  infarcts: { file: "ml/results/evidence/safety.json", n: spoke.fold10.sure_infarct.names_it.n, named: spoke.fold10.sure_infarct.names_it.count, unsettled: spoke.fold10.sure_infarct.unsettled.count,
+    quiet: spoke.fold10.sure_infarct.silent.count, others: spoke.fold10.no_such_label.anything_unsettled.n, nudged: spoke.fold10.no_such_label.anything_unsettled.count, miscalled: spoke.fold10.no_such_label.names_it.count,
+    set_on: spoke.fold9_no_such_label.n, version: spoke.version, looks: spoke.tried_before.length + 1 },
 });
 }
 if (!ONLY) {

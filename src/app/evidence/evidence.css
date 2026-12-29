@@ -261,6 +261,20 @@
 .sg-n dd { font: 640 clamp(34px, 3.6vw, 56px)/1 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.045em; font-feature-settings: "tnum", "zero" 0; }
 .sg-n dd small { font-size: .42em; letter-spacing: -.02em; color: var(--ink-3); }
 .sg-n dt { margin-top: 10px; font-size: 16px; line-height: 1.4; color: var(--ink-2); max-width: 26ch; }
+/* 269 strips: what the reader says something about beats, what it stays silent on is flat */
+.inf-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 40px 60px; align-items: center; margin-bottom: 40px; }
+.inf canvas { display: block; width: 100%; height: clamp(360px, 40vw, 560px); }
+.inf-n b { display: block; font: 640 clamp(92px, 12vw, 190px)/.82 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.065em; font-feature-settings: "tnum", "zero" 0; color: var(--heart); }
+.inf-n > span:last-child { display: block; margin: 14px 0 26px; font: 600 clamp(19px, 1.6vw, 25px)/1.2 var(--font-display); letter-spacing: -.02em; }
+.inf-key { display: grid; gap: 12px; margin-top: 30px; font-size: 16px; line-height: 1.42; color: var(--ink-2); }
+.inf-key li { position: relative; padding-left: 40px; max-width: 34ch; }
+.inf-key li::before { content: ""; position: absolute; left: 0; top: .1em; width: 28px; height: 18px; background: var(--k, var(--ink-3)); -webkit-mask: var(--beat) center / 100% 100% no-repeat; mask: var(--beat) center / 100% 100% no-repeat; transition: background-color .3s; }
+.inf-key { --beat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'%3E%3Cpath d='M1 13H8L10 11 12 13H13L15 2 17 16 18 13H21L23 10 25 13H27' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); --flat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'%3E%3Cpath d='M1 13H27' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.inf-key li[data-k="named"] { --k: var(--pen); } .inf-key li[data-k="unsettled"] { --k: var(--unsure-mark); }
+.inf-key li:is([data-k="quiet"], [data-off])::before { --k: var(--ink-3); -webkit-mask-image: var(--flat); mask-image: var(--flat); }
+.inf-key b { color: var(--ink); font-weight: 650; }
+.inf > .ev-aside { max-width: 88ch; }
+@media (max-width: 960px) { .inf-in { grid-template-columns: minmax(0, 1fr); } .inf canvas { height: clamp(330px, 90vw, 520px); } }
 .sg-how { margin-top: 34px; max-width: 78ch; }
 @media (max-width: 760px) {
   .sg canvas { height: 300px; }

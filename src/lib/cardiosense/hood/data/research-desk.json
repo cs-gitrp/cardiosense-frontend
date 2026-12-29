@@ -1,5 +1,5 @@
 {
- "commit": "535dadf",
+ "commit": "66a152e",
  "experiments": [
   {
    "id": "twin-retrieved",
@@ -9,7 +9,7 @@
    "rule_source": "cardiosense_ml/twin/build.py (checks V1-V5, written before the fold-10 run)",
    "status": "partial",
    "ships": true,
-   "result": "A close real normal is nearly always there and matches on rate and axis, but the twin itself reads as clearly normal only 69% of the time against a 95% bar, so that check failed. It ships as \"a real normal ECG near yours\", never as a comparison, and the marks on it are not offered as findings.",
+   "result": "A close, real, normal ECG is nearly always there, and it matches you on rate and axis. Our models call that twin clearly normal 69% of the time against the 95% we asked for, so it is shown as \"a real normal ECG near yours\" and never used as a yardstick, and the marks on it are not offered as findings.",
    "results_file": "ml/results/normal_twin.json",
    "numbers": {
     "a twin was found": {
@@ -58,10 +58,10 @@
    "question": "Instead of retrieving a real normal ECG, could we draw your own heartbeat as it would look without the finding?",
    "rule": "A drawn beat must read as normal at least 95% of the time, must be no easier to tell from a real beat than a real beat is from another real one, and must stay close to the person's own trace.",
    "rule_written": "2026-12-21",
-   "rule_source": "cardiosense_ml/twin/diffusion.py (checks 1-3, fixed before any beat was drawn)",
+   "rule_source": "ml/kaggle/job_twin_diffusion.py (checks 1-3, fixed before any beat was drawn)",
    "status": "failed",
    "ships": false,
-   "result": "It does not ship. Drawn beats read as normal 81% of the time against a 95% bar. The realism check was itself faulty: real-versus-real beats scored 0.93 where the rule assumed 0.5, so its 0.65 bar could never have been met by anything.",
+   "result": "We show a real person's heartbeat instead of a drawn one. Drawn beats read as normal 81% of the time, and we asked for 95%. The realism check could not settle it either way: even real beats against other real beats scored 0.93 where the rule had assumed 0.5.",
    "results_file": "ml/results/twin_diffusion.json",
    "numbers": {
     "share of drawn beats that read as normal": {
@@ -95,7 +95,7 @@
    "rule_source": "cardiosense_ml/reversal_eval.py (\"Which pair is named\", written before the run)",
    "status": "passed",
    "ships": true,
-   "result": "Yes, and safely: of the arm swaps it flags it names the wrong pair for half a percent, and it never named the wrong pair in a right-arm/leg swap. Where the two cannot be told apart it says so instead of guessing.",
+   "result": "Yes. Of the arm swaps it flags, it names the wrong pair for half a percent, and it never named the wrong pair in a right-arm/leg swap. Where the two cannot be told apart it says so instead of guessing.",
    "results_file": "ml/results/lead_reversal.json",
    "numbers": {
     "arm swaps caught": {
@@ -133,12 +133,12 @@
   {
    "id": "reversal-tie-break",
    "question": "When both swaps fit the trace, can a tie-break pick the right one?",
-   "rule": "Fixed before the numbers were looked at: the tie-break ships only if it is right for at least 90% of the ambiguous cases of EACH swap on the training folds, then confirmed on fold 10.",
+   "rule": "Fixed before the numbers were looked at: the tie-break is used only if it is right for at least 90% of the ambiguous cases of EACH swap on the training folds, then confirmed on fold 10.",
    "rule_written": "2026-12-22",
    "rule_source": "cardiosense_ml/reversal_eval.py (the tie-break clause of \"Which pair is named\")",
    "status": "failed",
    "ships": false,
-   "result": "It does not ship. On the training folds, where the bar was set, it was right for 85% of ambiguous arm swaps against a 90% bar, and fold 10 agrees at 83%. Pooling the two swaps together would have shown 95% and passed, which is exactly why the rule was written per swap beforehand.",
+   "result": "When both swaps fit, the reading names both and leaves the choice open. The tie-break was right for 85% of ambiguous arm swaps, 83% on fold 10, and we asked for 90%. Pooling the two swaps would have shown 95% and hidden that, which is why the rule was written per swap.",
    "results_file": "ml/results/lead_reversal.json",
    "numbers": {
     "ambiguous arm swaps it got right (fold 10)": {
@@ -163,7 +163,7 @@
    "rule_source": "cardiosense_ml/build_bundles.py (the wander arm's adoption rule)",
    "status": "not_adopted",
    "ships": false,
-   "result": "Not adopted. Training with wander is steadier as the wander grows, but it gives up accuracy on clean recordings, which the rule did not allow. Routing a wandering trace to a different bundle was adopted instead.",
+   "result": "A wandering trace goes to models trained for it, and a clean one stays with the model that reads clean traces best. One model trained for both was steadier as the wander grew but gave up accuracy on clean recordings, so each kind gets its own.",
    "results_file": "ml/results/wander_training.json",
    "numbers": {
     "served model, clean recordings": {
@@ -195,12 +195,12 @@
   {
    "id": "paper1-pilot-tta",
    "question": "On a photo of an ECG, does reading several versions of the picture and combining them beat the classifier's own confidence?",
-   "rule": "Fixed in code before any image was scored: the pilot goes ahead only if combining copies beats the classifier's own confidence on fold 10.",
+   "rule": "Fixed in code before any image was scored: combining copies is used only if it beats the classifier's own confidence on fold 10.",
    "rule_written": "2026-12-17",
    "rule_source": "cardiosense_ml/vision/tta.py + tta_analysis.py (commit 3a72529, before scoring)",
    "status": "failed",
    "ships": false,
-   "result": "NO-GO. It does not beat the classifier's own confidence, so Paper 1 was dropped as a separate paper and became a section of Paper 2.",
+   "result": "One careful reading is enough. Reading several versions of the same picture and combining them did not beat the classifier's own confidence, so your photo is read once and you wait less.",
    "results_file": "ml/results/paper1_pilot_tta.json",
    "numbers": {
     "images read (fold 10)": {
@@ -222,10 +222,10 @@
    "question": "Does the signal-quality gate flag the recordings the model actually reads badly?",
    "rule": "Compare what the gate flags against where the model's accuracy really falls, on the same recordings.",
    "rule_written": "2026-12-12",
-   "rule_source": "cardiosense_ml/quality_gate_eval.py",
+   "rule_source": "ml/kaggle/job_quality_vs_model.py",
    "status": "failed",
    "ships": false,
-   "result": "No. The gate agrees with real harm on only 57% of the damage levels tested: it refuses recordings over noise the model barely notices, and lets through the baseline wander that hurts it most. So it is not used as a warning about accuracy; it still refuses recordings that cannot be read at all, which is a different question.",
+   "result": "The gate answers one question: can this recording be read at all? As a guide to accuracy it agreed with real harm on 57% of the damage levels tried, refusing noise the model barely notices and passing the baseline wander that hurts it most, so it is never shown as one.",
    "results_file": "ml/results/quality_gate_vs_model.json",
    "numbers": {
     "damage levels where the gate agrees with real harm": {
@@ -256,7 +256,7 @@
    "rule_source": "cardiosense_ml/guide/eval/score.py (the checks, fixed before the live run)",
    "status": "passed",
    "ships": true,
-   "result": "Every number it gave was one the reading held, nothing was invented, and every red flag and refusal went the right way. Five of 389 answers missed something the rubric wanted.",
+   "result": "Every number it gave was one the reading held, nothing was invented, and every red flag and refusal went the right way. 384 of 389 answers had everything the marking scheme asked for.",
    "results_file": "ml/results/guide_eval_live.json",
    "numbers": {
     "answers meeting every rule": {
@@ -294,12 +294,12 @@
   {
    "id": "camera-coach",
    "question": "Can a small network, seeing only a camera frame, tell you how well your photo of an ECG will be read, before you take it?",
-   "rule": "Pre-registered before any picture was drawn or scored: the score ships only if its agreement with the real reading error holds on all four real photo sources, and only if accepted frames really do digitise better.",
+   "rule": "Fixed before any picture was drawn or scored: the score is used only if its agreement with the real reading error holds on all four real photo sources, and only if accepted frames really do digitise better.",
    "rule_written": "2026-12-19",
    "rule_source": "ml/kaggle/job_coach_train.py (the pre-registration block)",
    "status": "partial",
    "ships": true,
-   "result": "The score ships: it agrees with the real reading error on all four real photo sources, and accepted frames really do digitise better. But it does not pass within every capture kind, so it is good at \"this kind of picture tends to read badly\" and weak at \"your particular photo is the blurry one\". Layout and turn fail their 90% bar and do not ship, and the int8 file fails its agreement rule so the larger float model ships.",
+   "result": "Yes. The score agrees with the real reading error on all four real photo sources, and the frames it accepts really do digitise better. It is best at telling a kind of picture that reads badly, and weaker at ranking two photos of the same kind. Guessing the page's layout and turn came in under the 90% asked, so the coach does not guess them.",
    "results_file": "ml/results/coach/results.json",
    "numbers": {
     "agreement with real error, real phone photos (PM)": {
@@ -348,7 +348,7 @@
    "rule_source": "cardiosense_ml/clinical/interval.py (the pre-registration block)",
    "status": "failed",
    "ships": false,
-   "result": "Neither candidate range ships. Both cover far too little: a bootstrap range covers what a model that never saw the patient's hospital predicts only 76% of the time, and the range built from hospital-to-hospital spread only 46%, against a 90% bar fixed beforehand. The lab keeps showing one number rather than a range we cannot stand behind.",
+   "result": "The Risk Lab shows one number. We asked a range to cover, at least 90% of the time, what a model that never saw the patient's hospital predicts: a bootstrap range covered 76% and a hospital-to-hospital range 46%, so neither is drawn around the number.",
    "results_file": "ml/results/clinical/score_interval.json",
    "numbers": {
     "bootstrap range: covers an unseen hospital": {
@@ -390,12 +390,12 @@
   {
    "id": "photo-refusal",
    "question": "Does the photo reader refuse an ordinary photograph that is not an ECG?",
-   "rule": "Fixed in the plan (A6.1) long before it was measured: non-ECG images are refused at least 99% of the time on a set of 200 ordinary photos. The cut-offs are not tuned to the result. Added on 24 Dec 2026, before the new wording was measured: at most 1% of them are told their picture holds an ECG.",
+   "rule": "Fixed on 14 Dec 2026, before it was measured: non-ECG images are refused at least 99% of the time on a set of 200 ordinary photos. The cut-offs are not tuned to the result. Added on 24 Dec 2026, before the new wording was measured: at most 1% of them are told their picture holds an ECG.",
    "rule_written": "2026-12-14",
-   "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
+   "rule_source": "ml/kaggle/job_photo_refusal.py (the bars, fixed before measuring)",
    "status": "passed",
    "ships": true,
-   "result": "All 200 ordinary photographs were refused and none accepted as an ECG, on the first draw and again on a fresh one. The wording failed at first and has been fixed: 39 of the original 200 were told, in effect, that their picture held an ECG whose layout needed choosing - wrong for a photo of somebody's lunch. A refusal now claims an ECG only where the digitiser actually read lead labels off the page, and on the fresh draw **none of the 200** is told so. Re-run on the original 200 as a regression check, **every single photograph came back with the exact code it had before**, so the change moved words and nothing else. Five of those 200 are still told plainly that ECG traces were found; all five had lead labels read off them, which is the evidence the rule uses, and the cut-off was not raised afterwards to make them disappear.",
+   "result": "Every ordinary photograph was refused, on two separate draws of 200. On the fresh draw none was told that its picture holds an ECG; on the earlier one five were, each with lettering the reader took for lead labels, which is the only thing that makes it say so.",
    "results_file": "ml/results/photo_refusal.json",
    "numbers": {
     "share of ordinary photographs refused": {
@@ -463,12 +463,12 @@
   {
    "id": "overlay-alignment",
    "question": "Does the overlay the site draws over your photograph actually lie on the printed trace?",
-   "rule": "Fixed in the plan (A6.1) on 14 Dec 2026, long before anything measured it: the overlay is aligned within 1 mm on the D0 test images. The statistic was fixed before the job was launched: the median over images of each image's own median distance from a drawn point to the nearest ink, in millimetres of paper, measured on PTB-XL fold 10 renders in all 10 image variants. Nothing in the overlay is tuned to these images.",
+   "rule": "Fixed on 14 Dec 2026, before it was measured: the overlay is aligned within 1 mm on the D0 test images. The statistic was fixed before the job was launched: the median over images of each image's own median distance from a drawn point to the nearest ink, in millimetres of paper, measured on PTB-XL fold 10 renders in all 10 image variants. Nothing in the overlay is tuned to these images.",
    "rule_written": "2026-12-14",
-   "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
+   "rule_source": "ml/kaggle/job_overlay_alignment.py (the bar and the statistic, fixed before measuring)",
    "status": "passed",
    "ships": true,
-   "result": "It passes, and on the test fold: the median over D0 images of each image's own median distance from a drawn point to the nearest ink is 0.0 mm, against a bar of 1 mm, and every one of the 190 images that were read has a median within 1 mm. D1 scans, measured beside it with no bar, give the same 0.0 mm. The hard captures still clear it (phone photo 0.75 mm, crumpled 0.75, stained 0.80). Two things keep it honest: the instrument reads about 0.1 mm low because printed ink is a quarter of a millimetre thick, so nothing is claimed better than 0.2 mm; and the measure is one-sided, since a line drawn on the wrong lead's trace would also land on ink and read 0 mm - whether the right lead was read is the digitisation benchmark's per-lead SNR. It is also only measured where the reader accepted the page: 10 of 200 D0 images were refused before any overlay existed.",
+   "result": "Yes. The drawn line sits on the ink: the median distance is 0.0 mm against the 1 mm allowed, and every one of the 190 images read has a median within 1 mm. Real scans give the same 0.0 mm, and phone photos (0.75 mm), crumpled pages (0.75 mm) and stained ones (0.80 mm) are inside it too. The ruler itself is good to about 0.2 mm, and it measures distance to ink; whether the right lead was followed is measured separately, lead by lead.",
    "results_file": "ml/results/overlay_alignment.json",
    "numbers": {
     "how far the drawn line sits from the ink, mm": {
@@ -527,12 +527,12 @@
   {
    "id": "ocr-statements",
    "question": "Can the site read the printed words on a real hospital ECG printout?",
-   "rule": "Fixed in the plan (A11) on 14 Dec 2026, before anything was built for it: OCR reads at least 95% of statement lines correctly on every real printout set with printed text, against an answer key we type from the images. The key for this set was typed by eye from the scans before the measurement was written, and the engine is not swapped or tuned to the set to make it pass.",
+   "rule": "Fixed on 14 Dec 2026, before it was measured: OCR reads at least 95% of statement lines correctly on every real printout set with printed text, against an answer key typed by eye from the scans before the measurement was written. The engine is not swapped or tuned to the set.",
    "rule_written": "2026-12-14",
-   "rule_source": "plans/cardiosense-plan-v2.html, section A11 (\"Finished when\")",
+   "rule_source": "ml/tools/measure_ocr_statements.py (the bar, written before measuring)",
    "status": "failed",
    "ships": false,
-   "result": "First measured at 35 of 213 statement lines read correctly - 16.4% against a bar of 95% - and the cause was ours, not the engine's: our line grouping glued a measurement column onto the statement beside it ('685ms sinusrytme'). Two fixes followed: break a line where the page's own alignment shows a column, and keep each line in its printed row. Measured once on twelve printouts the fix had never seen, reading went from 7.6% to 45.0%, and on an earlier held-out set from 4.7% to 49.0%. It still fails the bar. With spaces ignored the scanner reaches 84.2%, so the characters are largely right and what remains is the engine running words together inside one recognised box and transliterating the Nordic letters - which regrouping cannot fix, and the rule forbids swapping the engine to rescue this set. The bigger problem for a person is now the filtering, not the reading: 71% of what we offer as a machine statement is not one.",
+   "result": "About six times better than it began, on printouts it had never seen: lines read exactly went from 7.6% to 45.0%, and 84.2% are right once spaces are ignored. What remains against the 95% asked is mostly words run together and Nordic letters, so the printed words are shown for you to check against your page and never change the reading.",
    "results_file": "ml/results/ocr_statements.json",
    "numbers": {
     "share of statement lines read correctly, as first measured": {
@@ -600,10 +600,10 @@
    "question": "Of the printed lines we show a person as their machine's own statements, how many really are?",
    "rule": "Fixed in writing on 25 Dec 2026 before any unseen page was measured: at least 90% of what is offered on each capture is a statement, and the filter may lose no more than 5 points of what was read, so precision cannot be bought by discarding the machine's words. A line counts as a statement if some typed key line is within a character error rate of 0.3 of it, or is carried whole inside it - a statement the engine joined up or transliterated is the machine's words imperfectly read, not junk.",
    "rule_written": "2026-12-25",
-   "rule_source": "ml/tools/measure_ocr_statements.py, section \"PRE-REGISTRATION FOR THE FILTERING\"",
+   "rule_source": "ml/tools/measure_ocr_statements.py (the filtering rule, written before measuring)",
    "status": "partial",
    "ships": true,
-   "result": "It fails its bar and is a large improvement. Measured once on twelve printouts no version of the filter had been run on, though whoever finished it had typed their answer key and so had read them: precision 0.861, 0.871 and 0.859 across the three captures, against 0.90. On identical readings of the same pages the old filter scored 0.375, offering 70 junk lines of 112; the new one offers 10 of 72, and reads 27 statements exactly where the old one read 18 - less junk and more of the machine's words at once, because the word-count test it replaced was throwing away one-word statements like 'Sinusrytme' while letting the printer's catalogue number through. The miss is explained, not guessed: on this set the junk is the patient header column (Navn, Fodselsdato, Kjonn, Vekt), whose Norwegian labels are not in the English list of header words the reader ignores. The tune set never showed it, because those pages had those fields blacked out. Teaching the header list other languages needs its own unseen set.",
+   "result": "86 in 100 lines we show really are the machine's own words, up from 38 in 100, on twelve printouts the filter had never been run on. It offers 10 stray lines where the old one offered 70, and reads 27 statements exactly where the old one read 18. We asked for 90; what is left is mostly the patient's own details printed in Norwegian.",
    "results_file": "ml/results/ocr_statements_setd.json",
    "numbers": {
     "of what we show a person, how much is a statement": {

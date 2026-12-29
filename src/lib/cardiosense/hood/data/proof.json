@@ -1,5 +1,5 @@
 {
- "commit": "535dadf",
+ "commit": "66a152e",
  "unlikely": {
   "file": "ml/results/evidence/call_accuracy.json",
   "ecgs": 2198,
@@ -104,5 +104,18 @@
   "questions": 389,
   "invented": 0,
   "date": "2026-12-21"
+ },
+ "infarcts": {
+  "file": "ml/results/evidence/safety.json",
+  "n": 269,
+  "named": 153,
+  "unsettled": 80,
+  "quiet": 36,
+  "others": 1497,
+  "nudged": 59,
+  "miscalled": 10,
+  "set_on": 1503,
+  "version": 2,
+  "looks": 3
  }
 }

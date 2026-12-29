@@ -19,6 +19,7 @@ import { Readers } from "./Readers";
 import { SubgroupsSection } from "./Subgroups";
 import { BeatChecks } from "./BeatChecks";
 import { SignalChecks } from "./SignalChecks";
+import { Infarcts } from "./Infarcts";
 import { AbroadGrid } from "./AbroadGrid";
 import { GuideChecks } from "./GuideChecks";
 import { PhotoChecks } from "./PhotoChecks";
@@ -60,6 +61,7 @@ export default function Evidence() {
         : index && n ? <Part name="The crowd of test ECGs"><Field index={index} n={n} /></Part> : <div className="ev-wait"><Working label={t("hood.ev.models.loading")} /></div>}
       {models && selected && <Part name="The readers"><Readers models={models} selected={selected} onSelect={setChosen} /></Part>}
       {selected && <Part name="The findings, ranked"><Ladder m={selected} /></Part>}
+      <Part name="The infarcts it raises" at="infarcts"><Infarcts /></Part>
       <Part name="What the three readers' agreement is worth"><CouncilWorth /></Part>
       <Part name="The normal twin's results"><TwinChecks /></Part>
       <Part name="How each beat and P wave is found" at="every-signal"><SignalChecks /></Part>
