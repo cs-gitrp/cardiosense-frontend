@@ -158,7 +158,7 @@ export function EmergencyBanner({ statements }: { statements: Statement[] }) {
   if (!urgent.length) return null;
   return (
     <div role="alert" className="rd-urgent">
-      <p>{t("reading.emergency.title")}</p>
+      <p>{t("reading.emergency.title").split(/(112)/).map((x, i) => (x === "112" ? <a key={i} href="tel:112">112</a> : x))}</p>
       <p>{t("reading.emergency.body")}</p>
     </div>
   );

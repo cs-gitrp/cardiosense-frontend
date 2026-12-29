@@ -9,6 +9,7 @@ import { ProfileChoice } from "@/components/keep/Profiles";
 import { EmergencyHelp, SymptomEditor } from "@/components/keep/Symptoms";
 import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
 import { Working } from "@/components/system/States";
+import { Now } from "@/components/reading/Now";
 import { CalmPanel, Limits, Methods, RhythmPanel, Shows, StripTrace, WhyPanel } from "@/components/watch/StripDetails";
 import { StatusDot, stripWhen } from "@/components/watch/parts";
 import { needsEmergency } from "@/lib/keep/store";
@@ -67,6 +68,7 @@ export default function StripView({ id }: { id: string }) {
         </div>
       </header>
 
+      <Now />
       <WhyPanel strip={strip} />
       <StripTrace strip={strip} />
       <CalmPanel calm={calm} meta={meta} />

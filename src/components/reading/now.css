@@ -1,0 +1,6 @@
+/* symptoms outrank the page: beside every result, quiet but never missing */
+.now-line { display: flex; gap: 12px; align-items: flex-start; max-width: 62ch; margin-top: 24px; padding: 12px 0; border-block: 1px solid var(--line-strong); font-size: 16px; line-height: 1.45; color: var(--ink); }
+.now-line svg { flex: none; margin-top: 3px; color: var(--heart); }
+.now-line a { font-weight: 700; color: var(--heart); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; white-space: nowrap; }
+.now-line a:hover { text-decoration-thickness: 2.5px; }
+@media (pointer: coarse) { .now-line a { padding-block: 6px; } }

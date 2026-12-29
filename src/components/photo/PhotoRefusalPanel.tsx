@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronDown, RotateCw, Wrench } from "lucide-react";
 import { REFUSAL_TIPS, type PhotoLayout, type PhotoRefusal } from "@/lib/cardiosense/photo";
+import { Now } from "@/components/reading/Now";
 import { photoLeadsRead } from "@/lib/cardiosense/explain";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
@@ -68,6 +69,7 @@ export function PhotoRefusalPanel({ r, onLayout, onAnother, onRetry, busy = fals
         <p className="text-ink">{t(cause)}</p>
         {(lang !== "en" || lens === "clinician") && r.said && <p className="mt-1 text-xs text-ink-3">{t("photo.why.said", { msg: r.said })}</p>}
         {read && <p className="mt-2 text-ink-2">{read.length ? t("photo.why.leadsRead", { leads: read.join(", ") }) : t("photo.why.leadsNone")}</p>}
+        <Now />
       </div>
       {n > 0 && (
         <div>

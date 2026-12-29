@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n/useT";
 import { setPendingWatchFiles } from "@/lib/watch/pending";
 import { isPdf, photoRefusal, printedDate, readPhoto, type PhotoAnalysis, type PhotoLayout, type PhotoRefusal } from "@/lib/cardiosense/photo";
 import { PhotoProgress } from "@/components/photo/PhotoProgress";
+import { Now } from "@/components/reading/Now";
 import { PhotoRefusalPanel } from "@/components/photo/PhotoRefusalPanel";
 import { todayIso } from "@/components/keep/useKeep";
 
@@ -234,6 +235,7 @@ export default function ReadFlow() {
           <button type="button" className="btn-secondary" onClick={again}>{t("demo.back")}</button>
         </ErrorState>
       )}
+      {phase.k === "error" && <Now />}
 
       <div hidden={busy}>
         <section aria-labelledby="up-h">

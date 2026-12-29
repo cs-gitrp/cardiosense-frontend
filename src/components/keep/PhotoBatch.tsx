@@ -12,6 +12,7 @@ import { MAX_BATCH, minutesLeft, usePhotoBatch, type Item, type Reader } from "@
 import type { Profile } from "@/lib/keep/types";
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
+import { Now } from "@/components/reading/Now";
 import { ProfileChoice } from "./Profiles";
 import { fileToKept } from "./SaveToKeep";
 import { formatDay, mutate, todayIso } from "./useKeep";
@@ -87,6 +88,7 @@ export function PhotoBatch({ profiles, profileId, onProfile, initialFiles, read 
             {reading && <button type="button" className="btn-ghost" onClick={stopCurrent}><Square size={14} aria-hidden /> Stop this one now</button>}
           </div>
 
+          <Now />
           <ol className="pb-list">{items.map((x) => <Row key={x.id} x={x} t={t} dispatch={dispatch} />)}</ol>
 
           <section className="pb-save" aria-labelledby="pb-save-h">

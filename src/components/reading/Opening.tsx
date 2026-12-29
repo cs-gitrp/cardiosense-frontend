@@ -10,6 +10,7 @@ import { fullyMeasured, howSure } from "@/lib/cardiosense/words";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { createBeatClock } from "@/components/see/clock";
 import { useReducedMotion } from "@/components/see/hooks";
+import { Now } from "./Now";
 import { HeartStage } from "@/components/heart/HeartStage";
 import { useHeartbeat } from "@/components/heart/useHeartbeat";
 import { useT } from "@/lib/i18n/useT";
@@ -37,6 +38,7 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
         {sure && <p className="rd-sure">{sure}</p>}
         {ans.also.length > 0 && <p className="rd-also">Also likely: {ans.also.map((s) => s.name).join(", ")}.</p>}
         {ans.possible.length > 0 && <p className="rd-also">Possible, but weaker: {ans.possible.map((s) => s.name).join(", ")}. <a href="#findings">Why weaker</a></p>}
+        <Now />
         {shown && (
           <dl className="rd-counts">
             {([["likely", c.likely], ...(c.possible ? [["possible", c.possible] as const] : []), ["cantTell", c.cantTell], ["unlikely", c.unlikely]] as const).map(([k, n]) => (
