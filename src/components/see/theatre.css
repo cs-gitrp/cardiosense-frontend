@@ -57,7 +57,7 @@
 
 @media (max-width: 900px) {
   .stage { min-height: 0; margin-top: -100px; }
-  .stage .cs-heart { position: relative; inset: auto; left: 0; order: 1; height: 92vw; max-height: 460px; margin-top: -14px; }
+  .stage .cs-heart { position: relative; inset: auto; left: 0; order: 1; flex: none; height: min(80vw, 42svh, 460px); min-height: 250px; margin-top: 6px; }
   .stage-in { display: contents; }
   .stage-say { padding: 112px var(--m) 0; order: 0; }
   .stage-who { order: 2; text-align: left; width: 100%; padding: 8px 0 0; }
@@ -69,7 +69,8 @@
   .stage-strip { order: 3; height: 130px; }
   .stage-strip .stage-at { bottom: 4px; }
   .stage-mid .stage-say { padding-top: 44px; }
-  .stage-signals .cs-heart { height: 92vw; }
+  /* small enough that the heart and the ladder under it share one screen */
+  .stage-signals .cs-heart { height: min(64vw, 30svh, 380px); min-height: 220px; }
   .stage-signals .stage-strip { height: auto; }
   .stage-signals .stage-strip :is(canvas, input) { height: 270px; }
   .stage-signals .stage-strip input { bottom: auto; }

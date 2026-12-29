@@ -36,7 +36,7 @@ export const labEn = {
     why: "Why",
     items: {
       alarm: {
-        title: "No \"heart attack right now\" alarm",
+        title: "No “heart attack right now” alarm",
         body: "If you have chest pain, breathlessness, sweating or fainting, call 112. Don’t wait for an app.",
         why: "Our models were not trained to spot a heart attack as it happens. On angiography-confirmed cases from a Chinese hospital they ranked STEMI at AUC {stemi} and NSTEMI at {nstemi}. An emergency needs better than that: blood tests, repeat ECGs and a doctor.",
       },
@@ -116,7 +116,7 @@ export const labHinglish: typeof labEn = {
     why: "Kyun",
     items: {
       alarm: {
-        title: "\"Abhi heart attack\" ka koi alarm nahi",
+        title: "“Abhi heart attack” ka koi alarm nahi",
         body: "Agar seene mein dard, saans phoolna, pasina ya behoshi ho, to 112 par call karein. App ka intezaar na karein.",
         why: "Hamare models heart attack ko hote hue pakadne ke liye train nahi hue. Ek Chinese hospital ke angiography se confirm cases par unhone STEMI ko AUC {stemi} aur NSTEMI ko {nstemi} par pehchana. Emergency ko isse behtar chahiye: blood tests, dobara ECG aur ek doctor.",
       },

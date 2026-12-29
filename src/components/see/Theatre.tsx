@@ -119,7 +119,7 @@ export function Theatre({ see, name, bpm, title, children, chooser, mid = false 
   };
 
   return (
-    <section ref={box} className={cn("stage night night-under bleed", mid && "stage-mid", signals && "stage-signals")} aria-label={name}>
+    <section ref={box} className={cn("stage night bleed", mid ? "stage-mid" : "night-under", signals && "stage-signals")} aria-label={name}>
       <HeartStage data={see} clock={clock} size={1.12} loop={view !== "heart"} heart={view === "loop" ? 0.1 : 1} planAt={() => plan.current} beatAt={signals ? () => apart.current ?? beatApart(see, null, null) : undefined}
         label={`${t("see.heart.label")} ${name}. Drag or use the arrow keys to turn it.`} />
       <div className="stage-in">

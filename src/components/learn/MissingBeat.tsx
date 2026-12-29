@@ -61,7 +61,7 @@ export function MissingBeat() {
           <p className="missing-who">{heart.who}. The report reads “{heart.report}”. PTB-XL {heart.id}, <a href="https://physionet.org/content/ptb-xl/1.0.3/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
         </Theatre>
       ) : (
-        <section className="stage stage-mid night night-under bleed stage-wait" aria-labelledby="missing-h">
+        <section className="stage stage-mid night bleed stage-wait" aria-labelledby="missing-h">
           {title}
           {failed ? <div role="alert"><p className="lede">This recording could not be opened.</p><button type="button" className="btn-secondary mt-5" onClick={() => load(heart.id)}>Try again</button></div> : <p className="lede" role="status">Opening the recording</p>}
         </section>

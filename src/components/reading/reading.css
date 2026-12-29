@@ -4,7 +4,7 @@
 /* ── bring one ── */
 .rd-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 20px 60px; margin-bottom: 46px; }
 .rd-head .lede { margin-bottom: 8px; }
-.feed-paper { position: relative; height: clamp(380px, 48vh, 470px); border-block: 1px solid var(--line-strong); overflow: hidden; transition: background-color .4s var(--ease-out), box-shadow .5s var(--ease-out); }
+.feed-paper { position: relative; min-height: clamp(380px, 48vh, 470px); border-block: 1px solid var(--line-strong); overflow: hidden; transition: background-color .4s var(--ease-out), box-shadow .5s var(--ease-out); }
 .feed[data-drag] .feed-paper { background-color: var(--heart-soft); box-shadow: inset 0 0 0 3px var(--pen); }
 .feed-trace { position: absolute; inset: 0; width: 100%; height: 100%; }
 .feed-say { position: relative; max-width: 1640px; margin-inline: auto; padding: 40px var(--m) 0; pointer-events: none; text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper); }
@@ -174,7 +174,9 @@
 @media (max-width: 760px) {
   .rd { gap: 80px; }
   .rd-head, .rd-demos-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; }
-  .feed-paper { height: 470px; }
+  /* the trace runs in its own strip of paper, under the buttons */
+  .feed-paper { padding-bottom: 164px; }
+  .feed-trace { inset: auto 0 0; height: 150px; }
   .feed-say { padding-top: 28px; }
   .rd-demos { margin-top: 64px; }
   .strips button { grid-template-columns: minmax(0, 1fr) auto; padding: 18px 0 10px; }
