@@ -118,7 +118,15 @@ export function getSampleAnalysis(name: string, opts?: RequestOptions) {
   return request<Analysis>(`/v1/samples/${encodeURIComponent(name)}/analyze`, {}, { timeoutMs: TIMEOUTS.read, ...opts });
 }
 
-export interface UploadOptions extends RequestOptions {
+/** Whose heart it is, when the person says: their word wins over the file's, for this reading only. */
+export interface Who { age?: number | null; sex?: "female" | "male" | null }
+export function addWho(form: FormData, w: Who): FormData {
+  if (w.age != null && Number.isFinite(w.age)) form.append("age", String(w.age));
+  if (w.sex) form.append("sex", w.sex);
+  return form;
+}
+
+export interface UploadOptions extends RequestOptions, Who {
   /** Sampling rate in Hz, when the file does not say. */
   fs?: number | null;
   /** Units of the values, when the file does not say ("mV", "uV"...). */
@@ -130,7 +138,7 @@ function uploadBody(files: File[], o: UploadOptions): FormData {
   for (const f of files) form.append("files", f, f.name);
   if (o.fs != null && Number.isFinite(o.fs)) form.append("fs", String(o.fs));
   if (o.units) form.append("units", o.units);
-  return form;
+  return addWho(form, o);
 }
 
 export function analyzeFiles(files: File[], o: UploadOptions = {}) {

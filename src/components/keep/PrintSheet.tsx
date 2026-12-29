@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { groupCalls, measurementRows, modelLabel, pct, recordingFacts, statusCopy } from "@/lib/cardiosense/reading";
+import { seeToday, unsettled, withDoubts } from "@/lib/cardiosense/safety";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { translate, type Key } from "@/lib/i18n";
 import type { ReadingMeta } from "@/lib/keep/types";
@@ -32,16 +33,18 @@ export const PRINT_CSS = `
   .keep-page + .keep-page{break-before:page;page-break-before:always}
 }`;
 
-export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
+export function PrintSheet({ meta, analysis, personName, questions, link }: {
   meta: ReadingMeta; analysis: Analysis; personName: string;
   /** Before your appointment: the person's questions for the doctor, as they wrote or kept them. */
   questions?: string[];
   /** A share link the person made for a doctor and that still works: printed as a QR code on page 2. */
   link?: { url: string; until: string } | null;
 }) {
+  const a = withDoubts(analysis);
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
   const g = groupCalls(d.statements);
+  const today = seeToday(d, a.safety), open = unsettled(d, a.safety)?.findings ?? [];
   const rows = a.diagnosis.status === "refused" ? [] : measurementRows(a.measurements, a.patient?.sex);
   const unc = a.measurements.delineation?.uncertainty_ms ?? {};
   const uOf = (key: string) => {
@@ -84,6 +87,12 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
             <p style={{ color: "#48525f", maxWidth: "110mm" }}>{read ? (g.likely.length ? g.likely.map((s) => `${s.name} ${pct(s.probability)}`).join(", ") : T("keep.print.sheet.likelyNone")) : T("keep.print.sheet.notRead", { reason: d.reason ?? statusCopy(d).detail })}</p>
           </div>
         </div>
+        {(today.length > 0 || open.length > 0) && (
+          <div data-testid="print-safety" style={{ border: "0.4mm solid #0e141b", padding: "1.6mm 3mm", marginBottom: "2mm", fontSize: "9pt" }}>
+            {today.map((x) => <p key={x.code}><b>Same day:</b> {x.en}{x.source ? <span style={{ color: "#48525f" }}> ({x.source.name})</span> : null}</p>)}
+            {open.length > 0 && <p><b>Not settled, please compare with an older ECG:</b> {open.map((f) => `${f.name} (${pct(f.probability, 1)}, cut-off ${pct(f.threshold, 1)})`).join(", ")}</p>}
+          </div>
+        )}
         <p style={{ fontFamily: "ui-monospace, monospace", fontSize: "8.5pt", marginBottom: "2mm" }}>{quick.join("  ·  ")}</p>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <PrintTrace display={a.display} notRecorded={T("keep.print.sheet.notRecorded")} />

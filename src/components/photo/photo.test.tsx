@@ -265,7 +265,7 @@ describe("uploading a photo", () => {
     expect(await screen.findByText(/the photo reader will trace it/)).toBeTruthy();
     expect(screen.getByText(/A phone photo loses detail, so check the traced lines against your printout/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Read this photo" }));
-    expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: "ecg.jpg" }));
+    expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: "ecg.jpg" }), null, { age: null, sex: null });
   });
   it("reads one picture here, and offers to read several into My heart one after another", async () => {
     renderIn("me", <Uploader onSubmit={vi.fn()} busy={false} onPhoto={vi.fn()} />);

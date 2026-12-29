@@ -25,7 +25,7 @@ export function HeartAgeEvidence() {
           <p>The range is also wide: {Math.round(D.test.overall.width)} years on average, because hearts of the same age differ a lot.</p>
           <p>
             The same person recorded twice within a week read {years(D.repeat.median_change_years)} years apart (median
-            of {D.repeat.people} hospital patients). We did not test whether heart age predicts anything about a person&apos;s health.
+            of {D.repeat.people} hospital patients). Heart age describes this ECG. It says nothing about how long anyone will live.
           </p>
         </div>
       </div>

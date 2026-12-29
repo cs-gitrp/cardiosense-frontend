@@ -63,6 +63,19 @@
 .rk-card summary::after { content: "Open"; margin-left: auto; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .rk-card[open] summary::after { content: "Close"; }
 .rk-card > div { max-width: 84ch; }
+/* chest pain, above any number */
+.rk-care { padding: 18px 22px 20px; background: var(--heart-soft); box-shadow: inset 0 0 0 1.5px var(--heart-line), inset 6px 0 0 var(--pen); border-radius: 4px 16px 16px 4px; max-width: 62ch; }
+.rk-care > p:first-child { font-size: 17px; line-height: 1.5; color: var(--ink); }
+.rk-care > p:first-child a { font-weight: 700; color: var(--heart); text-decoration: underline; text-underline-offset: 3px; }
+.rk-src { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+.rk-src a { text-decoration: underline; text-underline-offset: 3px; }
+/* no number for someone it doesn't know */
+.rk-not { display: grid; gap: 26px; }
+.rk-not .rk-means { margin-top: -12px; }
+.rk-knows { margin: 0; display: grid; gap: 12px; }
+.rk-knows figcaption { font-size: 15px; color: var(--ink-2); }
+.rk-instead { font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 58ch; }
+.rk-ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: -8px; }
 
 @media (max-width: 1000px) {
   .rk-head, .rk-desk { grid-template-columns: minmax(0, 1fr); }

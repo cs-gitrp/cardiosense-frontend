@@ -2,7 +2,7 @@
  * Reading a photo, scan or PDF of a paper ECG (POST /v1/ecg/image): the request, the refusals, the overlay geometry,
  * the paper translator's rows and the printed date. Pure where it can be, so every rule is tested.
  */
-import { API_URL, ApiError, apiErrorFrom, type RequestOptions } from "./client";
+import { API_URL, ApiError, addWho, apiErrorFrom, type RequestOptions, type Who } from "./client";
 import type { Analysis } from "./types";
 
 // ── the answer ───────────────────────────────────────────────────
@@ -136,14 +136,14 @@ export function checkPhoto(files: { name: string; size: number }[]): PhotoCheck 
 /** Up to five minutes: the digitiser takes about a minute per page on a CPU, two for a phone photo. */
 export const PHOTO_TIMEOUT_MS = 300_000;
 
-export function photoForm(file: File, layout?: string | null): FormData {
+export function photoForm(file: File, layout?: string | null, who: Who = {}): FormData {
   const form = new FormData();
   form.append("file", file, file.name);
   if (layout) form.append("layout", layout);
-  return form;
+  return addWho(form, who);
 }
 
-export interface PhotoOptions extends Pick<RequestOptions, "signal" | "timeoutMs"> {
+export interface PhotoOptions extends Pick<RequestOptions, "signal" | "timeoutMs">, Who {
   layout?: PhotoLayout | null;
   /** 0-1 while the bytes go up; then null while the server works. */
   onUpload?: (fraction: number | null) => void;
@@ -186,7 +186,7 @@ export function readPhoto(file: File, o: PhotoOptions = {}): Promise<PhotoAnalys
     x.addEventListener("error", fail);
     x.addEventListener("abort", fail);
     x.addEventListener("timeout", fail);
-    x.send(photoForm(file, o.layout));
+    x.send(photoForm(file, o.layout, o));
   });
 }
 

@@ -3,6 +3,7 @@
  * and watch PDFs go as they are, and everything is split into batches the API takes (at most 200 files and 25 MB a
  * request; we stay well under both so each batch answers in seconds and shows progress).
  */
+import { stripToday } from "../cardiosense/safety";
 import { ApiError } from "../cardiosense/client";
 import type { WatchResponse } from "./types";
 import { MAX_ENTRY_BYTES, ZipError, blobSource, listEntries, pickEcgEntries, unpackEcgs, type Inflate, type ZipErrorCode } from "./zip";
@@ -132,7 +133,7 @@ export async function sendBatches(
     let r: BatchResult;
     try {
       const res = await post(batches[i].map((b) => b.file));
-      r = { strips: res.strips ?? [], errors: res.errors ?? [] };
+      r = { strips: (res.strips ?? []).map((s, k) => { const today = stripToday(res.safety, k); return today.length ? { ...s, today } : s; }), errors: res.errors ?? [] };
     } catch (e) {
       if (e instanceof ApiError && e.kind === "invalid") {
         const errors = e.problems.length

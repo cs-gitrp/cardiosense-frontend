@@ -1,4 +1,5 @@
 import type { Council } from "./council/types";
+import type { Safety, SafetySource } from "./safety";
 /**
  * The CardioSense API (backend `api/main.py`, rebuild 2.0), as it answers today.
  * Written from real responses; numbers can be null wherever the API sends NaN/inf.
@@ -42,6 +43,8 @@ export interface Diagnosis {
   statements: Statement[];
   /** refused / unavailable only */
   reason?: string;
+  /** Why it was refused, when that needs its own words: "child". */
+  code?: string;
   notes?: string[];
   quality?: DiagnosisQuality | null;
   limitations?: string[];
@@ -130,6 +133,8 @@ export interface Analysis extends Inspection {
   criteria?: Criteria | null;
   /** Three readers of the same ECG (absent in readings saved before 21 Dec 2026). */
   council?: Council | null;
+  /** Fixed safety rules (absent in readings saved before 29 Dec 2026). */
+  safety?: Safety | null;
 }
 
 export type RuleStatus = "met" | "not_met" | "not_measurable";
@@ -251,8 +256,13 @@ export interface ClinicalFactor {
 }
 
 export interface ClinicalPrediction {
-  probability: number;
-  calibrated: { applied: boolean; method: string; uncalibrated_probability: number };
+  /** null when the score can't speak about this person: `applies.reason` says why. */
+  probability: number | null;
+  /** Who the score is about (absent from servers before 29 Dec 2026). */
+  applies?: { to_you: boolean | null; reason: { en: string; hinglish?: string } | null } | null;
+  /** What anyone reporting chest pain is told, whatever the score says. */
+  care?: { code: string; en: string; hinglish?: string; call?: string; sources?: SafetySource[] } | null;
+  calibrated: { applied: boolean; method: string; uncalibrated_probability: number } | null;
   top_factors: ClinicalFactor[];
   warnings: string[];
   model: { config: string; trained_rows: number; code_commit: string };

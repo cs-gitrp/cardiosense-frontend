@@ -3,6 +3,8 @@
  * KeepBackend, so it is tested in memory and runs on IndexedDB in the browser. Nothing here talks to a server.
  */
 import { redFlag } from "./redflags";
+import { answerOf } from "../cardiosense/answer";
+import { withDoubts } from "../cardiosense/safety";
 import type { Analysis } from "../cardiosense/types";
 import { stripMoment, summarizeStrip } from "../watch/strip";
 import type { BeatTest, SavedStrip, StoredStrip, StripMeta, WatchStrip } from "../watch/types";
@@ -47,7 +49,8 @@ const num = (v: number | null | undefined) => (v == null || !Number.isFinite(v) 
 export function summarize(a: Analysis): ReadingSummary {
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
-  const m = a.measurements ?? { ok: false };
+  const m = a.measurements ?? { ok: false }, doubt = new Set(withDoubts(a).measurements?.check ?? []);
+  const open = answerOf(d, a.safety).unsettled.map((f) => f.name);
   return {
     status: d.status,
     model: d.model ? { name: d.model.name, version: d.model.version } : null,
@@ -56,9 +59,10 @@ export function summarize(a: Analysis): ReadingSummary {
         .map((s) => ({ code: s.code, name: s.name, probability: s.probability }))
       : [],
     cantTell: read ? d.statements.filter((s) => s.call === "can't tell").length : 0,
-    hr: m.ok ? num(m.heart_rate_bpm) : null,
-    qrs: m.ok ? num(m.qrs_ms) : null,
-    qtc: m.ok ? num(m.qtc_fridericia_ms) ?? num(m.qtc_bazett_ms) : null,
+    ...(open.length ? { unsettled: open } : {}),
+    hr: m.ok && !doubt.has("heart_rate_bpm") ? num(m.heart_rate_bpm) : null,
+    qrs: m.ok && !doubt.has("qrs_ms") ? num(m.qrs_ms) : null,
+    qtc: m.ok && !doubt.has("qtc_fridericia_ms") ? num(m.qtc_fridericia_ms) ?? num(m.qtc_bazett_ms) : null,
     seconds: a.summary?.seconds ?? 0,
     leads: a.summary?.leads_present?.length ?? 0,
   };

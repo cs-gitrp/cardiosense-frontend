@@ -13,6 +13,7 @@ import { gapText } from "./ago";
 import { cutTrace } from "./beats";
 import { CompareView } from "./CompareView";
 import { PrintSheet } from "./PrintSheet";
+import cases from "@/lib/cardiosense/fixtures/safety.json";
 import { SaveToKeep } from "./SaveToKeep";
 import { SymptomEditor } from "./Symptoms";
 import { LifeStrip } from "./LifeStrip";
@@ -199,6 +200,15 @@ describe("compare", () => {
 });
 
 describe("doctor page", () => {
+  it("puts what needs a doctor first on the doctor's page, and nothing there when nothing does", async () => {
+    const { meta, analysis } = await saved(clone(norm));
+    renderIn("me", <PrintSheet meta={meta} analysis={analysis} personName="" />);
+    expect(screen.queryByTestId("print-safety")).toBeNull();
+    cleanup();
+    const a = { ...analysis, safety: { ...cases.two.safety, see_today: cases.fast.safety.see_today } } as unknown as typeof analysis;
+    renderIn("me", <PrintSheet meta={meta} analysis={a} personName="" />);
+    expect(screen.getByTestId("print-safety").textContent).toMatch(/Same day:.*150 times a minute.*Not settled.*Inferior myocardial infarction \(/);
+  });
   it("draws the trace at true scale: sized in mm, 1 viewBox unit = 1 mm", async () => {
     const { meta, analysis } = await saved(clone(norm), { note: { tags: ["palpitations"], text: "at night", updatedAt: "2026-12-01T00:00:00Z" } });
     renderIn("me", <PrintSheet meta={meta} analysis={analysis} personName="Papa" />, "hinglish");

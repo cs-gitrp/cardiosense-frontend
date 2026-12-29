@@ -213,6 +213,7 @@ export function OnStrip({ r, at, seconds, first = false, selecting, picked, onTo
             <button type="button" role="checkbox" aria-checked={picked} aria-label={t("keep.timeline.select", { title: r.title })} onClick={onToggle} className="kp-open">{d?.head ?? r.title}</button>
           ) : <Link href={`/my-heart/r/${r.id}`} className="kp-open" draggable={false}>{d?.head ?? r.title}</Link>}
           {d && <p className="kp-kick"><i aria-hidden />{d.kick}</p>}
+          {d && d.unsettled.length > 0 && <p className="kp-soft">{d.unsettled.join(", ")}</p>}
           {d && d.also.length > 0 && <p className="kp-soft">{t("keep.strip.more", { n: d.also.length })}</p>}
           {d && d.possible.length > 0 && <p className="kp-soft">{t("keep.strip.possible", { names: d.possible.join(", ") })}</p>}
           {d && lens !== "me" && d.cantTell > 0 && <p className="kp-soft">{t("keep.timeline.cantTell", { n: d.cantTell })}</p>}

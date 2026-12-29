@@ -18,7 +18,7 @@ const unread = as({ ...norm, diagnosis: { ...norm.diagnosis, status: "unavailabl
 
 const expectLine = () => {
   const p = screen.getByTestId("now");
-  expect(p.textContent).toBe("Chest pain, trouble breathing or fainting now? Call 112, whatever this page says. An ECG can look normal during a heart attack.");
+  expect(p.textContent).toBe("Chest pain, trouble breathing or fainting now? Call 112, whatever this page says. An ECG can look normal during a heart attack. (NHS, AFP 2005)");
   expect(within(p).getByRole("link", { name: "Call 112" }).getAttribute("href")).toBe("tel:112");
 };
 

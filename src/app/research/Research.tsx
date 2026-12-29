@@ -10,7 +10,7 @@ import { Part } from "@/components/system/Part";
 import { STATUS, day, figure, figuresOf, useDesk, type Experiment } from "@/lib/cardiosense/hood/desk";
 
 type Show = "all" | "in" | "out";
-const SHOW: [Show, string][] = [["all", "All"], ["in", "In CardioSense"], ["out", "Left out"]];
+const SHOW: [Show, string][] = [["all", "All"], ["in", "In CardioSense"], ["out", "Decided against"]];
 const where = (e: Experiment) => (e.ships ? "in" : "out");
 
 /** A result line may set words in **bold**; everything else in it is plain text. */
@@ -30,7 +30,7 @@ function Card({ e }: { e: Experiment }) {
         <blockquote className="rs-rule"><p>{e.rule}</p><footer>As written in <code>{e.rule_source}</code></footer></blockquote>
       </div>
       <div className="rs-came">
-        <p className="rs-verdict">{e.ships ? "In CardioSense" : "Left out"}</p>
+        <p className="rs-verdict">{e.ships ? "In CardioSense" : "Decided against"}</p>
         <p>{bold(e.result)}</p>
         {figs.length > 0 && (
           <dl className="rs-figs">

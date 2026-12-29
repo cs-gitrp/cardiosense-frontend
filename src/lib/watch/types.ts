@@ -2,6 +2,7 @@
  * Watch ECGs: what `POST /v1/ecg/watch` and `GET /v1/watch/model` return (backend api/README.md, "Watch ECGs"),
  * and what the watch diary keeps in this browser.
  */
+import type { Safety, Today } from "../cardiosense/safety";
 import type { Call, DiagnosisStatus } from "../cardiosense/types";
 import type { SymptomNote } from "../keep/types";
 
@@ -36,6 +37,8 @@ export interface RhythmStatement {
 }
 
 export interface WatchStrip {
+  /** Same-day rules this strip met, kept with it. */
+  today?: Today[];
   file: string;
   vendor: string;
   recorded: string | null;
@@ -91,6 +94,8 @@ export interface WatchStrip {
 export interface WatchResponse {
   strips: WatchStrip[];
   errors: { file: string; error: string }[];
+  /** One list of same-day rules for all the strips, each naming its strip (servers since 29 Dec 2026). */
+  safety?: Safety | null;
   summary: { strips: number; needing_explanation: number; explained: number; files_with_errors: number };
   models: { beats: { name: string; version: string } | null; rhythm: { name: string; version: string; lead_i_test_macro_auc: number } | null };
   intended_use: string;

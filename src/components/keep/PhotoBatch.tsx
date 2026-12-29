@@ -115,7 +115,7 @@ function Row({ x, t, dispatch }: { x: Item; t: (k: Key, s?: Record<string, strin
   useEffect(() => () => { if (thumb) URL.revokeObjectURL(thumb); }, [thumb]);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (x.status !== "reading") return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, [x.status]);
-  const a = x.analysis, head = a ? answerOf(a.diagnosis).head : null;
+  const a = x.analysis, head = a ? answerOf(a.diagnosis, a.safety).head : null;
   const caution = a?.diagnosis?.status === "caution";
   return (
     <li className="pb-row" data-status={x.status}>

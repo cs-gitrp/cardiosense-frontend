@@ -1,5 +1,6 @@
 "use client";
 import { TIPS, cleanLeads, type Problem } from "@/lib/cardiosense/explain";
+import { isChild } from "@/lib/cardiosense/safety";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
@@ -40,7 +41,7 @@ export function WhyPanel({ a, problems }: { a: Analysis; problems: Problem[] }) 
   const lens = useLens();
   if (!problems.length) return null;
   const clean = cleanLeads(a, problems);
-  const refused = a.diagnosis.status === "refused";
+  const refused = a.diagnosis.status === "refused" && !isChild(a.diagnosis);
   return (
     <section className="rd-panel" aria-labelledby="why-h">
       <h2 id="why-h" className="rd-why-h">

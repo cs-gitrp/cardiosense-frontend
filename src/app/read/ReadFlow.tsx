@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, BookOpen } from "lucide-react";
-import { ApiError, analyzeFiles, getSampleAnalysis, getSamples } from "@/lib/cardiosense/client";
+import { ApiError, analyzeFiles, getSampleAnalysis, getSamples, type Who } from "@/lib/cardiosense/client";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import "@/components/reading/reading.css";
 import { loadWorld } from "@/components/heart/HeartStage";
@@ -10,6 +10,7 @@ import { Formats } from "@/components/reading/Formats";
 import { DemoPicker, sampleTitle } from "@/components/reading/DemoPicker";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { Uploader, type UploadRequest } from "@/components/reading/Uploader";
+import { SayWhose } from "@/components/reading/WhoseHeart";
 import { SaveToKeep } from "@/components/keep/SaveToKeep";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
@@ -26,11 +27,11 @@ type Phase =
   | { k: "intake" }
   | { k: "working"; label: string }
   | { k: "photo"; file: File; upload: number | null }
-  | { k: "refused"; refusal: PhotoRefusal; file: File; layout: PhotoLayout | null }
+  | { k: "refused"; refusal: PhotoRefusal; file: File; layout: PhotoLayout | null; who: Who }
   | { k: "result"; analysis: Analysis; title: string; saved?: boolean; fromDemo?: boolean; photo?: File }
   | { k: "error"; error: unknown; retry: () => void; from: "demo" | "upload" };
 
-const NEEDS_RATE = /sampling rate/i;
+const NEEDS_RATE = /sampling rate/i, NEEDS_UNITS = /does not say its units|state the units|choose the units/i;
 
 export default function ReadFlow() {
   const t = useT();
@@ -41,8 +42,10 @@ export default function ReadFlow() {
   const [phase, setPhase] = useState<Phase>({ k: "intake" });
   const [samples, setSamples] = useState<Sample[] | null>(null);
   const [samplesLive, setSamplesLive] = useState(true);
-  const [askRate, setAskRate] = useState<string | null>(null);
+  const [ask, setAsk] = useState<{ for: "rate" | "units"; said: string } | null>(null);
   const run = useRef<AbortController | null>(null);
+  // what was last sent, to read it again once someone says whose heart it is
+  const last = useRef<((who: Who) => void) | null>(null);
   // the picture of a photo reading, shown under its traced lines; a PDF page can't be shown as an image
   const photoFile = phase.k === "result" ? phase.photo ?? null : null;
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -122,17 +125,19 @@ export default function ReadFlow() {
 
   const upload = async (r: UploadRequest) => {
     const signal = start();
+    last.current = (who) => void upload({ ...r, who });
     setPhase({ k: "working", label: r.files.length === 1 ? t("upload.readingOne", { name: r.files[0].name }) : t("upload.readingMany", { n: r.files.length }) });
     try {
-      const a = await analyzeFiles(r.files, { fs: r.fs, units: r.units, signal });
-      setAskRate(null);
+      const a = await analyzeFiles(r.files, { fs: r.fs, units: r.units, ...r.who, signal });
+      setAsk(null);
       const main = r.files.find((f) => f.name.toLowerCase().endsWith(".hea")) ?? r.files[0];
       setPhase({ k: "result", analysis: a, title: main.name });
       window.scrollTo({ top: 0 });
     } catch (e) {
       if (signal.aborted) return;
-      if (e instanceof ApiError && e.kind === "invalid" && NEEDS_RATE.test(e.message)) {
-        setAskRate(e.message);
+      const need = e instanceof ApiError && e.kind === "invalid" ? (NEEDS_UNITS.test(e.message) ? "units" : NEEDS_RATE.test(e.message) ? "rate" : null) : null;
+      if (need) {
+        setAsk({ for: need, said: (e as ApiError).message });
         setPhase({ k: "intake" });
         return;
       }
@@ -140,12 +145,13 @@ export default function ReadFlow() {
     }
   };
 
-  const readPhotoFile = async (file: File, layout: PhotoLayout | null = null) => {
+  const readPhotoFile = async (file: File, layout: PhotoLayout | null, who: Who) => {
     const signal = start();
+    last.current = (w) => void readPhotoFile(file, layout, w);
     setPhase({ k: "photo", file, upload: 0 });
     try {
       const a = await readPhoto(file, {
-        layout, signal,
+        layout, ...who, signal,
         onUpload: (f) => { if (!signal.aborted) setPhase((p) => (p.k === "photo" ? { ...p, upload: f } : p)); },
       });
       if (signal.aborted) return;
@@ -154,8 +160,8 @@ export default function ReadFlow() {
     } catch (e) {
       if (signal.aborted) return;
       const r = photoRefusal(e);
-      if (r) setPhase({ k: "refused", refusal: r, file, layout });
-      else setPhase({ k: "error", error: e, retry: () => void readPhotoFile(file, layout), from: "upload" });
+      if (r) setPhase({ k: "refused", refusal: r, file, layout, who });
+      else setPhase({ k: "error", error: e, retry: () => void readPhotoFile(file, layout, who), from: "upload" });
     }
   };
 
@@ -173,6 +179,7 @@ export default function ReadFlow() {
     const pa = phase.photo ? (phase.analysis as PhotoAnalysis) : null;
     return (
       <ReadingView
+        whose={!demo && !phase.saved && last.current && phase.analysis.safety?.age_known === false ? <SayWhose onAgain={(w) => last.current?.(w)} /> : undefined}
         photoSrc={photoUrl}
         analysis={phase.analysis}
         title={title}
@@ -224,8 +231,8 @@ export default function ReadFlow() {
       {phase.k === "photo" && <PhotoProgress name={phase.file.name} upload={phase.upload} onCancel={again} />}
       {phase.k === "refused" && (
         <PhotoRefusalPanel r={phase.refusal} onAnother={again}
-          onLayout={(l) => void readPhotoFile(phase.file, l)}
-          onRetry={() => void readPhotoFile(phase.file, phase.layout)} />
+          onLayout={(l) => void readPhotoFile(phase.file, l, phase.who)}
+          onRetry={() => void readPhotoFile(phase.file, phase.layout, phase.who)} />
       )}
       {phase.k === "error" && (
         <ErrorState error={phase.error} onRetry={phase.retry}>
@@ -240,7 +247,7 @@ export default function ReadFlow() {
       <div hidden={busy}>
         <section aria-labelledby="up-h">
           <h2 id="up-h" className="sr-only">{t("upload.yours")}</h2>
-          <Uploader onSubmit={upload} busy={busy} askRate={!!askRate} rateMessage={askRate} onWatch={toWatch} onPhoto={(f, layout) => void readPhotoFile(f, layout ?? null)} />
+          <Uploader onSubmit={upload} busy={busy} askRate={ask?.for === "rate"} askUnits={ask?.for === "units"} rateMessage={ask?.said} onWatch={toWatch} onPhoto={(f, layout, who) => void readPhotoFile(f, layout, who)} />
         </section>
         <section aria-labelledby="demo-h" className="rd-demos">
           <div className="rd-demos-head">

@@ -6,6 +6,8 @@ import { ArrowRight, Check, Plus, Send, X } from "lucide-react";
 import { Dialog } from "@/components/keep/Dialog";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
 import { mutate, useProfileName } from "@/components/keep/useKeep";
+import { Today } from "@/components/reading/Today";
+import type { Today as Item } from "@/lib/cardiosense/safety";
 import { ErrorState } from "@/components/system/States";
 import { getWatchModel, postWatchFiles } from "@/lib/cardiosense/client";
 import { formatBytes } from "@/lib/keep/store";
@@ -24,8 +26,8 @@ type Phase =
   | { kind: "stopped"; prep: Prepared; error: unknown; next: number; batches: number }
   | { kind: "done"; prep: Prepared };
 
-interface Tally { added: number; replaced: number; errors: { file: string; error: string }[]; firstId: string | null }
-const EMPTY: Tally = { added: 0, replaced: 0, errors: [], firstId: null };
+interface Tally { added: number; replaced: number; errors: { file: string; error: string }[]; firstId: string | null; /** same-day rules met, by strip */ today: Item[] }
+const EMPTY: Tally = { added: 0, replaced: 0, errors: [], firstId: null, today: [] };
 
 /**
  * Pick a person and the watch files, see exactly what will be sent, send in batches with progress, save each
@@ -85,7 +87,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
       await sendBatches(batches, post, async (i, r) => {
         const saved = r.strips.length ? await mutate((s) => s.saveStrips(person.id, r.strips, beatTest.current ?? null)) : { added: 0, replaced: 0, ids: [] };
         done += batches[i].length;
-        setTally((x) => ({ added: x.added + saved.added, replaced: x.replaced + saved.replaced, errors: [...x.errors, ...r.errors], firstId: x.firstId ?? saved.ids[0] ?? null }));
+        setTally((x) => ({ added: x.added + saved.added, replaced: x.replaced + saved.replaced, errors: [...x.errors, ...r.errors], firstId: x.firstId ?? saved.ids[0] ?? null, today: [...x.today, ...r.strips.flatMap((s) => (s.today ?? []).map((it) => ({ ...it, code: `${it.code} ${s.file}`, of: s.file })))] }));
         setPhase({ kind: "sending", prep, batch: Math.min(i + 2, batches.length), batches: batches.length, done, total });
       }, from);
       setPhase({ kind: "done", prep });
@@ -196,6 +198,7 @@ export function ImportPanel({ profiles, profileId, onProfile, initialFiles, from
             <p className="flex items-start gap-2 font-medium text-ink"><Check size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden />
               {saved === 1 ? t("watch.import.doneOne", { name: who }) : t("watch.import.done", { n: saved, name: who })}</p>
           ) : <p className="font-medium text-ink">{t("watch.import.noneRead")}</p>}
+          <Today items={tally.today} />
           {tally.replaced > 0 && <p className="text-sm text-ink-2">{t("watch.import.replaced", { n: tally.replaced })}</p>}
           {tally.errors.length > 0 && (
             <div>

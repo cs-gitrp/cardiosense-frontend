@@ -34,7 +34,17 @@ export const riskEn = {
     reset: "Back to my answers",
     card: "How it was built and tested",
     cardNote: "(model card)",
+    not: {
+      title: "This score can\u2019t speak for you.",
+      why: "It was built on people whose doctors had already sent them for an angiogram, and more than half of them had heart disease. For anyone else its number would be wrong, so there isn\u2019t one.",
+      knows: "The people it learned from: {n} in every 100 had a narrowed heart artery.",
+      pain: "If you have chest pain, show it to a doctor soon. If it is happening now and doesn\u2019t ease after a few minutes\u2019 rest, or comes with trouble breathing or fainting, call 112.",
+      instead: "To know your own risk, ask a doctor for a heart check. And if you have an ECG, CardioSense can read it.",
+      read: "Read an ECG",
+      learn: "Learn what an ECG shows",
+    },
     fields: {
+      referred: { label: "Has a doctor sent you for an angiogram?", note: "A scan of the heart\u2019s arteries. This score only knows people who were sent for one." },
       age: { label: "Age", note: "Adults only: the four studies enrolled ages 28-77." },
       sex: { label: "Sex", note: "" },
       chest_pain: { label: "Chest pain type", note: "\"Asymptomatic\" here means referred for angiography without chest pain, for another reason." },
@@ -43,6 +53,7 @@ export const riskEn = {
       st_depression: { label: "ST depression on exercise compared with rest", note: "In millimetres on the exercise ECG." },
     },
     options: {
+      referred: { "0": "No", "1": "Yes" },
       sex: { "0": "Female", "1": "Male" },
       chest_pain: { "1": "Typical angina", "2": "Atypical angina", "3": "Non-anginal pain", "4": "Asymptomatic" },
       exercise_angina: { "0": "No", "1": "Yes" },
@@ -84,7 +95,17 @@ export const riskHinglish: typeof riskEn = {
     reset: "Mere jawab wapas",
     card: "Yeh kaise bana aur test hua",
     cardNote: "(model card)",
+    not: {
+      title: "Yeh score aapke baare mein nahi bata sakta.",
+      why: "Yeh un logon par bana hai jinhe doctor ne pehle hi angiogram ke liye bheja tha, aur unme se aadhe se zyada ko dil ki bimari thi. Baaki sab ke liye iska number galat hoga, isliye koi number nahi hai.",
+      knows: "Jin logon se isne seekha: har 100 mein se {n} ki dil ki artery sikudi hui thi.",
+      pain: "Seene mein dard ho to jaldi doctor ko dikhayein. Agar dard abhi hai aur kuch minute aaram se kam nahi hota, ya saans lene mein dikkat ya behoshi ke saath hai, to 112 call karein.",
+      instead: "Apna risk jaanne ke liye doctor se heart check karwayein. Aur ECG ho to CardioSense use padh sakta hai.",
+      read: "ECG padhein",
+      learn: "ECG kya dikhata hai, seekhein",
+    },
     fields: {
+      referred: { label: "Kya doctor ne aapko angiogram ke liye bheja hai?", note: "Dil ki arteries ka scan. Yeh score sirf un logon ko jaanta hai jinhe iske liye bheja gaya tha." },
       age: { label: "Umar", note: "Sirf adults: chaaron studies mein 28-77 saal ke log the." },
       sex: { label: "Sex", note: "" },
       chest_pain: { label: "Seene ke dard ka type", note: "\"Asymptomatic\" ka matlab yahan hai ki seene mein dard ke bina, kisi aur kaaran se angiography ke liye bheja gaya." },
@@ -93,6 +114,7 @@ export const riskHinglish: typeof riskEn = {
       st_depression: { label: "Exercise par ST depression, aaram ke mukaable", note: "Exercise ECG par millimetre mein." },
     },
     options: {
+      referred: { "0": "Nahi", "1": "Haan" },
       sex: { "0": "Mahila", "1": "Purush" },
       chest_pain: { "1": "Typical angina", "2": "Atypical angina", "3": "Non-anginal dard", "4": "Asymptomatic (dard nahi)" },
       exercise_angina: { "0": "Nahi", "1": "Haan" },

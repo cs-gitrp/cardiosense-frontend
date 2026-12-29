@@ -41,7 +41,7 @@ describe("/research", () => {
     const inside = xs.filter((e) => e.ships), out = xs.filter((e) => !e.ships);
     expect(out.length).toBeGreaterThanOrEqual(3);
     expect(document.body.textContent).toContain(`${inside.length} of the ${xs.length} here made it into CardioSense. The other ${out.length} were left out`);
-    fireEvent.click(screen.getByRole("radio", { name: /^Left out/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Decided against/ }));
     expect(screen.getAllByRole("article")).toHaveLength(out.length);
     fireEvent.click(screen.getByRole("radio", { name: /^In CardioSense/ }));
     for (const e of inside) expect(within(screen.getByRole("article", { name: e.question })).getByText("In CardioSense")).toBeTruthy();
@@ -141,6 +141,6 @@ describe("/data", () => {
   });
   it("Hinglish", () => {
     ui(<DataMap />, "me", "hinglish");
-    expect(screen.getByText("Hum kya daava nahi kar sakte")).toBeTruthy();
+    expect(screen.getByText("In numbers ko kaise padhein")).toBeTruthy();
   });
 });

@@ -31,6 +31,8 @@ export interface Digest {
   head: string;
   also: string[];
   possible: string[];
+  /** Serious findings it could not settle, by name. */
+  unsettled: string[];
   cantTell: number;
   trace: Trace | null;
 }
@@ -91,9 +93,9 @@ export function cutTrace(a: Pick<Analysis, "display">, seconds: number): Trace |
 }
 
 export function digest(a: Analysis, seconds: number): Digest {
-  const ans = answerOf(a.diagnosis);
+  const ans = answerOf(a.diagnosis, a.safety);
   return {
-    kind: ans.kind, kick: ans.kick, head: ans.head, also: ans.also.map((s) => s.name), possible: ans.possible.map((s) => s.name),
+    kind: ans.kind, kick: ans.kick, head: ans.head, also: ans.also.map((s) => s.name), possible: ans.possible.map((s) => s.name), unsettled: ans.unsettled.map((f) => f.name),
     cantTell: ans.counts.cantTell, trace: cutTrace(a, seconds),
   };
 }
@@ -101,7 +103,9 @@ export function digest(a: Analysis, seconds: number): Digest {
 /** For a reading whose full analysis can't be opened: what was noted when it was saved, and no trace. */
 function fromSummary({ summary: s }: ReadingMeta): Digest {
   const ans = answerOf({ status: s.status, statements: [] }), [first, ...also] = s.likely;
-  return { kind: first ? "likely" : ans.kind, kick: first ? "Likely" : ans.kick, head: first?.name ?? ans.head, also: also.map((l) => l.name), possible: [], cantTell: s.cantTell, trace: null };
+  // a serious finding it could not settle never goes back to "Normal ECG" because the rest can't be opened
+  if (s.unsettled?.length) return { kind: "unsettled", kick: "Can't tell, and it matters", head: "Something here needs a doctor's eye.", also: [], possible: [], unsettled: s.unsettled, cantTell: s.cantTell, trace: null };
+  return { kind: first ? "likely" : ans.kind, kick: first ? "Likely" : ans.kick, head: first?.name ?? ans.head, also: also.map((l) => l.name), possible: [], unsettled: [], cantTell: s.cantTell, trace: null };
 }
 
 const done = new Map<string, Digest>();

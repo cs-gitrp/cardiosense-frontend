@@ -1,0 +1,216 @@
+{
+ "no": {
+  "probability": null,
+  "applies": {
+   "to_you": false,
+   "reason": {
+    "en": "This score can't tell you your risk. It was built on people whose doctors had already sent them for an angiogram, and more than half of them had heart disease. For anyone else its number would be wrong.",
+    "hinglish": "Yeh score aapka risk nahi bata sakta. Yeh un logon par bana hai jinhe doctor ne pehle hi angiogram ke liye bheja tha, aur unme se aadhe se zyada ko dil ki bimari thi. Baaki sab ke liye iska number galat hoga."
+   }
+  },
+  "care": null,
+  "calibrated": null,
+  "top_factors": [],
+  "warnings": [],
+  "model": {
+   "config": "points",
+   "trained_rows": 918,
+   "code_commit": "046717b"
+  }
+ },
+ "pain": {
+  "probability": 0.6279056753496524,
+  "calibrated": {
+   "applied": false,
+   "method": "none",
+   "uncalibrated_probability": 0.6279056753496524
+  },
+  "top_factors": [
+   {
+    "field": "sex",
+    "label": "male",
+    "value": "male",
+    "points": 4,
+    "effect": "raises risk",
+    "log_odds": 1.4232109183241062
+   },
+   {
+    "field": "age",
+    "label": "age 55-64",
+    "value": "58 years",
+    "points": 3,
+    "effect": "raises risk",
+    "log_odds": 1.0674081887430797
+   },
+   {
+    "field": "exercise_angina",
+    "label": "angina on exercise",
+    "value": "yes",
+    "points": 3,
+    "effect": "raises risk",
+    "log_odds": 1.0674081887430797
+   }
+  ],
+  "warnings": [
+   "ST depression on exercise relative to rest not given: treated as the typical value (0.5 mm).",
+   "Maximum heart rate on exercise test not given: treated as the typical value (140 bpm).",
+   "Education and research demo, not a medical device: do not use it to make decisions about anyone's health. Trained on 918 patients referred for angiography at four hospitals in the 1980s: it estimates the chance of coronary disease on angiography for people who were referred for one, not the risk of a person without symptoms, and it is not a screening tool."
+  ],
+  "applies": {
+   "to_you": true,
+   "reason": null
+  },
+  "care": {
+   "code": "chest_pain",
+   "en": "Show chest pain to a doctor soon, whatever this score says. If it is happening now and doesn't ease after a few minutes' rest, or comes with trouble breathing or fainting, call 112.",
+   "hinglish": "Seene ke dard ko jaldi doctor ko dikhayein, yeh score kuch bhi kahe. Agar dard abhi hai aur kuch minute aaram se kam nahi hota, ya saans lene mein dikkat ya behoshi ke saath hai, to 112 call karein.",
+   "call": "112",
+   "sources": [
+    {
+     "name": "NHS: angina",
+     "url": "https://www.nhs.uk/conditions/angina/"
+    },
+    {
+     "name": "NHS: heart attack",
+     "url": "https://www.nhs.uk/conditions/heart-attack/"
+    }
+   ]
+  },
+  "model": {
+   "config": "points",
+   "trained_rows": 918,
+   "code_commit": "046717b"
+  }
+ },
+ "form": {
+  "fields": [
+   {
+    "form_field": "referred",
+    "uci_name": "",
+    "meaning": "Has a doctor sent you for an angiogram (a scan of the heart's arteries)?",
+    "values": "0 = no; 1 = yes",
+    "required": "yes",
+    "used_by_model": true,
+    "note": "This score was built on people who had been sent for one."
+   },
+   {
+    "form_field": "age",
+    "uci_name": "age",
+    "meaning": "Age",
+    "values": "18 to 100 years",
+    "required": "yes",
+    "note": "Adults only: the four studies enrolled ages 28-77.",
+    "used_by_model": true
+   },
+   {
+    "form_field": "sex",
+    "uci_name": "sex",
+    "meaning": "Sex",
+    "values": "0 = female; 1 = male",
+    "required": "yes",
+    "note": "",
+    "used_by_model": true
+   },
+   {
+    "form_field": "chest_pain",
+    "uci_name": "cp",
+    "meaning": "Chest pain type",
+    "values": "1 = typical angina; 2 = atypical angina; 3 = non-anginal pain; 4 = asymptomatic",
+    "required": "yes",
+    "note": "UCI code 4 = asymptomatic: referred for angiography without chest pain (for another reason). Codes are 1-4, not 0-3.",
+    "used_by_model": true
+   },
+   {
+    "form_field": "resting_bp",
+    "uci_name": "trestbps",
+    "meaning": "Resting systolic blood pressure",
+    "values": "60 to 260 mmHg",
+    "required": "no",
+    "note": "0 in the source files means 'not recorded'.",
+    "used_by_model": false
+   },
+   {
+    "form_field": "cholesterol",
+    "uci_name": "chol",
+    "meaning": "Serum total cholesterol",
+    "values": "70 to 800 mg/dl",
+    "required": "no",
+    "note": "0 in the source files means 'not recorded' (all of Switzerland).",
+    "used_by_model": false
+   },
+   {
+    "form_field": "fasting_blood_sugar_high",
+    "uci_name": "fbs",
+    "meaning": "Fasting blood sugar > 120 mg/dl",
+    "values": "0 = no; 1 = yes",
+    "required": "no",
+    "note": "",
+    "used_by_model": false
+   },
+   {
+    "form_field": "resting_ecg",
+    "uci_name": "restecg",
+    "meaning": "Resting ECG",
+    "values": "0 = normal; 1 = st-t wave abnormality; 2 = left ventricular hypertrophy",
+    "required": "no",
+    "note": "",
+    "used_by_model": false
+   },
+   {
+    "form_field": "max_heart_rate",
+    "uci_name": "thalach",
+    "meaning": "Maximum heart rate on exercise test",
+    "values": "50 to 250 bpm",
+    "required": "no",
+    "note": "",
+    "used_by_model": true
+   },
+   {
+    "form_field": "exercise_angina",
+    "uci_name": "exang",
+    "meaning": "Angina brought on by exercise",
+    "values": "0 = no; 1 = yes",
+    "required": "no",
+    "note": "",
+    "used_by_model": true
+   },
+   {
+    "form_field": "st_depression",
+    "uci_name": "oldpeak",
+    "meaning": "ST depression on exercise relative to rest",
+    "values": "-5 to 10 mm",
+    "required": "no",
+    "note": "Negative values (ST elevation) occur in the Swiss and VA data.",
+    "used_by_model": true
+   },
+   {
+    "form_field": "st_slope",
+    "uci_name": "slope",
+    "meaning": "Slope of the peak exercise ST segment",
+    "values": "1 = upsloping; 2 = flat; 3 = downsloping",
+    "required": "no",
+    "note": "",
+    "used_by_model": false
+   },
+   {
+    "form_field": "major_vessels",
+    "uci_name": "ca",
+    "meaning": "Major vessels coloured by fluoroscopy",
+    "values": "0 to 3 count",
+    "required": "no",
+    "note": "Recorded almost only at Cleveland.",
+    "used_by_model": false
+   },
+   {
+    "form_field": "thallium_scan",
+    "uci_name": "thal",
+    "meaning": "Thallium stress scan",
+    "values": "3 = normal; 6 = fixed defect; 7 = reversible defect",
+    "required": "no",
+    "note": "",
+    "used_by_model": false
+   }
+  ],
+  "model_loaded": true
+ }
+}

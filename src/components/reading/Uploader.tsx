@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Camera, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { PaperTrace } from "./PaperTrace";
+import { WhoseHeart, readAge } from "./WhoseHeart";
+import type { Who } from "@/lib/cardiosense/client";
 import { ACCEPTED, checkUpload, type UploadCheck } from "@/lib/cardiosense/reading";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
@@ -23,6 +25,7 @@ export interface UploadRequest {
   files: File[];
   fs: number | null;
   units: string | null;
+  who: Who;
 }
 
 type Units = "" | "mV" | "uV";
@@ -45,12 +48,12 @@ function useCheckText() {
  * Drop or choose the files of one ECG. Checks what the browser can (format, size, a .hea without its data file)
  * before sending; the server has the last word. `askRate` opens the sampling-rate field when the server needs it.
  */
-export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhoto }: {
-  onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; rateMessage?: string | null;
+export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWatch, onPhoto }: {
+  onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; /** the server can't tell the units: open that choice, and wait for it */ askUnits?: boolean; rateMessage?: string | null;
   /** Watch ECGs (an Apple Health export, Apple ECG CSVs, watch PDFs) go to the watch diary instead. */
   onWatch?: (files: File[]) => void;
   /** A photo, scan or PDF of a paper ECG goes to the photo reader, with the layout the camera coach was sure of. */
-  onPhoto?: (file: File, layout?: PhotoLayout | null) => void;
+  onPhoto?: (file: File, layout: PhotoLayout | null, who: Who) => void;
 }) {
   const t = useT();
   const say = useCheckText();
@@ -61,7 +64,9 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   const [units, setUnits] = useState<Units>("");
   const input = useRef<HTMLInputElement>(null);
   const ids = { rate: useId(), units: useId(), help: useId(), pdf: useId() };
-  const showMore = more || !!askRate;
+  const [age, setAge] = useState(""), [sex, setSex] = useState<Who["sex"]>(null);
+  const said = readAge(age), who: Who = { age: said.years, sex };
+  const showMore = more || !!askRate || !!askUnits;
   const [watch, setWatch] = useState(false);
   const [camera, setCamera] = useState(false);
   const lens = useLens();
@@ -99,9 +104,9 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (watchMode && onWatch && !busy) { onWatch(files); return; }
-    if (photoMode) { if (photoCheck?.ok && !busy) onPhoto!(files.find(isPhotoFile)!); return; }
-    if (!check?.ok || rateBad || busy) return;
-    onSubmit({ files, fs: rate, units: units || null });
+    if (photoMode) { if (photoCheck?.ok && !busy && !said.bad) onPhoto!(files.find(isPhotoFile)!, null, who); return; }
+    if (!check?.ok || rateBad || said.bad || (askUnits && !units) || busy) return;
+    onSubmit({ files, fs: rate, units: units || null, who });
   };
 
   return (
@@ -109,7 +114,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
       {camera && onPhoto ? (
         <div ref={cam} className="feed-cam">
           <div className="feed-cam-in">
-            <CameraCoach lens={lens} onClose={() => setCamera(false)} onPhoto={(f, report) => { setCamera(false); onPhoto(f, report.layout); }} />
+            <CameraCoach lens={lens} onClose={() => setCamera(false)} onPhoto={(f, report) => { setCamera(false); onPhoto(f, report.layout, said.bad ? { sex } : who); }} />
           </div>
         </div>
       ) : (
@@ -199,9 +204,11 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
       )}
       {check?.ok && check.lonely?.length ? <p className="text-sm text-unsure">{say(check)}</p> : null}
 
+      {(camera || (files.length > 0 && !watchMode)) && <WhoseHeart age={age} sex={sex ?? null} bad={said.bad} onAge={setAge} onSex={setSex} />}
+
       {showMore && !photoMode && (
         <div className="grid gap-4 rounded border border-line bg-surface p-4 sm:grid-cols-2">
-          {askRate && rateMessage && <p className="text-sm text-unsure sm:col-span-2">{rateMessage}</p>}
+          {(askRate || askUnits) && rateMessage && <p className="text-sm text-unsure sm:col-span-2">{rateMessage}</p>}
           <div>
             <label htmlFor={ids.rate} className="mb-1.5 block text-sm font-medium text-ink">{t("upload.rate")}</label>
             <input id={ids.rate} className="field font-mono" inputMode="decimal" placeholder={t("upload.ratePlaceholder")} value={fs}
@@ -215,7 +222,7 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
               value={units}
               onChange={setUnits}
               options={[
-                { value: "", label: t("upload.unitsAuto") },
+                { value: "", label: askUnits ? t("upload.unitsPick") : t("upload.unitsAuto") },
                 { value: "mV", label: "mV", hint: t("upload.unitsMv") },
                 { value: "uV", label: "µV", hint: t("upload.unitsUv") },
               ]}
@@ -225,12 +232,12 @@ export function Uploader({ onSubmit, busy, askRate, rateMessage, onWatch, onPhot
       )}
 
       <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {!askRate && !photoMode ? (
+        {!askRate && !askUnits && !photoMode ? (
           <button type="button" className="text-left text-sm text-ink-2 underline-offset-4 hover:text-ink hover:underline" aria-expanded={showMore} onClick={() => setMore((m) => !m)}>
             {showMore ? t("upload.moreClose") : t("upload.moreOpen")}
           </button>
         ) : <span />}
-        <button type="submit" className="btn-primary" hidden={!files.length && !askRate && !showMore} disabled={busy || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
+        <button type="submit" className="btn-primary" hidden={!files.length && !askRate && !showMore} disabled={busy || said.bad || (askUnits && !photoMode && !watchMode && !units) || (askPdf && !pdfAs) || (photoMode ? !photoCheck?.ok : !watchMode && (!check?.ok || rateBad))}>
           {busy ? t("upload.reading") : watchMode ? t("watch.read.go") : photoMode ? t("photo.upload.go") : t("upload.read")}
         </button>
       </div>

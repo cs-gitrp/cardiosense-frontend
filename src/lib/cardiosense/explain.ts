@@ -3,6 +3,7 @@
  * cause, three tips and what the recording still shows. Pure, so every rule is tested. The API's own words stay
  * available as `said` (shown as written, never translated).
  */
+import { isChild } from "./safety";
 import type { Analysis } from "./types";
 
 export type ProblemKind =
@@ -34,7 +35,8 @@ export function explain(a: Analysis): Problem[] {
   const out: Problem[] = [];
   const d = a.diagnosis;
   const q = a.quality;
-  if (d.status === "refused" && d.reason) {
+  // a child's ECG is not a bad recording: the page says why it isn't read, and there is nothing to record again
+  if (d.status === "refused" && d.reason && !isChild(d)) {
     if (/shorter than|s long; at least/i.test(d.reason)) out.push({ kind: "short", leads: [], said: d.reason });
     else if (/quality is too poor/i.test(d.reason)) out.push({ kind: "unreadable", leads: [], said: d.reason });
     else if (!/needs all 12 leads/i.test(d.reason)) out.push({ kind: "other", leads: [], said: d.reason });

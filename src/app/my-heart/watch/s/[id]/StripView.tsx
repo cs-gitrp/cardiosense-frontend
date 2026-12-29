@@ -10,6 +10,7 @@ import { EmergencyHelp, SymptomEditor } from "@/components/keep/Symptoms";
 import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
 import { Working } from "@/components/system/States";
 import { Now } from "@/components/reading/Now";
+import { Today } from "@/components/reading/Today";
 import { CalmPanel, Limits, Methods, RhythmPanel, Shows, StripTrace, WhyPanel } from "@/components/watch/StripDetails";
 import { StatusDot, stripWhen } from "@/components/watch/parts";
 import { needsEmergency } from "@/lib/keep/store";
@@ -68,6 +69,7 @@ export default function StripView({ id }: { id: string }) {
         </div>
       </header>
 
+      <Today items={Array.isArray(strip.today) ? strip.today : []} />
       <Now />
       <WhyPanel strip={strip} />
       <StripTrace strip={strip} />

@@ -44,6 +44,8 @@ export interface ReadingSummary {
   model: { name: string; version: string } | null;
   likely: { code: string; name: string; probability: number }[];
   cantTell: number;
+  /** Serious findings it could not settle, by name (absent before 29 Dec 2026). */
+  unsettled?: string[];
   hr: number | null;
   qrs: number | null;
   /** Fridericia where present, else Bazett. */

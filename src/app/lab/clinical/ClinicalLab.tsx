@@ -10,7 +10,9 @@ import { ErrorState, Working } from "@/components/system/States";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
-import { useLens } from "@/lib/prefs/useLens";
+import { useLang, useLens } from "@/lib/prefs/useLens";
+import { said, webSource } from "@/lib/cardiosense/safety";
+import Link from "next/link";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type T = ReturnType<typeof useT>;
@@ -116,6 +118,39 @@ function Factors({ r }: { r: ClinicalPrediction }) {
   );
 }
 
+/** What anyone who reports chest pain is told, above any number: a fixed rule, never the score. */
+function ChestPain({ care }: { care: NonNullable<ClinicalPrediction["care"]> }) {
+  const lang = useLang();
+  const src = (care.sources ?? []).map(webSource).filter((s) => s !== null);
+  return (
+    <div className="rk-care" data-testid="care">
+      <p>{said(care, lang).split(/(112)/).map((x, i) => (x === "112" ? <a key={i} href="tel:112">112</a> : x))}</p>
+      {src.length > 0 && <p className="rk-src">{src.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></span>)}</p>}
+    </div>
+  );
+}
+
+/** The score only knows people a doctor had already sent for an angiogram, so for anyone else there is no number: who it
+ *  does know, drawn as a hundred of them, and what to do instead. */
+function NotForYou({ reason, share, care }: { reason: string; /** how many in a hundred of the people it learned from had disease */ share: number | null; care: NonNullable<ClinicalPrediction["care"]> }) {
+  const t = useT();
+  return (
+    <section className="rk-not" aria-live="polite" data-testid="not-for-you">
+      <h2 className="display-m">{t("risk.not.title")}</h2>
+      <p className="rk-means">{reason}</p>
+      {share !== null && (
+        <figure className="rk-knows">
+          <Hundred p={share / 100} />
+          <figcaption>{t("risk.not.knows", { n: share })}</figcaption>
+        </figure>
+      )}
+      <ChestPain care={care} />
+      <p className="rk-instead">{t("risk.not.instead")}</p>
+      <p className="rk-ways"><Link className="btn-primary" href="/read">{t("risk.not.read")}</Link><Link className="btn-secondary" href="/learn">{t("risk.not.learn")}</Link></p>
+    </section>
+  );
+}
+
 /** The chance as a hundred people. */
 function Hundred({ p }: { p: number }) {
   const n = Math.round(p * 100);
@@ -123,7 +158,7 @@ function Hundred({ p }: { p: number }) {
 }
 
 /** "What if": change one answer and the same model scores it again. Paced so it never nears the server's limit. */
-function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Record<string, string>; baseResult: ClinicalPrediction }) {
+function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Record<string, string>; baseResult: ClinicalPrediction & { probability: number } }) {
   const t = useT();
   const [vals, setVals] = useState(base);
   const [now, setNow] = useState<ClinicalPrediction | null>(null);
@@ -146,7 +181,7 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
       <h2 id="whatif-h" className="display-m">{t("risk.whatIf")}</h2>
       <p>{t("risk.whatIfHint")}</p>
       <div className="rk-if-in">
-        {used.map((f) => {
+        {used.filter((f) => f.form_field !== "referred").map((f) => {
           const spec = fieldSpec(f);
           const { label } = fieldText(t, f);
           const v = vals[f.form_field] ?? "";
@@ -194,8 +229,13 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
   );
 }
 
+const PAIN_SOURCES = [
+  { name: "NHS: angina", url: "https://www.nhs.uk/conditions/angina/" },
+  { name: "NHS: heart attack", url: "https://www.nhs.uk/conditions/heart-attack/" },
+];
+
 export default function ClinicalLab() {
-  const t = useT();
+  const t = useT(), lang = useLang();
   const lens = useLens();
   const [form, setForm] = useState<ClinicalForm | null>(null);
   const [card, setCard] = useState<ClinicalCard | null>(null);
@@ -239,7 +279,12 @@ export default function ClinicalLab() {
     }
   };
 
-  const r = result?.r;
+  const r = result?.r, scored = r && r.probability !== null ? (r as ClinicalPrediction & { probability: number }) : null;
+  // asked first: the score can't speak about someone who wasn't sent for an angiogram, so the rest isn't asked of them
+  const notSent = used.some((f) => f.form_field === "referred") && values.referred === "no";
+  // "| **All** | 918 | 55% | 79% |" in the model card: how many of the people it learned from had disease
+  const share = Number(card?.model_card_markdown.match(/\*\*All\*\*\s*\|\s*\d+\s*\|\s*(\d+)%/)?.[1] ?? NaN);
+  const pain = { code: "chest_pain", en: t("risk.not.pain"), call: "112", sources: PAIN_SOURCES };
   return (
     <div className="rk">
       <header className="rk-head">
@@ -262,37 +307,40 @@ export default function ClinicalLab() {
       ) : (
         <div className="rk-desk">
           <form onSubmit={(e) => { e.preventDefault(); void score(); }} noValidate className="rk-form">
-            {used.map((f) => (
+            {(notSent ? used.filter((f) => f.form_field === "referred") : used).map((f) => (
               <Field key={f.form_field} f={f} value={values[f.form_field] ?? ""} problem={problems[f.form_field]}
                 onChange={(v) => { setValues((x) => ({ ...x, [f.form_field]: v })); setResult(null); }} />
             ))}
-            {unused.length > 0 && (
+            {!notSent && unused.length > 0 && (
               <p className="rk-help">{t("risk.notUsed", { list: unused.map((f) => f.meaning.toLowerCase()).join(", ") })}</p>
             )}
-            <div className="flex flex-wrap gap-2">
+            {!notSent && <div className="flex flex-wrap gap-2">
               <button type="submit" className="btn-primary" disabled={busy}>{busy ? t("risk.scoring") : t("risk.score")}</button>
               <button type="button" className="btn-secondary" onClick={() => { setValues({}); setProblems({}); setResult(null); }}>{t("risk.clear")}</button>
-            </div>
+            </div>}
           </form>
 
           <div className="rk-out">
             {error ? <ErrorState error={error} onRetry={() => void score()} /> : null}
-            {r ? (
+            {notSent ? <NotForYou reason={t("risk.not.why")} share={Number.isFinite(share) ? share : null} care={pain} />
+            : r && !scored ? <NotForYou reason={r.applies?.reason ? said(r.applies.reason, lang) : t("risk.not.why")} share={Number.isFinite(share) ? share : null} care={r.care ?? pain} />
+            : r && scored ? (
               <>
+                {r.care && <ChestPain care={r.care} />}
                 <section aria-live="polite" className="rk-result">
                   <p className="rk-label">{t("risk.resultLabel")}</p>
-                  <div className="rk-chance"><p>{pct(r.probability)}</p><Hundred p={r.probability} /></div>
+                  <div className="rk-chance"><p>{pct(scored.probability)}</p><Hundred p={scored.probability} /></div>
                   <p className="rk-means">
-                    {lens === "me" ? t("risk.meResult", { n: Math.round(r.probability * 100) }) : t("risk.meaning", { rows: r.model.trained_rows })}
+                    {lens === "me" ? t("risk.meResult", { n: Math.round(scored.probability * 100) }) : t("risk.meaning", { rows: r.model.trained_rows })}
                     {lens !== "me" && card?.threshold != null && <> {t("risk.cutoff", { p: pct(card.threshold) })}</>}
                   </p>
-                  {lens === "clinician" && !r.calibrated.applied && <p className="rk-help">{t("risk.uncalibrated")}</p>}
+                  {lens === "clinician" && r.calibrated && !r.calibrated.applied && <p className="rk-help">{t("risk.uncalibrated")}</p>}
                   <Factors r={r} />
                   {r.warnings.length > 0 && (
                     <ul className="rk-warn">{r.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
                   )}
                 </section>
-                <WhatIf key={JSON.stringify(result.at)} used={used} base={result.at} baseResult={r} />
+                <WhatIf key={JSON.stringify(result.at)} used={used} base={result.at} baseResult={scored} />
               </>
             ) : (
               <section className="rk-empty"><Hundred p={0} /><p>{t("risk.empty")}</p></section>

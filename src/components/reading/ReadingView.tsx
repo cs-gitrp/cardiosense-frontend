@@ -8,6 +8,7 @@ import { EcgViewer } from "@/components/ecg";
 import { SeeYourHeart } from "@/components/see";
 import { WhereYouLand } from "@/components/hood/WhereYouLand";
 import { splitNotes } from "@/lib/cardiosense/reading";
+import { withDoubts } from "@/lib/cardiosense/safety";
 import { fullyMeasured } from "@/lib/cardiosense/words";
 import type { Analysis } from "@/lib/cardiosense/types";
 import "./reading.css";
@@ -52,13 +53,16 @@ export interface ReadingViewProps {
   /** The guide: a demo is sent to it by id (`demoId`); anything else as the reading itself. A reading saved in My
    * heart passes its id, so edited appointment questions are kept with it. */
   guide?: { demoId?: string | null; savedId?: string };
+  /** Beside the answer: an offer to read the same recording again, knowing whose heart it is. */
+  whose?: React.ReactNode;
   /** A photo reading: the picture to draw the traced lines over (an object or data URL), null when not available. */
   photoSrc?: string | null;
 }
 
 /** Everything the API says about one ECG, answer first: what was found, the trace it came from, every
  * call, one beat measured, ECGs like it, and questions for the doctor. */
-export function ReadingView({ analysis: a, title, badge, actions, guide, photoSrc = null }: ReadingViewProps) {
+export function ReadingView({ analysis, title, badge, actions, guide, whose, photoSrc = null }: ReadingViewProps) {
+  const a = useMemo(() => withDoubts(analysis), [analysis]);
   const d = a.diagnosis;
   const t = useT();
   const dark = usePrefsOptional()?.resolvedTheme === "dark";
@@ -93,6 +97,7 @@ export function ReadingView({ analysis: a, title, badge, actions, guide, photoSr
           <RoutingNote d={d} />
         </Opening>
       </div>
+      {whose}
       {(notes.length > 0 || problems.length > 0) && (
         <div className="rd-why">
           <NotesPanel notes={notes} title={d.status === "caution" ? t("reading.whyCaution") : t("reading.notes")} />
