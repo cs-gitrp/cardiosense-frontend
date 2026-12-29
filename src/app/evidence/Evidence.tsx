@@ -6,6 +6,7 @@ import { getModels } from "@/lib/cardiosense/client";
 import { getFailureIndex, type FailureIndex } from "@/lib/cardiosense/hood/api";
 import type { ModelInfo } from "@/lib/cardiosense/types";
 import { Part } from "@/components/system/Part";
+import { useLanding } from "@/components/system/useLanding";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
@@ -29,7 +30,7 @@ const ORDER = (m: ModelInfo) => (m.route ? 3 : m.role === "primary" ? 0 : m.inpu
 /** Evidence: a crowd of test ECGs that sorts itself by what the reader got right and wrong, then every number behind it. */
 export default function Evidence() {
   const t = useT();
-  const lens = useLens();
+  const lens = useLens(); useLanding();
   const [models, setModels] = useState<ModelInfo[] | null>(null), [error, setError] = useState<unknown>(null), [chosen, setChosen] = useState<string | null>(null);
   const [index, setIndex] = useState<FailureIndex | null>(null), [failed, setFailed] = useState<unknown>(null);
   const load = useCallback(() => {

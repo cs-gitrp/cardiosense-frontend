@@ -14,6 +14,7 @@ import { ExperimentDoor, PrintoutsDoor, SyncDoor, WatchDoor } from "@/components
 import { WhenForm } from "@/components/keep/WhenForm";
 import { useReducedMotion } from "@/components/see/hooks";
 import { Working } from "@/components/system/States";
+import { useLanding } from "@/components/system/useLanding";
 import type { Profile, ReadingMeta, SavedReading } from "@/lib/keep/types";
 import { useT } from "@/lib/i18n/useT";
 import "@/components/keep/keep.css";
@@ -22,6 +23,7 @@ type Ask = null | "add" | "rename" | "delete";
 type Note = { message: string; undo?: SavedReading } | null;
 
 export default function MyHeart() {
+  useLanding();
   const t = useT();
   const name = useProfileName();
   const router = useRouter();
