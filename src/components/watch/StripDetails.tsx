@@ -4,7 +4,7 @@ import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
 import type { Calm } from "@/lib/watch/calm";
-import { reasonWords, sourceLink } from "@/lib/watch/reason";
+import { aboutExtraBeats, methodWords, reasonWords, sourceLink, whyOf } from "@/lib/watch/reason";
 import { oneIn, stripTime } from "@/lib/watch/strip";
 import type { StripMeta, WatchRule, WatchStrip } from "@/lib/watch/types";
 import { Trace } from "./WatchTrace";
@@ -61,7 +61,7 @@ export function useReasonText() {
   const t = useT();
   return (s: WatchStrip, r: WatchRule) => {
     const w = reasonWords(s, r);
-    return w ? t(`watch.why.reasons.${w.key}` as Key, w.slots) : r.finding;
+    return (w ? t(`watch.why.reasons.${w.key}` as Key, w.slots) : r.finding).replace(/(\d) (s|bpm|mV)\b/g, "$1\u00a0$2");   // a number keeps its unit
   };
 }
 
@@ -70,13 +70,13 @@ function Firm({ r }: { r: WatchRule }) {
   return <span className="chip">{r.strength === "explains" ? t("watch.why.firmExplains") : t("watch.why.firmMay")}</span>;
 }
 
-function Source({ r }: { r: Pick<WatchRule, "source" | "source_kind"> }) {
+function Source({ r }: { r: WatchRule }) {
   const t = useT();
   if (!r.source && !r.source_kind) return null;
   const href = sourceLink(r.source);
   return (
     <span className="text-xs text-ink-3">
-      {t("watch.why.source", { kind: r.source_kind ?? r.source ?? "" })}
+      {aboutExtraBeats(r) ? t("watch.why.sourceOther") : t("watch.why.source", { kind: r.source_kind ?? r.source ?? "" })}
       {href && <> · <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline underline-offset-2 hover:text-ink">{t("watch.why.sourceOpen")} <ExternalLink size={11} aria-hidden /></a></>}
     </span>
   );
@@ -89,9 +89,7 @@ export function WhyPanel({ strip }: { strip: WatchStrip }) {
   const reason = useReasonText();
   const ex = strip.explanation;
   const label = strip.watch.label;
-  const fired = ex?.rules_fired ?? [];
-  const main = fired.find((r) => r.id === ex?.rule) ?? null;
-  const rest = fired.filter((r) => r !== main);
+  const { main, rest } = whyOf(strip);
   if (!ex?.applies) {
     return (
       <section className="wt-sec" aria-labelledby="ws-why" data-testid="why">
@@ -105,9 +103,9 @@ export function WhyPanel({ strip }: { strip: WatchStrip }) {
       <h2 id="ws-why" className="display-m">{label ? t("watch.why.title", { label }) : t("watch.why.titleNone")}</h2>
       {main ? (
         <div className="cal space-y-2">
-          <p className="label-mono">{t("watch.why.main")}</p>
+          <p className="label-mono">{main.strength === "explains" ? t("watch.why.main") : t("watch.why.mainMay")}</p>
           <p className="wt-reason" data-testid="reason">{reason(strip, main)}</p>
-          <p className="flex flex-wrap items-center gap-2"><Firm r={main} /><Source r={main} /></p>
+          <p className="flex flex-wrap items-center gap-2">{main.strength === "explains" && <Firm r={main} />}<Source r={main} /></p>
           {lens === "clinician" && <p className="text-xs text-ink-3"><span className="font-medium">{t("watch.why.apiWords")}:</span> {main.finding}</p>}
         </div>
       ) : (
@@ -185,7 +183,7 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
           {lens !== "me" && unsure > 0 && <p className="text-sm text-ink-3">{t("watch.rhythm.cantTell", { n: unsure })}</p>}
           {auc != null && <p className="text-sm text-ink-3">{t("watch.rhythm.auc", { auc: auc.toFixed(3) })}</p>}
           {lens === "clinician" && st.length > 0 && (
-            <div className="tbl" tabIndex={0} role="region" aria-label={t("watch.rhythm.title")}>
+            <div className="tbl" tabIndex={0} role="region" aria-label={t("watch.rhythm.table")}>
               <table style={{ minWidth: 520 }}>
                 <thead><tr>
                   <th scope="col">{t("watch.rhythm.col.name")}</th><th scope="col">{t("watch.rhythm.col.p")}</th>
@@ -244,6 +242,7 @@ export function Methods({ meta, strip }: { meta: StripMeta; strip: WatchStrip })
   const bt = meta.beatTest;
   const irr = strip.irregularity;
   const rh = strip.rhythm;
+  const rules = whyOf(strip).all;
   return (
     <section className="wt-sec" aria-labelledby="ws-methods" data-testid="methods">
       <h2 id="ws-methods" className="title-sub">{t("watch.clinician.title")}</h2>
@@ -251,14 +250,14 @@ export function Methods({ meta, strip }: { meta: StripMeta; strip: WatchStrip })
       {irr?.nrmssd != null && (
         <p className="text-ink-2">{t("watch.clinician.irregularity", { nrmssd: irr.nrmssd.toFixed(3), tpr: irr.turning_point_ratio == null ? "–" : irr.turning_point_ratio.toFixed(2), n: irr.clean_rr ?? 0, verdict: irr.verdict ?? "–" })}</p>
       )}
-      {irr?.method && <p className="text-xs text-ink-3">{t("watch.clinician.method", { method: irr.method })}</p>}
+      {irr?.method && <p className="text-xs text-ink-3">{t("watch.clinician.method", { method: methodWords(irr.method) })}</p>}
       {rh?.model && rh.leads?.test_macro_auc != null && <p className="text-ink-2">{t("watch.clinician.rhythmModel", { model: rh.model.name, version: rh.model.version, auc: rh.leads.test_macro_auc.toFixed(3) })}</p>}
       {strip.display?.filter && <p className="text-xs text-ink-3">{t("watch.clinician.filter", { fs: strip.display.fs, filter: strip.display.filter })}</p>}
-      {(strip.explanation?.rules_fired?.length ?? 0) > 0 && (
+      {rules.length > 0 && (
         <>
           <h3 className="label-mono pt-2">{t("watch.clinician.rules")}</h3>
           <ul className="space-y-2">
-            {strip.explanation!.rules_fired.map((r) => (
+            {rules.map((r) => (
               <li key={r.id} className="text-ink-2">
                 <span className="font-mono text-xs text-ink">{r.id}</span> · {r.strength}: {r.finding}
                 <span className="block"><Source r={r} /></span>

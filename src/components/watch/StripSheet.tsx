@@ -4,6 +4,7 @@
  *  and what one lead cannot show. A4 landscape, the same paper as a reading's sheet (PRINT_CSS). */
 import type { StripMeta, WatchStrip } from "@/lib/watch/types";
 import type { SymptomNote } from "@/lib/keep/types";
+import { whyOf } from "@/lib/watch/reason";
 import { BASE, HEIGHT, SPEED, tracePath } from "./WatchTrace";
 
 const ROW_S = 10;
@@ -48,7 +49,7 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
   const total = Math.min(s.seconds, s.display.signal.length / s.display.fs);
   const rows = Array.from({ length: Math.ceil(total / ROW_S - 1e-6) }, (_, i) => [i * ROW_S, Math.min(total, (i + 1) * ROW_S)] as const);
   const likely = (s.rhythm.statements ?? []).filter((x) => x.call === "likely");
-  const c = s.beats.counts, rate = s.rate;
+  const c = s.beats.counts, rate = s.rate, why = whyOf(s).main;
   const when = s.recorded ? new Date(s.recorded).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : meta.day;
   return (
     <div className="keep-paper" data-trace>
@@ -79,7 +80,7 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
             <p style={{ ...fine, fontSize: "7pt", marginTop: "0.8mm", maxWidth: "50mm" }}>This bar is 5 cm. If it measures less, the page was scaled: print at 100% (actual size).</p>
           </div>
         </div>
-        {s.explanation?.applies && s.explanation.reason && <p style={{ marginTop: "2mm" }}><b>Why the watch could not decide:</b> {s.explanation.reason}</p>}
+        {s.explanation?.applies && why && <p style={{ marginTop: "2mm" }}><b>{why.strength === "explains" ? "Why the watch could not decide:" : "A possible reason the watch could not decide:"}</b> {why.finding}</p>}
         {note && (note.tags.length > 0 || note.text) && <p style={{ marginTop: "2mm" }}><b>How it felt:</b> {[...note.tags, note.text].filter(Boolean).join(", ")}</p>}
         <p style={{ ...fine, marginTop: "2mm" }}>
           One lead from a watch cannot show what a 12-lead ECG shows: no ST changes, axis or chamber size, and an extra beat from the upper chambers that comes barely early can be missed.

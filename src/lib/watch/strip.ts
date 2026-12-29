@@ -3,6 +3,7 @@
  * and the calm status it shows. Pure functions.
  */
 import type { Call } from "../cardiosense/types";
+import { whyOf } from "./reason";
 import type { SymptomNote } from "../keep/types";
 import {
   NEEDS_EXPLAINING,
@@ -47,6 +48,7 @@ export function afibCall(s: Pick<WatchStrip, "rhythm">): Call | null {
 export function summarizeStrip(s: WatchStrip, ids: { id: string; profileId: string; savedAt: string; note?: SymptomNote | null; beatTest: BeatTest | null }): StripMeta {
   const avg = fin(s.rate?.average_bpm);
   const st = s.rhythm?.statements ?? [];
+  const why = whyOf(s).main;
   const read = s.rhythm?.status === "ok" || s.rhythm?.status === "caution";
   return {
     id: ids.id,
@@ -70,8 +72,8 @@ export function summarizeStrip(s: WatchStrip, ids: { id: string; profileId: stri
     noisySeconds: s.noise?.noisy_seconds ?? 0,
     reason: {
       applies: !!s.explanation?.applies,
-      rule: s.explanation?.rule ?? null,
-      strength: s.explanation?.rules_fired?.find((r) => r.id === s.explanation?.rule)?.strength ?? null,
+      rule: why?.id ?? s.explanation?.rule ?? null,
+      strength: why?.strength ?? null,
     },
     rhythm: {
       status: s.rhythm?.status ?? "unavailable",

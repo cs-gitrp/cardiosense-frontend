@@ -1,7 +1,7 @@
 "use client";
-import { AlertTriangle, Check, Siren } from "lucide-react";
+import { AlertTriangle, Check, ExternalLink, Siren } from "lucide-react";
 import {
-  anyUrgent, flaggedFields, translatorRows,
+  anyUrgent, flaggedFields, translatorRows, withStudy,
   type MeasuredVsPrinted, type Overrule, type Printout, type TranslatorRow,
 } from "@/lib/cardiosense/photo";
 import { pct } from "@/lib/cardiosense/reading";
@@ -27,13 +27,23 @@ export function UrgentPrint() {
   );
 }
 
+function Study({ o }: { o: Overrule }) {
+  const t = useT();
+  if (!o.url || !/^https:\/\//.test(o.url)) return null;
+  return (
+    <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink-3 underline underline-offset-2 hover:text-ink">
+      {t("photo.tr.study")} <ExternalLink size={11} aria-hidden />
+    </a>
+  );
+}
+
 function OverruleLine({ o }: { o: Overrule }) {
   const t = useT();
   const lens = useLens();
   return (
     <p className="text-xs text-ink-2">
       <span className="font-medium text-ink">{t("photo.tr.overrule")}: </span>{o.says}
-      {o.reference_status === "secondary" && <span className="ml-1 text-ink-3">{t("photo.tr.secondary")}</span>}
+      {" "}<Study o={o} />
       {lens === "clinician" && o.reference && <span className="mt-0.5 block text-xs text-ink-3">{o.reference}</span>}
     </p>
   );
@@ -81,7 +91,7 @@ export function Translator({ p, showUrgent = true }: { p: Printout | null | unde
   const t = useT();
   const lang = useLang();
   if (!p) return null;
-  const rows = translatorRows(p, lang);
+  const rows = translatorRows(p, lang), general = withStudy(p.general_overrule);
   return (
     <section className="panel ph-sec" aria-labelledby="tr-h">
       <div className="max-w-2xl">
@@ -96,11 +106,11 @@ export function Translator({ p, showUrgent = true }: { p: Printout | null | unde
         </div>
       ) : (
         <>
-          {p.general_overrule && (
+          {general && (
             <div className="cal">
               <p className="text-sm font-medium text-ink">{t("photo.tr.generalTitle")}</p>
-              <p className="mt-0.5 text-sm text-ink-2">{p.general_overrule.says}</p>
-              <p className="mt-0.5 text-xs text-ink-3">{t("photo.tr.secondary")}</p>
+              <p className="mt-0.5 text-sm text-ink-2">{general.says}</p>
+              <p className="mt-1 text-xs"><Study o={general} /></p>
             </div>
           )}
           <ul className="space-y-2">{rows.map((r, i) => <Row key={i} r={r} />)}</ul>
@@ -143,6 +153,9 @@ function Header({ h }: { h: NonNullable<Printout["header"]> }) {
   );
 }
 
+/** "max(5 bpm, 10%)" is how the rule is written; a person reads "5 bpm or 10%". */
+const allowed = (s: string | null | undefined) => s?.replace(/^max\((.+), (.+)\)$/, "$1 or $2").replace(/ degrees$/, "°");
+
 function VsTable({ rows, p }: { rows: MeasuredVsPrinted[]; p: Printout }) {
   const t = useT();
   const lens = useLens();
@@ -176,8 +189,8 @@ function VsTable({ rows, p }: { rows: MeasuredVsPrinted[]; p: Printout }) {
                   <th scope="row" className="py-1.5 pr-3 text-left font-medium text-ink">{label(r.field)}</th>
                   <td className="py-1.5 pr-3 font-mono text-ink-2">{num(r.printed, u)}</td>
                   <td className="py-1.5 pr-3 font-mono text-ink-2">{num(r.ours, u)}</td>
-                  {lens !== "me" && <td className="py-1.5 pr-3 font-mono text-ink-2">{r.difference == null ? "–" : `${r.difference > 0 ? "+" : ""}${Math.round(r.difference)}`}</td>}
-                  {lens === "clinician" && <td className="py-1.5 pr-3 font-mono text-xs text-ink-3">{r.tolerance}</td>}
+                  {lens !== "me" && <td className="py-1.5 pr-3 font-mono text-ink-2">{r.difference == null ? "–" : `${r.difference > 0 ? "+" : r.difference < 0 ? "−" : ""}${Math.abs(Math.round(r.difference))}`}</td>}
+                  {lens === "clinician" && <td className="py-1.5 pr-3 font-mono text-xs text-ink-3">{allowed(r.tolerance)}</td>}
                   <td className="py-1.5">
                     {r.flag ? (
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-unsure"><AlertTriangle size={13} aria-hidden /> {t("photo.tr.vsFlag")}</span>

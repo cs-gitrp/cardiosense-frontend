@@ -39,6 +39,26 @@ export interface Overrule {
   says: string;
   reference?: string;
   reference_status?: "secondary" | "primary" | string;
+  /** The public page the numbers come from. */
+  url?: string | null;
+}
+
+const PAPERS: Record<string, { reference: string; url: string }> = {
+  ge12sl_159630: { url: "https://doi.org/10.1093/ehjdh/ztaf119",
+    reference: "Chiu IM, Sahashi Y, Torbati SS, Chugh SS, Ouyang D. Factors associated with physician modifications to automated ECG interpretations. European Heart Journal - Digital Health, 2025." },
+  weill_cornell_rhythm: { url: "https://news.weill.cornell.edu/news/2005/08/computerized-electrocardiogram-rhythm-errors-common-newyork-presbyterianweill-cornell-study-finds",
+    reference: "Poon K, Okin PM, Kligfield P. Diagnostic performance of a computer-based ECG rhythm algorithm. Journal of Electrocardiology, 2005; 38: 235-238. The link is the hospital's own summary." },
+};
+
+/** How often doctors change this line, with the study it comes from. Photos read before 30 December 2026 carry no link
+ *  and two sentences that said more than the studies do; they get the study's own words. */
+export function withStudy(o: Overrule | null | undefined): Overrule | null {
+  if (!o) return null;
+  const paper = PAPERS[o.source];
+  if (o.url || !paper) return o;
+  const says = /most often ADDED/i.test(o.says) ? "Doctors added prolonged QT to 5.6% of GE 12SL reports: the machine can miss it, so its absence on a printout is not reassurance."
+    : /^Paced rhythms made up 45\.7%/.test(o.says) ? "In one hospital study, 45.7% of the computer's wrong rhythm statements were in people with pacemakers." : o.says;
+  return { ...o, ...paper, says, reference_status: "primary" };
 }
 
 export interface PrintedStatement {
@@ -399,7 +419,7 @@ function row(s: PrintedStatement, lang: "en" | "hinglish"): TranslatorRow {
     matched: !!s.matched,
     unsure: s.machine_unsure,
     urgent: !!s.urgent || parts.some((p) => p.urgent),
-    overrule: s.overrule ?? null,
+    overrule: withStudy(s.overrule),
     ours: s.our_call ?? null,
     parts,
   };

@@ -19,7 +19,7 @@ it("puts the whole strip on paper in 10-second rows at true scale, with every ex
   const marks = Array.from(container.querySelectorAll("svg text")).map((t) => t.textContent).filter((t) => t === "S" || t === "V");
   expect(marks).toHaveLength(s.beats.counts.S + s.beats.counts.V);
   expect(screen.getByText(/The watch said:/).parentElement?.textContent).toContain(s.watch.label!);
-  expect(container.textContent).toContain("Why the watch could not decide:");
+  expect(container.textContent).toContain("A possible reason the watch could not decide: We found 5 early");
   expect(container.textContent).toContain("How it felt: palpitations, fluttering after tea");
   expect(container.textContent).toContain("Papa · Apple Watch");
   expect(container.textContent).toContain("not a medical device");

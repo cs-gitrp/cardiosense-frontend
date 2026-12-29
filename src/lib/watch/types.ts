@@ -111,7 +111,7 @@ export interface WatchModelCard {
     test: Record<string, { beats: number; records: number; classes: Record<string, ClassTest> }>;
   };
   rhythm?: { name: string; version: string; lead_i?: { macro_auc: number } };
-  rules?: { sources: Record<string, { url: string; kind: string }>; extra_beats_inconclusive?: number; nrmssd_irregular?: number };
+  rules?: { sources: Record<string, { url: string; kind: string }>; extra_beats_many?: number; nrmssd_irregular?: number };
   intended_use?: string;
 }
 

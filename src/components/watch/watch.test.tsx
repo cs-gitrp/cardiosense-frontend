@@ -138,9 +138,11 @@ describe("strip page", () => {
     const why = await screen.findByTestId("why");
     expect(within(why).getByRole("heading", { name: "Why your watch said “Inconclusive”" })).toBeTruthy();
     expect(within(why).getByTestId("reason").textContent).toBe(
-      "We found 5 early (extra) beats in 30 s. Extra beats make the rhythm irregular, and people report that 4 or more in one recording often give “Inconclusive”.");
-    expect(within(why).getByText("Firm: this alone explains it")).toBeTruthy();
-    expect(within(why).getByText(/user reports, not published by the maker/)).toBeTruthy();
+      "We found 5 early (extra) beats in 30\u00a0s. Extra beats make the rhythm irregular, and an irregular rhythm the watch app isn't built to recognize can come back “Inconclusive”.");
+    expect(within(why).getByText("A possible reason")).toBeTruthy();
+    expect(within(why).queryByText("Possible: it may explain it")).toBeNull();   // the line above already says so
+    expect(within(why).getByText(/It doesn’t name extra beats/)).toBeTruthy();
+    expect(within(why).getByRole("link", { name: /Read the source/ }).getAttribute("href")).toBe("https://support.apple.com/en-us/120278");
     expect(screen.getByTestId("pac-limit").textContent).toBe(
       "A count of zero early beats from the upper chambers does not rule them out: this detector finds about 1 in 5 of them on the standard test.");
     expect(screen.getByTestId("shows").textContent).toContain("5 early beats: 2 from the upper chambers, 3 from the lower.");
@@ -158,6 +160,8 @@ describe("strip page", () => {
     const m = await screen.findByTestId("methods");
     expect(m.textContent).toContain("PVC sensitivity 98.9%, positive predictivity 73.9%; PAC sensitivity 18.9%, positive predictivity 51.9%");
     expect(m.textContent).toContain("extra_beats");
+    expect(m.textContent).toContain("cut-off 0.10 from that paper");
+    expect(m.textContent).not.toMatch(/not validated|people report|user reports|plans\//);
     expect(screen.getByTestId("rhythm").querySelector("table")).toBeTruthy();
   });
 
@@ -167,13 +171,13 @@ describe("strip page", () => {
     renderIn("me", <StripView id={fast.id} />, "hinglish");
     const why = await screen.findByTestId("why");
     expect(within(why).getByRole("heading", { name: "Aapki watch ne “Heart Rate Over 150” kyun kaha" })).toBeTruthy();
-    expect(within(why).getByTestId("reason").textContent).toBe("Heart rate lagbhag 158 bpm thi, us range se upar jo watch classify karti hai.");
+    expect(within(why).getByTestId("reason").textContent).toBe("Heart rate lagbhag 158\u00a0bpm thi, us range se upar jo watch classify karti hai.");
   });
 
   it("names the noisy seconds for a poor recording", async () => {
     const { list } = await papa();
     renderIn("me", <StripView id={list.find((s) => s.labelKind === "poor_recording")!.id} />);
-    expect((await screen.findByTestId("reason")).textContent).toContain("(10–15 s, 15–20 s, 20–25 s)");
+    expect((await screen.findByTestId("reason")).textContent).toContain("(10–15\u00a0s, 15–20\u00a0s, 20–25\u00a0s)");
   });
 
   it("chest pain or fainting: 112 help first, before anything else", async () => {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import answer from "@/lib/cardiosense/fixtures/photo_1avb.json";
 import { apiErrorFrom } from "@/lib/cardiosense/client";
-import { REFUSAL_CODES, REFUSAL_TIPS, photoRefusal, type PhotoAnalysis, type Printout } from "@/lib/cardiosense/photo";
+import { REFUSAL_CODES, REFUSAL_TIPS, photoRefusal, withStudy, type PhotoAnalysis, type Printout } from "@/lib/cardiosense/photo";
 import { memoryBackend } from "@/lib/keep/backend";
 import { setKeepStore } from "@/lib/keep/client";
 import { KeepStore } from "@/lib/keep/store";
@@ -196,7 +196,7 @@ describe("paper translator", () => {
     expect(screen.getByText(/The P wave \(the upper chambers' signal\)/)).toBeTruthy();
     expect(screen.getByText(/Left atrial overload\/enlargement · probability 5%/)).toBeTruthy();
     expect(screen.getByText(/doctors changed 31\.3%/)).toBeTruthy();
-    expect(screen.getAllByText(/published summary of the original paper/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /Read the study/ })[0].getAttribute("href")).toBe("https://doi.org/10.1093/ehjdh/ztaf119");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -212,7 +212,19 @@ describe("paper translator", () => {
     expect(screen.getByText("emergency line")).toBeTruthy();
     expect(screen.getByText(/44\.6%/)).toBeTruthy();
     expect(screen.getByText(/unlikely, probability 3%/)).toBeTruthy();
-    expect(screen.getByText("as summarised")).toBeTruthy();
+    expect(screen.queryByText("as summarised")).toBeNull();
+    expect(screen.getByText(/^Chiu IM, Sahashi Y/)).toBeTruthy();
+  });
+
+  it("a photo read earlier gets the study's own words; a new answer is shown as it comes", () => {
+    const old = { source: "ge12sl_159630", says: "Prolonged QT was the statement doctors most often ADDED to GE 12SL reports.", reference_status: "secondary" };
+    expect(withStudy(old)).toMatchObject({ says: expect.stringMatching(/^Doctors added prolonged QT to 5\.6% of GE 12SL reports/), reference_status: "primary" });
+    expect(withStudy({ source: "weill_cornell_rhythm", says: "Paced rhythms made up 45.7% of computer rhythm errors in one hospital study." })!.says).toMatch(/in people with pacemakers\.$/);
+    const fresh = { source: "ge12sl_159630", says: "Anything new.", url: "https://example.org/a", reference: "r", reference_status: "primary" };
+    expect(withStudy(fresh)).toBe(fresh);
+    const unknown = { source: "another_study", says: "x" };
+    expect(withStudy(unknown)).toBe(unknown);
+    expect(withStudy(null)).toBeNull();
   });
 
   it("printed details and printed vs measured, with the flags explained", () => {

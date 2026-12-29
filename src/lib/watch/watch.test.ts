@@ -10,6 +10,7 @@ import { compareWithClinic, leadISeries } from "./clinic";
 import card from "./fixtures/watch-model.json";
 import response from "./fixtures/watch-response.json";
 import { ImportStopped, isWatchInput, looksLikeAppleCsv, planBatches, prepare, sendBatches, watchKind, type SendFile } from "./importer";
+import { whyOf } from "./reason";
 import { beatTestOf, oneIn, stripDay, stripStatus, summarizeStrip } from "./strip";
 import { buildDays, calendar, mixedTimeline } from "./timeline";
 import type { StripMeta, WatchModelCard, WatchResponse, WatchStrip } from "./types";
@@ -29,9 +30,28 @@ describe("a strip's facts", () => {
     expect(m).toMatchObject({ kind: "watch", day: "2026-12-05", label: "Inconclusive", labelKind: "inconclusive", early: 5, typed: true });
     expect(m.counts).toEqual({ N: 34, S: 2, V: 3 });
     expect(Math.round(m.rate!.avg)).toBe(79);
-    expect(m.reason).toEqual({ applies: true, rule: "extra_beats", strength: "explains" });
+    expect(m.reason).toEqual({ applies: true, rule: "extra_beats", strength: "may explain" });
     expect(stripStatus(m)).toBe("reason");
     expect(stripStatus(meta(R.strips[0]))).toBe("classified");
+  });
+
+  it("extra beats only ever may explain a label, on a strip saved with the old claim and on a new one", () => {
+    const old = R.strips[1], { main } = whyOf(old);
+    expect(old.explanation!.rules_fired[0].strength).toBe("explains");   // what was saved
+    expect(main).toMatchObject({ id: "extra_beats", strength: "may explain", source: "https://support.apple.com/en-us/120278" });
+    expect(main!.finding).toBe("We found 5 early (extra) beats in 30 s: 3 from the lower chambers (PVCs) and 2 from the upper chambers (PACs). Extra beats make the rhythm irregular, and Apple says a recording can be Inconclusive when it shows signs of a rhythm the app is not designed to recognise.");
+    const few = whyOf(R.strips[6]);
+    expect(few.main).toMatchObject({ id: "noise", strength: "explains" });
+    expect(few.rest.map((r) => r.finding)).toEqual(["We found 1 early (extra) beat in 30 s. So few may or may not explain it."]);
+    expect(JSON.stringify([main, few])).not.toMatch(/people report|user reports|plans\//);
+    const fresh = { ...main!, finding: "The API's own words.", source_kind: "published by Apple" };
+    expect(whyOf({ ...old, explanation: { ...old.explanation!, rules_fired: [fresh] } }).main).toEqual(fresh);
+  });
+
+  it("a firm reason comes before a possible one, whatever order they arrive in", () => {
+    const old = R.strips[1], short = { id: "short", strength: "explains" as const, finding: "The recording is 12 s long.", source: null, source_kind: null };
+    const w = whyOf({ ...old, explanation: { ...old.explanation!, rules_fired: [...old.explanation!.rules_fired, short] } });
+    expect(w.main).toEqual(short); expect(w.rest.map((r) => r.id)).toEqual(["extra_beats"]);
   });
 
   it("keeps the day on the watch's own clock, whatever this browser's time zone", () => {
