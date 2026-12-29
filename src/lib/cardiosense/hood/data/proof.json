@@ -1,0 +1,108 @@
+{
+ "commit": "535dadf",
+ "unlikely": {
+  "file": "ml/results/evidence/call_accuracy.json",
+  "ecgs": 2198,
+  "findings": 71,
+  "n": 87330,
+  "right": 86884,
+  "ci95": [
+   0.9944,
+   0.9953
+  ],
+  "always_no": 0.9609760473670046
+ },
+ "abroad": {
+  "file": "ml/results/external/external_macro.json",
+  "n": 14681,
+  "sites": [
+   {
+    "id": "georgia_us",
+    "n": 2961,
+    "auc": 0.87512
+   },
+   {
+    "id": "cpsc2018_china",
+    "n": 2980,
+    "auc": 0.93434
+   },
+   {
+    "id": "chapman_shaoxing_china",
+    "n": 2894,
+    "auc": 0.90966
+   },
+   {
+    "id": "ningbo_china",
+    "n": 2864,
+    "auc": 0.91279
+   },
+   {
+    "id": "sph_shandong_china",
+    "n": 2982,
+    "auc": 0.94971
+   }
+  ],
+  "auc": [
+   0.87512,
+   0.94971
+  ],
+  "home": [
+   0.95903,
+   0.97861
+  ]
+ },
+ "age": {
+  "file": "ml/registry/heart-age-v1/bundle.json",
+  "n": 13105,
+  "right": 11810,
+  "mae": 6.929574966430664,
+  "away": {
+   "n": 8147,
+   "held": [
+    0.8382451440053583,
+    0.8653401203146691
+   ]
+  }
+ },
+ "beats": {
+  "file": "ml/registry/beats-mitbih-v1/bundle.json",
+  "n": 3221,
+  "right": 3187,
+  "ci95": [
+   0.9761722989571116,
+   0.9978597103737673
+  ],
+  "beats": 49712,
+  "recordings": 22,
+  "precision": 0.7394431554524362,
+  "ordinary": 0.9752818635757698,
+  "upper": 0.18889493739793142
+ },
+ "likely": {
+  "file": "ml/results/evidence/call_accuracy.json",
+  "ecgs": 2198,
+  "n": 1724,
+  "right": 1524,
+  "ci95": [
+   0.868,
+   0.8983
+  ],
+  "words": 26,
+  "findings": 71
+ },
+ "photos": {
+  "file": "ml/results/photo_refusal.json",
+  "n": 200,
+  "right": 200,
+  "told_ecg": 0
+ },
+ "red": {
+  "file": "ml/results/guide_eval_live.json",
+  "n": 36,
+  "right": 36,
+  "false_alarms": 0,
+  "questions": 389,
+  "invented": 0,
+  "date": "2026-12-21"
+ }
+}

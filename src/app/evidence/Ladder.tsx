@@ -37,7 +37,7 @@ export function Ladder({ m }: { m: ModelInfo }) {
   const more = useMore(rows, 10), n = m.statements.find((s) => s.test)?.test?.n;
   const shown = all.find((s) => s.code === on) ?? null;
   return (
-    <section className="ev-sec" aria-labelledby="stmt-h">
+    <section className="ev-sec" aria-labelledby="stmt-h" id="findings">
       <div className="ev-head">
         <h2 id="stmt-h" className="display-m">{all.length} findings, from a coin toss to perfect</h2>
         <p className="lede">{t("hood.ev.table.lead", { dataset: m.test.dataset, n: n ? n.toLocaleString("en-US") : "–", rule: m.threshold_rule ?? t("hood.ev.table.ruleDefault") })}</p>

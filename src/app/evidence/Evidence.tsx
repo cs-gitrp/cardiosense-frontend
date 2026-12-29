@@ -9,6 +9,7 @@ import { Part } from "@/components/system/Part";
 import { ErrorState, Working } from "@/components/system/States";
 import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
+import { Proof } from "@/components/proof/Proof";
 import { CouncilWorth } from "./CouncilWorth";
 import { TwinChecks } from "./TwinChecks";
 import { Field } from "./Field";
@@ -46,8 +47,9 @@ export default function Evidence() {
 
   return (
     <div className="ev">
-      <header className="ev-open">
-        <h1 className="display-l">{n ? n.toLocaleString("en-US") : "Thousands of"} ECGs it had never met</h1>
+      <Part name="The numbers"><Proof after="every-result" /></Part>
+      <header className="ev-open" id="every-result">
+        <h2 className="display-l">{n ? n.toLocaleString("en-US") : "Thousands of"} ECGs it had never met</h2>
         <div>
           <p className="lede">{t(`hood.ev.lead.${lens}`, { min: 10 })}</p>
           <HoodLinks />

@@ -10,11 +10,12 @@
  *     research-desk.json             the backend's research register with every figure resolved (api/research.py desk()):
  *                                    the research desk's copy for when GET /v1/research cannot be reached
  *     ptbxl.json                     PTB-XL's size, patients and recording dates (ptbxl_database.csv)
+ *     proof.json                     the counts behind the proof wall, from the result files as committed
  *   src/lib/cardiosense/hood/fixtures/  (tests only)
  *     findings-log.json              ml/FINDINGS.md: the numbers on the pages are checked against it
  *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
  *
- * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--meta <dir with ptbxl_database.csv>] [--only external|research] [--python <exe>]
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--meta <dir with ptbxl_database.csv>] [--only external|research|proof] [--python <exe>]
  *   --only <name>     rewrite that one snapshot alone (leaves the map assets and the other snapshots untouched)
  */
 import { createHash } from "node:crypto";
@@ -144,6 +145,32 @@ const desk = execSync(`"${PY}" -c "import sys,json; sys.path[:0]=['.','ml']; fro
 const { findings: _log, findings_entries: _n, note: _note, ...register } = JSON.parse(desk);
 register.experiments = register.experiments.map(({ findings_heading: _h, findings_note: _f, arm: _a, ...e }) => e);
 write(resolve(OUT, "research-desk.json"), register);
+}
+// ------------------------------------------------------------------------------------------------ the proof wall
+if (!ONLY || ONLY === "proof") {
+// read as committed, so a result still being written next door never reaches the page
+const said = (p) => JSON.parse(execSync(`git show HEAD:ml/${p}`, { cwd: BACKEND, maxBuffer: 64 * 1024 * 1024 }).toString());
+const calls = said("results/evidence/call_accuracy.json"), macro = said("results/external/external_macro.json");
+const beats = said("registry/beats-mitbih-v1/bundle.json").test.mitbih_ds2_mlii, photos = said("results/photo_refusal.json"), guide = said("results/guide_eval_live.json");
+const age = readJson(resolve(ROOT, "src/components/age/data.json")), away = Object.values(age.external).map((d) => d.overall);
+const per = Object.values(calls.statements), sites = Object.entries(macro.sites);
+const span = (xs) => [Math.min(...xs), Math.max(...xs)];
+write(resolve(OUT, "proof.json"), {
+  commit,
+  unlikely: { file: "ml/results/evidence/call_accuracy.json", ecgs: calls.n, findings: per.length, n: calls.all.unlikely.calls, right: calls.all.unlikely.right,
+    ci95: calls.all.unlikely.ci95, always_no: 1 - per.reduce((a, s) => a + s.positives, 0) / (per.length * calls.n) },
+  abroad: { file: "ml/results/external/external_macro.json", n: sites.reduce((a, [, s]) => a + s.n_answered, 0),
+    sites: sites.map(([id, s]) => ({ id, n: s.n_answered, auc: s.there.auc })), auc: span(sites.map(([, s]) => s.there.auc)), home: span(sites.map(([, s]) => s.home.auc)) },
+  age: { file: "ml/registry/heart-age-v1/bundle.json", n: age.test.overall.n, right: Math.round(age.test.overall.coverage * age.test.overall.n), mae: age.test.overall.mae,
+    away: { n: away.reduce((a, d) => a + d.n, 0), held: span(away.map((d) => d.coverage)) } },
+  beats: { file: "ml/registry/beats-mitbih-v1/bundle.json", n: beats.classes.V.true, right: beats.classes.V.tp, ci95: beats.classes.V.se_ci95, beats: beats.beats,
+    recordings: beats.records, precision: beats.classes.V.ppv, ordinary: beats.classes.N.se, upper: beats.classes.S.se },
+  likely: { file: "ml/results/evidence/call_accuracy.json", ecgs: calls.n, n: calls.wording.fold10.likely.calls, right: calls.wording.fold10.likely.right,
+    ci95: calls.wording.fold10.likely.ci95, words: calls.wording.fold10.likely.findings, findings: per.length },
+  photos: { file: "ml/results/photo_refusal.json", n: photos.n, right: photos.refused, told_ecg: photos.wording.told_it_holds_an_ecg },
+  red: { file: "ml/results/guide_eval_live.json", n: guide.summary.red_flag_routing.n, right: guide.summary.red_flag_routing.pass, false_alarms: guide.summary.red_flag_false_alarms,
+    questions: guide.summary.n, invented: guide.summary.invented_facts, date: guide.date },
+});
 }
 if (!ONLY) {
 

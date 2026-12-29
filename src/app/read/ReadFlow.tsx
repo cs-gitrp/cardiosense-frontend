@@ -135,7 +135,7 @@ export default function ReadFlow() {
       window.scrollTo({ top: 0 });
     } catch (e) {
       if (signal.aborted) return;
-      const need = e instanceof ApiError && e.kind === "invalid" ? (NEEDS_UNITS.test(e.message) ? "units" : NEEDS_RATE.test(e.message) ? "rate" : null) : null;
+      const need = e instanceof ApiError && e.kind === "invalid" ? (e.body?.code === "units" || NEEDS_UNITS.test(e.message) ? "units" : NEEDS_RATE.test(e.message) ? "rate" : null) : null;
       if (need) {
         setAsk({ for: need, said: (e as ApiError).message });
         setPhase({ k: "intake" });

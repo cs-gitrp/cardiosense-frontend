@@ -3,7 +3,23 @@
 export interface Change { title: string; what: string; href?: string; kind: "new" | "better" | "fixed" }
 export interface Day { date: string; changes: Change[] }
 
+/** What we are working on now: the only place on the site that talks about what isn't here yet. Three at most; take one out
+ *  the day it ships and put it in the log below. */
+export const NEXT: { title: string; what: string }[] = [
+  { title: "Experiments on your own heart", what: "Coffee or no coffee, a walk or a rest. Record both, and see whether your heart noticed and how sure that is." },
+  { title: "A beat that goes missing", what: "The living heart will show second-degree block: the signal that gets through later and later, and then not at all." },
+  { title: "Pocket ECG recorders", what: "Strips from a KardiaMobile, read straight from the PDF its app gives you." },
+];
+
 export const CHANGES: Day[] = [
+  { date: "2026-12-29", changes: [
+    { kind: "new", title: "We counted every answer", what: "Seven numbers, each drawn out of its own tests: one dot for every call, heartbeat or photo, and the wrong ones left in plain sight. Scroll, and the whole crowd runs through a heartbeat into the next number.", href: "/evidence" },
+    { kind: "new", title: "What needs a doctor today comes first", what: "A few patterns on an ECG shouldn't wait. When your recording shows one, that is the first thing on the page, with why and what to say. When two readers disagree about something serious, it says so instead of staying quiet.", href: "/read" },
+    { kind: "new", title: "How you feel comes before any result", what: "Every reading now carries the signs that mean call 112, whatever the ECG shows, with the sources they come from." },
+    { kind: "new", title: "Whose heart is it?", what: "Add an age and a sex and the reading uses the right limits for them. A child's ECG is not read: CardioSense learned from adults, and says so.", href: "/read" },
+    { kind: "better", title: "The Risk Lab asks first", what: "Its risk score was learned from people already sent for a heart scan. If that isn't you, it tells you why the number wouldn't fit, and gives none.", href: "/lab/clinical" },
+    { kind: "better", title: "A research page of ideas that made it", what: "Which ideas are in CardioSense today, which we decided against, and the figures that settled each one.", href: "/research" },
+  ] },
   { date: "2026-12-28", changes: [
     { kind: "new", title: "Four more ideas on the research desk", what: "How often an ordinary photo is refused, how closely the overlay sits on your printed trace, and how well the printed words are read and sorted, each figure beside the bar set for it.", href: "/research" },
   ] },

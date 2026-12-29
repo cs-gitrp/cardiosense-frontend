@@ -2,9 +2,11 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
+import { SCENES } from "@/components/proof/scenes";
 import { startHome } from "./engine";
 import "./home.css";
 
+const TALLY = SCENES.filter((s) => ["unlikely", "abroad", "beats", "red"].includes(s.id));
 const DEMO = "/read?demo=ptbxl00057_norm";
 const stage = (o: Record<string, number>) => JSON.stringify(o);
 
@@ -143,8 +145,21 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
           </div>
         </section>
 
-        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">06</span><b>Your turn</b></div></div>
-        {/* 7. your turn: the heart comes back */}
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">06</span><b>The proof</b></div></div>
+        {/* 7. the numbers, as large as they deserve; each opens the wall it was counted on */}
+        <section className="sec tally" id="proof" data-stage={stage({ hx: 0.9, hy: 0.1, dist: 40, yaw: 1, pitch: 0.2, heart: 0, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.88, hy: 0.07, dist: 50, yaw: 1, pitch: 0.2, heart: 0, loop: 0, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-proof">
+          <div className="wide">
+            <p className="kick rv">The proof</p>
+            <h2 className="display rv" id="h-proof">Don&rsquo;t take our word for it.</h2>
+            <p className="lede rv">Every number here was counted, test by test. Open one and see each of them as a dot, the wrong ones too.</p>
+            <ul className="big">
+              {TALLY.map((s) => <li key={s.id}><Link href={`/evidence?n=${s.id}`}><b>{s.numeral}</b><span><strong>{s.alone ?? s.head}</strong><small>{s.line}</small></span></Link></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <div className="seam" data-seam aria-hidden><svg><path className="tr" /><circle className="pd" r="4.5" /></svg><div className="tag"><span className="mono">07</span><b>Your turn</b></div></div>
+        {/* 8. your turn: the heart comes back */}
         <section className="sec end" id="end" data-stage={stage({ hx: 0.72, hy: 0.44, dist: 12, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} data-stage-m={stage({ hx: 0.5, hy: 0.24, dist: 17, yaw: -0.5, pitch: 0.36, heart: 1, loop: 1, axes: 0, sats: 0, stars: 0, ribbon: 0 })} aria-labelledby="h-end">
           <div className="col">
             <h2 className="display huge rv" id="h-end">Your turn.</h2>
@@ -165,7 +180,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
         <div className="fine-row"><span>Not a diagnosis: for learning, and for talking to your doctor. Demo data: PTB-XL record 57, PhysioNet, CC BY 4.0.</span><nav aria-label="Footer"><a href="/limits">Limits</a><a href="/research">Research</a><a href="/data">Data</a><a href="/changes">What changed</a><button data-replay>Replay the intro</button></nav></div>
       </footer>
 
-      <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><i className="needle" data-needle /></nav>
+      <nav className="rail" data-rail aria-label="Chapters"><a href="#top">Heartbeat</a><a href="#angles">Twelve views</a><a href="#sources">Any recording</a><a href="#answers">Answers</a><a href="#ask">CardioBot</a><a href="#how">How</a><a href="#proof">Proof</a><i className="needle" data-needle /></nav>
       <canvas className="trail" data-trail aria-hidden />
       <div className="cur" data-cur aria-hidden><div className="ring" /><span className="lab" data-curlab /></div>
       <div className="pc-dot" data-curdot aria-hidden />

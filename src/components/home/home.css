@@ -343,3 +343,27 @@
 .hp .wm-stop { display: inline-block; }
 .hp .wm-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
 .hp .wm-heart { position: absolute; left: 0; top: 0; fill: var(--accent); overflow: visible; transform-origin: 50% 50%; will-change: transform; }
+
+/* 7. the numbers: each stretches to its full width as it reaches the middle of the screen, like a muscle filling */
+.hp .tally { min-height: 0; }
+.hp .big { list-style: none; margin: 70px 0 0; padding: 0; }
+.hp .big li { border-top: 1.4px solid var(--ink); } .hp .big li:last-child { border-bottom: 1.4px solid var(--ink); }
+.hp .big a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 370px); gap: 20px 40px; align-items: end; padding: 26px 0 clamp(30px, 3.5vw, 64px); color: var(--ink); text-decoration: none; }
+.hp .big b { display: block; font: 720 clamp(120px, 20.4vw, 372px)/.76 var(--hd); font-variation-settings: "wdth" 114; letter-spacing: -.045em; white-space: nowrap; margin-left: -.045em; transition: color .35s; contain: layout style; }
+.hp .big span { display: grid; gap: 12px; padding-bottom: 2px; }
+.hp .big strong { font: 640 clamp(21px, 1.75vw, 29px)/1.08 var(--hd); font-variation-settings: "wdth" 110; letter-spacing: -.03em; white-space: pre-line; text-wrap: balance; }
+.hp .big small { font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.hp .big strong { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; justify-self: start; padding-bottom: 3px; transition: background-size .5s var(--out); }
+.hp .big a:hover b, .hp .big a:focus-visible b { color: var(--accent); }
+.hp .big a:hover strong, .hp .big a:focus-visible strong { background-size: 100% 2px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hp .big b { animation: hp-fill linear both; animation-timeline: view(); animation-range: entry 10% cover 46%; }
+    @keyframes hp-fill { from { font-variation-settings: "wdth" 75; } to { font-variation-settings: "wdth" 114; } }
+  }
+}
+@media (max-width: 900px) {
+  .hp .sec.tally { padding-top: 60px; } .hp .big { margin-top: 40px; }
+  .hp .big a { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 22px 0 26px; }
+  .hp .big b { font-size: 28.6vw; }
+}
