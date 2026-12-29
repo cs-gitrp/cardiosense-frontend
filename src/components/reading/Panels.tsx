@@ -18,13 +18,13 @@ import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
 import { MEASURE_FIELD } from "@/lib/guide/highlight";
 
-export function Panel({ title, aside, children, className }: {
-  title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
+export function Panel({ title, aside, children, className, level: H = "h3" }: {
+  title: string; /** h2 where the page has no heading of its own above it */ level?: "h2" | "h3"; aside?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
     <section className={cn("rd-panel", className)}>
       <div className="rd-panel-head">
-        <h3>{title}</h3>
+        <H>{title}</H>
         {aside}
       </div>
       {children}
@@ -97,7 +97,7 @@ export function RoutingNote({ d }: { d: Diagnosis }) {
 export function NotesPanel({ notes, title = "Notes" }: { notes: string[]; title?: string }) {
   if (!notes.length) return null;
   return (
-    <Panel title={title}>
+    <Panel title={title} level="h2">
       <ul className="space-y-2 text-sm text-ink-2">
         {notes.map((n, i) => (
           <li key={i} className="flex gap-2.5">

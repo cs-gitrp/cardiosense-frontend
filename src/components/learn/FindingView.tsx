@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 import { IN_ORDER, loadBeats, type Beat } from "./beats";
 import { ExampleEcgs } from "./ExampleEcgs";
+import { MissingBeat } from "./MissingBeat";
 import { Specimen } from "./Specimen";
 import { FullText } from "./FullText";
 import { WasClear } from "@/components/system/WasClear";
@@ -156,6 +157,8 @@ export function FindingView({ code }: { code: string }) {
           <p><Explain>{f.spot}</Explain></p>
         </section>
       )}
+
+      {code === "2AVB" && <MissingBeat />}
 
       <FullText code={code} />
 

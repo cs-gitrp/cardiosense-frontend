@@ -9,8 +9,8 @@ afterEach(cleanup);
 const top25 = Object.entries(PREVALENCE.statements).sort((a, b) => a[1].rank - b[1].rank).slice(0, 25).map(([c]) => c);
 
 describe("the atlas in full", () => {
-  it("covers exactly the 25 statements written most often, each a finding in the atlas", () => {
-    expect(Object.keys(FULL).sort()).toEqual([...top25].sort());
+  it("covers the 25 statements written most often and the one with a scene of its own, each a finding in the atlas", () => {
+    expect(Object.keys(FULL).sort()).toEqual([...top25, "2AVB"].sort());
     for (const c of top25) expect(findingFor(c), c).toBeTruthy();
   });
 

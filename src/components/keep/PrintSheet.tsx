@@ -5,6 +5,7 @@ import { seeToday, unsettled, withDoubts } from "@/lib/cardiosense/safety";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { translate, type Key } from "@/lib/i18n";
 import type { ReadingMeta } from "@/lib/keep/types";
+import { lostBeats } from "@/lib/see";
 import { QrCode } from "@/components/share/QrCode";
 import { PrintTrace } from "./PrintTrace";
 import { formatDay } from "./useKeep";
@@ -44,7 +45,7 @@ export function PrintSheet({ meta, analysis, personName, questions, link }: {
   const d = a.diagnosis;
   const read = d.status === "ok" || d.status === "caution";
   const g = groupCalls(d.statements);
-  const today = seeToday(d, a.safety), open = unsettled(d, a.safety)?.findings ?? [];
+  const lost = lostBeats(analysis), today = seeToday(d, a.safety), open = unsettled(d, a.safety)?.findings ?? [];
   const rows = a.diagnosis.status === "refused" ? [] : measurementRows(a.measurements, a.patient?.sex);
   const unc = a.measurements.delineation?.uncertainty_ms ?? {};
   const uOf = (key: string) => {
@@ -87,9 +88,10 @@ export function PrintSheet({ meta, analysis, personName, questions, link }: {
             <p style={{ color: "#48525f", maxWidth: "110mm" }}>{read ? (g.likely.length ? g.likely.map((s) => `${s.name} ${pct(s.probability)}`).join(", ") : T("keep.print.sheet.likelyNone")) : T("keep.print.sheet.notRead", { reason: d.reason ?? statusCopy(d).detail })}</p>
           </div>
         </div>
-        {(today.length > 0 || open.length > 0) && (
+        {(today.length > 0 || open.length > 0 || lost) && (
           <div data-testid="print-safety" style={{ border: "0.4mm solid #0e141b", padding: "1.6mm 3mm", marginBottom: "2mm", fontSize: "9pt" }}>
             {today.map((x) => <p key={x.code}><b>Same day:</b> {x.en}{x.source ? <span style={{ color: "#48525f" }}> ({x.source.name})</span> : null}</p>)}
+            {lost && <p><b>Seen in the trace, please check:</b> {lost.lost} of {lost.of} P waves with no QRS after {lost.lost === 1 ? "it" : "them"}{lost.row > 1 ? `, up to ${lost.row} in a row` : ""}. PR in ms, one by one: {lost.told.join(", ")}.</p>}
             {open.length > 0 && <p><b>Not settled, please compare with an older ECG:</b> {open.map((f) => `${f.name} (${pct(f.probability, 1)}, cut-off ${pct(f.threshold, 1)})`).join(", ")}</p>}
           </div>
         )}

@@ -72,6 +72,9 @@ export interface Measurements {
   reason?: string;
   heart_rate_bpm?: number | null;
   rr_ms?: number | null;
+  /** The usual gap between beats, for finding them on the trace. rr_ms follows the counted rate (pauses included) and
+   *  is the one the QTc goes with. Absent on readings saved before 30 Dec 2026: use rr_ms there. */
+  rr_usual_ms?: number | null;
   pr_ms?: number | null;
   qrs_ms?: number | null;
   qt_ms?: number | null;

@@ -37,3 +37,6 @@
   .see-head, .see-two { grid-template-columns: minmax(0, 1fr); }
   .beat-phase { flex-basis: 100%; }
 }
+#see-ladder { scroll-margin-top: 96px; }
+.see-ladder { overflow-x: auto; margin-top: 16px; }
+.see-ladder canvas { display: block; width: 100%; min-width: 940px; height: 300px; }

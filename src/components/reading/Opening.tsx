@@ -2,7 +2,7 @@
 /** A reading opens with its answer: the finding in large type, what it means, how many findings were likely, couldn't be
  *  told or were unlikely, and the recording's own heart beating beside it at its own rate. */
 import { useMemo, useRef } from "react";
-import { buildSee } from "@/lib/see";
+import { buildSee, lostBeats } from "@/lib/see";
 import { answerOf } from "@/lib/cardiosense/answer";
 import { findingFor } from "@/lib/cardiosense/findings";
 import { pct } from "@/lib/cardiosense/reading";
@@ -23,7 +23,7 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
   a: Analysis; title: string; /** a labelled test recording: the title is what its cardiologists reported */ demo?: boolean; badge?: React.ReactNode; actions?: React.ReactNode; /** what was read, by which model */ children?: React.ReactNode;
 }) {
   const t = useT(), lens = useLens(), lang = useLang();
-  const ans = useMemo(() => answerOf(a.diagnosis, a.safety), [a]);
+  const ans = useMemo(() => answerOf(a.diagnosis, a.safety, lostBeats(a)), [a]);
   const today = seeToday(a.diagnosis, a.safety), says = unsettled(a.diagnosis, a.safety)?.says, kid = a.safety?.child, count = unchecked(a.safety), doubted = (a.measurements.check ?? []).includes("heart_rate_bpm");
   const see = useMemo(() => buildSee(a), [a]);
   const f = ans.lead ? findingFor(ans.lead.code) : null;
@@ -40,10 +40,11 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
         {demo ? <p className="rd-file">Its cardiologists reported: <b>{title.charAt(0).toLowerCase() + title.slice(1)}</b></p> : title !== ans.head && <p className="rd-file">{title}</p>}
         {lens === "clinician" && ans.lead && <p className="rd-prob font-mono">{ans.lead.code} {pct(ans.lead.probability, 1)}{ans.lead.threshold != null && `, cut-off ${pct(ans.lead.threshold, 1)}`}</p>}
         {ans.kind === "today" && <Today items={today} headed={false} />}
-        {line && <p className="lede">{line}</p>}
+        {line && <p className="lede">{line}{ans.kind === "traced" && <> <a href="#see-ladder">See them one by one</a></>}</p>}
+        {ans.lost && <p className="unset-and" data-testid="lost-too"><b>{ans.lost.head}</b> {ans.lost.line} <a href="#see-ladder">See them one by one</a></p>}
         {ans.unsettled.length > 0 && (
           <>
-            {ans.kind === "likely" && <p className="unset-and"><b>And {ans.unsettled.length === 1 ? "one thing" : "something"} it can&rsquo;t settle.</b> {says ? said(says, lang) : "Show it to a doctor."}</p>}
+            {(ans.kind === "likely" || ans.kind === "traced") && <p className="unset-and"><b>And {ans.unsettled.length === 1 ? "one thing" : "something"} it can&rsquo;t settle.</b> {says ? said(says, lang) : "Show it to a doctor."}</p>}
             <ul className="unset" data-testid="unsettled">
               {ans.unsettled.map((f) => <li key={f.code}><i aria-hidden />{f.name}<span>{lens === "clinician" ? <>{pct(f.probability, 1)}, cut-off {pct(f.threshold, 1)}</> : "can\u2019t tell"}</span></li>)}
             </ul>
@@ -74,7 +75,8 @@ export function Opening({ a, title, demo = false, badge, actions, children }: {
 function Beating({ a, see, doubted }: { a: Analysis; /** the measured rate is in doubt: the heart may beat, but no number is printed */ doubted: boolean; see: Extract<ReturnType<typeof buildSee>, { ok: true }> }) {
   const t = useT(), reduced = useReducedMotion(), box = useRef<HTMLDivElement>(null), num = useRef<HTMLParagraphElement>(null);
   const clock = useMemo(() => createBeatClock(-see.mb.preMs, see.mb.postMs, reduced ? 0 : -see.mb.preMs), [see, reduced]);
-  const bpm = a.measurements.ok ? a.measurements.heart_rate_bpm ?? see.rhythm.rateBpm : see.rhythm.rateBpm;
+  // where beats go missing, the usual gap between two beats leaves the pauses out: count them over the whole recording
+  const bpm = lostBeats(a)?.rate ?? (a.measurements.ok ? a.measurements.heart_rate_bpm ?? see.rhythm.rateBpm : see.rhythm.rateBpm);
   const rr = bpm ? 60000 / bpm : 900;
   const onBeat = useRef(() => { const el = num.current; if (!el) return; el.classList.remove("lub"); void el.offsetWidth; el.classList.add("lub"); });
   useHeartbeat(clock, rr, !reduced, box, onBeat.current);

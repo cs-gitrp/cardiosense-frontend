@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import norm from "@/lib/cardiosense/fixtures/norm.json";
 import refused from "@/lib/cardiosense/fixtures/refused.json";
 import type { Analysis } from "@/lib/cardiosense/types";
@@ -236,6 +236,7 @@ describe("doctor page", () => {
 });
 
 describe("My heart page", () => {
+  beforeAll(async () => { await import("@/app/my-heart/MyHeart"); }, 60_000);   // the first load is slow on a busy PC, and it isn't what is tested
   it("explains the empty state and links to /read", async () => {
     const { default: MyHeart } = await import("@/app/my-heart/MyHeart");
     renderIn("me", <MyHeart />);

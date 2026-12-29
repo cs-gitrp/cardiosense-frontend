@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, FileText, Pause, Play, Square, Upload, X } from "lucide-react";
 import { answerOf } from "@/lib/cardiosense/answer";
+import { lostBeats } from "@/lib/see";
 import { PHOTO_EXT } from "@/lib/cardiosense/photo";
 import { MAX_BATCH, minutesLeft, usePhotoBatch, type Item, type Reader } from "@/lib/keep/photoBatch";
 import type { Profile } from "@/lib/keep/types";
@@ -115,7 +116,7 @@ function Row({ x, t, dispatch }: { x: Item; t: (k: Key, s?: Record<string, strin
   useEffect(() => () => { if (thumb) URL.revokeObjectURL(thumb); }, [thumb]);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (x.status !== "reading") return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, [x.status]);
-  const a = x.analysis, head = a ? answerOf(a.diagnosis, a.safety).head : null;
+  const a = x.analysis, head = a ? answerOf(a.diagnosis, a.safety, lostBeats(a)).head : null;
   const caution = a?.diagnosis?.status === "caution";
   return (
     <li className="pb-row" data-status={x.status}>

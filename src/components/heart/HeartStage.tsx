@@ -4,7 +4,7 @@
  *  loop. An illustration of shape, driven by measured time. Drag it, or use the arrow keys, to walk around it. */
 import { useEffect, useRef } from "react";
 import "./heart.css";
-import { heartStateAt, type HeartPlan, type SeeData } from "@/lib/see";
+import { heartStateAt, type BeatTimings, type HeartPlan, type SeeData } from "@/lib/see";
 import type { Beat } from "@/components/home/beat";
 import { sstep } from "@/components/home/beat";
 import { Camera, ContourHeart, drawLoop, type Pen, type WorldData } from "@/components/home/world";
@@ -34,15 +34,27 @@ export function beatFrom(d: Ok, ms: number, plan: HeartPlan = d.plan): Beat {
   };
 }
 
-export function HeartStage({ data, clock, label, className, size = 1, autoTurn = true, loop = true, heart: ink = 1, planAt }: {
+/** A heart whose chambers keep separate time (second-degree block): the upper ones follow their own last signal, the
+ *  lower ones their own last beat. */
+export function beatApart(d: Ok, upper: { ms: number; plan: HeartPlan; t: BeatTimings } | null, lower: { ms: number; plan: HeartPlan } | null): Beat {
+  const v = beatFrom(d, lower?.ms ?? d.mb.postMs, lower?.plan ?? d.plan), s = upper && heartStateAt(upper.plan, upper.ms), on = upper?.t.pOn ?? 0;
+  return {
+    ...v,
+    atria: upper ? sstep(on + 40, on + 120, upper.ms) * (1 - sstep(on + 210, on + 320, upper.ms)) : 0,
+    act: { ...v.act, ra: s ? Math.max(s.ra, s.sa * 0.6) : 0, la: s ? s.la : 0, av: s ? s.av : 0 },
+  };
+}
+
+export function HeartStage({ data, clock, label, className, size = 1, autoTurn = true, loop = true, heart: ink = 1, planAt, beatAt }: {
   data: Ok; clock: BeatClock; label: string; className?: string; size?: number; autoTurn?: boolean; loop?: boolean;
   /** how strongly the heart is drawn, 0 to 1 */ heart?: number;
   /** the plan of the beat being drawn, when beats differ (an early one starts elsewhere) */ planAt?: () => HeartPlan;
+  /** the whole beat, when its two halves keep separate time */ beatAt?: () => Beat;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const look = useRef({ ink, planAt });
-  look.current = { ink, planAt };
+  const look = useRef({ ink, planAt, beatAt });
+  look.current = { ink, planAt, beatAt };
   const view = useRef({ yaw: -0.5, pitch: 0.3, vy: 0, vp: 0, held: false });
 
   useEffect(() => {
@@ -83,7 +95,7 @@ export function HeartStage({ data, clock, label, className, size = 1, autoTurn =
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
         const t0 = performance.now(), ms = clock.get(), P = readPen(); if (!born) born = now;
         const a = reduced ? 1 : sstep(0, 900, now - born);
-        heart.draw(P, cam, beatFrom(data, ms, look.current.planAt?.()), { at: [0, 0, 0], scale: 1, alpha: a * look.current.ink }, detail);
+        heart.draw(P, cam, look.current.beatAt?.() ?? beatFrom(data, ms, look.current.planAt?.()), { at: [0, 0, 0], scale: 1, alpha: a * look.current.ink }, detail);
         if (arr && loop) { const to = ms - clock.start; drawLoop(P, cam, arr, fs, 0, Math.max(1, to), -(span - to), { at: [0, 0, 0], scale: k * (look.current.ink < 0.5 ? 1.8 : 1), alpha: a }); }
         // a slow machine gets fewer lines, never a slower page
         slow = slow * 0.9 + (performance.now() - t0) * 0.1; if (slow > 9 && detail === 1) detail = 0.6;

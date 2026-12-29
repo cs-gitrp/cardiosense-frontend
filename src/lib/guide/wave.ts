@@ -77,7 +77,7 @@ export function waveAt(d: Display | null | undefined, m: Measurements | null | u
     const v = d.signal[i]?.[li];
     if (v == null || !Number.isFinite(v)) return "";
   }
-  const beats = findBeats(d, m?.rr_ms);
+  const beats = findBeats(d, m?.rr_usual_ms ?? m?.rr_ms);
   if (!beats.length) return "";
   const start = (b.p_on ?? b.qrs_on - 160) - 40;
   // a beat found in the trace sits at the middle of its QRS (the steepest part); the boundaries count from the

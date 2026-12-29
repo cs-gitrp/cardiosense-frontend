@@ -6,6 +6,7 @@ import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { howSure, inTesting } from "@/lib/cardiosense/words";
 import { CARE_ORDER, SOURCES, aboutFinding, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
+import { lostBeats } from "@/lib/see";
 import type { Analysis, Criteria, Statement } from "@/lib/cardiosense/types";
 import { WhyWalk } from "./WhyWalk";
 import { CriteriaNote } from "./Criteria";
@@ -61,6 +62,8 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
   // plain words are written to someone whose ECG shows it; under any other call they say so first, and "normal" says nothing
   const showPlain = lens !== "clinician" && f, there = group === "likely", quiet = showPlain && !there && s.code === "NORM";
 
+  const lost = s.code === "2AVB" && analysis ? lostBeats(analysis) : null;
+
   return (
     <li className="finding" data-guide-field={`diagnosis.statements.${s.code}`}>
       <div className="flex items-start gap-3">
@@ -88,6 +91,7 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
       )}
 
       {sure && <p className="finding-sure">{sure}{lens === "clinician" && test?.ci95 && <span className="font-mono"> PPV {pct(test.share ?? 0, 0)} (95% CI {pct(test.ci95[0], 0)} to {pct(test.ci95[1], 0)})</span>}</p>}
+      {lost && <p className="finding-sure"><b>Here the trace shows it too:</b> {lost.lost} of {lost.of} signals from the upper chambers had no beat after {lost.lost === 1 ? "it" : "them"}. <a href="#see-ladder">See them one by one</a></p>}
       {f && !quiet && (showPlain ? (
         <>
           {!open && (

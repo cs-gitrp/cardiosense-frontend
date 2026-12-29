@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import norm from "../../../public/examples/ptbxl00057_norm.json";
 import type { Analysis } from "@/lib/cardiosense/types";
 import {
-  beatTimings, buildSee, classifyRhythm, detectBeats, leadsFromDisplay, medianBeat, rhythmOf, sampleAt,
+  beatTimings, buildSee, classifyRhythm, detectBeats, leadsFromDisplay, medianBeat, rhythmOf, sampleAt, steady,
 } from "./index";
 import { evenly, synthetic } from "./synthetic";
 
@@ -55,13 +55,37 @@ describe("beat detection", () => {
     const set = prep(d);
     expect(detectBeats(set).length).toBe(evenly(0.4, 0.9, 9.8).length);
   });
-  it("finds a small beat after a long gap by searching back", () => {
-    const truth = [0.5, 1.3, 2.1, 2.9, 3.7, 4.5, 5.3, 6.1, 6.9, 7.7];
-    const d = synthetic({ beats: truth });
-    // shrink the 6th beat to a quarter
-    const set = prep(d);
-    for (const x of Object.values(set.leads)) for (let i = 2500; i < 2900; i++) x![i] *= 0.12;
-    expect(detectBeats(set).length).toBe(truth.length);
+  it("finds a slow, wide beat after a long gap by searching back, and leaves a spike of noise there alone", () => {
+    const truth = [0.5, 1.3, 2.1, 2.9, 3.7, 4.5, 5.3, 6.1, 6.9, 7.7], sixth = (d: ReturnType<typeof synthetic>, by: number) => {
+      const set = prep(d);
+      for (const x of Object.values(set.leads)) for (let i = 2100; i < 2480; i++) x![i] *= by;
+      return detectBeats(set).map((i) => i / set.fs);
+    };
+    const wide = sixth(synthetic({ beats: truth, wide: [5] }), 0.45);   // half the height, a fifth of the slope
+    expect(wide).toHaveLength(truth.length); expect(Math.abs(wide[5] - 4.5)).toBeLessThan(0.05);
+    const spike = sixth(synthetic({ beats: truth }), 0.17);             // as steep as that, a sixth of the height
+    expect(spike).toHaveLength(truth.length - 1); expect(spike.some((t) => t > 4 && t < 5)).toBe(false);
+  });
+});
+
+describe("mains hum and pacing spikes", () => {
+  const truth = evenly(0.4, 0.8, 9.8);
+  for (const mains of [50, 60]) it(`finds the same beats under ${mains} Hz hum`, () => {
+    const set = prep(synthetic({ beats: truth, noise: 0.02 }));
+    Object.values(set.leads).forEach((x, k) => { for (let i = 0; i < x!.length; i++) x![i] += (k % 3 ? 0.35 : 0.6) * Math.sin((2 * Math.PI * mains * i) / set.fs + k); });
+    const drawn = Float64Array.from(set.leads.II!), peaks = detectBeats(set).map((i) => i / set.fs);
+    expect(peaks).toHaveLength(truth.length); peaks.forEach((p, i) => expect(Math.abs(p - truth[i])).toBeLessThan(0.02));
+    expect(set.leads.II).toEqual(drawn);   // the trace itself is never cleaned
+  });
+  it("leaves a lead without hum exactly as it was", () => {
+    const set = prep(synthetic({ beats: truth, noise: 0.02 })), quiet = steady(set);
+    for (const [l, x] of Object.entries(set.leads)) expect(quiet[l as "II"]).toEqual(x);
+  });
+  it("marks the beat, not the pacemaker's spike before it", () => {
+    const set = prep(synthetic({ beats: truth }));
+    for (const x of Object.values(set.leads)) for (const t of truth) { const i = Math.round((t - 0.14) * set.fs); x![i] += 3; }
+    const peaks = detectBeats(set).map((i) => i / set.fs);
+    expect(peaks).toHaveLength(truth.length); peaks.forEach((p, i) => expect(Math.abs(p - truth[i])).toBeLessThan(0.02));
   });
 });
 

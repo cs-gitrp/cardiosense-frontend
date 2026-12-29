@@ -7,7 +7,7 @@ import type { Analysis } from "@/lib/cardiosense/types";
 import { getKeepStore } from "@/lib/keep/client";
 import { unitScale } from "@/lib/keep/paper";
 import type { ReadingMeta } from "@/lib/keep/types";
-import { detectBeats, leadsFromDisplay, median, rhythmOf, type Lead, type LeadSet } from "@/lib/see";
+import { detectBeats, leadsFromDisplay, lostBeats, median, rhythmOf, type Lead, type LeadSet } from "@/lib/see";
 
 /** Paper speed and height: 25 mm a second, 10 mm a millivolt. */
 export const SPEED = 25;
@@ -93,7 +93,7 @@ export function cutTrace(a: Pick<Analysis, "display">, seconds: number): Trace |
 }
 
 export function digest(a: Analysis, seconds: number): Digest {
-  const ans = answerOf(a.diagnosis, a.safety);
+  const ans = answerOf(a.diagnosis, a.safety, lostBeats(a));
   return {
     kind: ans.kind, kick: ans.kick, head: ans.head, also: ans.also.map((s) => s.name), possible: ans.possible.map((s) => s.name), unsettled: ans.unsettled.map((f) => f.name),
     cantTell: ans.counts.cantTell, trace: cutTrace(a, seconds),

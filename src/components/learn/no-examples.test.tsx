@@ -8,6 +8,8 @@ vi.mock("@/lib/cardiosense/findings/atlas", async (orig) => ({
   ...(await orig<typeof import("@/lib/cardiosense/findings/atlas")>()),
   examplesFor: () => [],
 }));
+// this finding also has a scene of its own, with recordings of its own (missingbeat.test.tsx)
+vi.mock("./MissingBeat", () => ({ MissingBeat: () => null }));
 
 afterEach(cleanup);
 

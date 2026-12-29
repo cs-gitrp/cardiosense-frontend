@@ -150,13 +150,72 @@ export function spatialVelocity(leads: LeadMap, n: number, fs: number): Float64A
 
 /**
  * QRS detection in the spirit of Pan and Tompkins (1985), on the spatial velocity of all leads: smooth over 40 ms,
- * keep peaks above 30% of the 98th percentile with a 250 ms refractory period, drop T waves (under 360 ms after a
- * beat with less than half its slope), then search back with half the threshold in any gap longer than 1.66 times
- * the median RR.
+ * keep peaks above 30% of the 98th percentile with a 250 ms refractory period, drop T waves (under 440 ms after a
+ * beat with less than half its slope; they look within 360, but a paced or long QT beat ends later), then search back with half the threshold in any gap longer than 1.66 times
+ * the median RR. What the search back finds must also be the size of a beat: a spike of muscle noise is as steep as
+ * one but a fraction of its height, and counting it would hide the very pause it stands in.
  */
+/** A beat found by searching back is at least this much of the usual beat's height. In 530 PTB-XL recordings the noise
+ *  it stopped on stood at 0.11 to 0.20 of a beat, and the true beats at 0.61 and more. */
+const SEARCH_BACK_SIZE = 0.3;
+const T_WINDOW = 0.44;
+
+// ---------------------------------------------------------------------------------------------- mains hum and pacing spikes
+
+/** The mean over one cycle of the mains: hum of that frequency adds up to nothing. */
+function overOneCycle(x: Float64Array, w: number): Float64Array {
+  const n = x.length, h = Math.floor(w / 2), end = (w - (2 * h - 1)) / 2, out = new Float64Array(n), at = (i: number) => x[Math.max(0, Math.min(n - 1, i))];
+  let s = 0;
+  for (let k = -h + 1; k < h; k++) s += at(k);
+  for (let i = 0; i < n; i++) {
+    out[i] = (s + end * (at(i - h) + at(i + h))) / w;
+    s += at(i + h) - at(i - h + 1);
+  }
+  return out;
+}
+/** Hum repeats itself exactly, cycle after cycle; a heartbeat and a muscle don't. So what is left of a lead after one
+ *  cycle's mean is asked whether it looks the same some cycles on (a time at which 50 Hz and 60 Hz point opposite ways),
+ *  and only if it does is the hum (the middle of fifteen cycles, which no single beat can sway) taken away. */
+function withoutHum(x: Float64Array, fs: number, mains: 50 | 60): Float64Array {
+  const cycle = fs / mains, n = x.length;
+  if (cycle < 4 || n < fs) return x;
+  const smooth = overOneCycle(x, cycle), rest = x.map((v, i) => v - smooth[i]), some: number[] = [], one = Math.round(cycle);
+  for (let i = one - 1; i >= 0; i--) { rest[i] = rest[i + one]; rest[n - 1 - i] = rest[n - 1 - i - one]; }   // half a cycle is missing at each end
+  for (let i = 0; i < n; i += 7) some.push(Math.abs(rest[i]));
+  const cap = 3 * median(some), clip = (v: number) => Math.max(-cap, Math.min(cap, v)), far = Math.round((mains === 50 ? 8 : 9) * cycle);
+  let same = 0, all = 0;
+  for (let i = 0; i + far < n; i++) { const a = clip(rest[i]); same += a * clip(rest[i + far]); all += a * a; }
+  if (!(all > 0) || same / all < 0.5) return x;
+  const lags = Array.from({ length: 15 }, (_, m) => Math.round((m - 7) * cycle)), near = new Array<number>(15), out = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let k = 0;
+    for (const l of lags) if (i + l >= 0 && i + l < n) near[k++] = rest[i + l];
+    out[i] = x[i] - median(near.slice(0, k));
+  }
+  return out;
+}
+/** A pacemaker's spike lasts a few milliseconds: far off the middle of the 12 ms around it. The top of a beat is not. */
+function withoutSpikes(x: Float64Array, fs: number): Float64Array {
+  const h = Math.max(1, Math.round(0.006 * fs)), out = Float64Array.from(x);
+  for (let i = h; i < x.length - h; i++) {
+    if (Math.abs(x[i] - (x[i - h] + x[i + h]) / 2) < SPIKE_MV) continue;
+    const m = median(Array.from(x.slice(i - h, i + h + 1)));
+    if (Math.abs(x[i] - m) >= SPIKE_MV) out[i] = m;
+  }
+  return out;
+}
+const SPIKE_MV = 0.25;
+const steadied = new WeakMap<LeadSet, LeadMap>();
+/** The leads without mains hum and pacing spikes: for finding things in, never for drawing or measuring height. */
+export function steady(set: LeadSet): LeadMap {
+  let got = steadied.get(set);
+  if (!got) steadied.set(set, got = Object.fromEntries(Object.entries(set.leads).map(([l, x]) => [l, withoutSpikes(withoutHum(withoutHum(x as Float64Array, set.fs, 50), set.fs, 60), set.fs)])) as LeadMap);
+  return got;
+}
+
 export function detectBeats(set: LeadSet): number[] {
-  const { fs, n } = set;
-  const e = movingMean(spatialVelocity(set.leads, n, fs), Math.round(0.04 * fs));
+  const { fs, n } = set, leads = steady(set);
+  const e = movingMean(spatialVelocity(leads, n, fs), Math.round(0.04 * fs));
   const p98 = percentile(e, 0.98);
   if (!(p98 > 0)) return [];
   const thr = 0.3 * p98;
@@ -169,12 +228,12 @@ export function detectBeats(set: LeadSet): number[] {
     }
     return out;
   };
-  const tWindow = Math.round(0.36 * fs);
+  const tWindow = Math.round(T_WINDOW * fs);
   const keep = (cands: number[], accepted: number[]) => {
     const sorted = [...cands].sort((a, b) => e[b] - e[a]);
     for (const c of sorted) if (accepted.every((a) => Math.abs(a - c) >= refractory)) accepted.push(c);
     accepted.sort((a, b) => a - b);
-    // a T wave: under 360 ms after a beat and less than half its slope (the Pan-Tompkins rule)
+    // a T wave: soon after a beat and less than half its slope (the Pan-Tompkins rule)
     return accepted.filter((c, i) => !(i > 0 && c - accepted[i - 1] < tWindow && e[c] < 0.5 * e[accepted[i - 1]]));
   };
 
@@ -185,7 +244,10 @@ export function detectBeats(set: LeadSet): number[] {
     for (let i = 1; i < peaks.length; i++) {
       if (peaks[i] - peaks[i - 1] > 1.66 * rr) extra.push(...localMax(peaks[i - 1] + refractory, peaks[i] - refractory, thr / 2));
     }
-    if (extra.length) peaks = keep(extra, peaks);
+    const h = Math.round(0.05 * fs), all = Object.values(leads) as Float64Array[];
+    const size = (p: number) => Math.hypot(...all.map((x) => spread(x.slice(Math.max(0, p - h), Math.min(n, p + h + 1)))));
+    const usual = extra.length ? median(peaks.map(size)) : 0, real = extra.filter((p) => size(p) >= SEARCH_BACK_SIZE * usual);
+    if (real.length) peaks = keep(real, peaks);
   }
   return peaks;
 }
@@ -450,7 +512,7 @@ export function beatTimings(mb: MedianBeat, m: Measurements | null | undefined, 
     prMs: prM ? qrsOn - (pOn as number) : null,
     qrsMs,
     qtMs,
-    rrMs: rhythm?.rrMedian ? rhythm.rrMedian * 1000 : num(m?.rr_ms),
+    rrMs: rhythm?.rrMedian ? rhythm.rrMedian * 1000 : num(m?.rr_usual_ms ?? m?.rr_ms),
     source: { pr: prM ? "measured" : "none", qrs: qrsM ? "measured" : "estimated", qt: qtSource },
   };
 }

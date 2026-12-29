@@ -1,6 +1,6 @@
 /**
- * The atlas in full: the 25 statements most often written on PTB-XL's recordings (atlas/prevalence.json ranks 1-25),
- * each with a longer explanation, what usually happens next, and three questions to check yourself.
+ * The atlas in full: the 25 statements most often written on PTB-XL's recordings (atlas/prevalence.json ranks 1-25) and
+ * second-degree block, which has a scene of its own, each with a longer explanation, what usually happens next, and three questions to check yourself.
  *
  * Written by CardioSense from the guideline documents each page lists (library.ts `sources`), in plain words. No
  * clinician has reviewed it, so no page may say or suggest that one has. It gives no advice on medicines or doses, and never says what a
@@ -235,6 +235,23 @@ export const FULL: Record<string, Full> = {
       { ask: "What is longer than usual?", options: ["The PR interval", "The QRS"], answer: 0, why: "The PR interval is over 200 ms." },
       { ask: "Does every signal still get through?", options: ["Yes, just late", "No, some are blocked"], answer: 0, why: "In first-degree block every P wave is followed by a QRS." },
       { ask: "Is it usually serious on its own?", options: ["No", "Yes"], answer: 0, why: "On its own it is usually harmless." },
+    ],
+  },
+  "2AVB": {
+    about: [
+      "Each beat starts as a signal in the upper chambers and has to pass one gate, the AV node, to reach the lower ones. In second-degree AV block some signals get through and some don't, so now and then a P wave stands alone with no beat after it.",
+      "Doctors look at how it fails. If the PR interval changes around the lost beat, usually longer each time and then short again, it is Mobitz type I, also called Wenckebach. If the PR stays the same and a beat drops without warning, it is Mobitz type II. When two or more signals in a row are lost, it is called advanced or high-grade block.",
+      "The difference matters because it hints at where the gate is failing. Type I is usually in the AV node itself, and can come from a strong calming nerve signal, as in sleep or in highly trained athletes. Type II and high-grade block more often mean trouble lower down, in the wiring of the lower chambers.",
+    ],
+    next: [
+      "See a doctor soon. They will look for a cause that can be put right, such as a medicine, a thyroid problem or sleep apnoea, and often ask for an echocardiogram and a recording over a day or longer.",
+      "For type I without symptoms, doctors usually watch rather than treat. For type II and high-grade block with no cause that can be put right, the guideline recommends a pacemaker, with or without symptoms.",
+      `Fainting, nearly fainting or a very slow pulse with this finding is an emergency. ${CHEST}`,
+    ],
+    quiz: [
+      { ask: "What does a lone P wave mean here?", options: ["A signal set out and no beat followed", "The heart beat twice", "The lead fell off"], answer: 0, why: "The upper chambers fired, but the signal stopped at the gate." },
+      { ask: "The PR grows longer, longer, then a beat is lost. Which type is it?", options: ["Mobitz type II", "Mobitz type I (Wenckebach)"], answer: 1, why: "A PR that changes around the lost beat is type I; in type II it stays the same." },
+      { ask: "Two signals in a row are lost. What is it called?", options: ["First-degree block", "Advanced or high-grade block"], answer: 1, why: "Two or more lost in a row, with some still getting through, is advanced (high-grade) block." },
     ],
   },
   IVCD: {

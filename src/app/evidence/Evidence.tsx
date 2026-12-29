@@ -18,6 +18,7 @@ import { Ladder } from "./Ladder";
 import { Readers } from "./Readers";
 import { SubgroupsSection } from "./Subgroups";
 import { BeatChecks } from "./BeatChecks";
+import { SignalChecks } from "./SignalChecks";
 import { AbroadGrid } from "./AbroadGrid";
 import { GuideChecks } from "./GuideChecks";
 import { PhotoChecks } from "./PhotoChecks";
@@ -61,6 +62,7 @@ export default function Evidence() {
       {selected && <Part name="The findings, ranked"><Ladder m={selected} /></Part>}
       <Part name="What the three readers' agreement is worth"><CouncilWorth /></Part>
       <Part name="The normal twin's results"><TwinChecks /></Part>
+      <Part name="How each beat and P wave is found" at="every-signal"><SignalChecks /></Part>
       <Part name="The beat classifier's results" at="extra-beats"><BeatChecks /></Part>
       <Part name="CardioBot's results" at="cardiobot"><GuideChecks /></Part>
       <Part name="The photo reading results" at="photos"><PhotoChecks /></Part>

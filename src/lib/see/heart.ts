@@ -11,7 +11,7 @@ export const REGIONS = ["sa", "ra", "la", "av", "his", "rbb", "lbb", "laf", "lpf
 export type Region = (typeof REGIONS)[number];
 
 /** Animation variants, from likely findings. Order is display priority. */
-export const VARIANTS = ["afib", "aflt", "avb3", "wpw", "crbbb", "clbbb", "lafb", "lpfb", "ivcd", "paced", "avb1", "pvc"] as const;
+export const VARIANTS = ["afib", "aflt", "avb3", "avb2", "wpw", "crbbb", "clbbb", "lafb", "lpfb", "ivcd", "paced", "avb1", "pvc"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 export const VARIANT_OF: Record<string, Variant> = {
@@ -24,6 +24,7 @@ export const VARIANT_OF: Record<string, Variant> = {
   ILBBB: "clbbb",
   PACE: "paced",
   "1AVB": "avb1",
+  "2AVB": "avb2",
   "3AVB": "avb3",
   LAFB: "lafb",
   LPFB: "lpfb",
@@ -49,7 +50,7 @@ export function variantsFrom(statements: Statement[] | null | undefined): { vari
   if (set.has("crbbb") || set.has("clbbb")) set.delete("ivcd");
   if (set.has("lafb")) set.delete("lpfb");
   // complete block: no impulse gets through, so a long PR has nothing to say
-  if (set.has("avb3")) set.delete("avb1");
+  if (set.has("avb3")) { set.delete("avb1"); set.delete("avb2"); }
   return { variants: VARIANTS.filter((v) => set.has(v)), codes, names };
 }
 
@@ -63,17 +64,20 @@ export interface HeartPlan {
   /** Atria flicker (fibrillation) or circulate (flutter) the whole beat instead of one P wave. */
   atria: "sinus" | "fibrillation" | "flutter";
   variants: Variant[];
+  /** The signal reached the node and went no further: no beat. */
+  stopped?: true;
   /** The wave's path through the conduction system, for the travelling dot: [time, point id]. */
   path: [number, PathPoint][];
 }
 
 export type PathPoint = "sa" | "av" | "his" | "rbbEnd" | "lbbEnd" | "lafEnd" | "apex" | "rvFocus" | "lvBase";
 
-export type Scene = "usual" | "early";
+export type Scene = "usual" | "early" | "stopped";
 
 /**
  * Build the plan for one beat. The usual beat follows the measured timings; the "early" scene (a premature
- * ventricular beat) starts in the ventricle, skips the atria and the bundles, and spreads slowly through muscle.
+ * ventricular beat) starts in the ventricle, skips the atria and the bundles, and spreads slowly through muscle. The
+ * "stopped" one (second-degree block) lights the atria as usual, reaches the node, and dies out there.
  */
 export function heartPlan(t: BeatTimings, variants: Variant[], window: { start: number; end: number }, scene: Scene = "usual"): HeartPlan {
   const has = (v: Variant) => variants.includes(v);
@@ -95,6 +99,15 @@ export function heartPlan(t: BeatTimings, variants: Variant[], window: { start: 
       start: window.start, end: window.end, spans, atria: "sinus", variants,
       path: [[qOn, "lvBase"], [qOn + 0.5 * w, "apex"], [qOn + w, "rvFocus"]],
     };
+  }
+
+  if (scene === "stopped" && t.pOn !== null && t.pOff !== null) {
+    const pd = t.pOff - t.pOn;
+    spans.sa = { on: t.pOn, full: t.pOn + 8, rec: t.pOn + 20, recEnd: t.pOn + 50 };
+    spans.ra = { on: t.pOn, full: t.pOn + 0.65 * pd, rec: qOn, recEnd: qOn + Q };
+    spans.la = { on: t.pOn + 0.3 * pd, full: t.pOff, rec: qOn, recEnd: qOn + Q };
+    spans.av = { on: t.pOn + 0.5 * pd, full: t.pOff + 20, rec: qOn - 30, recEnd: qOn + 220 };
+    return { start: window.start, end: window.end, spans, atria: "sinus", variants, stopped: true, path: [[t.pOn, "sa"], [t.pOn + 0.5 * pd, "av"], [qOn + 220, "av"]] };
   }
 
   const atria: HeartPlan["atria"] = has("afib") ? "fibrillation" : has("aflt") ? "flutter" : "sinus";

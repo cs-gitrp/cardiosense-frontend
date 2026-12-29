@@ -56,7 +56,7 @@ export function HeartFigure({ plan, ms, plain, label, small }: HeartFigureProps)
   // a fascicle drawn blocked on its own (the trunk itself conducting)
   const lafBlocked = !lbbBlocked && plan.spans.laf?.blocked;
   const lpfBlocked = !lbbBlocked && plan.spans.lpf?.blocked;
-  const avBlocked = plan.spans.av?.blocked;
+  const avBlocked = plan.spans.av?.blocked || plan.stopped;
   const text = (x: number, y: number, s: string, anchor: "start" | "middle" | "end" = "middle") => (
     <text x={x} y={y} textAnchor={anchor} className="fill-[color:var(--ink)]" stroke="var(--bg)" strokeWidth={3.5}
       paintOrder="stroke" strokeLinejoin="round" style={{ font: "600 11px var(--font-ht), sans-serif" }}>{s}</text>

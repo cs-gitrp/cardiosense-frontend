@@ -10,7 +10,9 @@ import {
   stillFrames,
   type HeartPlan,
   type Phase,
+  type Scene,
   type Variant,
+  type BeatTimings,
 } from "@/lib/see";
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
@@ -21,6 +23,7 @@ import { advance, createBeatClock, type BeatClock } from "./clock";
 import { HearIt } from "./HearIt";
 import { useClockTime, useReducedMotion } from "./hooks";
 import { HeartFigure } from "./LivingHeart";
+import { LadderStrip } from "./LadderStrip";
 import { VectorLoop } from "./VectorLoop";
 
 type Analysisish = Pick<Analysis, "display" | "measurements"> & { diagnosis?: Analysis["diagnosis"] };
@@ -82,16 +85,16 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle, measures }: {
   const clock = useMemo<BeatClock>(() => createBeatClock(-mb.preMs, mb.postMs, tm.pOn ?? tm.qrsOn - 80), [mb, tm]);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<BeatSpeed>("0.25");
-  const [scene, setScene] = useState<"usual" | "early">("usual");
+  const [scene, setScene] = useState<Scene>("usual");
   const [hot, setHot] = useState<BeatPart | null>(null);
   const visible = useRef(true);
   const root = useRef<HTMLElement | null>(null);
   const autoplayed = useRef(false);
   const plan: HeartPlan = useMemo(
-    () => (scene === "early" ? heartPlan(tm, variants, { start: clock.start, end: clock.end }, "early") : usualPlan),
+    () => (scene === "usual" ? usualPlan : heartPlan(tm, variants, { start: clock.start, end: clock.end }, scene)),
     [scene, tm, variants, clock, usualPlan],
   );
-  const canShowEarly = variants.includes("pvc") || (rhythm.earlyCount > 0 && rhythm.differentCount > 0);
+  const other: Scene | null = variants.includes("avb2") ? (tm.pOn === null ? null : "stopped") : variants.includes("pvc") || (rhythm.earlyCount > 0 && rhythm.differentCount > 0) ? "early" : null;
 
   // motion explains: the beat plays by itself (slowed) while on screen, unless the device asks for less motion
   useEffect(() => {
@@ -125,12 +128,13 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle, measures }: {
   };
   const phaseText = useCallback((ms: number) => {
     const p = phaseAt(tm, ms, plan.atria);
+    if (scene === "stopped" && ms >= tm.qrsOn) return ms < tm.tOff ? t(`see.heart.stoppedPhase.${plain ? "me" : "learner"}` as Key) : phaseKey("rest");
     // the early beat has no atrial part: before its QRS the heart is at rest
     return phaseKey(scene === "early" && (p === "atria" || p === "pause") ? "rest" : p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tm, plan, plain, t, scene]);
   const frames = useMemo(
-    () => (scene === "early" ? earlyFrames(plan) : stillFrames(tm, plan.atria)).map((f) => f.ms),
+    () => scene === "stopped" ? stoppedFrames(tm) : (scene === "early" ? earlyFrames(plan) : stillFrames(tm, plan.atria)).map((f) => f.ms),
     [scene, plan, tm],
   );
 
@@ -210,14 +214,15 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle, measures }: {
               <LiveHeart plan={plan} clock={clock} plain={plain} phaseText={phaseText} />
             </div>
           )}
-          {canShowEarly && (
-            <button type="button" className="btn-secondary mt-3" aria-pressed={scene === "early"}
-              onClick={() => setScene((s) => (s === "early" ? "usual" : "early"))}>
-              {scene === "early" ? t("see.heart.showUsual") : t("see.heart.showEarly")}
+          {other && (
+            <button type="button" className="btn-secondary mt-3" aria-pressed={scene === other}
+              onClick={() => setScene((s) => (s === other ? "usual" : other))}>
+              {scene === other ? t("see.heart.showUsual") : t(other === "early" ? "see.heart.showEarly" : "see.heart.showStopped")}
             </button>
           )}
           <ul className="mt-3 space-y-1.5 text-sm text-ink-2">
             {scene === "early" && <li>{t(plain ? "see.heart.early.me" : "see.heart.early.learner")}</li>}
+            {scene === "stopped" && <li>{t(plain ? "see.heart.stopped.me" : "see.heart.stopped.learner")}</li>}
             {variants.map((v) => (
               <li key={v}>{t(`see.heart.variant.${plain ? "me" : "learner"}.${v}` as Key, { name: nameOf(v) })}</li>
             ))}
@@ -241,13 +246,14 @@ function SeeTools({ data, H, lensText, plain, reduced, showTitle, measures }: {
         </Card>
       </div>
 
+      {data.atria && <Card title="Every signal, one by one" id="see-ladder"><LadderStrip see={data} atria={data.atria} /></Card>}
+
       <Card title={t("see.hear.title")} id="see-hear">
         <HearIt rhythm={rhythm} intro={lensText("see.hear")} clinician={lens === "clinician"} reducedMotion={reduced} />
       </Card>
     </section>
   );
 }
-
 
 function LiveHeart({ plan, clock, plain, phaseText }: { plan: HeartPlan; clock: BeatClock; plain: boolean; phaseText: (ms: number) => string }) {
   const t = useT();
@@ -280,6 +286,9 @@ function StillFrames({ plan, frames, plain, phaseText }: { plan: HeartPlan; fram
     </figure>
   );
 }
+
+/** Still frames for a beat that never came: the upper chambers, the wait at the gate, and the moment the beat was due. */
+const stoppedFrames = (t: BeatTimings) => [(t.pOn! + t.pOff!) / 2, (t.pOff! + t.qrsOn) / 2, t.qrsOn + 40];
 
 /** Still frames for the early beat: it has no atrial part, so its frames are ventricular only. */
 function earlyFrames(plan: HeartPlan): { ms: number }[] {

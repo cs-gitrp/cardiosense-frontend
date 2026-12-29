@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import { getSampleAnalysis } from "@/lib/cardiosense/client";
 import { SeeYourHeart } from "@/components/see";
@@ -81,6 +82,7 @@ export default function SeeDemo() {
                 {samples.map((x) => (
                   <li key={x.name}><button type="button" aria-pressed={current === x.name && !going} disabled={going === x.name} onClick={() => void pick(x.name)}>{going === x.name ? `Reading ${x.description}` : cap(x.description)}</button></li>
                 ))}
+                <li><Link href="/learn/2avb#missing">A beat that goes missing <ArrowRight size={15} aria-hidden /></Link></li>
               </ul>
               {failed && <p role="alert">The reading service isn&rsquo;t answering, so only the normal ECG can play right now.</p>}
             </>

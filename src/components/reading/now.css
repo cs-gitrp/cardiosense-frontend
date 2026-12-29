@@ -24,6 +24,7 @@
 /* serious findings it can't settle: named, each with the mark every "can't tell" carries */
 .unset-and { margin-top: 22px; font-size: 17px; line-height: 1.45; color: var(--ink-2); max-width: 56ch; }
 .unset-and b { color: var(--ink); }
+.unset-and a, .rd-say .lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--heart); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .unset-and + .unset { margin-top: 12px; }
 .unset { margin-top: 20px; max-width: 60ch; }
 .unset li { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font: 600 clamp(19px, 1.6vw, 23px)/1.2 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.024em; }

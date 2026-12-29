@@ -14,6 +14,7 @@
 /* the paper you would drop becomes the camera pointing at it */
 .feed-cam { scroll-margin-top: 72px; margin-inline: calc(50% - 50vw); width: 100vw; border-block: 1px solid var(--line-strong); background: var(--paper); padding: 34px 0 30px;
   animation: feed-cam-in .5s var(--ease-spring); }
+.feed-cam:focus { outline: none; }
 .feed-cam-in { max-width: 980px; margin-inline: auto; padding-inline: var(--m); }
 .feed-cam-wait { padding: 60px 0; text-align: center; color: var(--ink-2); }
 @keyframes feed-cam-in { from { opacity: 0; transform: translateY(10px); } }
@@ -52,6 +53,7 @@
 .rd-file b { font-weight: 600; color: var(--ink-2); }
 .rd-prob { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
 .rd-say .lede { margin-top: 20px; }
+.rd-say .lede a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
 .rd-also { margin-top: 12px; color: var(--ink-2); font-size: 17px; max-width: 56ch; }
 .rd-counts { display: flex; gap: 14px 42px; flex-wrap: wrap; margin-top: 30px; }
 .rd-counts > div { display: flex; flex-direction: column; }
@@ -85,7 +87,7 @@
 .rd-urgent a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .rd-urgent p + p { margin-top: 8px; max-width: 84ch; font-size: 17px; }
 .rd-why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 60px; margin-top: -60px; }
-.rd-why-h, .rd-panel-head h3 { font: 640 20px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.025em; }
+.rd-why-h, .rd-panel-head :is(h2, h3) { font: 640 20px/1.2 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.025em; }
 
 /* ── the trace: the paper runs edge to edge ── */
 .rd-trace { padding: 34px var(--m) 40px; background: color-mix(in srgb, var(--surface-2) 60%, var(--bg)); border-block: 1px solid var(--line-strong); }
@@ -139,6 +141,7 @@
 .appt-list { counter-reset: q; }
 .appt-list li { counter-increment: q; position: relative; padding: 18px 0 18px 46px; border-top: 1px solid var(--line); font: 580 clamp(17px, 1.5vw, 23px)/1.32 var(--font-display); font-variation-settings: "wdth" 104; letter-spacing: -.016em; }
 .appt-list li:first-child { border-top: 0; padding-top: 4px; }
+.appt-list small { display: block; margin-bottom: 4px; font: 640 13px/1.3 var(--font-display); letter-spacing: 0; color: var(--heart); }
 .appt-list li::before { content: counter(q); position: absolute; left: 0; color: var(--pen); }
 
 /* ── the small print ── */
@@ -188,7 +191,7 @@
   .rd-small { grid-template-columns: minmax(0, 1fr); }
   .rd-trace { padding-inline: 12px; }
   .rd-urgent { margin-bottom: -40px; padding-block: 24px; }
-  .rd-why { margin-top: -30px; }
+  .rd-why, .ph-ag-line { margin-top: -30px; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-rail { transition: none; } }
 
@@ -213,6 +216,24 @@
 .ph-sec > * { min-width: 0; }
 .ph-leads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin-top: 16px; }
 .ph-lead { padding: 10px 0; border-top: 1px solid var(--line-strong); }
+/* what didn't come through, cut out of the person's own picture */
+.ph-ag { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 56px; align-items: center; padding-block: 34px; border-block: 1px solid var(--line-strong); }
+.ph-ag:not(:has(.ph-ag-crops)) { grid-template-columns: minmax(0, 1fr); }
+.ph-ag-say { display: grid; gap: 12px; } .ph-ag-say p { max-width: 52ch; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.ph-ag-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.ph-ag-crops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 22px; }
+.ph-ag-crops[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.ph-ag-crops svg { display: block; width: 100%; height: auto; max-height: 300px; background: var(--paper); box-shadow: 0 1px 0 var(--line-strong), 0 14px 30px -18px rgb(0 0 0 / .45); }
+.ph-ag-crops li:nth-child(odd) svg { rotate: -.7deg; } .ph-ag-crops li:nth-child(even) svg { rotate: .6deg; }
+.ph-ag-crops p { margin-top: 12px; font-size: 14px; color: var(--ink-2); } .ph-ag-crops b { font-family: var(--font-hm); color: var(--ink); margin-right: 6px; }
+/* a photo stays light in the dark theme, so what is drawn over it keeps the light theme's inks */
+.on-photo { --heart: #a5311f; --ok: #2c6148; --unsure-mark: #c27d1f; --ink-3: #6c5e57; }
+.ph-ag-rest { grid-column: 1 / -1; font-size: 14px; color: var(--ink-2); }
+.ph-ag-line { margin-top: -60px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding: 20px 0; border-block: 1px solid var(--line-strong); }
+.ph-ag-line p { flex: 1 1 380px; max-width: 62ch; font-size: 17px; line-height: 1.45; color: var(--ink-2); } .ph-ag-line b { color: var(--ink); } .ph-ag-line .ph-ag-acts { margin-top: 0; }
+.ph-ag-line a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--heart); text-underline-offset: 3px; }
+@media (max-width: 860px) { .ph-ag { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .ph-ag-acts > button { flex: 1 1 100%; justify-content: center; } .ph-ag-crops { grid-template-columns: minmax(0, 1fr); } }
 .ph-line { padding: 16px 0; border-top: 1px solid var(--line-strong); }
 .ph-part { padding: 10px 0 0 22px; border-top: 1px solid var(--line); }
 @media (max-width: 560px) { .ph-leads { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

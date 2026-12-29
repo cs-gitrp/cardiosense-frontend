@@ -10,6 +10,7 @@ import { HABITS, HABIT_SOURCES } from "@/lib/cardiosense/habits";
 import { en, hinglish } from "@/lib/i18n";
 import { StatementRow } from "@/components/reading/CallList";
 import type { Statement } from "@/lib/cardiosense/types";
+import atriaCheck from "@/lib/see/atria-check.json";
 import { AtlasIndex } from "./AtlasIndex";
 import { specimenFor } from "./beats";
 import { FindingView } from "./FindingView";
@@ -224,6 +225,7 @@ function allowedFor(code: string): number[] {
     Object.keys(PREVALENCE.statements).length, // "rank r of 71"
     ...((w) => [w.right ?? 0, w.calls ?? 0, w.right != null && w.calls ? Math.round((w.right / w.calls) * 100) : 0])(inTesting({ code })), // the reader's own calls on test ECGs
     ...EXAMPLES.statements[code].map((_, k) => k + 1), // example picker
+    ...(code === "2AVB" ? [atriaCheck.isp.records, atriaCheck.isp.read, atriaCheck.isp.records - atriaCheck.isp.read, Math.floor(atriaCheck.isp.sensitivity * 100), Math.floor(atriaCheck.isp.precision * 100)] : []), // how well each P wave is found
   ];
   const text = [JSON.stringify(en), JSON.stringify(hinglish), f.me.en, f.me.hinglish, f.spot, JSON.stringify(SOURCES)].join(" ");
   return [...fromSnapshots, ...derived, ...numbersIn(text)];

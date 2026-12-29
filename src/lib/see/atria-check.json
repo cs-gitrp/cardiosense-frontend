@@ -1,0 +1,89 @@
+{
+ "ludb": {
+  "records": 176,
+  "read": 173,
+  "marked": 1401,
+  "markedInRead": 1376,
+  "found": 1365,
+  "wrong": 7,
+  "wrongLone": 0,
+  "sensitivity": 0.992,
+  "precision": 0.9949,
+  "onsetMs": {
+   "median": 8,
+   "p90": 16
+  },
+  "prMs": {
+   "median": 5,
+   "p90": 16
+  },
+  "spread": [ 0, 1, 0, 1, 3, 1, 2, 3, 7, 6, 11, 14, 10, 23, 37, 105, 334, 433, 256, 76, 22, 0, 2, 1, 0, 0, 0, 4, 6, 3, 2, 1 ],
+  "withoutP": {
+   "records": 18,
+   "refused": 18
+  },
+  "beats": {
+   "marked": 1838,
+   "found": 1838,
+   "wrong": 7
+  }
+ },
+ "isp": {
+  "records": 424,
+  "read": 407,
+  "marked": 5105,
+  "markedInRead": 4923,
+  "found": 4783,
+  "wrong": 84,
+  "wrongLone": 6,
+  "sensitivity": 0.9716,
+  "precision": 0.9827,
+  "onsetMs": {
+   "median": 12,
+   "p90": 28
+  },
+  "prMs": {
+   "median": 9,
+   "p90": 26
+  },
+  "spread": [ 0, 0, 0, 2, 3, 6, 11, 12, 26, 27, 30, 49, 44, 60, 91, 183, 572, 1016, 1034, 765, 363, 170, 102, 65, 59, 31, 21, 8, 6, 6, 5, 2 ],
+  "withoutP": {
+   "records": 51,
+   "refused": 50
+  },
+  "beats": {
+   "marked": 5948,
+   "found": 5940,
+   "wrong": 28
+  }
+ },
+ "ispTest": {
+  "records": 65,
+  "read": 62,
+  "marked": 793,
+  "markedInRead": 754,
+  "found": 730,
+  "wrong": 10,
+  "wrongLone": 0,
+  "sensitivity": 0.9682,
+  "precision": 0.9865,
+  "onsetMs": {
+   "median": 12,
+   "p90": 24
+  },
+  "prMs": {
+   "median": 8,
+   "p90": 23
+  },
+  "spread": [ 0, 0, 0, 0, 1, 0, 1, 0, 3, 2, 4, 8, 5, 14, 23, 36, 88, 144, 162, 121, 69, 25, 12, 6, 2, 2, 0, 0, 0, 0, 0, 0 ],
+  "withoutP": {
+   "records": 7,
+   "refused": 7
+  },
+  "beats": {
+   "marked": 900,
+   "found": 898,
+   "wrong": 4
+  }
+ }
+}
