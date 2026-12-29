@@ -5,8 +5,8 @@
  */
 import { SCHEMA_VERSION } from "./types";
 
-export type StoreName = "profiles" | "readings" | "analyses" | "strips" | "stripData";
-export const STORES: readonly StoreName[] = ["profiles", "readings", "analyses", "strips", "stripData"];
+export type StoreName = "profiles" | "readings" | "analyses" | "strips" | "stripData" | "experiments";
+export const STORES: readonly StoreName[] = ["profiles", "readings", "analyses", "strips", "stripData", "experiments"];
 export const DB_NAME = "cardiosense-keep";
 
 type Rec = { id: string } & Record<string, unknown>;
@@ -28,7 +28,7 @@ const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 export function memoryBackend(): KeepBackend {
   const data: Record<StoreName, Map<string, Rec>> = {
-    profiles: new Map(), readings: new Map(), analyses: new Map(), strips: new Map(), stripData: new Map(),
+    profiles: new Map(), readings: new Map(), analyses: new Map(), strips: new Map(), stripData: new Map(), experiments: new Map(),
   };
   return {
     persistent: false,
@@ -69,6 +69,7 @@ export function migrate(db: IDBDatabase, oldVersion: number) {
     s.createIndex("profileId", "profileId", { unique: false });
     db.createObjectStore("stripData", { keyPath: "id" });
   }
+  if (oldVersion < 3) db.createObjectStore("experiments", { keyPath: "id" }).createIndex("profileId", "profileId", { unique: false });
 }
 
 const done = <T,>(req: IDBRequest<T>) =>

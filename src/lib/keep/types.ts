@@ -7,11 +7,13 @@
  * Version 2 adds the watch diary, split the same way (a version 1 database gains the two stores and keeps the rest):
  *   strips    StripMeta (light)                         keyPath id, index profileId
  *   stripData { id, strip }  (the whole API answer)     keyPath id
+ * Version 3 adds heart experiments, which hold only which reading lies on which side, never a reading's numbers:
+ *   experiments Experiment                              keyPath id, index profileId
  */
 import type { Analysis, Call, DiagnosisStatus } from "../cardiosense/types";
 import type { StripMeta, WatchStrip } from "../watch/types";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const EXPORT_KIND = "cardiosense-my-heart";
 
 export interface Profile {
@@ -92,6 +94,26 @@ export interface SavedReading {
   photo?: KeptPhoto | null;
 }
 
+/** One question a person asks their own heart, and the readings laid on each side of it (keep/experiment.ts has the rules). */
+export interface Experiment {
+  id: string;
+  profileId: string;
+  measure: "hr" | "qtc";
+  /** The two sides in the person's words, each finishing "my heart is faster …": "after coffee", "without it". */
+  sides: [string, string];
+  /** Readings wanted on each side, fixed when it starts. */
+  each: number;
+  /** "pairs": one of each on the same day, compared day by day. "groups": different days, compared as two groups. */
+  design: "pairs" | "groups";
+  createdAt: string;
+  /** "r:<reading id>" or "s:<strip id>" to its side, or to null when it was left out. */
+  cards: Record<string, 0 | 1 | null>;
+  /** When the numbers were turned over; until then nothing is compared. */
+  openedAt: string | null;
+  /** The sorting was changed after the numbers had been seen. */
+  touched?: true;
+}
+
 /** The one-file export. Importing it back restores everything in it. */
 export interface ExportFile {
   kind: typeof EXPORT_KIND;
@@ -101,6 +123,8 @@ export interface ExportFile {
   readings: (ReadingMeta & { analysis: Analysis; photo?: KeptPhoto })[];
   /** From schema 2: the watch strips. Files from schema 1 have none. */
   strips?: (StripMeta & { strip: WatchStrip })[];
+  /** From schema 3: heart experiments. */
+  experiments?: Experiment[];
 }
 
 export type { Call };

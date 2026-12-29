@@ -9,9 +9,11 @@ import type { Analysis } from "../cardiosense/types";
 import { stripMoment, summarizeStrip } from "../watch/strip";
 import type { BeatTest, SavedStrip, StoredStrip, StripMeta, WatchStrip } from "../watch/types";
 import type { KeepBackend, Op } from "./backend";
+import { readExperiment } from "./experiment";
 import {
   EXPORT_KIND,
   SCHEMA_VERSION,
+  type Experiment,
   type ExportFile,
   type KeptPhoto,
   type Profile,
@@ -30,7 +32,7 @@ export const MAX_NAME = 40;
 export const MAX_NOTE = 1000;
 export const SYMPTOM_TAGS: readonly SymptomTag[] = ["palpitations", "dizziness", "tiredness", "breathlessness", "chestPain", "fainting"];
 
-export type KeepErrorCode = "nameEmpty" | "nameLong" | "nameTaken" | "noProfile" | "notFound" | "badFile" | "newerFile" | "badDate";
+export type KeepErrorCode = "nameEmpty" | "nameLong" | "nameTaken" | "noProfile" | "notFound" | "badFile" | "newerFile" | "badDate" | "badExperiment";
 export class KeepError extends Error {
   constructor(public code: KeepErrorCode, message = code) {
     super(message);
@@ -115,7 +117,7 @@ function readSource(x: unknown): ReadingSource {
   return { kind: "import" };
 }
 
-export interface ImportResult { profiles: number; readings: number; strips: number; skipped: number }
+export interface ImportResult { profiles: number; readings: number; strips: number; experiments: number; skipped: number }
 
 /** The parts of a watch strip the diary relies on; anything less is skipped on import. */
 export function looksLikeStrip(x: unknown): x is WatchStrip {
@@ -190,6 +192,7 @@ export class KeepStore {
     const ops: Op[] = [{ store: "profiles", del: id }];
     for (const r of mine) ops.push({ store: "readings", del: r.id }, { store: "analyses", del: r.id });
     for (const r of strips) ops.push({ store: "strips", del: r.id }, { store: "stripData", del: r.id });
+    for (const e of await this.experiments(id)) ops.push({ store: "experiments", del: e.id });
     await this.backend.write(ops);
     await this.profiles();
     return { readings: mine.length, strips: strips.length };
@@ -314,6 +317,7 @@ export class KeepStore {
         return { ...rest, analysis: byId.get(m.id)!, ...(photo ? { photo } : {}) };
       }),
       strips: await this.exportStrips(),
+      experiments: await this.experiments(),
     };
   }
 
@@ -394,6 +398,64 @@ export class KeepStore {
     await this.backend.write([{ store: "strips", put: meta }, { store: "stripData", put: { id: meta.id, strip: s.strip } }]);
   }
 
+  // ── heart experiments ───────────────────────────────────────────
+
+  /** One profile's experiments (or all), newest first. */
+  async experiments(profileId?: string): Promise<Experiment[]> {
+    const all = await this.backend.all<Experiment>("experiments");
+    return all.filter((e) => !profileId || e.profileId === profileId).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+  }
+
+  async startExperiment(input: Pick<Experiment, "profileId" | "measure" | "sides" | "each" | "design">): Promise<Experiment> {
+    if (!(await this.backend.get<Profile>("profiles", input.profileId))) throw new KeepError("noProfile");
+    const e = readExperiment({ ...input, createdAt: this.now().toISOString(), cards: {}, openedAt: null });
+    if (!e || e.sides[0].toLowerCase() === e.sides[1].toLowerCase()) throw new KeepError("badExperiment");
+    const made: Experiment = { id: this.newId(), profileId: input.profileId, ...e };
+    await this.backend.write([{ store: "experiments", put: made }]);
+    return made;
+  }
+
+  private async changeExperiment(id: string, change: (e: Experiment) => Experiment): Promise<Experiment> {
+    const e = await this.backend.get<Experiment>("experiments", id);
+    if (!e) throw new KeepError("notFound");
+    const next = change(e);
+    await this.backend.write([{ store: "experiments", put: next }]);
+    return next;
+  }
+
+  /** Lays a reading on a side, leaves it out (null), or picks it up again (undefined). Not while the numbers are showing. */
+  layCard(id: string, ref: string, side: 0 | 1 | null | undefined) {
+    return this.changeExperiment(id, (e) => {
+      if (e.openedAt) throw new KeepError("badExperiment");
+      const { [ref]: _was, ...cards } = e.cards;
+      void _was;
+      return { ...e, cards: side === undefined ? cards : { ...cards, [ref]: side } };
+    });
+  }
+
+  /** The numbers are turned over; the time is kept, and the sorting is closed. */
+  openExperiment(id: string) {
+    return this.changeExperiment(id, (e) => ({ ...e, openedAt: e.openedAt ?? this.now().toISOString() }));
+  }
+
+  /** Back to sorting after the numbers were seen, which the answer will say from now on. */
+  reopenExperiment(id: string) {
+    return this.changeExperiment(id, (e) => (e.openedAt ? { ...e, openedAt: null, touched: true } : e));
+  }
+
+  /** Deletes the question and its sorting, never the readings, and hands it back for undo. */
+  async deleteExperiment(id: string): Promise<Experiment> {
+    const e = await this.backend.get<Experiment>("experiments", id);
+    if (!e) throw new KeepError("notFound");
+    await this.backend.write([{ store: "experiments", del: id }]);
+    return e;
+  }
+
+  async restoreExperiment(e: Experiment): Promise<void> {
+    const home = (await this.backend.get<Profile>("profiles", e.profileId)) ? e.profileId : (await this.profiles())[0].id;
+    await this.backend.write([{ store: "experiments", put: { ...e, profileId: home } }]);
+  }
+
   /** Adds what the file holds. Same ids replace (re-importing a file never doubles it); nothing is deleted. */
   async importAll(file: unknown): Promise<ImportResult> {
     if (!isObj(file) || file.kind !== EXPORT_KIND || !Array.isArray(file.profiles) || !Array.isArray(file.readings)) {
@@ -460,9 +522,16 @@ export class KeepStore {
       ops.push({ store: "strips", put: meta }, { store: "stripData", put: { id: meta.id, strip: raw.strip } });
       strips++;
     }
+    let experiments = 0;
+    for (const raw of Array.isArray(file.experiments) ? file.experiments : []) {
+      const e = readExperiment(raw);
+      if (!e || !isObj(raw) || !isStr(raw.id) || !isStr(raw.profileId) || !profileIds.has(raw.profileId)) { skipped++; continue; }
+      ops.push({ store: "experiments", put: { id: raw.id, profileId: raw.profileId, ...e } });
+      experiments++;
+    }
     await this.backend.write(ops);
     await this.profiles();
-    return { profiles, readings, strips, skipped };
+    return { profiles, readings, strips, experiments, skipped };
   }
 
   /** Everything gone, in one step. A fresh "Me" is made the next time profiles are asked for. */
@@ -473,6 +542,7 @@ export class KeepStore {
       { store: "analyses", clear: true },
       { store: "strips", clear: true },
       { store: "stripData", clear: true },
+      { store: "experiments", clear: true },
     ]);
   }
 

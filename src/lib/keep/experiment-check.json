@@ -1,0 +1,107 @@
+{
+ "source": "MIT-BIH Normal Sinus Rhythm Database, PhysioNet",
+ "url": "https://physionet.org/content/nsrdb/1.0.0/",
+ "people": 18,
+ "hours": 437,
+ "runs": 100000,
+ "halfMinutes": 6699,
+ "falseCalls": [
+  {
+   "each": 5,
+   "groups": 4,
+   "pairs": 3.3
+  },
+  {
+   "each": 8,
+   "groups": 4.3,
+   "pairs": 3.7
+  },
+  {
+   "each": 12,
+   "groups": 4.7,
+   "pairs": 4.2
+  }
+ ],
+ "peeking": {
+  "from": 3,
+  "to": 12,
+  "falseCalls": 15.1
+ },
+ "finds": [
+  {
+   "each": 5,
+   "by": [
+    {
+     "bpm": 5,
+     "groups": 12.4,
+     "pairs": 23.8
+    },
+    {
+     "bpm": 10,
+     "groups": 37.3,
+     "pairs": 58.1
+    },
+    {
+     "bpm": 15,
+     "groups": 63.6,
+     "pairs": 80.4
+    },
+    {
+     "bpm": 20,
+     "groups": 81.1,
+     "pairs": 91.8
+    }
+   ]
+  },
+  {
+   "each": 8,
+   "by": [
+    {
+     "bpm": 5,
+     "groups": 20.1,
+     "pairs": 36.4
+    },
+    {
+     "bpm": 10,
+     "groups": 57.3,
+     "pairs": 78.4
+    },
+    {
+     "bpm": 15,
+     "groups": 83,
+     "pairs": 94.8
+    },
+    {
+     "bpm": 20,
+     "groups": 94.5,
+     "pairs": 98.9
+    }
+   ]
+  },
+  {
+   "each": 12,
+   "by": [
+    {
+     "bpm": 5,
+     "groups": 28.9,
+     "pairs": 49.5
+    },
+    {
+     "bpm": 10,
+     "groups": 72.8,
+     "pairs": 90.8
+    },
+    {
+     "bpm": 15,
+     "groups": 93.1,
+     "pairs": 99.1
+    },
+    {
+     "bpm": 20,
+     "groups": 98.7,
+     "pairs": 99.9
+    }
+   ]
+  }
+ ]
+}

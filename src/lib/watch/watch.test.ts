@@ -94,12 +94,12 @@ describe("store: watch strips", () => {
     expect(await s.strips()).toHaveLength(0);
   });
 
-  it("exports strips with schema 2, imports them back, and still reads schema 1 files", async () => {
+  it("exports strips with the file, imports them back, and still reads schema 1 files", async () => {
     const s = fresh();
     const papa = await s.addProfile("Papa");
     await s.saveStrips(papa.id, strips().slice(0, 3), BT);
     const file = JSON.parse(JSON.stringify(await s.exportAll()));
-    expect(file.schema).toBe(2);
+    expect(file.schema).toBe(3);
     expect(file.strips).toHaveLength(3);
     const t = new KeepStore(memoryBackend());
     expect(await t.importAll(file)).toMatchObject({ profiles: 2, strips: 3, skipped: 0 });
@@ -108,7 +108,7 @@ describe("store: watch strips", () => {
     expect((await new KeepStore(memoryBackend()).importAll(file)).skipped).toBe(1);
     const v1 = { kind: EXPORT_KIND, schema: 1, exportedAt: "x", profiles: [{ id: "a", name: "A", createdAt: "2026-01-01" }], readings: [] };
     expect(await new KeepStore(memoryBackend()).importAll(v1)).toMatchObject({ profiles: 1, strips: 0 });
-    await expect(new KeepStore(memoryBackend()).importAll({ ...v1, schema: 3 })).rejects.toMatchObject({ code: "newerFile" });
+    await expect(new KeepStore(memoryBackend()).importAll({ ...v1, schema: 4 })).rejects.toMatchObject({ code: "newerFile" });
   });
 });
 

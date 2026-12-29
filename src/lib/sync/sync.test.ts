@@ -125,6 +125,17 @@ describe("sync", () => {
     expect(await b.readings()).toHaveLength(0);
   });
 
+  it("carries an experiment with its sorting, and its changes, to the other device", async () => {
+    const a = device(), b = device(), key = (await syncKey(newRecoveryKey(), "alice"));
+    const e = await a.startExperiment({ profileId: (await a.profiles())[0].id, measure: "hr", sides: ["after coffee", "without it"], each: 5, design: "groups" });
+    await asDevice("a", () => syncNow(a, key, "alice", "alice"));
+    expect(await asDevice("b", () => syncNow(b, key, "alice", "alice"))).toMatchObject({ added: 1, unreadable: 0 });
+    await b.layCard(e.id, "s:one", 1);
+    await asDevice("b", () => syncNow(b, key, "alice", "alice"));
+    expect(await asDevice("a", () => syncNow(a, key, "alice", "alice"))).toMatchObject({ updated: 1 });
+    expect((await a.experiments())[0].cards).toEqual({ "s:one": 1 });
+  });
+
   it("sends a reading removed elsewhere again only when asked", async () => {
     const a = device(), b = device(), key = await syncKey(newRecoveryKey(), "alice");
     const saved = await put(a, "Keep");

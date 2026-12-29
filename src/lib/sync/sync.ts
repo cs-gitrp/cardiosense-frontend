@@ -1,6 +1,6 @@
 /**
  * Keeping My heart the same on several devices, through /v1/readings (backend api/readings.py): the server holds only
- * ciphertext, at most 50 items per account, ~2.8 MB each. Every reading and every watch strip travels as its own sealed
+ * ciphertext, at most 50 items per account, ~2.8 MB each. Every reading, watch strip and experiment travels as its own sealed
  * one-item export file, opened on the other side by the ordinary import, so a synced copy is exactly what an export and
  * import would have made.
  *
@@ -28,7 +28,7 @@ export type SyncProblem =
 export class SyncError extends Error { constructor(public problem: SyncProblem) { super(problem.k); } }
 
 export interface Remote { id: string; bytes: number; created_at: string; updated_at: string }
-export interface Item { id: string; kind: "reading" | "strip"; localId: string; title: string }
+export interface Item { id: string; kind: "reading" | "strip" | "experiment"; localId: string; title: string }
 export interface SyncResult {
   added: number; updated: number; sent: number; removed: number; kept: number;
   notSent: number; tooLarge: string[]; unreadable: number;
@@ -54,9 +54,9 @@ export function loadState(account: string): State {
 const saveState = (account: string, s: State) => { try { localStorage.setItem(stateKey(account), JSON.stringify(s)); } catch { /* private mode */ } };
 export const forgetState = (account: string) => { try { localStorage.removeItem(stateKey(account)); } catch { /* nothing */ } };
 
-/** The id an item has on the server (^[A-Za-z0-9_-]{8,64}$); readings and strips can never collide. */
+/** The id an item has on the server (^[A-Za-z0-9_-]{8,64}$); the three kinds can never collide. */
 export const syncId = (kind: Item["kind"], localId: string) =>
-  `${kind === "reading" ? "r" : "s"}-${localId.replace(/[^A-Za-z0-9_-]/g, "_")}`.slice(0, 64).padEnd(8, "_");
+  `${{ reading: "r", strip: "s", experiment: "e" }[kind]}-${localId.replace(/[^A-Za-z0-9_-]/g, "_")}`.slice(0, 64).padEnd(8, "_");
 
 // ── the API ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function call(path: string, token: string, init: RequestInit = {}) {
@@ -98,10 +98,11 @@ export async function writeKeyCheck(key: CryptoKey, token: string): Promise<void
 
 // ── items on this device ────────────────────────────────────────────────────────────────────────────────────────────
 export async function localItems(store: KeepStore): Promise<Item[]> {
-  const [readings, strips] = await Promise.all([store.readings(), store.strips()]);
+  const [readings, strips, experiments] = await Promise.all([store.readings(), store.strips(), store.experiments()]);
   return [
     ...readings.map((m): Item => ({ id: syncId("reading", m.id), kind: "reading", localId: m.id, title: m.title })),
     ...strips.map((s): Item => ({ id: syncId("strip", s.id), kind: "strip", localId: s.id, title: s.file })),
+    ...experiments.map((e): Item => ({ id: syncId("experiment", e.id), kind: "experiment", localId: e.id, title: `${e.sides[0]} or ${e.sides[1]}` })),
   ];
 }
 
@@ -115,6 +116,10 @@ async function oneFile(store: KeepStore, item: Item): Promise<ExportFile | null>
     const { photoBytes: _p, bytes: _b, ...meta } = r.meta;     // sizes are worked out again on import
     void _p; void _b;
     return { ...emptyFile(), profiles: [person], readings: [{ ...meta, bytes: 0, analysis: r.analysis }] };
+  }
+  if (item.kind === "experiment") {
+    const e = (await store.experiments()).find((x) => x.id === item.localId), who = e && people.find((p) => p.id === e.profileId);
+    return e && who ? { ...emptyFile(), schema: 3, profiles: [who], experiments: [e] } : null;
   }
   const s = await store.strip(item.localId);
   const person = s && people.find((p) => p.id === s.meta.profileId);
@@ -162,7 +167,7 @@ export async function syncNow(store: KeepStore, key: CryptoKey, token: string, a
         const file = await openFile(await getSealed(r.id, token), key);           // a WrongKey stops the sync: said plainly
         try {
           const got = await store.importAll(file);
-          if (got.readings + got.strips === 0) { res.unreadable++; continue; }
+          if (got.readings + got.strips + got.experiments === 0) { res.unreadable++; continue; }
         } catch { res.unreadable++; continue; }
         here = new Map((await localItems(store)).map((i) => [i.id, i]));
         const now = here.get(r.id), fp = now && await fpOf(store, now);
@@ -224,7 +229,7 @@ export function sendAgain(account: string, ids: string[]) {
 }
 /** …or remove them here too. */
 export async function removeHere(store: KeepStore, account: string, items: Item[]) {
-  for (const i of items) await (i.kind === "reading" ? store.deleteReading(i.localId) : store.deleteStrip(i.localId));
+  for (const i of items) await (i.kind === "reading" ? store.deleteReading(i.localId) : i.kind === "strip" ? store.deleteStrip(i.localId) : store.deleteExperiment(i.localId));
   sendAgain(account, items.map((i) => i.id));
 }
 
