@@ -14,7 +14,7 @@ import { called, groups, pairs, tAt, variance, type Gap } from "./gap";
 import type { Experiment, ReadingMeta } from "./types";
 
 export const EACH = [5, 8, 12] as const;
-export const MAX_SIDE = 32;
+export const MAX_SIDE = 40;
 
 export type Side = 0 | 1;
 export interface Card {
@@ -175,21 +175,26 @@ export function wordsOf(e: Pick<Experiment, "measure" | "sides">, a: Answer, who
   };
 }
 
-/** What in these very readings could have made the difference instead: only what is true of them. */
-export function doubts(e: Experiment, a: Answer): { id: string; text: string }[] {
-  const out: { id: string; text: string }[] = [], [x, y] = e.sides, [A, B] = a.cards;
-  const looks = [...A, ...B].filter((c) => c.look).length;
-  if (looks) out.push({ id: "look", text: `${looks === 1 ? "On one of these the rhythm" : `On ${looks} of these the rhythm`} looked like atrial fibrillation. That matters more than this experiment: open ${looks === 1 ? "it" : "them"}, and show a doctor.` });
+/** The question itself is about the time of day ("in the evening" against "in the morning"): the hour is no surprise then. */
+const HOUR = /\b(in the|at|around|by|before) (the )?(early |late |small )?(morning|evening|afternoon|night|noon|midday|midnight|bedtime|dawn|hours)\b|\bo['’]?clock\b|\b\d{1,2} ?(am|pm)\b/i;
+
+/** What in these very readings could have made the difference instead, or hidden one: only what is true of them. */
+export interface Doubt { id: string; text: string; /** the readings it is about, to open */ cards?: Card[] }
+export function doubts(e: Experiment, a: Answer): Doubt[] {
+  const out: Doubt[] = [], [x, y] = e.sides, [A, B] = a.cards, hours = HOUR.test(x) && HOUR.test(y);
+  const why = a.verdict ? "could be the reason" : "could be hiding a difference, or making one";
+  const look = [...A, ...B].filter((c) => c.look);
+  if (look.length) out.push({ id: "look", cards: look, text: `${look.length === 1 ? "On one of these the rhythm" : `On ${look.length} of these the rhythm`} looked like atrial fibrillation. That matters more than this experiment: open ${look.length === 1 ? "it" : "them"}, and show a doctor.` });
   const clocks = [A, B].map((s) => s.flatMap((c) => (c.clock == null ? [] : [c.clock])));
-  if (clocks.every((c) => c.length >= 3)) {
+  if (!hours && clocks.every((c) => c.length >= 3)) {
     const [p, q] = clocks.map(middle), apart = Math.min(Math.abs(p - q), 1440 - Math.abs(p - q));
-    if (apart >= 180) out.push({ id: "clock", text: `The readings ${x} were made around ${time(p)}, and the ones ${y} around ${time(q)}. A heart’s rate changes over the day by itself, so the hour could be the reason.` });
+    if (apart >= 180) out.push({ id: "clock", text: `On average, the readings ${x} were made at ${time(p)} and the ones ${y} at ${time(q)}. A heart’s rate changes over the day by itself, so the hour ${why}.` });
   }
   const at = [A, B].map((s) => s.flatMap((c) => (c.at == null ? [] : [c.at])));
   if (e.design === "groups" && at[0].length === A.length && at[1].length === B.length && (Math.max(...at[0]) < Math.min(...at[1]) || Math.max(...at[1]) < Math.min(...at[0]))) {
-    out.push({ id: "order", text: "Every reading on one side was made before the first one on the other. Anything else that changed in between could be the reason. Next time, mix the days." });
+    out.push({ id: "order", text: `Every reading on one side was made before the first one on the other. Anything else that changed in between ${why}. Next time, mix the days.` });
   }
-  if (e.design === "pairs" && A.length > 0 && A.every((c, i) => c.clock != null && B[i].clock != null)) {
+  if (!hours && e.design === "pairs" && A.length > 0 && A.every((c, i) => c.clock != null && B[i].clock != null)) {
     const later = A.filter((c, i) => c.clock! > B[i].clock!).length;
     if (later === A.length || later === 0) out.push({ id: "second", text: `The reading ${later ? x : y} always came second. Try a few days of two readings with nothing in between, to see what the wait does by itself.` });
   }

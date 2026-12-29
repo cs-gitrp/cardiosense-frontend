@@ -17,6 +17,7 @@ export const ROOMS: readonly { verb: string; places: readonly Place[] }[] = [
   { verb: "Keep", places: [
     { href: "/my-heart", name: "My heart", what: "Your readings over time, on this device" },
     { href: "/my-heart/watch", name: "Watch diary", what: "Every strip, day by day" },
+    { href: "/my-heart/experiments", name: "Experiments", what: "Ask your own heart a question" },
   ] },
   { verb: "Ask", places: [
     { href: "/guide", name: "CardioBot", what: "A conversation about hearts, with sources" },

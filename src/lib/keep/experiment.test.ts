@@ -127,8 +127,18 @@ describe("what could have made it instead: only what is true of these readings",
   it("the hour of the day, round midnight too", () => {
     const { e, t } = laid(five, five, {}, (s, i) => day(11 + 2 * i + s, s ? "19:00" : "08:00"));
     expect(ids(e, t)).toEqual(["clock"]);
+    // no difference was found, so there is none to explain away: the hour may be hiding one
+    expect(doubts(e, answerOf(e, t)!)[0].text).toMatch(/made at 08:00 and the ones .* at 19:00\..*could be hiding a difference, or making one\.$/);
+    const far = laid(five, five.map((v) => v + 30), {}, (s, i) => day(11 + 2 * i + s, s ? "19:00" : "08:00"));
+    expect(doubts(far.e, answerOf(far.e, far.t)!)[0].text).toMatch(/could be the reason\.$/);
     const night = laid(five, five, {}, (s, i) => day(11 + 2 * i + s, i % 2 ? "23:30" : "00:30"));
     expect(ids(night.e, night.t)).toEqual([]);
+  });
+  it("says nothing about the hour when the hour is the question", () => {
+    const { e, t } = laid(five, five, { design: "pairs", sides: ["in the evening", "in the morning"] }, (s, i) => day(11 + i, s ? "08:00" : "19:00"));
+    expect(ids(e, t)).toEqual([]);
+    const night = laid(five, five, { sides: ["after a bad night", "after a good one"] }, (s, i) => day(11 + 2 * i + s, s ? "19:00" : "08:00"));
+    expect(ids(night.e, night.t)).toEqual(["clock"]);
   });
   it("one side all before the other", () => { const { e, t } = laid(five, five, {}, (s, i) => day(11 + 5 * s + i)); expect(ids(e, t)).toEqual(["order"]); });
   it("same-day readings always in the same order", () => {

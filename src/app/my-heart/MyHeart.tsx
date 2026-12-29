@@ -10,7 +10,7 @@ import { LifeStrip } from "@/components/keep/LifeStrip";
 import { NameForm, ProfileChoice } from "@/components/keep/Profiles";
 import { Toast } from "@/components/keep/Toast";
 import { formatDay, mutate, useKeepQuery, useProfileName } from "@/components/keep/useKeep";
-import { PrintoutsDoor, SyncDoor, WatchDoor } from "@/components/keep/WatchDoor";
+import { ExperimentDoor, PrintoutsDoor, SyncDoor, WatchDoor } from "@/components/keep/WatchDoor";
 import { WhenForm } from "@/components/keep/WhenForm";
 import { useReducedMotion } from "@/components/see/hooks";
 import { Working } from "@/components/system/States";
@@ -27,7 +27,7 @@ export default function MyHeart() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), readings: await s.readings(), strips: await s.strips() }), []);
+  const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), readings: await s.readings(), strips: await s.strips(), experiments: await s.experiments() }), []);
   const [ask, setAsk] = useState<Ask>(null);
   const [note, setNote] = useState<Note>(null);
   const [selecting, setSelecting] = useState(false);
@@ -41,7 +41,7 @@ export default function MyHeart() {
   if (q.state === "loading") return <Working label={t("keep.loading")} />;
   if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
 
-  const { profiles, readings, strips } = q.data;
+  const { profiles, readings, strips, experiments } = q.data;
   const counts: Record<string, number> = {};
   for (const r of readings) counts[r.profileId] = (counts[r.profileId] ?? 0) + 1;
   for (const s of strips) counts[s.profileId] = (counts[s.profileId] ?? 0) + 1;
@@ -49,6 +49,7 @@ export default function MyHeart() {
   const current: Profile = profiles.find((p) => p.id === wanted) ?? profiles.find((p) => counts[p.id]) ?? profiles[0];
   const mine = readings.filter((r) => r.profileId === current.id);
   const myStrips = strips.filter((s) => s.profileId === current.id);
+  const asked = experiments.filter((e) => e.profileId === current.id);
   const nobody = readings.length === 0 && strips.length === 0;
 
   const self = current.self && current.name === "Me", who = name(current);
@@ -120,6 +121,7 @@ export default function MyHeart() {
 
       <div className="kp-parts">
         <WatchDoor profileId={current.id} count={myStrips.length} />
+        <ExperimentDoor profileId={current.id} running={asked.filter((e) => !e.openedAt).length} done={asked.filter((e) => e.openedAt).length} />
         <PrintoutsDoor profileId={current.id} />
         <SyncDoor />
         <DataPanel onMessage={(m) => setNote({ message: m })} />

@@ -244,6 +244,15 @@ describe("My heart page", () => {
     expect(screen.getByTestId("usage").textContent).toMatch(/No readings stored yet/);
   });
 
+  it("counts everything kept, not only 12-lead readings", async () => {
+    await store.profiles();
+    await store.startExperiment({ profileId: "self", measure: "hr", sides: ["after coffee", "before it"], each: 5, design: "pairs" });
+    const { default: MyHeart } = await import("@/app/my-heart/MyHeart");
+    renderIn("me", <MyHeart />);
+    await waitFor(() => expect(screen.getByTestId("usage").textContent).toMatch(/^Kept in this browser: 1 experiment, about /));
+    expect(screen.getByRole("button", { name: "Export everything" })).toHaveProperty("disabled", false);
+  });
+
   it("lists a person's readings and undoes a delete", async () => {
     await saved();
     const { default: MyHeart } = await import("@/app/my-heart/MyHeart");

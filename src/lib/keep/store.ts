@@ -546,12 +546,13 @@ export class KeepStore {
     ]);
   }
 
-  async usage(): Promise<{ readings: number; strips: number; bytes: number; photos: number }> {
+  async usage(): Promise<{ readings: number; strips: number; experiments: number; bytes: number; photos: number }> {
     const all = await this.backend.all<ReadingMeta>("readings");
     const strips = await this.backend.all<StripMeta>("strips");
     return {
       readings: all.length,
       strips: strips.length,
+      experiments: (await this.experiments()).length,
       photos: all.filter((r) => r.photoBytes).length,
       bytes: all.reduce((s, r) => s + (r.bytes || 0) + 600, 0) + strips.reduce((s, r) => s + (r.bytes || 0) + 600, 0),
     };

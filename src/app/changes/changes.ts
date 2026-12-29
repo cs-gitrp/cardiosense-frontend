@@ -6,13 +6,13 @@ export interface Day { date: string; changes: Change[] }
 /** What we are working on now: the only place on the site that talks about what isn't here yet. Three at most; take one out
  *  the day it ships and put it in the log below. */
 export const NEXT: { title: string; what: string }[] = [
-  { title: "Experiments on your own heart", what: "Coffee or no coffee, a walk or a rest. Record both, and see whether your heart noticed and how sure that is." },
   { title: "A beat that goes missing", what: "The living heart will show second-degree block: the signal that gets through later and later, and then not at all." },
   { title: "Pocket ECG recorders", what: "Strips from a KardiaMobile, read straight from the PDF its app gives you." },
 ];
 
 export const CHANGES: Day[] = [
   { date: "2026-12-29", changes: [
+    { kind: "new", title: "Ask your own heart", what: "Coffee or no coffee, a walk or a rest: record a few each way, sort them face down like cards, and turn them over together. You get the difference and how sure it is, by a rule we tried on 437 hours of real heartbeats.", href: "/my-heart/experiments" },
     { kind: "new", title: "We counted every answer", what: "Seven numbers, each drawn out of its own tests: one dot for every call, heartbeat or photo, and the wrong ones left in plain sight. Scroll, and the whole crowd runs through a heartbeat into the next number.", href: "/evidence" },
     { kind: "new", title: "What needs a doctor today comes first", what: "A few patterns on an ECG shouldn't wait. When your recording shows one, that is the first thing on the page, with why and what to say. When two readers disagree about something serious, it says so instead of staying quiet.", href: "/read" },
     { kind: "new", title: "How you feel comes before any result", what: "Every reading now carries the signs that mean call 112, whatever the ECG shows, with the sources they come from." },

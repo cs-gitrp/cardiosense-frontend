@@ -20,6 +20,20 @@ export function WatchDoor({ profileId, count }: { profileId: string; count: numb
   );
 }
 
+/** Heart experiments: a question to one's own heart, answered from these readings. */
+export function ExperimentDoor({ profileId, running, done }: { profileId: string; running: number; done: number }) {
+  const say = [running > 0 && (running === 1 ? "one on the table" : `${running} on the table`), done > 0 && (done === 1 ? "one answered" : `${done} answered`)].filter(Boolean).join(", ");
+  return (
+    <section className="kp-part" aria-labelledby="xd-card">
+      <h2 id="xd-card" className="display-m">Ask it a question</h2>
+      <p className="kp-part-say">Does coffee speed it up? Does a walk settle it? Record a few each way, and see the difference and how sure it is.{say && ` ${say[0].toUpperCase()}${say.slice(1)}.`}</p>
+      <div className="kp-part-acts">
+        <Link href={`/my-heart/experiments?p=${encodeURIComponent(profileId)}`} className="btn-secondary">{say ? "Open your experiments" : "Try an experiment"} <ArrowRight size={15} aria-hidden /></Link>
+      </div>
+    </section>
+  );
+}
+
 /** Old printouts, many at once: the door to /my-heart/photos for this person. */
 export function PrintoutsDoor({ profileId }: { profileId: string }) {
   const p = encodeURIComponent(profileId);
