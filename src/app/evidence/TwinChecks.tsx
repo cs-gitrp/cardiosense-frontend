@@ -39,10 +39,11 @@ export function TwinChecks() {
   return (
     <section className="ev-sec" aria-labelledby="tw-h" id="normal-twin">
       <div className="ev-head">
-        <h2 id="tw-h" className="display-m">Next to a normal ECG: {passed} of {rows.length} checks passed</h2>
+        <h2 id="tw-h" className="display-m">Next to a normal ECG, and no mark we can&rsquo;t prove</h2>
         <p className="lede">
           Each reading can sit beside another person&rsquo;s normal ECG, one of {c?.library ? int(c.library.n) : "thousands of"} that
           cardiologists called normal. The rules were written before the test, on {int(v.people)} people it had never seen.
+          {" "}{passed} of {rows.length} checks met their bar, and the page keeps to what it can stand behind.
         </p>
       </div>
       <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Checks for the normal ECG comparison">

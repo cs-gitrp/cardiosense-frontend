@@ -12,7 +12,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it("lists every check with its result, failures included, and says why nothing is marked", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(card))));
   render(<TwinChecks />);
-  expect(await screen.findByRole("heading", { name: /4 of 8 checks passed/ })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: /no mark we can’t prove/ })).toBeTruthy();
+  expect(screen.getByText(/4 of 8 checks met their bar/)).toBeTruthy();
   expect(screen.getAllByText("failed")).toHaveLength(4);
   expect(screen.getByText(/27 in 100/)).toBeTruthy();
   expect(screen.getByText(/About 3 in 10 of the normal ECGs/)).toBeTruthy();

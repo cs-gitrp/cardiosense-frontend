@@ -28,7 +28,7 @@ export const labEn = {
     noChange: "No finding changed its call.",
     from: "{from} → {to}",
     clean: "Undamaged",
-    limit: "Each change is read on the server; to stay within its limits a new reading starts a moment after you stop moving a slider.",
+    limit: "A new reading starts a moment after you let go.",
   },
   limits: {
     title: "What CardioSense won’t do",
@@ -108,7 +108,7 @@ export const labHinglish: typeof labEn = {
     noChange: "Kisi finding ka call nahi badla.",
     from: "{from} → {to}",
     clean: "Bina kharabi",
-    limit: "Har badlav server par padha jaata hai; uski limit mein rehne ke liye slider chhodne ke thodi der baad nayi reading shuru hoti hai.",
+    limit: "Slider chhodne ke thodi der baad nayi reading shuru hoti hai.",
   },
   limits: {
     title: "CardioSense kya nahi karega",

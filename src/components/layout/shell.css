@@ -41,7 +41,9 @@ body:has(.night-under) .cs-top:not([data-solid]):not([data-open]) { background: 
 .cs-foot-rooms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px; padding-inline: var(--m); }
 .cs-foot-rooms p { font: 640 17px/1.2 var(--font-display); font-variation-settings: "wdth" 110; letter-spacing: -.02em; margin-bottom: 8px; }
 .cs-foot-rooms a { display: inline-block; padding: 3.5px 0; font-size: 15px; color: var(--ink-2); } .cs-foot-rooms a:hover { color: var(--heart); }
-.cs-fine { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); padding: 20px var(--m) 26px; }
+.cs-fine { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3);
+  /* the last line stays clear of CardioBot, who waits in that corner */
+  padding: 20px max(var(--m), 104px) 26px var(--m); }
 .cs-fine nav { display: flex; gap: 20px; flex-wrap: wrap; } .cs-fine a { color: var(--ink-2); } .cs-fine a:hover { color: var(--heart); }
 
 .cs-foot .wm { position: relative; margin: 90px var(--m) 0; min-height: 60px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
