@@ -8,13 +8,15 @@
 .bk-h { font: 640 17px/1.25 var(--font-display); font-variation-settings: "wdth" 108; letter-spacing: -.015em; }
 .bk-hint { font-size: 15px; line-height: 1.45; color: var(--ink-3); }
 
-.bk-slider { display: block; padding-bottom: 14px; }
+/* the line the knob runs on is the harm itself: the further you drag, the more it shakes */
+.bk-slider { display: grid; grid-template-columns: 100%; padding-bottom: 12px; }
+.bk-slider > svg, .bk-slider > input { grid-area: 2 / 1; }
+.bk-slider > input { height: 44px; margin-top: 2px; background: none; }
 .bk-slider > span { display: flex; align-items: baseline; justify-content: space-between; font-size: 17px; color: var(--ink-2); }
 .bk-slider em { font: normal 600 15px var(--font-hm); color: var(--ink); }
-.bk-slider svg { display: block; width: 100%; height: 40px; margin-top: 4px; }
+.bk-slider svg { display: block; width: 100%; height: 40px; margin-top: 4px; pointer-events: none; }
 .bk-slider path { fill: none; stroke: var(--ink-3); stroke-width: 1.6; transition: stroke .3s; }
 .bk-slider path[data-on] { stroke: var(--pen); }
-.bk-slider input { display: block; width: 100%; height: 30px; margin: 0; accent-color: var(--pen); cursor: pointer; }
 .bk-part { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
 .bk-part .bk-h + .bk-hint { margin-bottom: 12px; }
 .bk-part .bk-h + [role="radiogroup"] { margin-top: 12px; }

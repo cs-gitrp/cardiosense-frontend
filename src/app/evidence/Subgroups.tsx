@@ -12,6 +12,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
+import { facts } from "@/components/ui/facts";
 
 export const GROUP_KEY: Record<string, Key> = {
   all: "hood.ev.sub.group.all",
@@ -75,7 +76,7 @@ export function SubgroupsBody({ s }: { s: Subgroups }) {
         </div>
       </div>
       <div className="ev-groups">
-        <div className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.sub.cols.group")}>
+        <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.sub.cols.group")}>
           <table style={{ minWidth: 520 }}>
             <thead><tr>
               <th scope="col">{t("hood.ev.sub.cols.group")}</th><th scope="col">{t("hood.ev.sub.cols.macro")}</th><th scope="col">{t("hood.ev.sub.cols.n")}</th><th scope="col">{t("hood.ev.sub.cols.stmts")}</th>
@@ -141,7 +142,7 @@ function PerFinding({ s }: { s: Subgroups }) {
         </label>
         <Segmented label={t("hood.ev.sub.by")} value={dim} onChange={setDim} options={[{ value: "sex", label: t("hood.ev.sub.bySex") }, { value: "age", label: t("hood.ev.sub.byAge") }]} />
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.sub.per")}>
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.sub.per")}>
         <table style={{ minWidth: dim === "age" ? 860 : 640 }}>
           <thead><tr><th scope="col">{t("hood.ev.sub.finding")}</th>{cols.map((g) => <th key={g} scope="col">{t(GROUP_KEY[g])}</th>)}</tr></thead>
           <tbody>

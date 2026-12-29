@@ -140,6 +140,7 @@ export const hoodEn = {
       table: {
         title: "{model}: statement by statement",
         lead: "{dataset}, {n} ECGs. Sensitivity, specificity and PPV are at each statement’s own cut-off ({rule}).",
+        leadMe: "{n} ECGs from people the models never learned from, each finding scored by itself. 1 is a perfect ranking, 0.5 is a coin toss.",
         ruleDefault: "chosen on fold 9",
         find: "Find a statement",
         sort: "Sort by",
@@ -155,7 +156,7 @@ export const hoodEn = {
         noCut: "no cut-off",
         noMatch: "No statement matches “{q}”.",
         foot: "AUC: how well the statement is ranked, 1 = perfectly, 0.5 = chance. Statements with fewer than 10 positive test ECGs are marked and listed after the rest when sorting by AUC: their numbers could be far off.",
-        misreads: "misreads",
+        misreads: "Misreads",
       },
       lead: {
         me: "How well each model read ECGs it never saw while learning, whether that holds for women and men and for every age, where it was tested abroad, and where it went wrong.",
@@ -492,6 +493,7 @@ export const hoodHinglish: typeof hoodEn = {
       table: {
         title: "{model}: har statement",
         lead: "{dataset}, {n} ECGs. Sensitivity, specificity aur PPV har statement ke apne cut-off par hain ({rule}).",
+        leadMe: "{n} ECGs un logon ke jinse models ne kabhi nahi seekha, har finding ka apna score. 1 matlab perfect ranking, 0.5 matlab coin toss.",
         ruleDefault: "fold 9 par chuna gaya",
         find: "Statement dhoondhein",
         sort: "Kaise lagayein",
@@ -507,7 +509,7 @@ export const hoodHinglish: typeof hoodEn = {
         noCut: "koi cut-off nahi",
         noMatch: "“{q}” se koi statement match nahi hua.",
         foot: "AUC: statement kitne achhe se rank hua, 1 = bilkul sahi, 0.5 = tukka. 10 se kam positive test ECGs wale statements mark kiye gaye hain aur AUC se lagaane par baaki ke baad aate hain: unke numbers kaafi galat ho sakte hain.",
-        misreads: "galtiyan",
+        misreads: "Galtiyan",
       },
       lead: {
         me: "Har model ne woh ECGs kitne achhe se padhe jo usne seekhte waqt kabhi nahi dekhe, kya yeh auraton aur mardon dono ke liye aur har umar mein sahi hai, videsh mein kahan test hua, aur kahan galti hui.",

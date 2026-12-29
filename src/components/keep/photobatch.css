@@ -32,7 +32,6 @@
 .pb-ambig { display: grid; gap: 4px; font-size: 15px; }
 .pb-ambig legend { font-size: 13px; color: var(--unsure); margin-bottom: 4px; }
 .pb-ambig label, .pb-check { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink); cursor: pointer; }
-.pb-check input, .pb-ambig input { width: 18px; height: 18px; accent-color: var(--heart); }
 .pb-open { font-size: 15px; }
 .pb-x { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink-3); }
 .pb-x:hover { color: var(--ink); background: var(--surface-2); }

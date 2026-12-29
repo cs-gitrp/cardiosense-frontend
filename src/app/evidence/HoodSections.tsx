@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
 import { MoreRows, useMore } from "./MoreRows";
 import { Whisker } from "./Whisker";
+import { facts } from "@/components/ui/facts";
 
 export const SERVED_ORDER = ["georgia_us", "cpsc2018_china", "chapman_shaoxing_china", "ningbo_china", "sph_shandong_china"] as const;
 type Served = { n_files: number; answered: number };
@@ -93,7 +94,7 @@ export function CriteriaSection() {
         <h2 id="crit-h" className="display-m">{t("hood.ev.crit.title")}</h2>
         <p className="lede">{t(`hood.ev.crit.lead.${lens}`, { n: int(criteria.folds["10"].n_records), boot: int(criteria.bootstrap) })}</p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="Each rule’s results">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Each rule’s results">
         <table style={{ minWidth: 820 }}>
           <thead><tr>
             <th scope="col">{t("hood.ev.crit.cols.rule")}</th><th scope="col">{t("hood.ev.crit.cols.pos")}</th><th scope="col">{t("hood.ev.crit.cols.sens")}</th>

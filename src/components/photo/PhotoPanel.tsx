@@ -45,7 +45,7 @@ export function PhotoPanel({ a, src, signal, again }: { a: PhotoAnalysis; src: s
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <label className="inline-flex cursor-pointer items-center gap-2 text-ink-2">
-              <input type="checkbox" className="h-4 w-4 accent-[color:var(--heart)]" checked={traces} onChange={(e) => setTraces(e.target.checked)} />
+              <input type="checkbox" checked={traces} onChange={(e) => setTraces(e.target.checked)} />
               {t("photo.panel.showTraces")}
             </label>
             <button type="button" className="btn-ghost inline-flex items-center gap-1.5" aria-label={t("photo.panel.turnLabel")}

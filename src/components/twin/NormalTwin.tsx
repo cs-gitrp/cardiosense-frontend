@@ -17,6 +17,7 @@ import type { Twin, TwinDifference, TwinSegment } from "./types";
 import {
   INTERVAL, INTRO, NOT_HERE, NOT_SAVED, personText, relaxedText, TITLE, UNAVAILABLE_TITLE,
 } from "./words";
+import { facts } from "@/components/ui/facts";
 
 export interface NormalTwinProps {
   /** The reading's `twin` field (use `twinOf(analysis)`): undefined = the saved reading has none, null = this server
@@ -162,7 +163,7 @@ function Numbers({ twin, rows, lens }: { twin: Twin; rows: TwinDifference[]; len
   const rate = m.heart_rate_bpm, axis = m.axis_deg;
   const order = ["pr_ms", "qrs_ms", "qtc_ms"];
   return (
-    <div className="tbl" tabIndex={0} role="region" aria-label="The numbers"><table>
+    <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="The numbers"><table>
       <caption className="nt-legend">The numbers</caption>
       <thead>
         <tr>

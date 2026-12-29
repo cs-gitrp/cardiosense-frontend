@@ -8,8 +8,10 @@ import { auc, modelLabel, pct } from "@/lib/cardiosense/reading";
 import { slugFor } from "@/lib/cardiosense/findings/slug";
 import { Segmented } from "@/components/ui/Segmented";
 import { useT } from "@/lib/i18n/useT";
+import { useLens } from "@/lib/prefs/useLens";
 import { MoreRows, useMore } from "./MoreRows";
 import { Whisker } from "./Whisker";
+import { facts } from "@/components/ui/facts";
 
 const LO = 0.4, HI = 1, few = (s: StatementEvidence) => (s.test?.positives ?? 0) < 10;
 type SortKey = "name" | "auc" | "positives";
@@ -22,7 +24,7 @@ export function swarm(xs: number[], gap: number): number[] {
 }
 
 export function Ladder({ m }: { m: ModelInfo }) {
-  const t = useT();
+  const t = useT(), lens = useLens();
   const [q, setQ] = useState(""), [sort, setSort] = useState<SortKey>("auc"), [on, setOn] = useState<string | null>(null);
   const all = useMemo(() => m.statements.filter((s) => s.test?.auc != null), [m]);
   const x = (v: number) => ((v - LO) / (HI - LO)) * 100, wide = useMemo(() => swarm(all.map((s) => x(s.test!.auc!)), 1.45), [all]), slim = useMemo(() => swarm(all.map((s) => x(s.test!.auc!)), 4), [all]);
@@ -40,12 +42,12 @@ export function Ladder({ m }: { m: ModelInfo }) {
     <section className="ev-sec" aria-labelledby="stmt-h" id="findings">
       <div className="ev-head">
         <h2 id="stmt-h" className="display-m">{all.length} findings, from a coin toss to perfect</h2>
-        <p className="lede">{t("hood.ev.table.lead", { dataset: m.test.dataset, n: n ? n.toLocaleString("en-US") : "–", rule: m.threshold_rule ?? t("hood.ev.table.ruleDefault") })}</p>
+        <p className="lede">{t(lens === "clinician" ? "hood.ev.table.lead" : "hood.ev.table.leadMe", { dataset: m.test.dataset?.split(",")[0] ?? "", n: n ? n.toLocaleString("en-US") : "–", rule: m.threshold_rule ?? t("hood.ev.table.ruleDefault") })}</p>
       </div>
       <figure className="ev-swarm" aria-hidden onPointerLeave={() => setOn(null)}>
         <figcaption>{shown
           ? <><b>{shown.name}</b> <span className="n">{auc(shown.test!.auc)}</span> <small>{shown.test!.auc_ci95 && `95% CI ${auc(shown.test!.auc_ci95[0])}–${auc(shown.test!.auc_ci95[1])}, `}{shown.test!.positives} test examples</small></>
-          : <small>{modelLabel(m.name)}. Each dot is a finding; hollow ones have fewer than 10 test examples. Point at one, or search below.</small>}</figcaption>
+          : <small>{modelLabel(m.name)}. Each dot is a finding; hollow ones have fewer than 10 test examples. Pick one, or search below.</small>}</figcaption>
         <div className="ev-line">
           {all.map((s, i) => (
             <button key={s.code} type="button" tabIndex={-1} data-few={few(s) || undefined} data-dim={(needle && !hit(s)) || undefined} data-on={on === s.code || undefined}
@@ -64,7 +66,7 @@ export function Ladder({ m }: { m: ModelInfo }) {
           { value: "auc", label: t("hood.ev.table.sortAuc") }, { value: "positives", label: t("hood.ev.table.sortPos") }, { value: "name", label: t("hood.ev.table.sortName") },
         ]} />
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.table.title", { model: modelLabel(m.name) })}>
+      <div ref={facts} data-stack="tight" className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.table.title", { model: modelLabel(m.name) })}>
         <table style={{ minWidth: 820 }}>
           <thead><tr>
             <th scope="col">{t("hood.ev.table.statement")}</th><th scope="col">{t("hood.ev.table.auc")}</th><th scope="col">{t("hood.ev.table.examples")}</th>

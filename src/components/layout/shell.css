@@ -5,7 +5,7 @@
 
 .cs-top { position: fixed; inset: 0 0 auto; z-index: 50; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-inline: var(--m); color: var(--ink);
   transition: transform .6s var(--ease-out), background-color .4s; }
-.cs-top[data-solid] { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.cs-top[data-solid] { background: var(--bg); }
 /* over a stage that is always dark, the header brings its own dark with it */
 body:has(.night-under) .cs-top:not([data-solid]):not([data-open]) { background: linear-gradient(var(--bg) 30%, transparent); }
 .cs-top[data-away] { transform: translateY(-100%); }

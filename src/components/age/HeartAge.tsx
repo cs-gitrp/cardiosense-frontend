@@ -12,6 +12,7 @@ import {
   MAX_AGE, MIN_AGE, bandOf, heartAgeData as D, heartAgeOf, inTen, pct, placeOf, usableAge, years,
   type HeartAgeReading,
 } from "./age-data";
+import { facts } from "@/components/ui/facts";
 
 const SOURCES = {
   lima: { label: "Lima and others, Nature Communications, 2021", url: "https://pubmed.ncbi.nlm.nih.gov/34433816/" },
@@ -201,7 +202,7 @@ export function Numbers() {
         How often the 90% range held, and how far off the middle estimate was. The target, set before training, was 88% to
         92% for the whole test, for men and for women.
       </p>
-      <div className="tbl" tabIndex={0} role="region" aria-label="Heart age test results">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Heart age test results">
       <table style={{ minWidth: 560 }} aria-describedby={note}>
         <thead><tr>{["People", "ECGs", "Range held", "Average error", "Median gap"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
         <tbody>

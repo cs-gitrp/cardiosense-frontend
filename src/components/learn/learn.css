@@ -262,6 +262,8 @@ body:has(.cs-top[data-away]) .lx-head { top: 92px; }
   .lx-bundle { position: relative; inset: auto; margin-inline: calc(var(--out) * -1); height: 330px; }
   .lx-bundle p { left: var(--out); bottom: 12px; min-height: 0; }
   .lx-search input { height: 52px; }
+  /* the whole hint fits; how many are left shows once you search */
+  .lx-bar > p[data-all] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lx-list { --lx-mm: calc(100cqw / 57.5); display: block; }
   .lx-spec, .lx-spec > a { display: block; }
   .lx-trace, .lx-below { display: block; }

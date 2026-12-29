@@ -80,7 +80,7 @@ function Model({ code }: { code: string }) {
             {!m.tooFew && rates.map(([k, v]) => <div key={k}><dt>{t(`learn.page.${k}`)}</dt><dd>{pct1(v)}</dd>{v != null && <Marks of={1000} on={v * 1000} />}</div>)}
           </dl>
           {m.tooFew && <p>{t("learn.page.tooFew", { n: m.positives })}</p>}
-          <p className="sp-fine">{t("learn.page.modelFrom", { bundle: MODEL_TEST.bundle, dataset: MODEL_TEST.dataset, rule: MODEL_TEST.thresholdRule, min: MODEL_TEST.minPositives })}</p>
+          <p className="sp-fine">{t("learn.page.modelFrom", { bundle: MODEL_TEST.bundle, dataset: MODEL_TEST.dataset.split(",")[0], rule: MODEL_TEST.thresholdRule, min: MODEL_TEST.minPositives })}</p>
           <Link href="/evidence" className="pen-link">{t("learn.page.evidence")}</Link>
         </>
       ) : m.tooFew ? (

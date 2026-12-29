@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
+import { facts } from "@/components/ui/facts";
 
 type Cls = { se: number; ppv: number | null; tp: number; true: number; called: number; se_ci95: [number, number]; ppv_ci95?: [number, number] };
 type Test = { beats: number; records: number; classes: Record<"N" | "S" | "V", Cls>; missed_by_detector: Record<string, number> | null };
@@ -49,7 +50,7 @@ export function BeatChecks() {
           chambers but only {per100(watch.classes.S.se)} in 100 from the upper chambers.</>}
         </p>
       </div>
-      <div className="tbl ev-bt" tabIndex={0} role="region" aria-label="How the beat classifier did on each test">
+      <div ref={facts} data-stack className="tbl ev-bt" tabIndex={0} role="region" aria-label="How the beat classifier did on each test">
         <table style={{ minWidth: 900 }}>
           <thead>
             <tr><th scope="col">Test</th>{CLASSES.map(([k, name]) => <th key={k} scope="col">{name}: found</th>)}</tr>

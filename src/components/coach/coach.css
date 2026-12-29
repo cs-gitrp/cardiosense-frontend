@@ -67,7 +67,7 @@
 .cc-ready { font: 600 13px/1 var(--font-display); color: var(--ink-3); }
 .cc-ready[data-ready] { color: var(--ok); }
 .cc-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
-.cc-auto input { width: 15px; height: 15px; accent-color: var(--heart); }
+.cc-auto input { width: 18px; height: 18px; }
 
 /* ── the four checks ── */
 .cc-checks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

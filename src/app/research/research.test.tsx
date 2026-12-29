@@ -1,3 +1,4 @@
+import { curly } from "@/lib/curly";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
@@ -26,10 +27,10 @@ describe("/research", () => {
     ui(<Research />);
     expect(screen.getAllByRole("article")).toHaveLength(xs.length);
     for (const e of xs) {
-      const card = screen.getByRole("article", { name: e.question });
-      expect(within(card).getByText(e.rule)).toBeTruthy();
+      const card = screen.getByRole("article", { name: curly(e.question) });
+      expect(within(card).getByText(curly(e.rule))).toBeTruthy();
       expect(within(card).getByText(e.rule_source)).toBeTruthy();
-      expect(card.querySelector(".rs-came")!.textContent).toContain(e.result.replaceAll("**", ""));
+      expect(card.querySelector(".rs-came")!.textContent).toContain(curly(e.result).replaceAll("**", ""));
       expect(card.querySelector(".rs-came")!.textContent).not.toContain("**");
     }
     const when = Array.from(document.querySelectorAll(".rs-when")).map((el) => el.textContent);
@@ -44,19 +45,19 @@ describe("/research", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^Decided against/ }));
     expect(screen.getAllByRole("article")).toHaveLength(out.length);
     fireEvent.click(screen.getByRole("radio", { name: /^In CardioSense/ }));
-    for (const e of inside) expect(within(screen.getByRole("article", { name: e.question })).getByText("In CardioSense")).toBeTruthy();
+    for (const e of inside) expect(within(screen.getByRole("article", { name: curly(e.question) })).getByText("In CardioSense")).toBeTruthy();
   });
   it("waits for an answer: an experiment still running is not shown", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", experiments: [{ ...xs[0], status: "running" }, xs[1]] }))));
     ui(<Research />);
-    await screen.findByText(/Live from the research log at abc1234/);
+    await screen.findByText(/Live from the research log\./);
     expect(screen.getAllByRole("article")).toHaveLength(1);
   });
   it("stays up when the live register sends a figure that is not a number", async () => {
     const e = { ...xs[0], numbers: { "how many": { value: 12, from: "a.json", at: "n" }, "nothing moved": { value: true, from: "a.json", at: "same" } } };
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", experiments: [e] }), { status: 200 })));
     ui(<Research />);
-    await screen.findByText(/Live from the research log at abc1234/);
+    await screen.findByText(/Live from the research log\./);
     expect(screen.getByText("how many")).toBeTruthy();
     expect(screen.queryByText("nothing moved")).toBeNull();
   });
@@ -65,7 +66,7 @@ describe("/research", () => {
     const e = xs.find((x) => x.id === "twin-generative")!;
     const [label, f] = Object.entries(e.numbers!)[0];
     ui(<Research />);
-    const card = screen.getByRole("article", { name: e.question });
+    const card = screen.getByRole("article", { name: curly(e.question) });
     expect(f.value).toBeGreaterThan(0);
     expect(within(card).getByText(label).nextElementSibling?.firstChild?.textContent).toBe(percent(f.value!));
     // no figure is dropped: each is either a row or the bar on one
@@ -81,13 +82,13 @@ describe("/research", () => {
     return waitFor(() => {
       expect(screen.getAllByRole("article")).toHaveLength(1);
       expect(screen.queryByText(label)).toBeNull();
-      expect(screen.getByTestId("desk-source").textContent).toMatch(/^Live from the research log at /);
+      expect(screen.getByTestId("desk-source").textContent).toMatch(/^Live from the research log\./);
     });
   });
   it("says when it shows the build copy, and the game's loss is worked out from two served figures", () => {
     offline();
     ui(<Research />);
-    expect(screen.getByTestId("desk-source").textContent).toMatch(/^From the copy made when this page was built/);
+    expect(screen.getByTestId("desk-source").textContent).toMatch(/^From the copy of the research log kept with this page/);
     const n = xs.find((x) => x.id === "wander-training")!.numbers!;
     const lost = n["served model, clean recordings"].value! - n["wander-trained model, clean recordings"].value!;
     fireEvent.click(screen.getByRole("button", { name: "It was not" }));
@@ -107,7 +108,7 @@ describe("/research", () => {
     const e = { ...xs[0], arm: "arm R is research only", findings_note: "to write", findings_heading: "## 1 Jan 2027: x" };
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", findings: "## 1 Jan 2027: x\n\nraw notes", experiments: [e] }))));
     ui(<Research />);
-    await screen.findByText(/Live from the research log at abc1234/);
+    await screen.findByText(/Live from the research log\./);
     expect(document.body.textContent).not.toMatch(/raw notes|arm R|to write|paper 1|protocol, as pre-registered/i);
   });
 });

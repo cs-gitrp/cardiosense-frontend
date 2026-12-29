@@ -254,6 +254,28 @@ body {
 
 /* ---------------- surfaces ---------------- */
 @layer components {
+  /* our own ticks, dots and sliders. Written with :where so any component's own version wins */
+  :where(input[type="checkbox"], input[type="radio"]) {
+    -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center; width: 20px; height: 20px; margin: 0; vertical-align: middle; translate: 0 -1px;
+    border: 1.6px solid var(--ink-3); border-radius: 6px; background: transparent; cursor: pointer; transition: background-color .2s, border-color .2s, scale .4s var(--ease-spring);
+  }
+  :where(input[type="radio"]) { border-radius: 50%; }
+  :where(input[type="checkbox"], input[type="radio"])::before { content: ""; scale: 0; transition: scale .4s var(--ease-spring); }
+  :where(input[type="checkbox"])::before { width: 12px; height: 10px; background: var(--btn-ink); clip-path: polygon(0 52%, 14% 36%, 37% 62%, 85% 0, 100% 15%, 38% 95%); }
+  :where(input[type="radio"])::before { width: 10px; height: 10px; border-radius: 50%; background: var(--btn); }
+  :where(input[type="checkbox"], input[type="radio"]):checked { border-color: var(--btn); }
+  :where(input[type="checkbox"]):checked { background: var(--btn); }
+  :where(input[type="checkbox"], input[type="radio"]):checked::before { scale: 1; }
+  :where(input[type="checkbox"], input[type="radio"]):hover:not(:disabled) { border-color: var(--ink); }
+  :where(input[type="checkbox"], input[type="radio"]):active:not(:disabled) { scale: .9; }
+  :where(input[type="checkbox"], input[type="radio"]):disabled { opacity: .45; cursor: not-allowed; }
+  @media (forced-colors: active) { :where(input[type="checkbox"], input[type="radio"]) { -webkit-appearance: auto; appearance: auto; } }
+  .slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 34px; margin: 0; cursor: pointer;
+    background: linear-gradient(90deg, var(--ink) var(--at, 50%), var(--line-strong) var(--at, 50%)) center / 100% 2px no-repeat; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pen); box-shadow: 0 0 0 5px var(--bg); transition: scale .3s var(--ease-spring); }
+  .slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--pen); box-shadow: 0 0 0 5px var(--bg); }
+  .slider:active::-webkit-slider-thumb { scale: 1.25; }
+
   /* a section, not a box: a hairline and space */
   .panel { border-top: 1px solid var(--line-strong); padding-inline: 0 !important; }
 
@@ -268,7 +290,11 @@ body {
   .cal::before { content: ""; position: absolute; left: 2px; top: 0; bottom: 0; width: 9px; border: 1.6px solid var(--cal, var(--pen)); border-right: 0; }
 
   /* tables are ruled paper: the first column on the page's own margin, numbers in line, a quiet head that stays */
-  .tbl { position: relative; overflow: auto; border-top: 1.5px solid var(--ink); }
+  .tbl { position: relative; overflow: auto; border-top: 1.5px solid var(--ink);
+    /* where a wide table goes on past the edge, the edge is in shadow until you get there */
+    --edge: color-mix(in srgb, var(--ink) 20%, transparent);
+    background: linear-gradient(90deg, var(--bg) 40%, transparent) 0 0 / 44px 100% no-repeat local, linear-gradient(270deg, var(--bg) 40%, transparent) 100% 0 / 44px 100% no-repeat local,
+      linear-gradient(90deg, var(--edge), transparent) 0 0 / 13px 100% no-repeat scroll, linear-gradient(270deg, var(--edge), transparent) 100% 0 / 13px 100% no-repeat scroll; }
   .tbl table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; line-height: 1.4; }
   .tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 12px 24px 10px 0; font-size: 13px; font-weight: 600; color: var(--ink-3); vertical-align: bottom; box-shadow: inset 0 -1px var(--line-strong); }
   .tbl tbody :is(th, td) { padding: 13px 24px 13px 0; font-weight: 400; vertical-align: baseline; border-bottom: 1px solid var(--line); }
@@ -278,6 +304,24 @@ body {
   .tbl tbody tr { transition: background-color .2s; } @media (hover: hover) { .tbl tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); } }
   .tbl :is(th, td):last-child { padding-right: 0; }
   @media (max-width: 760px) { .tbl :is(thead th, tbody th, tbody td) { padding-right: 18px; } .tbl tbody th { min-width: 150px; max-width: 170px; font-size: 15px; } }
+  /* on a phone a table of facts becomes a list: each row under its own name, each cell beside its column's */
+  @media (max-width: 700px) {
+    .tbl[data-stack] { background: none; }
+    .tbl[data-stack] :is(table, tbody) { display: block; min-width: 0 !important; }
+    .tbl[data-stack] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tbl[data-stack] tbody tr { display: block; padding: 17px 0 15px; border-bottom: 1px solid var(--line); }
+    .tbl[data-stack] tbody th { display: block; min-width: 0; max-width: none; padding: 0 0 8px; border: 0; font-size: 17px; font-weight: 600; }
+    .tbl[data-stack] tbody th small { font-weight: 400; margin-top: 2px; }
+    .tbl[data-stack] tbody td { display: flow-root; padding: 3px 0 3px 118px; border: 0; white-space: normal; }
+    .tbl[data-stack] tbody td[data-wide] { padding-left: 0; }
+    .tbl[data-stack] tbody td::before { content: attr(data-l); float: left; width: 106px; margin: 1px 0 0 -118px; font: 400 13px/1.45 var(--font-body); color: var(--ink-3); }
+    /* several short figures: the first across, the rest side by side with their names on top */
+    .tbl[data-stack="tight"] tbody tr { display: flex; flex-wrap: wrap; gap: 6px 0; }
+    .tbl[data-stack="tight"] tbody :is(th, td:nth-of-type(1), td[data-wide]) { flex: 1 0 100%; }
+    .tbl[data-stack="tight"] tbody th { padding-bottom: 0; }
+    .tbl[data-stack="tight"] tbody td:not(:nth-of-type(1)) { flex: 1 0 auto; padding: 0 10px 0 0; white-space: nowrap; }
+    .tbl[data-stack="tight"] tbody td:not(:nth-of-type(1))::before { float: none; display: block; width: auto; margin: 0; }
+  }
   .panel-raised { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--shadow-2); }
   .cs-card { @apply panel p-6; }
 

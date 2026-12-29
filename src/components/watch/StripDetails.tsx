@@ -9,6 +9,7 @@ import { oneIn, stripTime } from "@/lib/watch/strip";
 import type { StripMeta, WatchRule, WatchStrip } from "@/lib/watch/types";
 import { Trace } from "./WatchTrace";
 import { useEarlyText, useRateText, useSaid } from "./parts";
+import { facts } from "@/components/ui/facts";
 
 const pct = (x: number) => (x * 100).toFixed(1);
 
@@ -183,7 +184,7 @@ export function RhythmPanel({ strip }: { strip: WatchStrip }) {
           {lens !== "me" && unsure > 0 && <p className="text-sm text-ink-3">{t("watch.rhythm.cantTell", { n: unsure })}</p>}
           {auc != null && <p className="text-sm text-ink-3">{t("watch.rhythm.auc", { auc: auc.toFixed(3) })}</p>}
           {lens === "clinician" && st.length > 0 && (
-            <div className="tbl" tabIndex={0} role="region" aria-label={t("watch.rhythm.table")}>
+            <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label={t("watch.rhythm.table")}>
               <table style={{ minWidth: 520 }}>
                 <thead><tr>
                   <th scope="col">{t("watch.rhythm.col.name")}</th><th scope="col">{t("watch.rhythm.col.p")}</th>

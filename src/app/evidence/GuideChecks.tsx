@@ -7,6 +7,7 @@ import { API_URL } from "@/lib/cardiosense/client";
 import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
 import { dateOf } from "./PhotoChecks";
+import { facts } from "@/components/ui/facts";
 
 type Share = { n: number; helpful: number; share: number; ci95: [number, number] };
 type Check = { id: string; asked: string; k: number; n: number; share: number; ci95: [number, number] };
@@ -60,7 +61,7 @@ export function GuideChecks() {
           to a written answer); the other {a.the_rest_were_written_answers} were written answers.
         </p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="CardioBot’s checks">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="CardioBot’s checks">
         <table style={{ minWidth: 760 }}>
           <thead><tr><th scope="col">What was checked</th><th scope="col">Result</th><th scope="col">95% interval</th></tr></thead>
           <tbody>
@@ -82,13 +83,13 @@ export function GuideChecks() {
         <ul className="ev-aside ev-limits">{c.limits.map((l) => <li key={l}>{l}</li>)}</ul>
       </div>
       <div className="ev-gd-split">
-        <div className="tbl" tabIndex={0} role="region" aria-label="By language">
+        <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="By language">
           <table>
             <thead><tr><th scope="col">Asked in</th><th scope="col">Met every rule</th></tr></thead>
             <tbody>{Object.entries(c.by_language).map(([k, v]) => <Row key={k} name={LANG[k] ?? k} v={v} />)}</tbody>
           </table>
         </div>
-        <div className="tbl" tabIndex={0} role="region" aria-label="By kind of question">
+        <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="By kind of question">
           <table>
             <thead><tr><th scope="col">Kind of question</th><th scope="col">Met every rule</th></tr></thead>
             <tbody>{Object.entries(c.by_category).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => <Row key={k} name={CATEGORY[k] ?? k.replace(/_/g, " ")} v={v} />)}</tbody>

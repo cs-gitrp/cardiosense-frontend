@@ -113,10 +113,10 @@ export function SaveToKeep({ analysis, title, source, photo }: {
             {photo?.file && (
               <div className="space-y-1">
                 <label className="flex cursor-pointer items-start gap-2 text-sm text-ink">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[color:var(--heart)]" checked={keepPhoto} onChange={(e) => setKeepPhoto(e.target.checked)} />
+                  <input type="checkbox" checked={keepPhoto} onChange={(e) => setKeepPhoto(e.target.checked)} />
                   <span>{t("photo.keep.keepPhoto", { size: photoBytesLabel(photo.file.size) })}</span>
                 </label>
-                <p className="pl-6 text-xs text-ink-3">{keepPhoto ? t("photo.keep.notInExport") : t("photo.keep.keepPhotoHint")}</p>
+                <p className="pl-7 text-xs text-ink-3">{keepPhoto ? t("photo.keep.notInExport") : t("photo.keep.keepPhotoHint")}</p>
               </div>
             )}
             {err && <p role="alert" className="text-sm text-heart">{t("keep.save.failed")}</p>}

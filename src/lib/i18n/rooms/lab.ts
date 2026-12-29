@@ -57,7 +57,7 @@ export const labEn = {
       },
       children: {
         title: "Not for children’s ECGs",
-        body: "Children’s ECGs look different from adults', and the usual ranges here are for adults.",
+        body: "Children’s ECGs look different from adults’, and the usual ranges here are for adults.",
         why: "Only {kids} of the {total} training ECGs are from people under 18.",
       },
       paced: {
@@ -66,7 +66,7 @@ export const labEn = {
         why: "Paced beats change the whole shape of the trace, and too few paced ECGs were in the training data to read them well.",
       },
       population: {
-        title: "It reads some hospitals' ECGs better than others",
+        title: "It reads some hospitals’ ECGs better than others",
         body: "The models learned from German recordings and were checked, unchanged, on hospitals abroad. In the US and China they read less well than at home; in Brazil the yes/no calls were too cautious. If your ECG was recorded anywhere else, India included, give the reading less weight.",
         why: "A model can behave differently on people and machines it hasn’t seen. The evidence page shows each test and its numbers.",
       },

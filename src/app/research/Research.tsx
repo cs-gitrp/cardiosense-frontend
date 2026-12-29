@@ -7,6 +7,8 @@ import "@/components/hood/rooms.css";
 import { useMemo, useState } from "react";
 import { Lock } from "lucide-react";
 import { Part } from "@/components/system/Part";
+import { curly } from "@/lib/curly";
+import { useLens } from "@/lib/prefs/useLens";
 import { STATUS, day, figure, figuresOf, useDesk, type Experiment } from "@/lib/cardiosense/hood/desk";
 
 type Show = "all" | "in" | "out";
@@ -14,7 +16,7 @@ const SHOW: [Show, string][] = [["all", "All"], ["in", "In CardioSense"], ["out"
 const where = (e: Experiment) => (e.ships ? "in" : "out");
 
 /** A result line may set words in **bold**; everything else in it is plain text. */
-const bold = (s: string) => s.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
+const bold = (s: string) => curly(s).split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
 
 function Card({ e }: { e: Experiment }) {
   // a figure is a number: a newer server may also send a true or false, which means nothing beside its label
@@ -26,8 +28,8 @@ function Card({ e }: { e: Experiment }) {
         <span>Rule written <time dateTime={e.rule_written}>{day(e.rule_written)}</time>, before the answer</span>
       </div>
       <div className="rs-ask">
-        <h2 id={`card-${e.id}`} className="title-sub">{e.question}</h2>
-        <blockquote className="rs-rule"><p>{e.rule}</p><footer>As written in <code>{e.rule_source}</code></footer></blockquote>
+        <h2 id={`card-${e.id}`} className="title-sub">{curly(e.question)}</h2>
+        <blockquote className="rs-rule"><p>{curly(e.rule)}</p></blockquote>
       </div>
       <div className="rs-came">
         <p className="rs-verdict">{e.ships ? "In CardioSense" : "Decided against"}</p>
@@ -35,11 +37,15 @@ function Card({ e }: { e: Experiment }) {
         {figs.length > 0 && (
           <dl className="rs-figs">
             {figs.map(({ label, text, bar }) => (
-              <div key={label}><dt>{label}</dt><dd>{text}{bar && <span className="rs-bar">bar {bar}</span>}</dd></div>
+              <div key={label}><dt>{curly(label)}</dt><dd>{text}{bar && <span className="rs-bar">bar {bar}</span>}</dd></div>
             ))}
           </dl>
         )}
-        {e.results_file && <p className="rs-from">Figures read from <code>{e.results_file}</code></p>}
+        <details className="rs-from">
+          <summary>Where this is written</summary>
+          <p>The rule: <code>{e.rule_source}</code></p>
+          {e.results_file && <p>The figures: <code>{e.results_file}</code></p>}
+        </details>
       </div>
     </article>
   );
@@ -60,8 +66,8 @@ function Guess({ e }: { e: Experiment | undefined }) {
   return (
     <section className="rs-guess" data-open={said ? "" : undefined} aria-labelledby="guess-h">
       <p className="kick">Try one yourself</p>
-      <h2 id="guess-h" className="display-m">{e.question}</h2>
-      <p className="lede">The rule: {e.rule} What do you expect?</p>
+      <h2 id="guess-h" className="display-m">{curly(e.question)}</h2>
+      <p className="lede">The rule: {curly(e.rule)} What do you expect?</p>
       <div className="rs-say" role="group" aria-label="Your guess">
         <button type="button" className="btn-secondary" aria-pressed={said === "yes"} onClick={() => setSaid("yes")}>It was adopted</button>
         <button type="button" className="btn-secondary" aria-pressed={said === "no"} onClick={() => setSaid("no")}>It was not</button>
@@ -77,7 +83,7 @@ function Guess({ e }: { e: Experiment | undefined }) {
 }
 
 export default function Research() {
-  const { desk, live } = useDesk();
+  const { desk, live } = useDesk(), at = useLens() === "clinician" && desk.commit ? ` at ${desk.commit}` : "";
   const [show, setShow] = useState<Show>("all");
   // an experiment still running has no answer to show yet
   const xs = useMemo(() => desk.experiments.filter((e) => e.status !== "running").sort((a, b) => b.rule_written.localeCompare(a.rule_written)), [desk]);
@@ -93,7 +99,7 @@ export default function Research() {
             it into CardioSense. The other {count("out")} were left out, and you can see why.
           </p>
           <p className="hr-note" data-testid="desk-source">
-            {live ? `Live from the research log at ${desk.commit ?? "an unknown commit"}.` : `From the copy made when this page was built (${desk.commit ?? "unknown commit"}); the live log could not be reached.`}{" "}
+            {live ? `Live from the research log${at}.` : `From the copy of the research log kept with this page${at}.`}{" "}
             The rule is quoted from the plan written before each result, and every number is read from its result file.
           </p>
         </div>
@@ -106,7 +112,7 @@ export default function Research() {
         <div className="rs-filter" role="radiogroup" aria-label="Show">
           {SHOW.filter(([k]) => k === show || count(k) > 0).map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={show === k} onClick={() => setShow(k)}>{name} <span>{count(k)}</span></button>)}
         </div>
-        <div className="rs-book">{shown.map((e) => <Part key={e.id} name={`“${e.question}”`}><Card e={e} /></Part>)}</div>
+        <div className="rs-book">{shown.map((e) => <Part key={e.id} name={`“${curly(e.question)}”`}><Card e={e} /></Part>)}</div>
       </section>
     </div>
   );

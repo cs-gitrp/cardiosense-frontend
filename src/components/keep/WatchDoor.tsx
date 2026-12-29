@@ -14,7 +14,7 @@ export function WatchDoor({ profileId, count }: { profileId: string; count: numb
       <p className="kp-part-say">{t("keep.strip.thread")}{count > 0 && ` ${t("watch.home.count", { n: count })}.`}</p>
       <div className="kp-part-acts">
         <Link href={`/my-heart/watch?p=${p}`} className="btn-secondary">{t("watch.home.open")} <ArrowRight size={15} aria-hidden /></Link>
-        <Link href={`/my-heart/watch/import?p=${p}`} className="btn-ghost">{t("watch.home.add")}</Link>
+        <Link href={`/my-heart/watch/import?p=${p}`} className="pen-link">{t("watch.home.add")}</Link>
       </div>
     </section>
   );

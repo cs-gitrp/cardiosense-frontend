@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
+import { facts } from "@/components/ui/facts";
 
 type Snr = { median: number; q25: number; q75: number };
 type Src = { name?: string; n: number; nothing_recovered: number; failure_rate: number; snr_db: Snr };
@@ -60,7 +61,7 @@ export function PhotoChecks() {
           tenth the size of the signal.
         </p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="By kind of picture">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="By kind of picture">
         <table style={{ minWidth: 700 }}>
           <thead><tr><th scope="col">Kind of picture</th><th scope="col">Typical closeness</th><th scope="col">Time to read</th><th scope="col">What happened</th></tr></thead>
           <tbody>
@@ -80,7 +81,7 @@ export function PhotoChecks() {
         {c.end_to_end.caveat} Times are on a 4-core cloud computer.
       </p>
 
-      <div className="tbl" tabIndex={0} role="region" aria-label="By picture set">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="By picture set">
         <table style={{ minWidth: 700 }}>
           <thead><tr><th scope="col">Picture set (ECG-Image-Database)</th><th scope="col">Middle half of results</th><th scope="col">Nothing recovered</th></tr></thead>
           {sources.map(([k, src]) => {

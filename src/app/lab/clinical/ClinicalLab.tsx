@@ -15,6 +15,8 @@ import { said, webSource } from "@/lib/cardiosense/safety";
 import Link from "next/link";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** For the middle of a sentence: "Resting ECG" becomes "resting ECG", and a word in capitals (ST, ECG) stays as it is. */
+const uncap = (s: string) => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 type T = ReturnType<typeof useT>;
 
 /** A field's label and note in the reader's language, falling back to the server's English. */
@@ -40,7 +42,7 @@ function Field({ f, value, onChange, problem }: {
   const spec = fieldSpec(f);
   const required = f.required === "yes";
   const { label, note } = fieldText(t, f);
-  const help = [note, spec.type === "number" && Number.isFinite(spec.min) ? `${spec.min} – ${spec.max} ${spec.unit}` : ""].filter(Boolean).join(" · ");
+  const help = [note, spec.type === "number" && Number.isFinite(spec.min) ? t("risk.range", { min: String(spec.min).replace("-", "−"), max: spec.max, unit: spec.unit }) : ""].filter(Boolean).join(" ");
   const isChoice = spec.type === "choice";
   const LabelTag = isChoice ? "p" : "label";
   return (
@@ -210,7 +212,7 @@ function WhatIf({ used, base, baseResult }: { used: ClinicalField[]; base: Recor
               <span className="rk-if-q">
                 {label} <em>{v} {spec.unit}</em>
               </span>
-              <input type="range" min={spec.min} max={spec.max} step={step} value={Number(v)}
+              <input type="range" className="slider" style={{ ["--at" as string]: `${((Number(v) - spec.min) / (spec.max - spec.min)) * 100}%` }} min={spec.min} max={spec.max} step={step} value={Number(v)}
                 onChange={(e) => setVals((p) => ({ ...p, [f.form_field]: e.target.value }))} />
             </label>
           );
@@ -312,7 +314,7 @@ export default function ClinicalLab() {
                 onChange={(v) => { setValues((x) => ({ ...x, [f.form_field]: v })); setResult(null); }} />
             ))}
             {!notSent && unused.length > 0 && (
-              <p className="rk-help">{t("risk.notUsed", { list: unused.map((f) => f.meaning.toLowerCase()).join(", ") })}</p>
+              <p className="rk-help">{t("risk.notUsed", { list: unused.map((f) => uncap(f.meaning)).join(", ") })}</p>
             )}
             {!notSent && <div className="flex flex-wrap gap-2">
               <button type="submit" className="btn-primary" disabled={busy}>{busy ? t("risk.scoring") : t("risk.score")}</button>

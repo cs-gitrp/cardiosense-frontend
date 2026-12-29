@@ -13,6 +13,7 @@ import { answerOf, blocked, cardsFor, doubts, tableOf, type Answer, type Card, t
 import type { Experiment } from "@/lib/keep/types";
 import { useT } from "@/lib/i18n/useT";
 import "@/components/experiment/experiment.css";
+import { facts } from "@/components/ui/facts";
 
 /** Every number behind the picture, day by day where the days were matched. */
 function Numbers({ e, a }: { e: Experiment; a: Answer }) {
@@ -21,7 +22,7 @@ function Numbers({ e, a }: { e: Experiment; a: Answer }) {
   return (
     <details className="xp-how">
       <summary>Every reading in it</summary>
-      <div className="tbl" tabIndex={0} role="region" aria-label="Every reading in this experiment">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Every reading in this experiment">
         <table>
           <thead><tr>{e.design === "pairs" ? <><th scope="col">Day</th><th scope="col">{e.sides[0]}</th><th scope="col">{e.sides[1]}</th><th scope="col">Difference</th></> : <><th scope="col">Side</th><th scope="col">Recorded</th><th scope="col">Reading</th></>}</tr></thead>
           <tbody>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 import { int } from "@/lib/cardiosense/hood/format";
 import { Whisker } from "./Whisker";
+import { facts } from "@/components/ui/facts";
 
 type Check = { k: number; n: number; share: number; ci95: [number, number]; needs?: number; needs_at_most?: number; passes: boolean };
 type Card = { library?: { n: number }; preregistration?: string; validation?: { people: number; [k: string]: unknown } };
@@ -44,7 +45,7 @@ export function TwinChecks() {
           cardiologists called normal. The rules were written before the test, on {int(v.people)} people it had never seen.
         </p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label="Checks for the normal ECG comparison">
+      <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Checks for the normal ECG comparison">
         <table style={{ minWidth: 640 }}>
           <thead><tr><th scope="col">What was checked</th><th scope="col">Result</th><th scope="col">Needed</th><th scope="col"><span className="sr-only">Passed</span></th></tr></thead>
           <tbody>

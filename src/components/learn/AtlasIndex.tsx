@@ -143,7 +143,7 @@ export function AtlasIndex() {
             return <a key={group} href={`#${group}`} aria-current={at === group ? "true" : undefined} data-none={none ? "" : undefined} aria-disabled={none || undefined}>{GROUPS[group][lang]}</a>;
           })}
         </nav>
-        <p role="status" aria-live="polite">{t("learn.index.results", { n: shown.size, total: FINDINGS.length })}</p>
+        <p role="status" aria-live="polite" data-all={shown.size === FINDINGS.length ? "" : undefined}>{t("learn.index.results", { n: shown.size, total: FINDINGS.length })}</p>
       </div>
 
       {lost && <div className="lx-lost" role="alert"><p>{t("learn.index.tracesFailed")}</p><button type="button" className="btn-secondary" onClick={load}>{t("learn.examples.retry")}</button></div>}

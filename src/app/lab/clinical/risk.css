@@ -52,7 +52,6 @@
 .rk-if-q { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 17px; color: var(--ink-2); }
 .rk-if-q em { white-space: nowrap; font: normal 600 15px var(--font-hm); color: var(--ink); }
 .rk-if .rk-choice { min-height: 38px; padding: 7px 14px; font-size: 15px; }
-.rk-slide input { display: block; width: 100%; height: 30px; margin: 0; accent-color: var(--pen); cursor: pointer; }
 .rk-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 17px; color: var(--ink-3); }
 .rk-now b { font: 640 46px/1 var(--font-display); font-variation-settings: "wdth" 106; letter-spacing: -.05em; color: var(--ink); }
 .rk-now button { margin-left: auto; }

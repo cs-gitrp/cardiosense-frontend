@@ -18,6 +18,7 @@ import { useT } from "@/lib/i18n/useT";
 import { useLens } from "@/lib/prefs/useLens";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import { cn } from "@/lib/utils";
+import { facts } from "@/components/ui/facts";
 
 const TRACES = traces.statements as Record<string, Partial<Record<FailureKind, number[]>>>;
 export const hasTrace = (code: string, kind: FailureKind, id: number) => !!TRACES[code]?.[kind]?.includes(id);
@@ -245,7 +246,7 @@ function ReasonCounts({ d }: { d: FailureEntry }) {
   return (
     <section aria-labelledby="rc-h">
       <h2 id="rc-h" className="display-m">{t("hood.gal.reasonCounts")}</h2>
-      <div className="tbl hr-gap" tabIndex={0} role="region" aria-label={t("hood.gal.reasonCounts")}>
+      <div ref={facts} data-stack className="tbl hr-gap" tabIndex={0} role="region" aria-label={t("hood.gal.reasonCounts")}>
         <table style={{ minWidth: 560 }}>
           <thead><tr><th scope="col">{t("hood.gal.reason")}</th>{FAILURE_KINDS.map((k) => <th key={k} scope="col">{t(`hood.gal.kind.${k}.title`)}</th>)}</tr></thead>
           <tbody>

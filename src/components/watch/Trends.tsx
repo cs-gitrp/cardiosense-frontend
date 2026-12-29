@@ -12,6 +12,7 @@ import type { StripMeta } from "@/lib/watch/types";
 import { labelSentence, lengthWords, readersSentence, ticks, trendsOf, type Said, type TrendPoint, type Trends as T } from "@/lib/watch/trends";
 import { stripWhen } from "./parts";
 import { Trace } from "./WatchTrace";
+import { facts } from "@/components/ui/facts";
 
 const H = 146, LANES = 118, PAD = { l: 40, r: 12, t: 12, b: 22 };
 const FIRST = 3;   // disagreements shown before "Show all"
@@ -238,7 +239,7 @@ function Charts({ t, byId }: { t: T; byId: Map<string, StripMeta> }) {
 function Table({ t, byId }: { t: T; byId: Map<string, StripMeta> }) {
   const newest = [...t.dated].reverse(), rest = t.points.filter((p) => p.at == null);
   return (
-    <div className="tbl" tabIndex={0} role="region" aria-label="Every strip’s numbers">
+    <div ref={facts} data-stack className="tbl" tabIndex={0} role="region" aria-label="Every strip’s numbers">
       <table>
         <thead><tr><th scope="col">Recorded</th><th scope="col">The watch said</th><th scope="col">CardioSense said</th><th scope="col">Average</th><th scope="col">Lowest to highest</th><th scope="col">Extra beats</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
         <tbody>

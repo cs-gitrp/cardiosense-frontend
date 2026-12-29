@@ -10,6 +10,7 @@ import { callWord } from "@/lib/cardiosense/words";
 import type { Council as CouncilData, CouncilFinding, CouncilReason } from "@/lib/cardiosense/council/types";
 import { useLens } from "@/lib/prefs/useLens";
 import { TwoReaders } from "./Criteria";
+import { facts } from "@/components/ui/facts";
 
 type Vote = "yes" | "no" | "none";
 const voteOf = (call: string | null | undefined): Vote => (call === "likely" ? "yes" : call === "unlikely" ? "no" : "none");
@@ -100,7 +101,7 @@ export function Council({ council: c, statements, criteria }: { council?: Counci
         <>
           <button type="button" className="pen-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{open ? "Hide the votes" : `Every vote, ${rest.length} findings`}</button>
           {open && (
-            <div className="tbl cn-table" tabIndex={0} role="region" aria-label="Every vote">
+            <div ref={facts} data-stack className="tbl cn-table" tabIndex={0} role="region" aria-label="Every vote">
               <table style={{ minWidth: 760 }}>
                 <thead><tr><th scope="col">Finding</th><th scope="col">Model</th><th scope="col">Second reader</th><th scope="col">Textbook</th><th scope="col">Together</th></tr></thead>
                 <tbody>

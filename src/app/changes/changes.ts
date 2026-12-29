@@ -6,7 +6,7 @@ export interface Day { date: string; changes: Change[] }
 /** What we are working on now: the only place on the site that talks about what isn't here yet. Three at most; take one out
  *  the day it ships and put it in the log below. */
 export const NEXT: { title: string; what: string }[] = [
-  { title: "Pocket ECG recorders", what: "Strips from a KardiaMobile, read straight from the PDF its app gives you." },
+  { title: "Six-lead pocket recorders", what: "A KardiaMobile 6L strip, with all six of its leads read together." },
 ];
 
 export const CHANGES: Day[] = [

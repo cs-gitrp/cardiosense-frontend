@@ -12,6 +12,7 @@ import { ASKS, SOURCES, sourceOf } from "@/lib/cardiosense/hood/sources";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
+import { facts } from "@/components/ui/facts";
 
 type Served = { n_files: number; answered: number; macro_auc_answered: number; statements_mapped: number };
 
@@ -82,7 +83,7 @@ export default function DataMap() {
 
       <section aria-labelledby="tested-h">
         <h2 id="tested-h" className="display-m">{t("hood.data.tested")}</h2>
-        <div className="tbl hr-gap" tabIndex={0} role="region" aria-label="Each collection’s results">
+        <div ref={facts} data-stack className="tbl hr-gap" tabIndex={0} role="region" aria-label="Each collection’s results">
           <table style={{ minWidth: 760 }}>
             <thead>
               <tr>
@@ -142,7 +143,7 @@ export default function DataMap() {
 
       <section aria-labelledby="src-h">
         <h2 id="src-h" className="display-m">Every source, and what its licence asks of us</h2>
-        <div className="tbl hr-gap dm-src" tabIndex={0} role="region" aria-label="Every source and its licence">
+        <div ref={facts} data-stack className="tbl hr-gap dm-src" tabIndex={0} role="region" aria-label="Every source and its licence">
           <table style={{ minWidth: 820 }}>
             <thead><tr><th scope="col">Source</th><th scope="col">What we use it for</th><th scope="col">Licence</th><th scope="col">What the licence asks</th></tr></thead>
             <tbody>

@@ -131,7 +131,7 @@ export default function BreakIt() {
             <label key={x.key} className="bk-slider">
               <span>{t(x.label)} <em>{levels[x.key].toFixed(2)} mV</em></span>
               <Harm kind={x.key} level={levels[x.key] / x.max} />
-              <input type="range" min={0} max={x.max} step={x.step} value={levels[x.key]} onChange={(e) => setLevels((l) => ({ ...l, [x.key]: Number(e.target.value) }))} />
+              <input type="range" className="slider" style={{ ["--at" as string]: `${(levels[x.key] / x.max) * 100}%` }} min={0} max={x.max} step={x.step} value={levels[x.key]} onChange={(e) => setLevels((l) => ({ ...l, [x.key]: Number(e.target.value) }))} />
             </label>
           ))}
           <div className="bk-part">
