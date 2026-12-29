@@ -176,8 +176,8 @@ export const FINDINGS: Finding[] = [
   {
     code: "PACE", group: "rhythm", care: "calm",
     me: {
-      en: "The heart is being helped by an artificial pacemaker that seems to be working normally. Our models were not built for paced ECGs, so read the rest with care.",
-      hinglish: "Dil ko ek artificial pacemaker madad kar raha hai jo theek kaam karta lag raha hai. Hamare models paced ECG ke liye nahi bane, isliye baaki reading dhyaan se padhein.",
+      en: "The heart is being helped by an artificial pacemaker that seems to be working normally. Pacing changes the shape of the whole trace, so read the rest with care.",
+      hinglish: "Dil ko ek artificial pacemaker madad kar raha hai jo theek kaam karta lag raha hai. Pacing poore trace ka shape badal deti hai, isliye baaki reading dhyaan se padhein.",
     },
     spot: "Sharp pacing spikes followed by captured P waves or (usually wide) QRS complexes.",
     sources: ["brady-2018"],

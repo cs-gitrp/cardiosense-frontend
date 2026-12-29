@@ -107,7 +107,7 @@ export const playEn = {
       me: "What it means",
       learner: "How to spot it",
       clinician: "Numbers",
-      noEntry: "No plain-language entry for this finding yet.",
+      noEntry: "No plain-language entry for this finding.",
       learnMore: "Read about it in the atlas",
     },
     familiar: {
@@ -245,7 +245,7 @@ export const playHinglish: typeof playEn = {
       me: "Iska matlab",
       learner: "Ise kaise pehchaanein",
       clinician: "Numbers",
-      noEntry: "Is finding ki aasaan bhasha wali entry abhi nahi hai.",
+      noEntry: "Is finding ki aasaan bhasha wali entry nahi hai.",
       learnMore: "Atlas mein iske baare mein padhiye",
     },
     familiar: {

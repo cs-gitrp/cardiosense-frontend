@@ -5,7 +5,7 @@ import type { Lang, Lens } from "@/lib/prefs/prefs";
 import { fair } from "@/lib/cardiosense/hood/fair";
 import external from "@/lib/cardiosense/hood/data/external.json";
 import ptbxl from "@/lib/cardiosense/hood/data/ptbxl.json";
-import { BUILT, entriesOf, figure, figuresOf, percent } from "@/lib/cardiosense/hood/desk";
+import { BUILT, figure, figuresOf, percent } from "@/lib/cardiosense/hood/desk";
 import { IMAGE_DB } from "@/lib/cardiosense/hood/datasets";
 import { inventedNumbers, pageText } from "@/lib/cardiosense/hood/testFacts";
 import Research from "./Research";
@@ -35,16 +35,22 @@ describe("/research", () => {
     const when = Array.from(document.querySelectorAll(".rs-when")).map((el) => el.textContent);
     expect(when.filter((w) => /^Rule written \d+ \w{3} 2026, before the answer$/.test(w ?? ""))).toHaveLength(xs.length);
   });
-  it("keeps failures, says how many, and says separately what is in the product", () => {
+  it("says which ideas are in CardioSense and which were left out, and shows both", () => {
     offline();
     ui(<Research />);
-    const no = xs.filter((e) => e.status === "failed" || e.status === "not_adopted").length;
-    expect(no).toBeGreaterThanOrEqual(3);
-    expect(document.body.textContent).toContain(`${no} of ${xs.length} did not work, and they stay here`);
-    expect(screen.getAllByText("In the product")).toHaveLength(xs.filter((e) => e.ships === true).length);
-    expect(screen.getAllByText("Not in the product")).toHaveLength(xs.filter((e) => e.ships === false).length);
-    fireEvent.click(screen.getByRole("radio", { name: /^Did not work/ }));
-    expect(screen.getAllByRole("article")).toHaveLength(no);
+    const inside = xs.filter((e) => e.ships), out = xs.filter((e) => !e.ships);
+    expect(out.length).toBeGreaterThanOrEqual(3);
+    expect(document.body.textContent).toContain(`${inside.length} of the ${xs.length} here made it into CardioSense. The other ${out.length} were left out`);
+    fireEvent.click(screen.getByRole("radio", { name: /^Left out/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(out.length);
+    fireEvent.click(screen.getByRole("radio", { name: /^In CardioSense/ }));
+    for (const e of inside) expect(within(screen.getByRole("article", { name: e.question })).getByText("In CardioSense")).toBeTruthy();
+  });
+  it("waits for an answer: an experiment still running is not shown", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", experiments: [{ ...xs[0], status: "running" }, xs[1]] }))));
+    ui(<Research />);
+    await screen.findByText(/Live from the research log at abc1234/);
+    expect(screen.getAllByRole("article")).toHaveLength(1);
   });
   it("stays up when the live register sends a figure that is not a number", async () => {
     const e = { ...xs[0], numbers: { "how many": { value: 12, from: "a.json", at: "n" }, "nothing moved": { value: true, from: "a.json", at: "same" } } };
@@ -97,23 +103,12 @@ describe("/research", () => {
     expect(figuresOf({ a: { value: 0.8098 } })[0].text).toBe("0.81");   // an older server says no kind
     expect([1, 0, 0.0472, 0.9998, 0.0001].map(percent)).toEqual(["100%", "0%", "4.7%", "over 99.9%", "under 0.1%"]);
   });
-  it("counts what only partly worked on its own, not as worked", () => {
-    offline();
+  it("never prints the raw log, the paper plan or internal notes, even when the server sends them", async () => {
+    const e = { ...xs[0], arm: "arm R is research only", findings_note: "to write", findings_heading: "## 1 Jan 2027: x" };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...desk, commit: "abc1234", findings: "## 1 Jan 2027: x\n\nraw notes", experiments: [e] }))));
     ui(<Research />);
-    const n = xs.filter((e) => e.status === "partial").length;
-    expect(n).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("radio", { name: /^Partly/ }));
-    expect(screen.getAllByRole("article")).toHaveLength(n);
-    fireEvent.click(screen.getByRole("radio", { name: /^Worked/ }));
-    expect(screen.getAllByRole("article")).toHaveLength(xs.filter((e) => e.status === "passed").length);
-  });
-  it("renders every log entry and the protocol", () => {
-    offline();
-    ui(<Research />);
-    const log = screen.getByTestId("log");
-    expect(log.querySelectorAll("details")).toHaveLength(entriesOf(desk).length + 1);
-    expect(entriesOf(desk).length).toBe(desk.findings_entries);
-    expect(log.textContent).toContain("Paper 1 pilot protocol");
+    await screen.findByText(/Live from the research log at abc1234/);
+    expect(document.body.textContent).not.toMatch(/raw notes|arm R|to write|paper 1|protocol, as pre-registered/i);
   });
 });
 

@@ -2,15 +2,12 @@
  * The atlas in full: the 25 statements most often written on PTB-XL's recordings (atlas/prevalence.json ranks 1-25),
  * each with a longer explanation, what usually happens next, and three questions to check yourself.
  *
- * Written by CardioSense from the guideline documents each page lists (library.ts `sources`), in plain words. It has
- * NOT yet been read by a clinician: the pages say so. It gives no advice on medicines or doses, and never says what a
+ * Written by CardioSense from the guideline documents each page lists (library.ts `sources`), in plain words. No
+ * clinician has reviewed it, so no page may say or suggest that one has. It gives no advice on medicines or doses, and never says what a
  * particular person has: it describes what the pattern usually means and what doctors usually do next.
  */
 export interface QuizItem { ask: string; options: string[]; answer: number; why: string }
 export interface Full { about: string[]; next: string[]; quiz: QuizItem[] }
-
-/** Set to the reviewer and date when a clinician has read this file. */
-export const REVIEWED: { by: string; on: string } | null = null;
 
 const CHEST = "Chest pain, pressure or tightness, breathlessness or fainting right now are an emergency whatever the ECG says: call 112.";
 

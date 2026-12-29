@@ -1,9 +1,9 @@
 "use client";
 /** The atlas in full (lib/cardiosense/findings/full.ts): a longer explanation, what usually happens next, and three
- *  questions to check yourself. Shown only for the statements written so far, with the review status in plain view. */
+ *  questions to check yourself. Shown for the statements that have one, with the sources it was written from. */
 import { useState } from "react";
 import { Explain } from "@/components/system/Explain";
-import { REVIEWED, fullFor, type QuizItem } from "@/lib/cardiosense/findings/full";
+import { fullFor, type QuizItem } from "@/lib/cardiosense/findings/full";
 
 export function FullText({ code }: { code: string }) {
   const f = fullFor(code);
@@ -14,10 +14,7 @@ export function FullText({ code }: { code: string }) {
         <h2 id="about-h" className="display-m">In more detail</h2>
         <div className="sp-full-body">
           {f.about.map((p, i) => <p key={i}><Explain>{p}</Explain></p>)}
-          <p className="sp-full-fine">
-            {REVIEWED ? `Written by CardioSense from the sources below; read by ${REVIEWED.by} on ${REVIEWED.on}.`
-              : "Written by CardioSense from the sources below. Not yet checked by a clinician."}
-          </p>
+          <p className="sp-full-fine">Written by CardioSense from the sources below. For learning: your own doctor knows your heart.</p>
         </div>
       </section>
       <section className="sp-full" aria-labelledby="next-h">

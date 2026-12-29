@@ -7,14 +7,14 @@
  *   src/lib/cardiosense/hood/data/
  *     criteria.json                  ml/results/criteria_validation.json (the rule-level rows, fold 10 and fold 9)
  *     external.json                  ml/results/external/*.json (every external hospital's headline numbers)
- *     research.json                  ml/FINDINGS.md and plans/paper1-pilot-protocol.md, as text (rendered as Markdown)
  *     research-desk.json             the backend's research register with every figure resolved (api/research.py desk()):
  *                                    the research desk's copy for when GET /v1/research cannot be reached
  *     ptbxl.json                     PTB-XL's size, patients and recording dates (ptbxl_database.csv)
  *   src/lib/cardiosense/hood/fixtures/  (tests only)
+ *     findings-log.json              ml/FINDINGS.md: the numbers on the pages are checked against it
  *     subgroups.json, failures-afib.json, map-golden.json  the API's evidence files and the served golden map
  *
- * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--plans <dir>] [--meta <dir with ptbxl_database.csv>] [--only external|research] [--python <exe>]
+ * Usage: node scripts/make-hood-data.mjs [--backend <repo>] [--meta <dir with ptbxl_database.csv>] [--only external|research] [--python <exe>]
  *   --only <name>     rewrite that one snapshot alone (leaves the map assets and the other snapshots untouched)
  */
 import { createHash } from "node:crypto";
@@ -30,7 +30,6 @@ const arg = (name, fallback) => {
   return i > 0 ? process.argv[i + 1] : fallback;
 };
 const BACKEND = arg("--backend", "E:/chandan/CardioSense/cardiosense-backend");
-const PLANS = arg("--plans", "E:/chandan/CardioSense/plans");
 const META = arg("--meta", "E:/chandan/.tools/data-ext/ptbxl-meta");
 const ML = resolve(BACKEND, "ml");
 const OUT = resolve(ROOT, "src/lib/cardiosense/hood/data");
@@ -136,16 +135,15 @@ write(resolve(OUT, "external.json"), {
 // ------------------------------------------------------------------------------------------------ research
 if (!ONLY || ONLY === "research") {
 const findings = readFileSync(resolve(ML, "FINDINGS.md"), "utf8").replace(/\r\n/g, "\n");
-const protocol = readFileSync(resolve(PLANS, "paper1-pilot-protocol.md"), "utf8").replace(/\r\n/g, "\n");
-write(resolve(OUT, "research.json"), {
-  source: { findings: "ml/FINDINGS.md", protocol: "plans/paper1-pilot-protocol.md" }, commit,
-  findings, protocol,
-});
+write(resolve(FIX, "findings-log.json"), { source: "ml/FINDINGS.md", commit, findings });
 // the register, resolved by the backend's own code, so the copy is exactly what GET /v1/research would serve
 const PY = arg("--python", "E:/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe");
 const desk = execSync(`"${PY}" -c "import sys,json; sys.path[:0]=['.','ml']; from api.research import desk; print(json.dumps(desk()))"`,
   { cwd: BACKEND, maxBuffer: 64 * 1024 * 1024 }).toString();
-write(resolve(OUT, "research-desk.json"), JSON.parse(desk));
+// the page draws the register; the raw log and its bookkeeping stay out of what visitors download
+const { findings: _log, findings_entries: _n, note: _note, ...register } = JSON.parse(desk);
+register.experiments = register.experiments.map(({ findings_heading: _h, findings_note: _f, arm: _a, ...e }) => e);
+write(resolve(OUT, "research-desk.json"), register);
 }
 if (!ONLY) {
 

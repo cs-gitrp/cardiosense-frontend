@@ -1,12 +1,10 @@
 "use client";
-/** Every file CardioSense opens, and what each was really tried on. "Opens a format" is easy to say; this says how we know. */
+/** Every file CardioSense opens, how to export it and what it leaves out. */
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 
 interface Format { source: string; name: string; extensions: string[]; group: "general" | "watch" | "hospital" | string; how: string; checked_on: { kind: string; detail: string }; limits?: string[] }
-const HOW: Record<string, [string, number]> = {
-  public_records: ["Thousands of public recordings", 4], vendor_files: ["Files from real machines", 3], standard_example: ["The standard’s own example", 2], own_files: ["Files we made ourselves", 1],
-};
+const GROUPS: [string, string][] = [["watch", "From a watch"], ["hospital", "From a hospital or clinic"], ["general", "From a research set or your own code"]];
 
 /** The formats list, fetched once per page load and shared (the reading's recording panel and the upload page). */
 let formats: Promise<{ formats: Format[]; privacy: string } | null> | null = null;
@@ -15,9 +13,10 @@ export function loadFormats() {
   return formats;
 }
 
-/** How well the reader of this recording's own file format was tested, said on the reading itself; nothing when the
- *  format was tried on thousands of public recordings, or the list could not be fetched. */
-export function TriedOn({ source }: { source: string | null | undefined }) {
+/** For a file type read from few examples (checked_on), the one check anyone can make: does the heart rate agree with the
+ *  machine's own? A file misread (wrong scale, wrong lead order) usually shows there first. Nothing when the format was
+ *  read on thousands of public recordings, or the list could not be fetched. */
+export function CheckFile({ source }: { source: string | null | undefined }) {
   const [f, setF] = useState<Format | null>(null);
   useEffect(() => {
     let on = true;
@@ -25,10 +24,9 @@ export function TriedOn({ source }: { source: string | null | undefined }) {
     return () => { on = false; };
   }, [source]);
   if (!f || f.checked_on.kind === "public_records") return null;
-  const [word] = HOW[f.checked_on.kind] ?? [f.checked_on.kind.replace(/_/g, " ")];
   return (
-    <div className="mt-3 rounded-sm border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2" data-testid="tried-on">
-      <p><b className="text-ink">How well this file type is tested:</b> {word.toLowerCase()}. {f.checked_on.detail}</p>
+    <div className="mt-3 rounded-sm border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2" data-testid="check-file">
+      <p><b className="text-ink">Check it opened right.</b> The heart rate here should match the one your {f.group === "watch" ? "watch" : "machine"} gave. If it doesn&rsquo;t, don&rsquo;t use this reading.</p>
       {f.limits?.map((l) => <p key={l} className="mt-1">{l}</p>)}
     </div>
   );
@@ -44,26 +42,29 @@ export function Formats() {
     return () => { on = false; c.abort(); };
   }, []);
   if (!list?.length) return null;
-  const rows = [...list].sort((a, b) => (HOW[b.checked_on.kind]?.[1] ?? 0) - (HOW[a.checked_on.kind]?.[1] ?? 0));
+  const known = GROUPS.map(([g]) => g), rest = list.filter((f) => !known.includes(f.group));
+  const groups = [...GROUPS.map(([g, name]) => [name, list.filter((f) => f.group === g)] as const), ["Other files", rest] as const].filter(([, fs]) => fs.length);
   return (
     <section className="fm" aria-labelledby="fm-h">
       <div className="rd-demos-head">
-        <h2 id="fm-h" className="display-m">Which files, and how we know</h2>
-        <p>The fuller the mark, the closer to the real thing we have tried it on. {privacy}</p>
+        <h2 id="fm-h" className="display-m">Every file it opens</h2>
+        <p>{privacy}</p>
       </div>
-      <ul>
-        {rows.map((f) => {
-          const [word, n] = HOW[f.checked_on.kind] ?? [f.checked_on.kind.replace(/_/g, " "), 1];
-          return (
-            <li key={f.source}>
-              <details>
-                <summary><b>{f.name}</b><span className="fm-ext">{f.extensions.join("  ")}</span><span className="fm-how"><i aria-hidden>{[1, 2, 3, 4].map((k) => <u key={k} data-on={k <= n || undefined} />)}</i>{word}</span></summary>
-                <div><p>{f.how}</p><p>Tried on: {f.checked_on.detail}</p>{f.limits?.map((l) => <p key={l}>{l}</p>)}</div>
-              </details>
-            </li>
-          );
-        })}
-      </ul>
+      {groups.map(([name, files]) => (
+        <div key={name} className="fm-group">
+          <h3>{name}</h3>
+          <ul>
+            {files.map((f) => (
+              <li key={f.source}>
+                <details>
+                  <summary><b>{f.name}</b><span className="fm-ext">{f.extensions.join("  ")}</span></summary>
+                  <div><p>{f.how}</p>{f.limits?.map((l) => <p key={l}>{l}</p>)}</div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

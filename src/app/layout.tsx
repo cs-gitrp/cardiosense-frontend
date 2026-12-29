@@ -15,7 +15,7 @@ import { parsePrefs, THEME_SCRIPT } from "@/lib/prefs/prefs";
 export const metadata: Metadata = {
   title: "CardioSense: a study lab for your heart",
   description:
-    "Bring any ECG: a file, a photo of the printout, or a watch recording. See what it shows in plain words, what it honestly can't tell, and why. A research demonstration, not a medical device.",
+    "Bring any ECG: a file, a photo of the printout, or a watch recording. See what it shows in plain words, what it honestly can't tell, and why. For learning and for talking to your doctor; not a medical device.",
 };
 
 export const viewport: Viewport = {

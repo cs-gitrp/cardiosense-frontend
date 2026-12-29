@@ -69,25 +69,6 @@
 .rs-rule b { display: block; font-size: 15px; color: var(--ink-3); font-weight: 600; }
 .rs-came > p + p { margin-top: 12px; }
 .rs-verdict { font: 640 27px/1.1 var(--font-display); font-variation-settings: "wdth" 110; letter-spacing: -.028em; }
-.rs-one:is([data-status="negative"], [data-status="notAdopted"]) .rs-verdict { color: var(--heart); }
-.rs-one[data-status="done"] .rs-verdict { color: var(--ok); }
-.rs-one[data-status="partial"] .rs-verdict { color: var(--unsure); }
-.rs-one[data-status="running"] .rs-verdict { color: var(--ink-3); }
-.rs-more { margin-top: 16px; }
-.rs-more summary, .rs-log summary { cursor: pointer; list-style: none; }
-.rs-more summary::-webkit-details-marker, .rs-log summary::-webkit-details-marker { display: none; }
-.rs-more summary { display: inline-block; font: 600 17px/1.3 var(--font-display); font-variation-settings: "wdth" 108; border-bottom: 1.5px solid currentColor; }
-.rs-more summary:hover { color: var(--heart); }
-.rs-md { margin-top: 20px; padding-bottom: 20px; max-width: 80ch; }
-.rs-log { margin-top: 34px; border-top: 1.5px solid var(--ink); }
-.rs-log li { border-bottom: 1px solid var(--line); }
-.rs-log summary { display: grid; grid-template-columns: 150px minmax(0, 1fr) 20px; gap: 6px clamp(28px, 4vw, 70px); align-items: baseline; padding: 16px 0; transition: color .2s; }
-.rs-log summary span { font-size: 15px; color: var(--ink-3); }
-.rs-log summary b { font-weight: 600; }
-.rs-log summary::after { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); transition: transform .5s var(--ease-spring); }
-.rs-log details[open] summary::after { transform: rotate(225deg); }
-.rs-log summary:hover { color: var(--heart); }
-.rs-log .rs-md { margin: 6px 0 0 calc(150px + clamp(28px, 4vw, 70px)); }
 
 /* one finding's failures */
 .gl-open { display: grid; gap: 18px; justify-items: start; }
@@ -127,7 +108,6 @@
   .rs-guess { grid-template-columns: minmax(0, 1fr); } .rs-guess > .rs-scale, .rs-guess > .rs-told { grid-column: 1; grid-row: auto; } .rs-scale { margin-top: 34px; }
   .dm-open, .hr-two, .dm-claims, .dm-world figcaption { grid-template-columns: minmax(0, 1fr); }
   .rs-one { grid-template-columns: minmax(0, 1fr); } .rs-when { max-width: none; }
-  .rs-log summary { grid-template-columns: minmax(0, 1fr) 20px; } .rs-log summary span { grid-column: 1 / -1; } .rs-log .rs-md { margin-left: 0; }
   .dm-world .wm-map { width: 125%; margin-left: -14%; } .dm-world { overflow: hidden; }
   .gl-worst svg { aspect-ratio: 110 / 34; } .gl-worst { background-size: 4.55vw 4.55vw, 4.55vw 4.55vw, .91vw .91vw, .91vw .91vw; }
 }
@@ -147,17 +127,12 @@
 .rs-filter span { margin-left: 5px; font: 400 13px var(--font-hm); opacity: .75; }
 .rs-when { display: grid; gap: 10px; align-content: start; }
 .rs-seal { color: var(--ink-3); }
-.rs-one[data-worked="no"] .rs-verdict { color: var(--heart); }
-.rs-one[data-worked="yes"] .rs-verdict { color: var(--ok); }
-.rs-one[data-worked="partly"] .rs-verdict { color: var(--unsure); }
-.rs-one[data-worked="open"] .rs-verdict { color: var(--ink-3); }
+.rs-one[data-where="in"] .rs-verdict { color: var(--ok); }
+.rs-one[data-where="out"] .rs-verdict { color: var(--ink-3); }
 .rs-rule { margin-top: 14px; padding: 12px 0 2px 16px; border-left: 2px solid var(--line-strong); max-width: 62ch; }
 .rs-rule p { color: var(--ink); font-size: 17px; line-height: 1.5; }
 .rs-rule footer { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
 .rs-rule code, .rs-from code { font: 12.5px var(--font-hm); overflow-wrap: anywhere; }
-.rs-arm { margin-top: 10px; font-size: 15px; color: var(--unsure); }
-.rs-ships { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--ink-2); box-shadow: inset 0 0 0 1.2px var(--line-strong); }
-.rs-ships[data-ships] { color: var(--ok); box-shadow: inset 0 0 0 1.2px var(--ok); }
 .rs-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 18px; margin-top: 16px; }
 .rs-figs div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
 .rs-figs dd { font: 640 23px/1.1 var(--font-display); font-variant-numeric: proportional-nums; }

@@ -79,7 +79,7 @@ export function BeatChecks() {
       <div className="ev-abroad ev-tw">
         {mit && (
           <p className="cal">
-            Extra beats from the upper chambers are its weak point: on MIT-BIH it found {per100(mit.classes.S.se)} in 100. With one lead
+            Extra beats from the upper chambers are the hard ones: on MIT-BIH it found {per100(mit.classes.S.se)} in 100. With one lead
             there is no P wave to compare across leads, so it judges them mostly by how early they come, and misses those that come
             barely early. A strip that says &ldquo;no extra beats&rdquo; can still have them.
           </p>

@@ -64,7 +64,7 @@ describe("sharing a reading", () => {
     api.status.mockResolvedValue({ available: false });
     const { unmount } = render(<ShareReading meta={meta} analysis={analysis} />);
     await openDialog();
-    expect(await screen.findByText(/isn't set up/)).toBeTruthy();
+    expect(await screen.findByText(/Sharing isn't available right now/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make the link" })).toBeNull();
     unmount();
     api.status.mockRejectedValue(new ApiError("unreachable", "x")); // unknown: let them try

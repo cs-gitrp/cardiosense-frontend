@@ -32,7 +32,7 @@ const sheetEn = {
   noModel: "No model reading.",
   cutoff: "cut-off {c}",
   footer: "CardioSense, a study lab for your heart. Made in the browser; the ECG was not sent anywhere to make this page.",
-  disclaimer: "Research demonstration. Not a medical device and not for diagnosis or treatment decisions; every result must be read by a qualified clinician.",
+  disclaimer: "CardioSense is not a medical device and not for diagnosis or treatment decisions; every result must be read by a qualified clinician.",
   page2: "Details",
 };
 

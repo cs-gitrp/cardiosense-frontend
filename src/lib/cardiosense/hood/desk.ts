@@ -8,7 +8,6 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/cardiosense/client";
 import built from "./data/research-desk.json";
-import { parseFindings, type Entry } from "./research";
 
 export type DeskStatus = "running" | "passed" | "failed" | "not_adopted" | "partial";
 export type Kind = "share" | "count" | "score" | "measurement" | "flag";
@@ -16,10 +15,10 @@ export interface Figure { value: number | null; kind?: Kind; from?: string; at?:
 export interface Experiment {
   id: string; question: string; rule: string; rule_written: string; rule_source: string;
   status: DeskStatus; ships: boolean | null; arm?: string | null; result: string;
-  results_file: string | null; findings_heading: string | null; findings_note?: string;
+  results_file: string | null;
   numbers?: Record<string, Figure> | null;
 }
-export interface Desk { commit: string | null; experiments: Experiment[]; findings: string; findings_entries: number; how_this_is_made: string; note?: string }
+export interface Desk { commit: string | null; experiments: Experiment[]; how_this_is_made: string; note?: string }
 export type DeskState = { desk: Desk; live: boolean };
 
 export const BUILT = built as unknown as Desk;
@@ -82,12 +81,3 @@ export function day(iso: string): string {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
-
-/** The log entry an experiment points at (its heading, as served), or undefined when it has none yet. */
-export function entryOf(e: Experiment, entries: Entry[]): Entry | undefined {
-  if (!e.findings_heading) return undefined;
-  const h = e.findings_heading.replace(/^##\s*/, "").replace(/\s*\.\.\.$|…$/, "");
-  return entries.find((x) => `${x.date}: ${x.title}`.startsWith(h) || h.startsWith(`${x.date}: ${x.title}`));
-}
-
-export const entriesOf = (d: Desk): Entry[] => parseFindings(d.findings);

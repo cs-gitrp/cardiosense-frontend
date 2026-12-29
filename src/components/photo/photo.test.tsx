@@ -191,12 +191,12 @@ describe("paper translator", () => {
   it("plain words, the machine's doubt, unknown lines verbatim, our call beside, and the secondary source", () => {
     renderIn("me", <Translator p={clone().printout} />);
     expect(screen.getByText("Sinusrhythmwith1stdegreeA-Vblock")).toBeTruthy();
-    expect(screen.getByText("We don't have plain words for this line yet.")).toBeTruthy();
+    expect(screen.getByText("No plain wording for this line: ask your doctor what it means.")).toBeTruthy();
     expect(screen.getByText("The machine itself was unsure (possible)")).toBeTruthy();
     expect(screen.getByText(/The P wave \(the upper chambers' signal\)/)).toBeTruthy();
     expect(screen.getByText(/Left atrial overload\/enlargement · probability 5%/)).toBeTruthy();
     expect(screen.getByText(/doctors changed 31\.3%/)).toBeTruthy();
-    expect(screen.getAllByText(/Secondary source/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/published summary of the original paper/).length).toBeGreaterThan(0);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -263,7 +263,7 @@ describe("uploading a photo", () => {
     renderIn("me", <Uploader onSubmit={vi.fn()} busy={false} onPhoto={onPhoto} onWatch={vi.fn()} />);
     pick([new File(["x"], "ecg.jpg", { type: "image/jpeg" })]);
     expect(await screen.findByText(/the photo reader will trace it/)).toBeTruthy();
-    expect(screen.getByText(/phone photos still read poorly/)).toBeTruthy();
+    expect(screen.getByText(/A phone photo loses detail, so check the traced lines against your printout/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Read this photo" }));
     expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: "ecg.jpg" }));
   });

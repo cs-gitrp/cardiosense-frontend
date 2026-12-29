@@ -70,7 +70,7 @@ export default function Evidence() {
       <Part name="The failure gallery"><GallerySection index={index} failed={failed} retry={loadIndex} /></Part>
       {primary && (
         <section className="ev-last">
-          <p className="title-sub">{primary.intended_use}</p>
+          <p className="title-sub">{t("shell.disclaimer")}</p>
           {primary.limitations && <ul>{primary.limitations.map((l) => <li key={l}>{l}</li>)}</ul>}
         </section>
       )}

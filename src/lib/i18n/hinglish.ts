@@ -17,7 +17,7 @@ const core: CoreMessages = {
     tagline: "Aapke dil ki study lab",
     menuOpen: "Menu kholein",
     menuClose: "Menu band karein",
-    disclaimer: "Yeh ek research demonstration hai, medical device nahi. Har reading kisi qualified doctor se check karwaayein.",
+    disclaimer: "CardioSense medical device nahi hai. Har reading kisi qualified doctor se check karwaayein.",
   },
   nav: {
     read: "ECG padhwaayein",
@@ -71,6 +71,11 @@ const core: CoreMessages = {
       mention: "Doctor ko batayein",
       soon: "Jaldi doctor ko dikhayein",
       urgent: "Turant dhyaan dein",
+    },
+    now: {
+      ask: "Abhi seene mein dard, saans phoolna ya behoshi?",
+      call: "112 par call karein",
+      rest: ", yeh page chahe kuch bhi kahe. Heart attack ke dauraan bhi ECG normal dikh sakta hai.",
     },
     emergency: {
       title: "Agar abhi seene mein dard, saans phoolna ya behoshi ho, to 112 par call karein.",

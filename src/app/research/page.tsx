@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Research from "./Research";
 
 export const metadata: Metadata = {
-  title: "Open research desk | CardioSense",
-  description: "Every CardioSense experiment with the rule written before its results, and what happened, including what didn't work.",
+  title: "Research desk | CardioSense",
+  description: "Every idea behind CardioSense, the rule it was measured against, written before the answer, and what the numbers said.",
 };
 
 export default function ResearchPage() {

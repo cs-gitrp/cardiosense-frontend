@@ -32,18 +32,18 @@ export const labEn = {
   },
   limits: {
     title: "What CardioSense won't do",
-    intro: "Knowing a tool's limits is part of using it well. These are ours, and why.",
+    intro: "What it leaves to you and your doctor, and why.",
     why: "Why",
     items: {
       alarm: {
         title: "No \"heart attack right now\" alarm",
         body: "If you have chest pain, breathlessness, sweating or fainting, call 112. Don't wait for an app.",
-        why: "Our models were not trained to spot a heart attack as it happens. On angiography-confirmed cases from a Chinese hospital they ranked STEMI only moderately (AUC {stemi}) and NSTEMI poorly ({nstemi}): not good enough to trust in an emergency.",
+        why: "Our models were not trained to spot a heart attack as it happens. On angiography-confirmed cases from a Chinese hospital they ranked STEMI at AUC {stemi} and NSTEMI at {nstemi}. An emergency needs better than that: blood tests, repeat ECGs and a doctor.",
       },
       diagnosis: {
         title: "No diagnosis",
         body: "A reading says what an ECG shows and how sure the models are. A diagnosis also needs your history, an examination and often other tests, so it comes from a doctor.",
-        why: "This is a research demonstration, not a medical device. It has not been approved by any regulator.",
+        why: "CardioSense is for learning, and for preparing a talk with your doctor. It is not a medical device, and no regulator has approved it.",
       },
       treatment: {
         title: "No treatment or medicine advice",
@@ -66,13 +66,13 @@ export const labEn = {
         why: "Paced beats change the whole shape of the trace, and too few paced ECGs were in the training data to read them well.",
       },
       population: {
-        title: "Tested on some populations, not all",
-        body: "The models learned from German recordings (1984-2001, one device maker). They were checked without retraining on hospitals in the US and China, where they held up, and on Brazil, where the yes/no calls were too cautious. Indian ECGs are not yet tested.",
+        title: "It reads some hospitals' ECGs better than others",
+        body: "The models learned from German recordings and were checked, unchanged, on hospitals abroad. In the US and China they read less well than at home; in Brazil the yes/no calls were too cautious. If your ECG was recorded anywhere else, India included, give the reading less weight.",
         why: "A model can behave differently on people and machines it hasn't seen. The evidence page shows each test and its numbers.",
       },
       photos: {
-        title: "Photos of paper ECGs: PDFs read well, phone photos poorly",
-        body: "The reader traces photos, scans and PDFs of printouts. PDFs and clean printout images come out close to the true signal, scans only roughly, and phone photos still poorly: we are improving them. Every photo reading shows the traced lines over your picture, so you can check them by eye.",
+        title: "A PDF reads better than a photo",
+        body: "PDFs and clean printout images come out close to the true signal, scans roughly, and phone photos lose the most. Every photo reading draws its traced lines over your picture, so check them by eye before you rely on it, and use the PDF if you can get it.",
         why: "A picture loses detail, and the tracing tool's own confidence doesn't show when it went wrong. Measured on real pages (median SNR, 4 pages of each kind): PDF {pdf} dB, scan {scan} dB, phone photo {phone} dB.",
       },
     },
@@ -112,18 +112,18 @@ export const labHinglish: typeof labEn = {
   },
   limits: {
     title: "CardioSense kya nahi karega",
-    intro: "Kisi tool ki limits jaanna use sahi istemaal karne ka hissa hai. Yeh hamari limits hain, aur kyun.",
+    intro: "Kya aap aur aapke doctor ke liye chhoda gaya hai, aur kyun.",
     why: "Kyun",
     items: {
       alarm: {
         title: "\"Abhi heart attack\" ka koi alarm nahi",
         body: "Agar seene mein dard, saans phoolna, pasina ya behoshi ho, to 112 par call karein. App ka intezaar na karein.",
-        why: "Hamare models heart attack ko hote hue pakadne ke liye train nahi hue. Ek Chinese hospital ke angiography se confirm cases par unhone STEMI ko sirf theek-thaak (AUC {stemi}) aur NSTEMI ko kamzor ({nstemi}) pehchana: emergency mein bharose layak nahi.",
+        why: "Hamare models heart attack ko hote hue pakadne ke liye train nahi hue. Ek Chinese hospital ke angiography se confirm cases par unhone STEMI ko AUC {stemi} aur NSTEMI ko {nstemi} par pehchana. Emergency ko isse behtar chahiye: blood tests, dobara ECG aur ek doctor.",
       },
       diagnosis: {
         title: "Koi diagnosis nahi",
         body: "Reading batati hai ki ECG mein kya dikhta hai aur models kitne pakke hain. Diagnosis ke liye aapki history, jaanch aur aksar doosre tests bhi chahiye, isliye woh doctor se aata hai.",
-        why: "Yeh ek research demonstration hai, medical device nahi. Kisi regulator ne ise approve nahi kiya.",
+        why: "CardioSense seekhne ke liye hai, aur doctor se baat ki taiyaari ke liye. Yeh medical device nahi hai, aur kisi regulator ne ise approve nahi kiya.",
       },
       treatment: {
         title: "Ilaaj ya dawai ki koi salah nahi",
@@ -146,13 +146,13 @@ export const labHinglish: typeof labEn = {
         why: "Paced beats trace ki poori shape badal deti hain, aur training data mein itne paced ECG nahi the ki unhe achhe se padha ja sake.",
       },
       population: {
-        title: "Kuch logon par test hua, sab par nahi",
-        body: "Models ne German recordings se seekha (1984-2001, ek device company). Bina dobara train kiye US aur China ke hospitals par check hue, jahan theek chale, aur Brazil par, jahan haan/naa calls zyada savdhaan the. Indian ECG abhi test nahi hue.",
+        title: "Kuch hospitals ke ECG doosron se behtar padhta hai",
+        body: "Models ne German recordings se seekha aur bina badle videsh ke hospitals par check hue. US aur China mein ghar se kam achha padhte hain; Brazil mein haan/naa calls zyada savdhaan the. Agar aapka ECG kahin aur ka hai, India bhi, to reading ko kam wazan dein.",
         why: "Model un logon aur machines par alag behave kar sakta hai jo usne nahi dekhe. Evidence page har test aur uske numbers dikhata hai.",
       },
       photos: {
-        title: "Paper ECG ki photo: PDF achhe se, phone photo kharab",
-        body: "Reader printouts ki photo, scan aur PDF trace karta hai. PDF aur saaf printout images asli signal ke kareeb aate hain, scan sirf lagbhag, aur phone photos abhi kharab: un par kaam chal raha hai. Har photo reading aapki photo par trace ki lines dikhati hai, taaki aap aankh se check kar sakein.",
+        title: "PDF photo se behtar padha jaata hai",
+        body: "PDF aur saaf printout images asli signal ke kareeb aate hain, scan lagbhag, aur phone photos sabse zyada khoti hain. Har photo reading aapki photo par trace ki lines dikhati hai: bharosa karne se pehle aankh se check karein, aur PDF mil sake to wahi use karein.",
         why: "Photo mein detail kho jaati hai, aur tracing tool ka apna confidence nahi batata ki kab galti hui. Asli pages par naapa (median SNR, har tarah ke 4 pages): PDF {pdf} dB, scan {scan} dB, phone photo {phone} dB.",
       },
     },

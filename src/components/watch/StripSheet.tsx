@@ -83,7 +83,7 @@ export function StripSheet({ meta, strip: s, personName, note }: { meta: StripMe
         {note && (note.tags.length > 0 || note.text) && <p style={{ marginTop: "2mm" }}><b>How it felt:</b> {[...note.tags, note.text].filter(Boolean).join(", ")}</p>}
         <p style={{ ...fine, marginTop: "2mm" }}>
           One lead from a watch cannot show what a 12-lead ECG shows: no ST changes, axis or chamber size, and an extra beat from the upper chambers that comes barely early can be missed.
-          {" "}Research demonstration, not a medical device: please read the trace yourself.
+          {" "}CardioSense is not a medical device: please read the trace yourself.
         </p>
       </section>
     </div>

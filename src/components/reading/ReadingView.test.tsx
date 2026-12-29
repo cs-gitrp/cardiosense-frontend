@@ -35,7 +35,7 @@ describe("<ReadingView>", () => {
     expect(within(likely).getByText("Sinus rhythm")).toBeTruthy();
     expect(within(likely).getByText("Normal ECG")).toBeTruthy();
     expect(screen.getByText("Heart rate")).toBeTruthy();
-    expect(screen.getByText(/Research demonstration/)).toBeTruthy();
+    expect(screen.getByText(/CardioSense is not a medical device/)).toBeTruthy();
     expect(screen.queryByText(/wander-trained/)).toBeNull();
   });
 

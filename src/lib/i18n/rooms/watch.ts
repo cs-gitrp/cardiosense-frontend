@@ -206,7 +206,7 @@ export const watchEn = {
       pacNoCard: "A count of zero early beats from the upper chambers does not rule them out: this detector misses most of them on the standard test.",
       pvc: "Early beats from the lower chambers are found far more reliably: {se}% of them on the same test.",
       oneLead: "A watch records one lead. Many heart conditions can't be seen on one lead, so a normal strip is not a full check.",
-      notDiagnosis: "A research demonstration, not a diagnosis. Show the strips to a doctor; bring them up if you feel unwell.",
+      notDiagnosis: "This is not a diagnosis. Show the strips to a doctor; bring them up if you feel unwell.",
       cannotTitle: "What we can't check",
       cannot: {
         device: "a pacemaker or implanted defibrillator (the watch makers list both as causes of “Inconclusive”)",
@@ -488,7 +488,7 @@ export const watchHinglish: typeof watchEn = {
       pacNoCard: "Upar ke chambers se zero early beats ki ginti unhe khaarij nahi karti: standard test par yeh detector unme se zyaadatar chhod deta hai.",
       pvc: "Neeche ke chambers ki early beats kahin zyada bharose se milti hain: usi test par {se}%.",
       oneLead: "Watch ek lead record karti hai. Dil ki kai halatein ek lead par nahi dikhti, isliye normal strip poori jaanch nahi hai.",
-      notDiagnosis: "Yeh ek research demonstration hai, diagnosis nahi. Strips doctor ko dikhaaiye; tabiyat theek na lage to zaroor bataaiye.",
+      notDiagnosis: "Yeh diagnosis nahi hai. Strips doctor ko dikhaaiye; tabiyat theek na lage to zaroor bataaiye.",
       cannotTitle: "Jo hum jaanch nahi sakte",
       cannot: {
         device: "pacemaker ya andar laga defibrillator (watch banaane waale dono ko “Inconclusive” ki wajah bataate hain)",

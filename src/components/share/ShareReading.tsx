@@ -99,7 +99,7 @@ function ShareBody({ meta, analysis }: { meta: ReadingMeta; analysis: Analysis }
         </ul>
       )}
       {on === "off" ? (
-        <p role="status" className="cal">Sharing isn&apos;t set up on this server yet. The PDF for your doctor works without it.</p>
+        <p role="status" className="cal">Sharing isn&apos;t available right now. The PDF for your doctor works without it.</p>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void make(); }}>
           {live.length > 0 && <h3 className="title-sub">Make another link</h3>}

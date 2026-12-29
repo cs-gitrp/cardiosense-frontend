@@ -17,7 +17,7 @@ const core = {
     tagline: "A study lab for your heart",
     menuOpen: "Open menu",
     menuClose: "Close menu",
-    disclaimer: "A research demonstration, not a medical device. Every reading must be checked by a qualified clinician.",
+    disclaimer: "CardioSense is not a medical device. Have every reading checked by a doctor.",
   },
   nav: {
     read: "Read an ECG",
@@ -71,6 +71,11 @@ const core = {
       mention: "Mention to your doctor",
       soon: "See a doctor soon",
       urgent: "Needs prompt attention",
+    },
+    now: {
+      ask: "Chest pain, trouble breathing or fainting now?",
+      call: "Call 112",
+      rest: ", whatever this page says. An ECG can look normal during a heart attack.",
     },
     emergency: {
       title: "If you have chest pain, breathlessness or fainting right now, call 112.",

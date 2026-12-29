@@ -23,8 +23,8 @@ export const guideEn = {
     tooMany: "This conversation is long. Start over to keep asking.",
     privacy: "Not kept: the server stores nothing, and this conversation is gone when you leave the page.",
     notSetUp: {
-      title: "CardioBot's language model isn't set up yet",
-      body: "Answers are built straight from your reading's facts: shorter, but checked the same way. Red-flag help, refusals and follow-up questions work as usual.",
+      title: "Short answers, straight from your reading",
+      body: "Answers are built from your reading's own facts and checked the same way as always. Red-flag help, refusals and follow-up questions work as usual.",
     },
     fromFacts: "Built from your reading's facts",
     emergency: {
@@ -134,8 +134,8 @@ export const guideHinglish: typeof guideEn = {
     tooMany: "Yeh baat-cheet lambi ho gayi hai. Aur poochne ke liye shuru se karein.",
     privacy: "Kuch save nahi hota: server kuch nahi rakhta, aur page chhodte hi yeh baat-cheet chali jaati hai.",
     notSetUp: {
-      title: "Guide ka language model abhi set up nahi hai",
-      body: "Jawab seedha aapki reading ke facts se bante hain: chhote, par usi tarah check kiye hue. Red-flag help, mana karna aur follow-up sawaal pehle jaise kaam karte hain.",
+      title: "Chhote jawab, seedha aapki reading se",
+      body: "Jawab aapki reading ke apne facts se bante hain aur hamesha ki tarah check hote hain. Red-flag help, mana karna aur follow-up sawaal pehle jaise kaam karte hain.",
     },
     fromFacts: "Aapki reading ke facts se bana",
     emergency: {

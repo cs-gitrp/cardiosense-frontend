@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { FULL, REVIEWED } from "@/lib/cardiosense/findings/full";
+import { FULL } from "@/lib/cardiosense/findings/full";
 import { findingFor } from "@/lib/cardiosense/findings";
 import { PREVALENCE } from "@/lib/cardiosense/findings/atlas";
 import { FullText } from "./FullText";
@@ -35,9 +35,10 @@ describe("the atlas in full", () => {
     }
   });
 
-  it("says it has not been checked by a clinician until it has", () => {
+  it("says where it comes from, and never that a doctor reviewed it", () => {
     render(<FullText code="AFIB" />);
-    if (!REVIEWED) expect(screen.getByText(/Not yet checked by a clinician/)).toBeTruthy();
+    expect(screen.getByText(/Written by CardioSense from the sources below/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/(reviewed|checked|approved|read|verified) by (a |our )?(clinician|doctor|cardiologist|physician)/i);
     expect(screen.getByRole("heading", { name: "What usually happens next" })).toBeTruthy();
   });
 

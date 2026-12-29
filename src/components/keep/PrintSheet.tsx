@@ -52,7 +52,7 @@ export function PrintSheet({ meta, analysis: a, personName, questions, link }: {
   const facts = recordingFacts(a);
   const quick = rows.filter((r) => !r.doubt && ["hr", "pr", "qrs", "qtcf", "axis"].includes(r.key)).map((r) => `${r.label} ${r.value} ${r.unit}`);
   const age = a.patient?.age, sex = a.patient?.sex;
-  const disclaimer = a.intended_use || T("keep.print.sheet.disclaimer");
+  const disclaimer = T("keep.print.sheet.disclaimer");
   // printed, so the address is written out: what it can't do, for whoever holds the paper
   const limits = typeof window === "undefined" ? "" : `What CardioSense can\u2019t do: ${window.location.host}/limits`;
   const symptoms = meta.note?.tags.map((tag) => translate("en", `keep.symptoms.${tag}` as SymptomKey)) ?? [];

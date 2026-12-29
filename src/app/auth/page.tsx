@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import { PlannedScreen, TODAY } from "@/components/system/Planned";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Sign in | CardioSense", robots: { index: false } };
-
+/** The old site's sign-in address: signing in now lives with sync, the one thing it is for. */
 export default function SignInPage() {
-  return (
-    <PlannedScreen
-      title="No account needed."
-      what="Everything works without one. Readings you choose to keep stay on this device, in My heart. Signing in, so they can follow you to another device, is planned."
-      today={[TODAY.read, TODAY.keep, TODAY.evidence]}
-    />
-  );
+  redirect("/my-heart/sync");
 }

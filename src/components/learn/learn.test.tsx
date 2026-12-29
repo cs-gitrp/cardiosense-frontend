@@ -91,7 +91,7 @@ describe("the atlas's traces", () => {
   }, 30_000);
   it("falls back to honest words, not a drawn stand-in, for a finding without one", () => {
     renderIn("me", <Trace code="NOT-THERE" beat={undefined} on={false} />);
-    expect(screen.getByText("No example yet")).toBeTruthy();
+    expect(screen.getByText("No example")).toBeTruthy();
   });
   it("keeps what a search leaves out from the keyboard and screen readers while it fades", () => {
     const { container } = renderIn("me", <AtlasIndex />);

@@ -1,20 +1,20 @@
 import "./system.css";
 import Link from "next/link";
 
-export interface PlannedProps {
+export interface InsteadProps {
   title: string;
   what: string;
   today: readonly { href: string; label: string; detail: string }[];
 }
 
-/** For something not built yet: says so plainly, and what works today. Never a dead end. */
-export function PlannedScreen({ title, what, today }: PlannedProps) {
+/** For an address that no longer leads anywhere: says why, and where to go instead. Never a dead end. */
+export function InsteadScreen({ title, what, today }: InsteadProps) {
   return (
     <div className="sys">
       <h1 className="display-xl">{title}</h1>
       <p className="lede">{what}</p>
       <section className="today" aria-labelledby="today-h">
-        <h2 id="today-h" className="sr-only">What works today</h2>
+        <h2 id="today-h" className="sr-only">Where to go instead</h2>
         <ul>
           {today.map((t) => (
             <li key={t.href}><Link href={t.href}><b>{t.label}</b><span>{t.detail}</span></Link></li>

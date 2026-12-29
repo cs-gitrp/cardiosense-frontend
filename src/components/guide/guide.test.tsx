@@ -265,7 +265,7 @@ describe("the conversation", () => {
     await screen.findByText(/I have your reading/);
     expect(screen.getByLabelText("Aapka sawaal")).toBeTruthy();
     expect(screen.getByText("Aap pooch sakte hain")).toBeTruthy();
-    expect(screen.getByText(/Guide ka language model abhi set up nahi hai/)).toBeTruthy();
+    expect(screen.getByText(/Chhote jawab, seedha aapki reading se/)).toBeTruthy();
   });
 });
 

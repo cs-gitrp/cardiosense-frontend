@@ -264,7 +264,7 @@ function Step({ n, title, done, current, summary, children }: { n: number; title
 function Off() {
   return (
     <div className="sy-off">
-      <p className="title-item">Sync isn’t set up on this server yet</p>
+      <p className="title-item">Sync isn’t available right now</p>
       <p>Everything else works, and your readings stay safe in this browser. To move them by hand meanwhile, export a file from My heart and open it on the other device.</p>
       <Link href="/my-heart#keep-data-h" className="btn-secondary">Export from My heart <ArrowRight size={15} aria-hidden /></Link>
     </div>

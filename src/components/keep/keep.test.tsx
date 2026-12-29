@@ -220,7 +220,7 @@ describe("doctor page", () => {
     // English for the doctor, whatever the screen language; notes, model and disclaimer on it
     expect(screen.getByTestId("print-symptoms").textContent).toBe("Palpitations. “at night”");
     expect(screen.getAllByText(/ptbxl71-combined/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Research demonstration/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/not a medical device and not for diagnosis or treatment/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Normal ECG.*>99%|Normal ECG \d/)).toBeTruthy();
   });
 });

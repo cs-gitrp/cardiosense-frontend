@@ -153,7 +153,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
             <ul className="more rv">
               <li><Link href="/my-heart"><b>My heart</b><span>Keep readings and watch strips on this device.</span></Link></li>
               <li><Link href="/learn"><b>Learn</b><span>The atlas of 71 findings, with real examples.</span></Link></li>
-              <li><Link href="/evidence"><b>Under the hood</b><span>Evidence, limits, and where it fails.</span></Link></li>
+              <li><Link href="/evidence"><b>Under the hood</b><span>How well each finding is read, and what it leaves to a doctor.</span></Link></li>
             </ul>
           </div>
           <div className="orbit end-orbit" data-orbit data-cursor="Tap a part" aria-hidden />

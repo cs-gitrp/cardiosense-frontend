@@ -47,10 +47,10 @@ describe("the door on My heart", () => {
 });
 
 describe("the sync page", () => {
-  it("says plainly when sync is not set up, and offers the export instead", async () => {
+  it("says plainly when sync is not available, and offers the export instead", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json(200, { sign_in_available: false, mode: "off" })));
     render(<Sync />);
-    await screen.findByText(/isn’t set up on this server yet/i);
+    await screen.findByText(/isn’t available right now/i);
     expect(screen.getByRole("link", { name: /export from my heart/i })).toBeTruthy();
   });
 
