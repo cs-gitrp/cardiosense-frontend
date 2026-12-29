@@ -58,18 +58,20 @@ export function ErrorState({ error, onRetry, children, className }: {
 }
 
 /** A wait with honest words: after a few seconds it explains that a sleeping server is waking up. ECG paper runs while
- * it works: the demo's own trace when one is being read, the sample recording's otherwise. */
-export function Working({ label, wakeAfterSeconds = 8, strip = "ptbxl00057_norm" }: { label: string; wakeAfterSeconds?: number; strip?: string }) {
+ * it works: the demo's own trace when one is being read, the sample recording's otherwise. With `page` the wait is the
+ * whole page for now, so its line is the page's heading. */
+export function Working({ label, page = false, wakeAfterSeconds = 8, strip = "ptbxl00057_norm" }: { label: string; page?: boolean; wakeAfterSeconds?: number; strip?: string }) {
   const t = useT();
   const [s, setS] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setS((x) => x + 1), 1000);
     return () => clearInterval(id);
   }, []);
+  const Line = page ? "h1" : "p";
   return (
     <div className="cs-working">
       <div role="status" aria-live="polite">
-        <p className="display-m">{label}</p>
+        <Line className="display-m">{label}</Line>
         <p>{s < wakeAfterSeconds ? t("wait.usual") : t("wait.waking", { n: s })}</p>
       </div>
       <PaperTrace name={strip} base={0.6} />

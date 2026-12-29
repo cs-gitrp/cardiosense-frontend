@@ -35,7 +35,7 @@ export function SharedReadingView({ id }: { id: string }) {
     return () => { window.removeEventListener("hashchange", again); stop(); };
   }, [open]);
 
-  if (s.k === "opening") return <Working label="Opening the shared reading" />;
+  if (s.k === "opening") return <Working page label="Opening the shared reading" />;
   if (s.k === "error") return <ErrorState error={s.e} onRetry={open} />;
   if (s.k === "no") {
     return (

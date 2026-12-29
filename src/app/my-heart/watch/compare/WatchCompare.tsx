@@ -21,7 +21,7 @@ export default function WatchCompare() {
     return { st, profile, clinic: await s.readings(st.meta.profileId), reading: rid ? await s.reading(rid) : null };
   }, [sid, rid]);
 
-  if (q.state === "loading") return <Working label={t("watch.loading")} />;
+  if (q.state === "loading") return <Working page label={t("watch.loading")} />;
   const back = sid ? `/my-heart/watch/s/${encodeURIComponent(sid)}` : "/my-heart/watch";
   return (
     <div className="wt">

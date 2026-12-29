@@ -33,7 +33,7 @@ export default function StripView({ id }: { id: string }) {
   }, [id]);
   const [ask, setAsk] = useState(false);
 
-  if (q.state === "loading") return <Working label={t("watch.strip.loading")} />;
+  if (q.state === "loading") return <Working page label={t("watch.strip.loading")} />;
   if (q.state === "error" || !q.data) {
     return (
       <div className="wt-lost">

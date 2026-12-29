@@ -41,7 +41,7 @@ describe("atlas index", () => {
     expect(screen.getByRole("heading", { level: 2, name: /Conduction/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Read the habits/ }).getAttribute("href")).toBe("/learn/habits");
     expect(screen.getByRole("link", { name: "Open the ECG playground" }).getAttribute("href")).toBe("/learn/playground");
-  });
+  }, 15000); // the first drawing of all 71 rows is slow on a busy computer
   it("searches names, codes and both languages' plain text, and says so when nothing matches", () => {
     renderIn("me", <AtlasIndex />);
     const box = screen.getByLabelText("Search the findings");

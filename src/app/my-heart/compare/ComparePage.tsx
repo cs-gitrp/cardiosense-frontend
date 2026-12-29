@@ -19,7 +19,7 @@ function Picker({ note }: { note?: string }) {
   const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), readings: await s.readings() }), []);
   const [who, setWho] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
-  if (q.state === "loading") return <Working label={t("keep.loading")} />;
+  if (q.state === "loading") return <Working page label={t("keep.loading")} />;
   if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
   const counts: Record<string, number> = {};
   for (const r of q.data.readings) counts[r.profileId] = (counts[r.profileId] ?? 0) + 1;

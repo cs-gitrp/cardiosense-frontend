@@ -49,7 +49,7 @@ export default function Diary() {
   const months = useMemo(() => calendar(mine, clinic), [mine, clinic]);
   const calm = useMemo(() => latestCalm(mine), [mine]);
 
-  if (q.state === "loading") return <Working label={t("watch.loading")} />;
+  if (q.state === "loading") return <Working page label={t("watch.loading")} />;
   if (q.state === "error" || !data || !current) return <p role="alert" className="display-m">{t("watch.failed")}</p>;
 
   const who = name(current);

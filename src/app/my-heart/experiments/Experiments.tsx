@@ -40,7 +40,7 @@ function Row({ e, readings, strips, whose }: { e: Experiment; readings: ReadingM
 export default function Experiments() {
   const t = useT(), name = useProfileName(), router = useRouter(), pathname = usePathname(), params = useSearchParams();
   const q = useKeepQuery(async (s) => ({ profiles: await s.profiles(), all: await s.experiments(), readings: await s.readings(), strips: await s.strips() }), []);
-  if (q.state === "loading") return <Working label="Opening your experiments" />;
+  if (q.state === "loading") return <Working page label="Opening your experiments" />;
   if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
   const { profiles, all, readings, strips } = q.data;
   const again = all.find((e) => e.id === params.get("again")) ?? null;

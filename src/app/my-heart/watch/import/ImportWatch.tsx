@@ -18,7 +18,7 @@ export default function ImportWatch() {
   const [initial] = useState<File[] | null>(() => peekPendingWatchFiles());
   useEffect(() => clearPendingWatchFiles(), []);
   const q = useKeepQuery((s) => s.profiles(), []);
-  if (q.state === "loading") return <Working label={t("watch.loading")} />;
+  if (q.state === "loading") return <Working page label={t("watch.loading")} />;
   if (q.state === "error") return <p role="alert" className="cal">{t("watch.failed")}</p>;
   const wanted = params.get("p");
   const current = q.data.find((p) => p.id === wanted) ?? q.data[0];

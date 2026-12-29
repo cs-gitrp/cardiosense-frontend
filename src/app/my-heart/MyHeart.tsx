@@ -40,7 +40,7 @@ export default function MyHeart() {
   const reduced = useReducedMotion(), [leaving, setLeaving] = useState(false), wait = useRef(0);
   useEffect(() => () => clearTimeout(wait.current), []);
 
-  if (q.state === "loading") return <Working label={t("keep.loading")} />;
+  if (q.state === "loading") return <Working page label={t("keep.loading")} />;
   if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
 
   const { profiles, readings, strips, experiments } = q.data;

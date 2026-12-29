@@ -63,7 +63,7 @@ body:has(.night-under) .cs-top:not([data-solid]):not([data-open]) { background: 
 .cs-working { min-height: 420px; margin-block: 10px 60px; padding: 36px var(--m) 0; border-block: 1px solid var(--line-strong); position: relative; overflow: hidden; }
 .cs-working canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cs-working > div { position: relative; z-index: 1; }
-.cs-working p + p { color: var(--ink-2); margin-top: 6px; }
+.cs-working [role="status"] > * + p { color: var(--ink-2); margin-top: 6px; }
 
 .guide-launch { position: fixed; right: 22px; bottom: 22px; z-index: 40; box-shadow: var(--shadow-3); white-space: nowrap; }
 

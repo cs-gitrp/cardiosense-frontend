@@ -27,7 +27,7 @@ export default function PrintView({ id }: { id: string }) {
   const forDoctor = useMyShares(id).find((s) => s.for === "doctor");
   const [withQr, setWithQr] = useState(true);
 
-  if (q.state === "loading") return <Working label={t("keep.reading.loading")} />;
+  if (q.state === "loading") return <Working page label={t("keep.reading.loading")} />;
   if (q.state === "error" || !q.data) {
     return (
       <div className="pv-lost">

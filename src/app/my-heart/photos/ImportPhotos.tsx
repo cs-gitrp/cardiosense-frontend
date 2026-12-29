@@ -18,7 +18,7 @@ export default function ImportPhotos() {
   const [initial] = useState<File[] | null>(() => peekPendingPhotoFiles());
   useEffect(() => clearPendingPhotoFiles(), []);
   const q = useKeepQuery((s) => s.profiles(), []);
-  if (q.state === "loading") return <Working label="Opening My heart" />;
+  if (q.state === "loading") return <Working page label="Opening My heart" />;
   if (q.state === "error") return <p role="alert" className="cal">My heart could not be opened on this device.</p>;
   const wanted = params.get("p");
   const current = q.data.find((p) => p.id === wanted) ?? q.data[0];

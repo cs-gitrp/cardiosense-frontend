@@ -133,7 +133,7 @@ export default function Sync() {
     })();
   }, [params, pathname, router, unlock]);
 
-  if (phase.k === "loading" || q.state === "loading") return <Working label="Opening sync" />;
+  if (phase.k === "loading" || q.state === "loading") return <Working page label="Opening sync" />;
   const ready = phase.k === "ready";
 
   return (

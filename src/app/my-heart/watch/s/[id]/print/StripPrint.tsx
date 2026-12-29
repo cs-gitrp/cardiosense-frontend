@@ -15,7 +15,7 @@ export default function StripPrint({ id }: { id: string }) {
     const r = await s.strip(id);
     return r ? { ...r, profile: (await s.profiles()).find((p) => p.id === r.meta.profileId) } : null;
   }, [id]);
-  if (q.state === "loading") return <Working label="Opening the strip" />;
+  if (q.state === "loading") return <Working page label="Opening the strip" />;
   if (q.state === "error" || !q.data) {
     return (
       <div className="pv-lost">

@@ -63,7 +63,7 @@ export default function Bench({ id }: { id: string }) {
       <p className="xp-acts"><button type="button" className="btn-secondary" onClick={() => void run((s) => s.restoreExperiment(gone)).then(() => setGone(null))}>Put it back</button><Link href={`/my-heart/experiments?p=${encodeURIComponent(gone.profileId)}`} className="btn-ghost">All experiments</Link></p>
     </div>
   );
-  if (q.state === "loading") return <Working label="Laying out the cards" />;
+  if (q.state === "loading") return <Working page label="Laying out the cards" />;
   if (q.state === "error") return <p role="alert" className="kp-failed display-m">{t("keep.failed")}</p>;
   if (!d || !table) return (
     <div className="xp xp-lost">

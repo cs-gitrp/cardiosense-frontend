@@ -60,7 +60,7 @@ export default function SavedReadingView({ id }: { id: string }) {
   const close = () => setAsk(null);
   const shared = useMyShares(id).length;
 
-  if (q.state === "loading") return <Working label={t("keep.reading.loading")} />;
+  if (q.state === "loading") return <Working page label={t("keep.reading.loading")} />;
   if (q.state === "error" || !q.data) {
     return (
       <div className="sv-none">

@@ -112,7 +112,7 @@ describe("opening a shared reading", () => {
   it.each([["gone", /no longer works/], ["incomplete", /missing its last part/], ["unreadable", /can’t be opened/]] as const)("explains a link that is %s", async (why, said) => {
     api.open.mockRejectedValue(new OpenError(why));
     render(<SharedReadingView id="x" />);
-    expect((await screen.findByRole("heading", { level: 1 })).textContent).toMatch(said);
+    expect(await screen.findByRole("heading", { level: 1, name: said })).toBeTruthy();
   });
   it("can try again when the server can't be reached", async () => {
     api.open.mockRejectedValueOnce(new ApiError("unreachable", "x")).mockResolvedValue(got);
