@@ -17,6 +17,7 @@ import { getSampleAnalysis, getSamples } from "@/lib/cardiosense/client";
 import type { Analysis, Sample } from "@/lib/cardiosense/types";
 import type { GuideSource } from "@/lib/guide/client";
 import { useGuideChat } from "@/lib/guide/useGuideChat";
+import { lostBeats } from "@/lib/see";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 
@@ -106,7 +107,7 @@ export default function GuidePage() {
         )}
         {loaded.k === "error" ? <ErrorState error={loaded.error} onRetry={loaded.retry} /> : (
           <>
-            <GuideChat chat={chat} wide general={general} onMood={setMood} tools={tools} />
+            <GuideChat chat={chat} wide general={general} lost={loaded.k === "ready" ? lostBeats(loaded.source.analysis) : null} onMood={setMood} tools={tools} />
             {general && !begun && (
               <div className="gp-openers">
                 {OPENERS.map((o) => (

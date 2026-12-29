@@ -23,6 +23,22 @@ export function segments(answer: string): Segment[] {
   return out;
 }
 
+/** The fixed safety rules' own sentences, taken out of an answer so they can stand first and apart from what is written
+ *  around them. A sentence that isn't there word for word stays where it is. */
+export function rulesFirst(answer: string, citations: Citation[]): { rules: Citation[]; rest: string } {
+  let rest = answer;
+  const rules: Citation[] = [];
+  for (const c of citations) {
+    if (c.kind !== "safety" || !c.says) continue;
+    const stem = c.says.trim().replace(/[.!?]+$/, ""), at = rest.indexOf(stem);
+    if (at < 0) continue;
+    const after = rest.slice(at + stem.length).replace(/^\s*(?:\[\d+\])*[.!?]*(?:\s*\[\d+\])*/, "");
+    rest = `${rest.slice(0, at).trimEnd()} ${after.trimStart()}`.trim();
+    rules.push(c);
+  }
+  return { rules, rest };
+}
+
 export type Target =
   | { type: "field"; field: string }
   | { type: "page"; href: string }

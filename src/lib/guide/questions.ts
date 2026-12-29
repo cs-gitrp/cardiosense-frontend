@@ -4,6 +4,7 @@
  * to the saved reading's id), so the doctor's page can print them. Nothing goes to the server.
  */
 import type { Analysis } from "../cardiosense/types";
+import { lostBeats, type LostBeats } from "../see";
 import { guardAnswer, readingFacts } from "./facts";
 import type { AppointmentResult } from "./types";
 
@@ -21,6 +22,18 @@ export function suggested(res: AppointmentResult, a: Analysis): string[] {
   return res.questions
     .filter((q) => guardAnswer(q.plain, readingFacts(a, { citations: q.citations })).ok)
     .map((q) => q.plain);
+}
+
+/** Beats seen going missing in the trace: a sharper question than "the model calls this possible". */
+export const lostQuestion = (l: LostBeats) => `On the trace, ${l.lost === 1 ? "one" : l.lost} of the ${l.of} signals from the upper chambers ${l.lost === 1 ? "has" : "have"} no beat after ${l.lost === 1 ? "it" : "them"}. Could you check this ECG for a heart block (AV block)?`;
+
+/** The list as it is shown: what a safety rule asked for, then the lost beats, then the rest; and which of them to ask first. */
+export function askInOrder(res: AppointmentResult, a: Analysis): { all: string[]; first: string[] } {
+  const ok = new Set(suggested(res, a)), lost = lostBeats(a);
+  const rule = res.questions.filter((q) => ok.has(q.plain) && /^(?:today|unsettled|child)\b/.test(q.based_on ?? "")).map((q) => q.plain);
+  const rest = res.questions.filter((q) => ok.has(q.plain) && !rule.includes(q.plain) && !(lost && /:[23]AVB$/.test(q.based_on ?? ""))).map((q) => q.plain);
+  const first = lost ? [...rule, lostQuestion(lost)] : rule;
+  return { all: [...first, ...rest].slice(0, MAX_QUESTIONS), first };
 }
 
 export function cleanQuestions(list: string[]): string[] {

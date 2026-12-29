@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { AskPoint } from "@/components/ecg";
@@ -8,6 +8,7 @@ import { showField } from "@/lib/guide/highlight";
 import type { Tapped } from "@/lib/guide/types";
 import { useGuideChat } from "@/lib/guide/useGuideChat";
 import { waveAt } from "@/lib/guide/wave";
+import { lostBeats } from "@/lib/see";
 import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
@@ -54,11 +55,11 @@ export function GuidePanel({ open, onClose, title, mood = "idle", children }: { 
   return createPortal(
     <div className="gd-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} className="gd">
-        <header>
+        <div className="gd-head">
           <Bot mood={mood} size={52} />
           <div><h2 id={id} className="title-item">{t("guide.title")}</h2><p>{title}</p></div>
           <button type="button" onClick={onClose} aria-label={t("guide.close")}><X size={20} aria-hidden /></button>
-        </header>
+        </div>
         {children}
       </div>
     </div>,
@@ -107,6 +108,11 @@ export function useGuideDock(src: GuideSource, title: string) {
     // after the panel has gone and the page can scroll again
     window.setTimeout(() => showField(field), 60);
   }, []);
+  const lost = useMemo(() => lostBeats(src.analysis), [src]);
+  const onLadder = useCallback(() => {
+    setOpen(false);
+    window.setTimeout(() => document.getElementById("see-ladder")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60);
+  }, []);
   const launcher = (
     <button type="button" onClick={() => openWith()} data-testid="guide-launcher"
       className="btn-primary guide-launch">
@@ -115,7 +121,7 @@ export function useGuideDock(src: GuideSource, title: string) {
   );
   const panel = (
     <GuidePanel open={open} onClose={() => setOpen(false)} title={title} mood={mood}>
-      <GuideChat chat={chat} onMood={setMood} tapped={tapped} onClearTapped={() => setTapped(null)} onField={onField} className="min-h-0 flex-1" />
+      <GuideChat chat={chat} onMood={setMood} tapped={tapped} onClearTapped={() => setTapped(null)} onField={onField} lost={lost} onLadder={onLadder} className="min-h-0 flex-1" />
     </GuidePanel>
   );
   return { openWith, ask, launcher, panel, chat };

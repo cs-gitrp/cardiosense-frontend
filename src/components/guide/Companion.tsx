@@ -50,11 +50,11 @@ export function Companion() {
     <div className="co" data-open={open || undefined} data-low={(low && !open) || undefined}>
       {open && (
         <div ref={box} id="companion" role="dialog" aria-label="CardioBot" className="co-sheet">
-          <header>
+          <div className="co-head">
             <div><p className="title-item">CardioBot</p>{name && <p>On this page: {name}</p>}</div>
             <Link href="/guide" aria-label="Open CardioBot on its own page" title="Open on its own page"><Maximize2 size={17} aria-hidden /></Link>
             <button type="button" aria-label="Close CardioBot" onClick={() => { setOpen(false); button.current?.focus(); }}><X size={19} aria-hidden /></button>
-          </header>
+          </div>
           <GuideChat chat={chat} general onMood={setMood} className="min-h-0 flex-1" />
         </div>
       )}

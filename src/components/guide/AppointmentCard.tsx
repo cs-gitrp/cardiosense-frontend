@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Pencil, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { ApiError } from "@/lib/cardiosense/client";
 import { guideAppointment, type GuideSource } from "@/lib/guide/client";
-import { cleanQuestions, loadQuestions, MAX_QUESTION_CHARS, MAX_QUESTIONS, saveQuestions, forgetQuestions, suggested } from "@/lib/guide/questions";
+import { askInOrder, cleanQuestions, loadQuestions, MAX_QUESTION_CHARS, MAX_QUESTIONS, saveQuestions, forgetQuestions } from "@/lib/guide/questions";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 
@@ -17,6 +17,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
   const lang = useLang();
   const [state, setState] = useState<State>({ k: "loading" });
   const [items, setItems] = useState<string[]>([]);
+  const [first, setFirst] = useState<string[]>([]);
   const [edited, setEdited] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -30,7 +31,8 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
     guideAppointment(source, lens, lang, { signal })
       .then((r) => {
         if (signal?.aborted) return;
-        setItems(suggested(r, source.analysis));
+        const q = askInOrder(r, source.analysis);
+        setItems(q.all); setFirst(q.first);
         setState({ k: "ready" });
       })
       .catch((e) => {
@@ -119,7 +121,7 @@ export function AppointmentCard({ source, savedId }: { source: GuideSource; save
         {state.k === "ready" && !editing && (
           items.length ? (
             <ol className="appt-list">
-              {items.map((q, i) => <li key={i}>{q}</li>)}
+              {items.map((q, i) => <li key={i}>{first.includes(q) && <small>Ask this first</small>}{q}</li>)}
             </ol>
           ) : <p className="text-sm text-ink-2">{t("guide.appt.empty")}</p>
         )}

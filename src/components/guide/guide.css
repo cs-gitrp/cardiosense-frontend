@@ -21,6 +21,15 @@
 .gc-text sup { white-space: nowrap; margin-left: 3px; vertical-align: 3px; line-height: 0; }
 .gc-ref { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 4px; margin-right: 2px; border-radius: 99px; font: 600 13px/1 var(--font-hm); color: var(--heart); box-shadow: inset 0 0 0 1.3px var(--heart-line); transition: background-color .2s, color .2s; }
 .gc-ref:not([data-plain]):hover { background: var(--heart); color: var(--bg); }
+/* a fixed safety rule, set apart above the answer: printed large between two lines, like the first thing on a form */
+.gc-rule { margin-bottom: 18px; padding: 14px 0 16px; border-block: 2px solid var(--heart); }
+.gc-rule > p { font: 640 13px/1.3 var(--font-display); color: var(--heart); margin-bottom: 8px; }
+.gc-rule > div + div { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--heart-line); }
+.gc-rule b { display: block; font: 600 18px/1.4 var(--font-display); letter-spacing: -.012em; color: var(--ink); text-wrap: pretty; }
+.gc-rule small { display: block; margin-top: 9px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.gc-rule a, .gc-trace button { color: inherit; text-decoration: underline; text-decoration-color: var(--heart); text-underline-offset: 3px; }
+.gc-rule svg { display: inline; margin-left: 4px; vertical-align: -1px; }
+.gc-trace { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--ink-2); } .gc-trace b { color: var(--ink); }
 .gc-label { font-weight: 650; margin-bottom: 6px; }
 .gc-fine { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
 .gc-proof { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 15px; }
@@ -68,9 +77,9 @@
 .co:not([data-open]) .co-face:is(:hover, :focus-visible) > span { opacity: 1; transform: translate(0, -50%); }
 .co-sheet { position: absolute; right: 0; bottom: 82px; display: flex; flex-direction: column; width: min(430px, calc(100vw - 28px)); height: min(660px, calc(100dvh - 130px)); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 22px 22px 8px 22px; box-shadow: var(--shadow-3); overflow: hidden; transform-origin: 100% 100%; animation: co-in .55s var(--ease-spring); }
 @keyframes co-in { from { transform: scale(.7) translateY(40px); opacity: 0; } }
-.co-sheet > header { display: flex; align-items: center; gap: 4px; padding: 16px 12px 14px 22px; border-bottom: 1px solid var(--line); }
-.co-sheet > header > div { flex: 1; min-width: 0; } .co-sheet > header p + p { font-size: 13px; color: var(--ink-3); }
-.co-sheet > header > :is(a, button) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink-2); transition: background-color .2s, color .2s; } .co-sheet > header > :is(a, button):hover { background: var(--surface-2); color: var(--ink); }
+.co-head { display: flex; align-items: center; gap: 4px; padding: 16px 12px 14px 22px; border-bottom: 1px solid var(--line); }
+.co-head > div { flex: 1; min-width: 0; } .co-head p + p { font-size: 13px; color: var(--ink-3); }
+.co-head > :is(a, button) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink-2); transition: background-color .2s, color .2s; } .co-head > :is(a, button):hover { background: var(--surface-2); color: var(--ink); }
 @media (max-width: 760px) { .co-face { transition: transform .5s var(--ease-out), opacity .3s; } .co[data-low] .co-face:not(:focus-visible) { transform: translateY(90px); opacity: 0; pointer-events: none; } }
 /* a reading brings its own CardioBot, and the opening film has no interruptions */
 body:has(.rd-rail) .co, body:has(.hp.booting) .co, body:has(.cs-rooms[data-open]) .co { display: none; }
@@ -79,9 +88,9 @@ body:has(.rd-rail) .co, body:has(.hp.booting) .co, body:has(.cs-rooms[data-open]
 .gd-back { position: fixed; inset: 0; z-index: 70; background: rgba(23, 12, 10, .42); animation: fade .3s var(--ease-out); }
 .gd { position: absolute; inset: 0 0 0 auto; width: min(480px, 100vw); display: flex; flex-direction: column; background: var(--bg); box-shadow: var(--shadow-3); outline: none; animation: gd-in .6s var(--ease-out); }
 @keyframes gd-in { from { transform: translateX(60px); opacity: 0; } }
-.gd > header { display: flex; align-items: center; gap: 14px; padding: 16px 14px 14px 20px; border-bottom: 1px solid var(--line); }
-.gd > header > div { flex: 1; min-width: 0; } .gd > header p { font-size: 15px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gd > header > button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; } .gd > header > button:hover { background: var(--surface-2); }
+.gd-head { display: flex; align-items: center; gap: 14px; padding: 16px 14px 14px 20px; border-bottom: 1px solid var(--line); }
+.gd-head > div { flex: 1; min-width: 0; } .gd-head p { font-size: 15px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-head > button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; } .gd-head > button:hover { background: var(--surface-2); }
 
 /* its own page */
 .gp { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.7fr); gap: clamp(36px, 5.5vw, 100px); align-items: start; }

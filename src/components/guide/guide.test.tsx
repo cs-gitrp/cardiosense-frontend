@@ -6,7 +6,8 @@ import { EcgViewer } from "@/components/ecg";
 import { PrintSheet } from "@/components/keep/PrintSheet";
 import { ReadingView } from "@/components/reading/ReadingView";
 import type { GuideSource } from "@/lib/guide/client";
-import { loadQuestions, saveQuestions } from "@/lib/guide/questions";
+import { rulesFirst } from "@/lib/guide/citations";
+import { askInOrder, loadQuestions, saveQuestions } from "@/lib/guide/questions";
 import type { GuideAnswer } from "@/lib/guide/types";
 import { resetGuideStatus, useGuideChat } from "@/lib/guide/useGuideChat";
 import { PrefsProvider } from "@/lib/prefs/PrefsProvider";
@@ -129,6 +130,57 @@ async function ask(text: string) {
   fireEvent.change(box, { target: { value: text } });
   fireEvent.keyDown(box, { key: "Enter" });
 }
+
+describe("the fixed safety rules speak first", () => {
+  const SAYS = "The QT time is very long (517 ms after correcting for the rate). Show this to a doctor today, with a list of your medicines.";
+  const rule = { ref: 1, kind: "safety", field: "safety.LONG_QT", label: "AHA/ACCF 2010", url: "https://pmc.ncbi.nlm.nih.gov/x", says: SAYS };
+  const said = `${SAYS.slice(0, -1)} [1].`;
+
+  it("takes a rule's sentence out of the answer wherever it stands, and leaves one it can't find", () => {
+    expect(rulesFirst(`${said} Your QRS is 133 ms [2].`, [rule])).toEqual({ rules: [rule], rest: "Your QRS is 133 ms [2]." });
+    expect(rulesFirst(`Any symptoms? ${said}`, [rule])).toEqual({ rules: [rule], rest: "Any symptoms?" });
+    expect(rulesFirst(said, [rule])).toEqual({ rules: [rule], rest: "" });
+    expect(rulesFirst("Something else [1].", [rule])).toEqual({ rules: [], rest: "Something else [1]." });
+  });
+
+  it("stands above the answer, once, with its source", async () => {
+    replies["Can I run?"] = ans({ answer: `${said} Your QRS duration is 133 ms [2].`, citations: [rule, { ...MEANING.citations[0], ref: 2 }], flags: { safety_first: true } });
+    inPrefs(<Harness />);
+    await screen.findByText(/I have your reading/);
+    await ask("Can I run?");
+    const box = await screen.findByTestId("guide-rule");
+    expect(box.textContent).toContain(SAYS);
+    expect(within(box).getByRole("link", { name: /AHA/ }).getAttribute("href")).toBe(rule.url);
+    expect(document.body.textContent!.split("The QT time is very long").length).toBe(2);
+    expect(screen.getByText(/Your QRS duration is 133 ms/)).toBeTruthy();
+  });
+
+  it("stays when the rest of the answer is held back for a number that isn't the reading's", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    replies["Can I run?"] = ans({ answer: `${said} Your QRS duration is 777 ms.`, citations: [rule], flags: { safety_first: true } });
+    inPrefs(<Harness />);
+    await screen.findByText(/I have your reading/);
+    await ask("Can I run?");
+    expect((await screen.findByTestId("guide-rule")).textContent).toContain("Show this to a doctor today");
+    expect(document.body.textContent).not.toContain("777");
+  });
+
+  it("an answer about a dropped beat points at the trace that shows it, and only then", async () => {
+    const lost = { lost: 2, of: 9, seconds: 10, way: "growing" as const, row: 1, told: [], rate: 42 }, onLadder = vi.fn();
+    const Block = () => { const chat = useGuideChat(demo, "me", "en"); return <GuideChat chat={chat} lost={lost} onLadder={onLadder} />; };
+    replies["What does it show?"] = ans({ answer: "Second degree AV block, possible [1].", citations: [{ ref: 1, kind: "finding", field: "diagnosis.statements.2AVB", label: "Second degree AV block" }] });
+    replies["QRS?"] = MEANING;
+    inPrefs(<Block />);
+    await screen.findByText(/I have your reading/);
+    await ask("QRS?");
+    await screen.findByText(/at least 150 minutes/);
+    expect(screen.queryByText("The trace shows it too.")).toBeNull();
+    await ask("What does it show?");
+    expect((await screen.findByText("The trace shows it too.")).closest("p")!.textContent).toContain("2 signals out of 9 from the upper chambers got no beat in 10 seconds.");
+    fireEvent.click(screen.getByRole("button", { name: "See them one by one" }));
+    expect(onLadder).toHaveBeenCalledOnce();
+  });
+});
 
 describe("the conversation", () => {
   it("greets from what it knows, with suggested questions, and says honestly when no model is set up", async () => {
@@ -371,6 +423,12 @@ describe("point and ask", () => {
 });
 
 describe("before your appointment", () => {
+  it("what a safety rule found is asked first", () => {
+    const q = (plain: string, based_on: string) => ({ text: plain, plain, based_on, citations: [] });
+    const res = { language: "en" as const, note: "", questions: [q("e", "symptoms"), q("d", "possible:2AVB"), q("a", "today:heart_rate"), q("b", "unsettled:IMI")] };
+    expect(askInOrder(res, A)).toEqual({ all: ["a", "b", "e", "d"], first: ["a", "b"] });
+  });
+
   it("shows the suggested questions, dropping any with a number the reading does not have", async () => {
     inPrefs(<AppointmentCard source={demo} />);
     expect(await screen.findByText(/My QRS duration was 133 ms/)).toBeTruthy();

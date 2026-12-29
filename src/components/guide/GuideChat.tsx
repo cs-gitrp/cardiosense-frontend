@@ -3,7 +3,8 @@ import "./guide.css";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, ExternalLink, Info, MapPin, Phone, RotateCcw, RotateCw, X } from "lucide-react";
-import { citationTarget, citationText, segments } from "@/lib/guide/citations";
+import type { LostBeats } from "@/lib/see";
+import { citationTarget, citationText, rulesFirst, segments } from "@/lib/guide/citations";
 import type { Citation, GuideAnswer, Tapped } from "@/lib/guide/types";
 import type { ChatError, GuideChatState, Turn } from "@/lib/guide/useGuideChat";
 import { MAX_CHARS } from "@/lib/guide/client";
@@ -98,21 +99,53 @@ function EmergencyCard({ text, care }: { text: string; care?: string | null }) {
   );
 }
 
-function AssistantTurn({ turn, onField, fresh, onVoice }: { turn: Said; onField?: (f: string) => void; fresh: boolean; onVoice?: (on: boolean) => void }) {
+/** What a fixed rule found, before a word of anything else: these sentences are written by people and checked against a
+ *  published source, so they stand even when the rest of an answer is held back. */
+function RuleFirst({ rules }: { rules: Citation[] }) {
+  return (
+    <div className="gc-rule" data-testid="guide-rule">
+      <p>Before anything else</p>
+      {rules.map((c) => (
+        <div key={c.ref}>
+          <b>{c.says}</b>
+          <small>A fixed safety rule says this, not the AI.{c.url && /^https:\/\//i.test(c.url) && <> It follows <a href={c.url} target="_blank" rel="noopener noreferrer">{c.label ?? "this guideline"}<ExternalLink size={12} aria-hidden /></a></>}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The page has seen the dropped beats in the trace itself; the answer only knows what the models called. */
+const blocks = (c: Citation) => /(?:^|\.)[23]AVB$/.test(c.code ?? c.field ?? "");
+function TraceToo({ lost, onLadder }: { lost: LostBeats; onLadder?: () => void }) {
+  return (
+    <p className="gc-trace">
+      <b>The trace shows it too.</b> {lost.lost === 1 ? "One signal" : `${lost.lost} signals`} out of {lost.of} from the upper chambers got no beat in {lost.seconds} seconds.{onLadder && <> <button type="button" onClick={onLadder}>See them one by one</button></>}
+    </p>
+  );
+}
+
+function AssistantTurn({ turn, onField, fresh, onVoice, lost, onLadder }: { onLadder?: () => void; turn: Said; onField?: (f: string) => void; fresh: boolean; onVoice?: (on: boolean) => void; lost?: LostBeats | null }) {
   const t = useT();
   const a: GuideAnswer = turn.answer;
   const flags = a.flags ?? ({} as GuideAnswer["flags"]);
   if (a.kind === "emergency" || flags.red_flag) return <EmergencyCard text={turn.text} care={flags.care} />;
+  const cites = a.citations ?? [], fixed = cites.filter((c) => c.kind === "safety" && c.says);
+  // an answer held back by the page's own check keeps its rules: they are fixed sentences, not the part that failed
+  const { rules, rest } = turn.replaced ? { rules: fixed, rest: turn.text } : rulesFirst(turn.text, cites);
+  const others = cites.filter((c) => !rules.includes(c));
   const label = flags.refused ? t("guide.refusal") : a.kind === "off_topic" || flags.off_topic ? t("guide.offTopic") : null;
   return (
     <div className="gc-said" data-kind={a.kind}>
       <div>
+        {rules.length > 0 && <RuleFirst rules={rules} />}
         {label && <p className="gc-label">{label}</p>}
-        <AnswerText text={turn.text} citations={turn.replaced ? [] : a.citations ?? []} onField={onField} fresh={fresh} />
-        {flags.fallback_used && !flags.not_configured && !turn.replaced && a.citations?.some((c) => c.kind === "reading") && <p className="gc-fine">{t("guide.fromFacts")}</p>}
+        {rest && <AnswerText text={rest} citations={turn.replaced ? [] : others} onField={onField} fresh={fresh} />}
+        {lost && !turn.replaced && cites.some(blocks) && <TraceToo lost={lost} onLadder={onLadder} />}
+        {flags.fallback_used && !flags.not_configured && !turn.replaced && cites.some((c) => c.kind === "reading") && <p className="gc-fine">{t("guide.fromFacts")}</p>}
         {turn.text && <ReadAloud text={turn.text} onSpeaking={onVoice} />}
       </div>
-      {!turn.replaced && <Sources citations={a.citations ?? []} onField={onField} />}
+      {!turn.replaced && <Sources citations={others} onField={onField} />}
     </div>
   );
 }
@@ -140,6 +173,10 @@ export interface GuideChatProps {
   wide?: boolean;
   /** Talking about hearts and the site, with no reading attached. */
   general?: boolean;
+  /** Beats the page has seen go missing in this reading's trace. */
+  lost?: LostBeats | null;
+  /** Goes to the drawing of those beats, where the page has it. */
+  onLadder?: () => void;
   /** Beside the message box: attach a reading, for instance. */
   tools?: React.ReactNode;
   autoFocus?: boolean;
@@ -147,7 +184,7 @@ export interface GuideChatProps {
 }
 
 /** The conversation: greeting, answers with their proof, follow-up chips, and the message box. */
-export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, general, tools, autoFocus, className }: GuideChatProps) {
+export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, general, tools, autoFocus, className, lost, onLadder }: GuideChatProps) {
   const t = useT();
   const [text, setText] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
@@ -217,7 +254,7 @@ export function GuideChat({ chat, tapped, onClearTapped, onField, onMood, wide, 
           ) : (
             <div key={i} data-turn="assistant" className="gc-bot">
               <span className="sr-only">{t("guide.bot")}: </span>
-              <AssistantTurn turn={turn} onField={onField} fresh={i === newest} onVoice={(on) => onMood?.(on ? "talk" : "idle")} />
+              <AssistantTurn turn={turn} onField={onField} lost={lost} onLadder={onLadder} fresh={i === newest} onVoice={(on) => onMood?.(on ? "talk" : "idle")} />
             </div>
           ),
         )}

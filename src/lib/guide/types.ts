@@ -41,7 +41,7 @@ export interface Source {
   org?: string;
 }
 
-export type CitationKind = "reading" | "finding" | "library" | "glossary" | "habit" | "model_card" | "criteria" | "site";
+export type CitationKind = "reading" | "finding" | "library" | "glossary" | "habit" | "model_card" | "criteria" | "site" | "safety";
 
 export interface Citation {
   ref: number;
@@ -57,6 +57,8 @@ export interface Citation {
   bundle?: string;
   version?: string;
   rule?: string;
+  /** A fixed safety rule's own sentence, as it stands in the answer (kind "safety"). */
+  says?: string;
   sources?: Source[];
 }
 
@@ -74,6 +76,8 @@ export interface GuideFlags {
   off_topic: boolean;
   injection: boolean;
   not_configured: boolean;
+  /** The fixed safety rules found something in this reading, and their sentences come first (absent from older servers). */
+  safety_first?: boolean;
   /** What kind of help an emergency answer is about (absent from older servers: the heart). */
   care?: "self_harm" | "collapse" | "stroke" | "heart" | string | null;
 }

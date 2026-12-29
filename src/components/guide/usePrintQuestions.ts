@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { guideAppointment } from "@/lib/guide/client";
-import { loadQuestions, suggested } from "@/lib/guide/questions";
+import { askInOrder, loadQuestions } from "@/lib/guide/questions";
 import { useLens } from "@/lib/prefs/useLens";
 
 export type PrintQuestions = { state: "loading" } | { state: "ready"; questions: string[]; own: boolean } | { state: "failed" };
@@ -22,7 +22,7 @@ export function usePrintQuestions(readingId: string | null, analysis: Analysis |
     const c = new AbortController();
     setQ({ state: "loading" });
     guideAppointment({ kind: "reading", analysis }, lens, "en", { signal: c.signal })
-      .then((r) => !c.signal.aborted && setQ({ state: "ready", questions: suggested(r, analysis), own: false }))
+      .then((r) => !c.signal.aborted && setQ({ state: "ready", questions: askInOrder(r, analysis).all, own: false }))
       .catch(() => !c.signal.aborted && setQ({ state: "failed" }));
     return () => c.abort();
   }, [readingId, analysis, lens]);
