@@ -21,7 +21,7 @@ const sheetEn = {
   likelyNone: "No finding was called likely.",
   cantTell: "Can't tell (not enough evidence either way)",
   unlikely: "{n} other findings were called unlikely.",
-  uncalled: "Probabilities only (cut-offs not calibrated for this recording)",
+  uncalled: "Probabilities only (an unusual set of leads)",
   notRead: "Not read by the models: {reason}",
   measured: "Found by measurement",
   symptoms: "Symptoms noted by the person",

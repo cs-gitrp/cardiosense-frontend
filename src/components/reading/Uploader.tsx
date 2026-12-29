@@ -48,7 +48,8 @@ function useCheckText() {
  * Drop or choose the files of one ECG. Checks what the browser can (format, size, a .hea without its data file)
  * before sending; the server has the last word. `askRate` opens the sampling-rate field when the server needs it.
  */
-export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWatch, onPhoto }: {
+export function Uploader({ start, onSubmit, busy, askRate, askUnits, rateMessage, onWatch, onPhoto }: {
+  /** A photo being taken again: who it was for, and whether to open the camera at once. Read when the form first shows. */ start?: { who: Who; camera: boolean } | null;
   onSubmit: (r: UploadRequest) => void; busy: boolean; askRate?: boolean; /** the server can't tell the units: open that choice, and wait for it */ askUnits?: boolean; rateMessage?: string | null;
   /** Watch ECGs (an Apple Health export, Apple ECG CSVs, watch PDFs) go to the watch diary instead. */
   onWatch?: (files: File[]) => void;
@@ -64,15 +65,19 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
   const [units, setUnits] = useState<Units>("");
   const input = useRef<HTMLInputElement>(null);
   const ids = { rate: useId(), units: useId(), help: useId(), pdf: useId() };
-  const [age, setAge] = useState(""), [sex, setSex] = useState<Who["sex"]>(null);
+  const [age, setAge] = useState(start?.who.age != null ? String(start.who.age) : ""), [sex, setSex] = useState<Who["sex"]>(start?.who.sex ?? null);
   const said = readAge(age), who: Who = { age: said.years, sex };
   const showMore = more || !!askRate || !!askUnits;
   const [watch, setWatch] = useState(false);
-  const [camera, setCamera] = useState(false);
+  const [camera, setCamera] = useState(!!start?.camera && !!onPhoto);
   const lens = useLens();
-  const cam = useRef<HTMLDivElement>(null);
+  const cam = useRef<HTMLDivElement>(null), shoot = useRef<HTMLButtonElement>(null), wasOpen = useRef(false);
   // bring the camera into view as it opens, just under the header
   useEffect(() => {
+    // the button that was pressed goes away with the change, so keyboard focus follows the camera in and back out
+    if (camera) cam.current?.focus({ preventScroll: true });
+    else if (wasOpen.current) shoot.current?.focus({ preventScroll: true });
+    wasOpen.current = camera;
     if (camera) requestAnimationFrame(() => cam.current?.scrollIntoView?.({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   }, [camera]);
   useEffect(() => {
@@ -119,7 +124,7 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
   return (
     <form onSubmit={submit} className="feed" aria-describedby={ids.help} data-drag={drag ? "" : undefined} data-has={files.length ? "" : undefined}>
       {camera && onPhoto ? (
-        <div ref={cam} className="feed-cam">
+        <div ref={cam} className="feed-cam" tabIndex={-1} role="group" aria-label="Camera">
           <div className="feed-cam-in">
             <CameraCoach lens={lens} onClose={() => setCamera(false)} onPhoto={(f, report) => { setCamera(false); onPhoto(f, report.layout, said.bad ? { sex } : who); }} />
           </div>
@@ -138,7 +143,7 @@ export function Uploader({ onSubmit, busy, askRate, askUnits, rateMessage, onWat
           <div className="feed-acts">
             <button type="button" className={files.length ? "btn-secondary" : "btn-primary"} onClick={() => input.current?.click()}>{files.length ? "Choose more files" : t("upload.choose")}</button>
             {onPhoto && !files.length && (
-              <button type="button" className="btn-secondary" onClick={() => setCamera(true)}><Camera size={16} aria-hidden /> {t("photo.coach.open")}</button>
+              <button ref={shoot} type="button" className="btn-secondary" onClick={() => setCamera(true)}><Camera size={16} aria-hidden /> {t("photo.coach.open")}</button>
             )}
           </div>
         </div>

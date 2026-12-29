@@ -318,6 +318,29 @@ export function leadLevels(im: PhotoImage, leads: string[]): { lead: string; q: 
   }));
 }
 
+/** The leads that hardly came through: under half of the printed line traced, or never found on the page. */
+export interface Weak { little: string[]; missing: string[] }
+export const TWELVE = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"];
+export function weakLeads(im: PhotoImage): Weak | null {
+  const l = leadLevels(im, TWELVE);
+  const little = l.filter((x) => x.q.level === "little").map((x) => x.lead), missing = l.filter((x) => x.q.level === "not_found").map((x) => x.lead);
+  return little.length + missing.length ? { little, missing } : null;
+}
+/** Enough missing (a quarter of the page), or nothing read at all: worth saying next to the answer, not only by the picture. */
+export const worthAgain = (w: Weak | null, status: string): w is Weak => !!w && (status === "refused" || w.little.length + w.missing.length >= 3);
+
+/** The piece of the turned picture a lead's boxes sit on, with a little room around it. Null without a box. */
+export function cropOf(boxes: Pt[][], v: View): { x: number; y: number; w: number; h: number } | null {
+  const pts = boxes.flat().map((p) => turnPoint(p, v));
+  if (pts.length < 3) return null;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+  if (!(bw > 0 && bh > 0)) return null;
+  const px = bw * 0.04, py = bh * 0.12, s = turnedSize(v.w, v.h, v.turn);
+  const x = Math.max(0, x0 - px), y = Math.max(0, y0 - py);
+  return { x, y, w: Math.min(s.w, x0 + bw + px) - x, h: Math.min(s.h, y0 + bh + py) - y };
+}
+
 /** Measured 18 Dec 2026 (ml/results/photo_e2e_kaggle.json): used when an answer does not carry the table. */
 export const KIND_SNR_FALLBACK: Record<string, number> = {
   "clean render": 19.6, PDF: 19.1, "photo of a monitor": 11.9, "colour scan": 6.9, "crumpled paper": 6.6, "phone photo": 0.0,

@@ -50,7 +50,7 @@ export const CALL_COPY = {
   },
   uncalled: {
     title: "Probabilities only",
-    hint: "Cut-offs weren't calibrated for this kind of recording, so no calls are made: only the probabilities are shown.",
+    hint: "With this set of leads no calls are made: only the probabilities are shown.",
   },
 } as const;
 
@@ -102,7 +102,9 @@ const CARE_NOTE = "Read these results with extra care.";
 export function splitNotes(d: Diagnosis): { routing: string | null; notes: string[] } {
   const notes = d.notes ?? [];
   const routing = notes.find((n) => ROUTING_NOTE.test(n)) ?? null;
-  return { routing, notes: notes.filter((n) => n !== routing && n !== CARE_NOTE) };
+  // the answer itself already says "probabilities, no verdicts"; the leads it was read from are worth keeping
+  return { routing, notes: notes.filter((n) => n !== routing && n !== CARE_NOTE && !/^Cut-offs and can.t-tell calls/.test(n))
+    .map((n) => n.replace(/^(Read from .+?)(?:, a kind of recording these models were not measured on|; this kind of recording was not evaluated)\.$/, "$1, an unusual set. Take these results with extra care.")) };
 }
 
 export const MODEL_LABELS: Record<string, string> = {

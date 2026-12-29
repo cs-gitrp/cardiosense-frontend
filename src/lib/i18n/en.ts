@@ -71,7 +71,7 @@ const core = {
       unlikely: "Unlikely",
       unlikelyHint: "The models are confident this is absent.",
       uncalled: "Probabilities only",
-      uncalledHint: "Cut-offs weren't set for this kind of recording, so no calls are made: only the probabilities are shown.",
+      uncalledHint: "With this set of leads no calls are made: only the probabilities are shown.",
     },
     care: {
       calm: "Common, usually harmless",

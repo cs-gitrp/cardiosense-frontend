@@ -70,7 +70,7 @@ const core: CoreMessages = {
       unlikely: "Unlikely",
       unlikelyHint: "Models ko bharosa hai ki yeh maujood nahi hai.",
       uncalled: "Sirf probabilities",
-      uncalledHint: "Is tarah ki recording ke liye cut-offs set nahi the, isliye koi call nahi: sirf probabilities dikhayi gayi hain.",
+      uncalledHint: "Leads ke is set par koi call nahi hoti: sirf probabilities dikhayi gayi hain.",
     },
     care: {
       calm: "Aam, aksar nuksaan-deh nahi",

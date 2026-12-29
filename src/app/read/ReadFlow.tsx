@@ -46,6 +46,9 @@ export default function ReadFlow() {
   const run = useRef<AbortController | null>(null);
   // what was last sent, to read it again once someone says whose heart it is
   const last = useRef<((who: Who) => void) | null>(null);
+  // the same printout photographed again: the camera opens at once, and whose heart it is isn't asked twice
+  const [retake, setRetake] = useState<{ who: Who; camera: boolean } | null>(null);
+  const lastWho = useRef<Who>({});
   // the picture of a photo reading, shown under its traced lines; a PDF page can't be shown as an image
   const photoFile = phase.k === "result" ? phase.photo ?? null : null;
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -125,7 +128,7 @@ export default function ReadFlow() {
 
   const upload = async (r: UploadRequest) => {
     const signal = start();
-    last.current = (who) => void upload({ ...r, who });
+    last.current = (who) => void upload({ ...r, who }); setRetake(null);
     setPhase({ k: "working", label: r.files.length === 1 ? t("upload.readingOne", { name: r.files[0].name }) : t("upload.readingMany", { n: r.files.length }) });
     try {
       const a = await analyzeFiles(r.files, { fs: r.fs, units: r.units, ...r.who, signal });
@@ -147,7 +150,7 @@ export default function ReadFlow() {
 
   const readPhotoFile = async (file: File, layout: PhotoLayout | null, who: Who) => {
     const signal = start();
-    last.current = (w) => void readPhotoFile(file, layout, w);
+    last.current = (w) => void readPhotoFile(file, layout, w); lastWho.current = who; setRetake(null);
     setPhase({ k: "photo", file, upload: 0 });
     try {
       const a = await readPhoto(file, {
@@ -166,7 +169,7 @@ export default function ReadFlow() {
   };
 
   const again = () => {
-    run.current?.abort();
+    run.current?.abort(); setRetake(null);
     setPhase({ k: "intake" });
     if (demo) router.push(pathname);
   };
@@ -181,6 +184,7 @@ export default function ReadFlow() {
       <ReadingView
         whose={!demo && !phase.saved && last.current && phase.analysis.safety?.age_known === false ? <SayWhose onAgain={(w) => last.current?.(w)} /> : undefined}
         photoSrc={photoUrl}
+        photoAgain={phase.photo ? { camera: () => { again(); setRetake({ who: lastWho.current, camera: true }); }, file: () => { again(); setRetake({ who: lastWho.current, camera: false }); window.scrollTo({ top: 0 }); } } : undefined}
         analysis={phase.analysis}
         title={title}
         guide={{ demoId: phase.saved ? SAVED_EXAMPLE.name : phase.fromDemo ? demo : null }}
@@ -247,7 +251,7 @@ export default function ReadFlow() {
       <div hidden={busy}>
         <section aria-labelledby="up-h">
           <h2 id="up-h" className="sr-only">{t("upload.yours")}</h2>
-          <Uploader onSubmit={upload} busy={busy} askRate={ask?.for === "rate"} askUnits={ask?.for === "units"} rateMessage={ask?.said} onWatch={toWatch} onPhoto={(f, layout, who) => void readPhotoFile(f, layout, who)} />
+          <Uploader start={retake} onSubmit={upload} busy={busy} askRate={ask?.for === "rate"} askUnits={ask?.for === "units"} rateMessage={ask?.said} onWatch={toWatch} onPhoto={(f, layout, who) => void readPhotoFile(f, layout, who)} />
         </section>
         <section aria-labelledby="demo-h" className="rd-demos">
           <div className="rd-demos-head">

@@ -1,5 +1,6 @@
 "use client";
-import { TIPS, cleanLeads, type Problem } from "@/lib/cardiosense/explain";
+import { TIPS, cleanLeads, type Problem, type ProblemKind } from "@/lib/cardiosense/explain";
+import { isPhotoAnalysis } from "@/lib/cardiosense/photo";
 import { isChild } from "@/lib/cardiosense/safety";
 import type { Analysis } from "@/lib/cardiosense/types";
 import { useT } from "@/lib/i18n/useT";
@@ -35,13 +36,25 @@ export function SwapDiagram({ kind }: { kind: "swapArms" | "swapArmLeg" }) {
   );
 }
 
+/** The same problems on a picture of a printout: nobody can lie still or press an electrode again, but they can take the
+ *  picture again, and a rough line may be the picture's fault and not the heart recording's. */
+const ON_PAPER: Partial<Record<ProblemKind, { cause: string; tips: string[] }>> = {
+  flat: { cause: "Flat in {leads}: the reader lost the printed line, or it is flat on the paper too.", tips: ["Compare it with the printout. If the printed line moves there, take the picture again."] },
+  noisy: { cause: "Rough in {leads}: blur, a shadow or a fold can do this, and so can the recording itself.", tips: ["Compare the coloured line below with the printed one.", "If they differ, take the picture again, flat and in even light."] },
+  wander: { cause: "The line drifts up or down in {leads}: a curled or tilted page does this.", tips: ["Press the page flat and take the picture from straight above."] },
+  clipped: { cause: "Cut off at the top or bottom in {leads}: the edge of the page may be outside the picture, or two rows overlap.", tips: ["Get the whole page in, with a little of the table showing around it."] },
+  amplitude: { cause: "Impossibly tall in {leads}: the reader may have followed a neighbouring line, or misjudged the grid.", tips: ["Take the picture from straight above, with the small squares in focus."] },
+  short: { cause: "Too short a stretch could be traced.", tips: ["Get the full width of the page in the picture."] },
+  unreadable: { cause: "Too little of the picture could be followed for a reading worth trusting.", tips: ["Lay the page flat, in even light, with no shadow or glare across the lines.", "Fill the picture with the paper, from straight above.", "A scan, or the PDF from the clinic, reads best."] },
+};
+
 /** "Why couldn't we read this?": each problem with its cause, tips, and what the recording still shows. */
 export function WhyPanel({ a, problems }: { a: Analysis; problems: Problem[] }) {
   const t = useT();
   const lens = useLens();
   if (!problems.length) return null;
   const clean = cleanLeads(a, problems);
-  const refused = a.diagnosis.status === "refused" && !isChild(a.diagnosis);
+  const refused = a.diagnosis.status === "refused" && !isChild(a.diagnosis), paper = isPhotoAnalysis(a);
   return (
     <section className="rd-panel" aria-labelledby="why-h">
       <h2 id="why-h" className="rd-why-h">
@@ -50,16 +63,17 @@ export function WhyPanel({ a, problems }: { a: Analysis; problems: Problem[] }) 
       <ul className="mt-3 space-y-4">
         {problems.map((p, i) => {
           const base = `why.${p.kind}` as const;
-          const n = TIPS[p.kind];
+          const own = paper ? ON_PAPER[p.kind] : undefined, leads = p.leads.join(", ");
+          const tips = own?.tips ?? Array.from({ length: TIPS[p.kind] }, (_, j) => t(`${base}.t${j + 1}` as Key));
           return (
             <li key={`${p.kind}-${i}`} className="text-sm">
-              <p className="text-ink">{t(`${base}.cause` as Key, { leads: p.leads.join(", ") })}</p>
+              <p className="text-ink">{own ? own.cause.replace("{leads}", leads) : t(`${base}.cause` as Key, { leads })}</p>
               {p.said && (p.kind === "other" || (lens === "clinician" && (p.kind === "swapArms" || p.kind === "swapArmLeg"))) && (
                 <p className="mt-1 text-xs text-ink-3">{t("why.serverSaid", { msg: p.said })}</p>
               )}
-              {n > 0 && (
+              {tips.length > 0 && (
                 <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-2">
-                  {Array.from({ length: n }, (_, j) => <li key={j}>{t(`${base}.t${j + 1}` as Key)}</li>)}
+                  {tips.map((x) => <li key={x}>{x}</li>)}
                 </ul>
               )}
               {(p.kind === "swapArms" || p.kind === "swapArmLeg") && <SwapDiagram kind={p.kind} />}

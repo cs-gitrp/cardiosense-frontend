@@ -76,6 +76,30 @@ describe("/read with a photo", () => {
     expect(readPhoto.mock.calls[0][1].layout).toBe("3x4");
   });
 
+  it("take it again: the camera opens at once and whose heart it is isn't asked twice", async () => {
+    readPhoto.mockImplementation(async () => JSON.parse(JSON.stringify(answer)));
+    render(<PrefsProvider initial={{ theme: "light", lens: "me", lang: "en" }}><ReadFlow /></PrefsProvider>);
+    fireEvent.change(screen.getByLabelText("Choose ECG files"), { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    const go = await screen.findByRole("button", { name: "Read this photo" });
+    fireEvent.change(screen.getByLabelText(/Age/), { target: { value: "61" } });
+    fireEvent.click(go);
+    fireEvent.click(await screen.findByRole("button", { name: "Take it again" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Use this photo" }));
+    await screen.findByRole("heading", { name: "Your photo, as we traced it" });
+    expect(readPhoto.mock.calls.map((c) => [c[0].name, c[1].age])).toEqual([["a.jpg", 61], ["camera.jpg", 61]]);
+    // the other way back: the file picker, still knowing who it is for
+    fireEvent.click(screen.getByRole("button", { name: "Use a scan or PDF" }));
+    expect(await screen.findByText(/Drop it on the paper/)).toBeTruthy();
+    expect(screen.queryByTestId("fake-coach")).toBeNull();
+    // an ordinary "read another" starts clean
+    fireEvent.change(screen.getByLabelText("Choose ECG files"), { target: { files: [new File(["x"], "b.jpg", { type: "image/jpeg" })] } });
+    expect((screen.getByLabelText(/Age/) as HTMLInputElement).value).toBe("61");
+    fireEvent.click(await screen.findByRole("button", { name: "Read this photo" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Read another|another ECG/i }));
+    fireEvent.change(await screen.findByLabelText("Choose ECG files"), { target: { files: [new File(["x"], "c.jpg", { type: "image/jpeg" })] } });
+    expect((screen.getByLabelText(/Age/) as HTMLInputElement).value).toBe("");
+  });
+
   it("cancel goes back without an error", async () => {
     readPhoto.mockImplementationOnce((_f: File, o: { signal: AbortSignal }) => new Promise((_, reject) => {
       o.signal.addEventListener("abort", () => reject(new DOMException("cancelled", "AbortError")));

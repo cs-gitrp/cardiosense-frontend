@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, RotateCw } from "lucide-react";
 import {
-  KIND_EVIDENCE, accuracyTable, errorRatio, knownKind, leadLevels, snrBand, uprightTurn,
+  KIND_EVIDENCE, TWELVE as LEADS, accuracyTable, errorRatio, knownKind, leadLevels, snrBand, uprightTurn, weakLeads,
   type ImageKind, type LeadLevel, type PhotoAnalysis, type Turn,
 } from "@/lib/cardiosense/photo";
 import { Segmented } from "@/components/ui/Segmented";
@@ -10,16 +10,16 @@ import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { useLens } from "@/lib/prefs/useLens";
 import { cn } from "@/lib/utils";
+import { PhotoAgain, type Again } from "./PhotoAgain";
 import { PhotoOverlay } from "./PhotoOverlay";
 
-const LEADS = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"];
 const DOT: Record<LeadLevel, string> = {
   full: "bg-ok", partial: "bg-unsure-mark", little: "bg-unsure-mark", not_found: "bg-line-strong", unknown: "bg-line-strong",
 };
 
 /** The photo half of a photo reading: picture with traced lines (or the signal), how much of each lead was traced,
  * and how well this kind of picture reads, measured, in place of a per-lead confidence. */
-export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string | null; signal: React.ReactNode }) {
+export function PhotoPanel({ a, src, signal, again }: { a: PhotoAnalysis; src: string | null; signal: React.ReactNode; /** back to the camera or the file picker, where that is possible */ again?: Again }) {
   const t = useT();
   const lens = useLens();
   const im = a.image;
@@ -28,7 +28,7 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
   const [turn, setTurn] = useState<Turn>(() => uprightTurn(im.leads) ?? 0);
   useEffect(() => { setTurn(uprightTurn(im.leads) ?? 0); }, [im]);
   const picked = im.layout_detail?.picked_by_person;
-  const levels = leadLevels(im, LEADS);
+  const levels = leadLevels(im, LEADS), weak = weakLeads(im);
 
   return (
     <section className="panel ph-sec" aria-labelledby="photo-h" data-guide-panel="trace">
@@ -61,6 +61,8 @@ export function PhotoPanel({ a, src, signal }: { a: PhotoAnalysis; src: string |
       ) : (
         <div>{signal}</div>
       )}
+
+      {weak && <PhotoAgain image={im} src={src} turn={turn} weak={weak} again={again} pdf={im.kind === "pdf"} />}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>

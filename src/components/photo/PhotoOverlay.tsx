@@ -33,7 +33,7 @@ export function PhotoOverlay({ image, src, turn, showTraces, leads }: {
   return (
     <figure className="space-y-2">
       <div className="overflow-hidden rounded-sm border border-line bg-paper">
-        <svg viewBox={`0 0 ${size.w} ${size.h}`} className="block h-auto w-full" role="img" aria-label={t("photo.panel.figure")}>
+        <svg viewBox={`0 0 ${size.w} ${size.h}`} className={`block h-auto w-full${showPicture ? " on-photo" : ""}`} role="img" aria-label={t("photo.panel.figure")}>
           <g transform={turnTransform(v)}>
             {showPicture ? (
               <image href={src!} x={0} y={0} width={image.width} height={image.height} preserveAspectRatio="none"

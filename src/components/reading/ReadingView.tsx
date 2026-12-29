@@ -25,7 +25,8 @@ import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import { AppointmentCard } from "@/components/guide/AppointmentCard";
 import { useAskLabel, useGuideDock } from "@/components/guide/GuidePanel";
 import type { GuideSource } from "@/lib/guide/client";
-import { anyUrgent, isPhotoAnalysis, translatorRows } from "@/lib/cardiosense/photo";
+import { anyUrgent, isPhotoAnalysis, translatorRows, weakLeads, worthAgain } from "@/lib/cardiosense/photo";
+import { PhotoAgainLine, type Again } from "@/components/photo/PhotoAgain";
 import { PhotoPanel } from "@/components/photo/PhotoPanel";
 import { Translator, UrgentPrint } from "@/components/photo/Translator";
 import {
@@ -57,11 +58,13 @@ export interface ReadingViewProps {
   whose?: React.ReactNode;
   /** A photo reading: the picture to draw the traced lines over (an object or data URL), null when not available. */
   photoSrc?: string | null;
+  /** Take the photo again, or choose another file: only where a new reading can start. */
+  photoAgain?: Again;
 }
 
 /** Everything the API says about one ECG, answer first: what was found, the trace it came from, every
  * call, one beat measured, ECGs like it, and questions for the doctor. */
-export function ReadingView({ analysis, title, badge, actions, guide, whose, photoSrc = null }: ReadingViewProps) {
+export function ReadingView({ analysis, title, badge, actions, guide, whose, photoSrc = null, photoAgain }: ReadingViewProps) {
   const a = useMemo(() => withDoubts(analysis), [analysis]);
   const d = a.diagnosis;
   const t = useT();
@@ -80,6 +83,7 @@ export function ReadingView({ analysis, title, badge, actions, guide, whose, pho
   const askLabel = useAskLabel(source);
   const calRef = useMemo(() => caliperReference(a), [a]);
   const photo = isPhotoAnalysis(a) ? a : null;
+  const weak = photo ? weakLeads(photo.image) : null;
   const printUrgent = !!photo && anyUrgent(translatorRows(photo.printout, "en"));
   const viewer = (
     <EcgViewer data={a.display} title={title} theme={dark ? "dark" : "light"}
@@ -97,6 +101,7 @@ export function ReadingView({ analysis, title, badge, actions, guide, whose, pho
             : <><div data-guide-panel="status"><StatusHeader d={d} /></div><RoutingNote d={d} /></>}
         </Opening>
       </div>
+      {photo && worthAgain(weak, d.status) && <PhotoAgainLine weak={weak} again={photoAgain} pdf={photo.image.kind === "pdf"} />}
       {whose}
       {(notes.length > 0 || problems.length > 0) && (
         <div className="rd-why">
@@ -108,7 +113,7 @@ export function ReadingView({ analysis, title, badge, actions, guide, whose, pho
       <div id="trace" className="rd-trace">
         {photo ? (
           <>
-            <PhotoPanel a={photo} src={photoSrc} signal={viewer} />
+            <PhotoPanel a={photo} src={photoSrc} signal={viewer} again={photoAgain} />
             <Translator p={photo.printout} showUrgent={false} />
           </>
         ) : (
