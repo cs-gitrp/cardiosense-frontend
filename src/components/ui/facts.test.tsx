@@ -4,7 +4,7 @@ import { facts } from "./facts";
 
 const T = ({ more = false }: { more?: boolean }) => (
   <div ref={facts} data-stack className="tbl"><table>
-    <thead><tr><th>Finding</th><th>AUC</th><th>Found</th><th><span className="sr-only">Misreads</span></th></tr></thead>
+    <thead><tr><th>Finding</th><th>AUC<small>95% CI</small></th><th>Found</th><th><span className="sr-only">Misreads</span></th></tr></thead>
     <tbody>
       <tr><th scope="row">AFIB</th><td>0.99</td><td>86%</td><td><a href="#a">Misreads</a></td></tr>
       <tr><th scope="row">Rare</th><td colSpan={2}>too few</td><td>–</td></tr>

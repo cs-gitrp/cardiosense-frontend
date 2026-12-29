@@ -1,5 +1,8 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+/** @param {string} phase @returns {import('next').NextConfig} */
+const nextConfig = (phase) => ({
+  // page.dev.tsx is a workbench: a page for building and checking a component. The dev server opens them; a production
+  // build leaves them out (their addresses don't exist there) unless it is made with CS_WORKBENCH=1
+  pageExtensions: phase === "phase-development-server" || process.env.CS_WORKBENCH === "1" ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
   // a second copy can run beside a built one without touching its files: CS_DIST=.next-check npm run dev
   distDir: process.env.CS_DIST || ".next",
   eslint: {
@@ -26,6 +29,6 @@ const nextConfig = {
       { source: "/dashboard", destination: "/my-heart", permanent: false },
     ];
   },
-};
+});
 
 export default nextConfig;

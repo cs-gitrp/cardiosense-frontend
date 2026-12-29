@@ -12,7 +12,6 @@ import { learnHref } from "@/lib/cardiosense/findings/slug";
 import { useT } from "@/lib/i18n/useT";
 import type { Key } from "@/lib/i18n";
 import { int } from "@/lib/cardiosense/hood/format";
-import { facts } from "@/components/ui/facts";
 
 type Cell = { auc: number; lo: number | null; hi: number | null; n: number };
 type Site = { key: string; name: string; place: string };
@@ -100,7 +99,7 @@ export function AbroadGrid() {
       </div>
 
       <div className="ab-wrap" ref={box} onPointerLeave={() => setTip(null)}>
-        <div ref={facts} data-stack className="tbl ab-tbl" tabIndex={0} role="region" aria-label="Each finding at home and at each hospital abroad">
+        <div className="tbl ab-tbl" tabIndex={0} role="region" aria-label="Each finding at home and at each hospital abroad">
           <table>
             <thead>
               <tr>

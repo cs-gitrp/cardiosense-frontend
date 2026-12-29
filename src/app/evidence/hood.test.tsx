@@ -148,7 +148,7 @@ describe("failure gallery", () => {
     for (const h of ["Confident misses", "False alarms", "Can’t tell, but it was there"]) expect(screen.getByRole("heading", { name: new RegExp(h) })).toBeTruthy();
     const buttons = screen.getAllByRole("button", { name: "Show the ECG" });
     expect(buttons.length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText(/Traces are kept for the first cases/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/The first cases of each list open their ECG/).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Reasons, all cases" })).toBeTruthy();
     expect(inventedNumbers(pageText(container), afib)).toEqual([]);
   });

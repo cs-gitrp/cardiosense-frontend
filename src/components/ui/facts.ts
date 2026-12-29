@@ -4,7 +4,11 @@ export function facts(el: HTMLElement | null) {
   if (!el) return;
   const name = () => {
     const heads: string[] = [];
-    for (const h of Array.from(el.querySelectorAll<HTMLTableCellElement>("thead tr:last-child > *"))) for (let k = 0; k < h.colSpan; k++) heads.push(h.textContent?.trim() ?? "");
+    for (const h of Array.from(el.querySelectorAll<HTMLTableCellElement>("thead tr:last-child > *"))) {
+      // the name alone, without the small print under it
+      const name = Array.from(h.childNodes).filter((n) => n.nodeName !== "SMALL").map((n) => n.textContent ?? "").join("").trim();
+      for (let k = 0; k < h.colSpan; k++) heads.push(name);
+    }
     for (const row of Array.from(el.querySelectorAll("tbody tr"))) {
       let at = 0;
       for (const cell of Array.from(row.children) as HTMLTableCellElement[]) {
