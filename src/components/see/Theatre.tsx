@@ -152,7 +152,8 @@ export function Theatre({ see, name, bpm, title, children, chooser, mid = false 
         <canvas ref={strip} aria-hidden />
         {signals && <p ref={rungs} className="stage-rungs" aria-hidden><span>Upper chambers</span><span>The way through</span><span>Lower chambers</span></p>}
         {signals && <p className="stage-key" aria-hidden>Top row: the upper chambers call. Slanted line: the way through, and how many milliseconds it took. Bottom row: the lower chambers beat.</p>}
-        <input ref={range} type="range" min={0} max={Math.floor(secs * 100) - 1} step={5} defaultValue={0} aria-label="Moment in the recording"
+        <input ref={range} type="range" min={0} max={Math.floor(secs * 100) - 1} step={5} defaultValue={0} aria-label="Moment in the recording" aria-valuetext="0.0 seconds"
+          onFocus={(e) => e.target.setAttribute("aria-valuetext", `${now.current.toFixed(1)} seconds`)}
           onChange={(e) => { setPlaying(false); now.current = Number(e.target.value) / 100; e.target.setAttribute("aria-valuetext", `${now.current.toFixed(1)} seconds`); drawStrip(place(now.current)); }} />
         <p className="stage-at" aria-hidden><span ref={beatNo} /> of {secs.toFixed(0)} s, lead {see.stripLead}</p>
       </div>

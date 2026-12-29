@@ -82,7 +82,7 @@ export default function DataMap() {
 
       <section aria-labelledby="tested-h">
         <h2 id="tested-h" className="display-m">{t("hood.data.tested")}</h2>
-        <div className="tbl hr-gap" tabIndex={0} role="region" aria-label={t("hood.data.tested")}>
+        <div className="tbl hr-gap" tabIndex={0} role="region" aria-label="Each collection’s results">
           <table style={{ minWidth: 760 }}>
             <thead>
               <tr>

@@ -17,7 +17,7 @@ const W = { start: -400, end: 560 };
 
 export default function HeartWorkbench() {
   return (
-    <main className="mx-auto max-w-[1400px] px-6 py-12">
+    <div className="mx-auto max-w-[1400px] px-6 py-12">
       <h1 className="display-m">Living heart: every variant</h1>
       <p className="lede mt-3">Five moments of one beat on fixed textbook timings, the QRS widened where the finding widens it. Workbench only.</p>
       {(["none", ...VARIANTS] as const).map((v) => {
@@ -38,6 +38,6 @@ export default function HeartWorkbench() {
           </section>
         );
       })}
-    </main>
+    </div>
   );
 }

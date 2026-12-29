@@ -93,7 +93,7 @@ export function CriteriaSection() {
         <h2 id="crit-h" className="display-m">{t("hood.ev.crit.title")}</h2>
         <p className="lede">{t(`hood.ev.crit.lead.${lens}`, { n: int(criteria.folds["10"].n_records), boot: int(criteria.bootstrap) })}</p>
       </div>
-      <div className="tbl" tabIndex={0} role="region" aria-label={t("hood.ev.crit.title")}>
+      <div className="tbl" tabIndex={0} role="region" aria-label="Each rule’s results">
         <table style={{ minWidth: 820 }}>
           <thead><tr>
             <th scope="col">{t("hood.ev.crit.cols.rule")}</th><th scope="col">{t("hood.ev.crit.cols.pos")}</th><th scope="col">{t("hood.ev.crit.cols.sens")}</th>

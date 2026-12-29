@@ -114,7 +114,7 @@ function Breath({ on }: { on: boolean }) {
   const hold = (v: boolean) => { held.current = v; };
   return (
     <div className="hb-art">
-      <button type="button" className="hb-breath" aria-label="A tangled line that loosens. Hold to tangle it, let go to let it settle."
+      <button type="button" className="hb-breath" aria-label="Hold it, then let go: a line that tangles, and loosens again."
         onPointerDown={() => hold(true)} onPointerUp={() => hold(false)} onPointerLeave={() => hold(false)} onPointerCancel={() => hold(false)}
         onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); hold(true); } }} onKeyUp={() => hold(false)} onBlur={() => hold(false)}>
         <svg viewBox="0 0 400 300" aria-hidden><path ref={path} className="pen loose" /></svg>
