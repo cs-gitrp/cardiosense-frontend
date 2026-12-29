@@ -3,10 +3,18 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePrefsOptional } from "@/lib/prefs/PrefsProvider";
 import { SCENES } from "@/components/proof/scenes";
+import proof from "@/lib/cardiosense/hood/data/proof.json";
 import { startHome } from "./engine";
 import "./home.css";
 
-const TALLY = SCENES.filter((s) => ["unlikely", "abroad", "beats", "red"].includes(s.id));
+const INF = proof.infarcts;
+const row = (s: (typeof SCENES)[number]) => ({ id: s.id, href: `/evidence?n=${s.id}`, numeral: s.numeral, head: s.alone ?? s.head, line: s.line });
+const said = (ids: string[]) => SCENES.filter((s) => ids.includes(s.id)).map(row);
+const TALLY = [
+  ...said(["unlikely"]),
+  { id: "infarcts", href: "/evidence#infarcts", numeral: `${INF.named + INF.unsettled}`, head: "It speaks up even when it can\u2019t be sure.", line: `Of ${INF.n} test ECGs with a certain infarct, it named ${INF.named} and sent ${INF.unsettled} more to a doctor with \u201cI can\u2019t settle this\u201d.` },
+  ...said(["abroad", "beats", "red"]),
+];
 const DEMO = "/read?demo=ptbxl00057_norm";
 const stage = (o: Record<string, number>) => JSON.stringify(o);
 
@@ -106,7 +114,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
           <div className="col">
             <p className="kick rv">Plain words</p>
             <h2 className="display rv" id="h-ans">Three honest answers.</h2>
-            <p className="lede rv">Each of 71 findings comes back likely, unlikely or can&rsquo;t tell. The demo&rsquo;s circle its heart: the nearer, the more likely. Hover one to see which.</p>
+            <p className="lede rv">Each of 71 findings comes back likely, unlikely or can&rsquo;t tell. The demo&rsquo;s circle its heart: the nearer, the more likely. Touch one to see which.</p>
             <dl className="counts rv" data-counts />
             <button className="btn ghost rv" data-noise>Add heavy noise to this recording</button>
             <div className="refusal" data-refusal hidden><p className="stamp">Not read</p><p>Noisy in all 12 leads: usually movement, shivering or electrical interference. Rather than guess, CardioSense reads nothing and says why.</p><ul><li>Lie still and relaxed, arms by your sides.</li><li>Keep warm, so muscles don&rsquo;t shiver.</li><li>Move phone chargers and other mains devices away.</li></ul></div>
@@ -153,7 +161,7 @@ export default function HomePilot({ palette = "base" }: { palette?: "base" | "wa
             <h2 className="display rv" id="h-proof">Don&rsquo;t take our word for it.</h2>
             <p className="lede rv">Every number here was counted, test by test. Open one and see each of them as a dot, the wrong ones too.</p>
             <ul className="big">
-              {TALLY.map((s) => <li key={s.id}><Link href={`/evidence?n=${s.id}`}><b>{s.numeral}</b><span><strong>{s.alone ?? s.head}</strong><small>{s.line}</small></span></Link></li>)}
+              {TALLY.map((s) => <li key={s.id}><Link href={s.href}><b>{s.numeral}</b><span><strong>{s.head}</strong><small>{s.line}</small></span></Link></li>)}
             </ul>
           </div>
         </section>

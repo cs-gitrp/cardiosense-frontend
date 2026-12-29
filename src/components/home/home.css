@@ -227,8 +227,9 @@
   .hp .nav, .hp .top .btn { display: none; }
   .hp .top { height: 62px; }
   .hp .sec { min-height: auto; padding: 50svh 20px 70px; align-content: start; }
-  .hp .sec .col, .hp .sec .wide { background: var(--bg); padding: 22px 0 0; box-shadow: 0 -40px 40px var(--bg); transition: background-color .7s; }
+  .hp .sec .col, .hp .sec .wide { max-width: none; margin-inline: -20px; background: var(--bg); padding: 22px 20px 0; box-shadow: 0 -40px 40px var(--bg), 0 24px 28px var(--bg); transition: background-color .7s; }
   .hp .hero { padding-top: 58svh; padding-bottom: 210px; min-height: 100svh; }
+  .hp .sec .col { padding-right: max(20px, 100vw - 580px); }
   .hp .hero .col { box-shadow: none; background: transparent; padding-top: 0; }
   .hp h1.display { font-size: clamp(42px, 12vw, 60px); }
   .hp .heartnote { display: none; }

@@ -357,7 +357,8 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       c.globalAlpha = a0 * 0.35; c.strokeStyle = cls === "l" ? acc : ink; c.lineWidth = 1; c.setLineDash([2, 6]); c.beginPath();
       let lx = 0, ly = -1e9;
       for (let k = 0; k <= 72; k++) { const th = (k / 72) * Math.PI * 2, q = cam.project([Math.cos(th) * r, 0, Math.sin(th) * r]); if (isNaN(q[0])) continue; if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); if (q[1] > ly) { lx = q[0]; ly = q[1]; } }
-      c.stroke(); c.setLineDash([]); c.globalAlpha = a0 * 0.85; c.fillStyle = cls === "l" ? css("--accent-ink") : ink3; c.font = font; c.textAlign = "center"; c.textBaseline = "top"; c.fillText(label, lx, ly + 6);   // named at the point nearest you
+      c.stroke(); c.setLineDash([]); if (W <= 860) continue;   // on a small screen the rings are too close to name, and the counts stand right below
+      c.globalAlpha = a0 * 0.85; c.fillStyle = cls === "l" ? css("--accent-ink") : ink3; c.font = font; c.textAlign = "center"; c.textBaseline = "top"; c.fillText(label, lx, ly + 6);   // named at the point nearest you
     }
     // project every finding, then find the one nearest the cursor
     const pts: { s: Star; q: number[] }[] = [];
@@ -380,7 +381,7 @@ export function startHome(root: HTMLElement, opts: Opts): () => void {
       else if (st.cls === "c") { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.fillStyle = ink; c.beginPath(); c.arc(x, y, r, Math.PI / 2, Math.PI * 1.5); c.fill(); }
       else { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
       // the likely findings always say what they are
-      if (st.cls === "l" && it !== mag) { c.globalAlpha = a0 * 0.95; c.fillStyle = ink; c.font = `500 12.5px ${css("--ht")}`; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(`${st.name} ${st.p}`, x + r + 7, y); }
+      if (st.cls === "l" && it !== mag) { c.globalAlpha = a0 * 0.95; c.fillStyle = ink; c.font = `500 12.5px ${css("--ht")}`; c.textBaseline = "middle"; const say = `${st.name} ${st.p}`, over = x + r + 7 + c.measureText(say).width > W - 12; c.textAlign = over ? "right" : "left"; c.fillText(say, over ? x - r - 7 : x + r + 7, y); }
       starScreen.push({ s: st, x, y });
       it.q[0] = x; it.q[1] = y;
     }
