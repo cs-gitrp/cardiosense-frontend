@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
-import { FINDINGS, type Finding } from "@/lib/cardiosense/findings";
+import { FINDINGS, aboutFinding, type Finding } from "@/lib/cardiosense/findings";
 import { GROUPS, type Group } from "@/lib/cardiosense/findings/library";
 import { count, firstSentence, nameFor, prevalenceFor, share } from "@/lib/cardiosense/findings/atlas";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
@@ -44,7 +44,7 @@ function Entry({ f, beat, on, out, gone, onPoint }: { f: Finding; beat: Beat | u
           <b>{nameFor(f.code)}</b>
           <span className="lx-lead font-mono" aria-hidden>{specimenFor(f.code)?.lead}</span>
           {lens === "clinician" && <i className="font-mono">{f.code}</i>}
-          <span>{firstSentence(f.me[lang])}</span>
+          <span>{firstSentence(aboutFinding(f, lang))}</span>
           {lens !== "me" && p && (
             <span className="lx-count">
               {t("learn.index.records", { n: count(p.records) })}

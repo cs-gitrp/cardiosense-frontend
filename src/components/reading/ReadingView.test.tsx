@@ -94,6 +94,22 @@ describe("<ReadingView> lenses", () => {
     expect(screen.getByRole("link", { name: "How well does it work?" })).toBeTruthy();
   });
 
+  it("a finding it called unlikely is never explained as if it were there, and an uncalled Normal says nothing", () => {
+    const a = JSON.parse(JSON.stringify(norm)) as Analysis;
+    for (const s of a.diagnosis.statements) if (s.code === "NORM") s.call = "unlikely";
+    renderIn("me", <ReadingView analysis={a} title="x" />);
+    const group = screen.getByRole("button", { name: /^Unlikely/ }).closest("section")!;
+    fireEvent.click(within(group).getByRole("button", { name: /^Unlikely/ }));
+    const all = within(group).queryByRole("button", { name: /Show all/ });
+    if (all) fireEvent.click(all);
+    for (const b of within(group).queryAllByRole("button", { name: "What is this?" })) fireEvent.click(b);
+    const row = (code: string) => group.querySelector(`[data-guide-field="diagnosis.statements.${code}"]`)!;
+    expect(row("IMI").textContent).toContain("On yours it was called unlikely.");
+    expect(row("IMI").textContent).not.toContain("There are signs");
+    expect(row("NORM").textContent).not.toContain("No abnormality was seen");
+    expect(within(row("NORM") as HTMLElement).queryByRole("button")).toBeNull();
+  });
+
   it("Learner: the same words plus how to spot it, and the probability", () => {
     renderIn("learner", <ReadingView analysis={A(norm)} title="Normal ECG" />);
     const likely = likelyOf();

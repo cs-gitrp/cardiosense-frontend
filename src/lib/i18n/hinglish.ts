@@ -50,6 +50,12 @@ const core: CoreMessages = {
     showAll: "Saare {n} dikhayein",
     showFewer: "Kam dikhayein",
     whatIsThis: "Yeh kya hai?",
+    notYours: {
+      possible: "Jis ECG mein yeh sach mein ho, wahan iska yeh matlab hai. Aapke ECG par yeh sirf possible bola gaya hai.",
+      cantTell: "Jis ECG mein yeh sach mein ho, wahan iska yeh matlab hai. Aapke ECG mein hai ya nahi, yeh reading nahi bata sakti.",
+      unlikely: "Jis ECG mein yeh sach mein ho, wahan iska yeh matlab hai. Aapke ECG par yeh unlikely bola gaya hai.",
+      uncalled: "Jis ECG mein yeh sach mein ho, wahan iska yeh matlab hai. Aapke ECG par koi call nahi hui.",
+    },
     howToSpot: "Kaise pehchanein",
     criteria: "Criteria",
     sources: "Sources",

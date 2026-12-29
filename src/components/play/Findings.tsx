@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { findingFor } from "@/lib/cardiosense/findings";
+import { aboutFinding, findingFor } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import { auc, pct } from "@/lib/cardiosense/reading";
 import { callFromZones, callZones, type LightBundle, type StatementReading } from "@/lib/play/model";
@@ -175,7 +175,7 @@ export function WatchCard({ code, onWatch, reading, bundle, dim, status }: {
 
         <div className="pg-means">
           <p className="pg-means-h">{t(`play.explain.${lens}` as Key)}</p>
-          {lens === "me" && <p>{f ? f.me[lang] : t("play.explain.noEntry")}</p>}
+          {lens === "me" && <p>{f ? aboutFinding(f, lang) : t("play.explain.noEntry")}</p>}
           {lens === "learner" && <p>{f ? f.spot : t("play.explain.noEntry")}</p>}
           {lens === "clinician" && bundle && j >= 0 && fit && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-sm">

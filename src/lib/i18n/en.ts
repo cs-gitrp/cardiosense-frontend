@@ -50,6 +50,13 @@ const core = {
     showAll: "Show all {n}",
     showFewer: "Show fewer",
     whatIsThis: "What is this?",
+    /** Before a finding's meaning when it wasn't called likely: the words describe an ECG that has it. */
+    notYours: {
+      possible: "This is what it means on an ECG that does show it. On yours it was only flagged as possible.",
+      cantTell: "This is what it means on an ECG that does show it. Whether yours does, this reading can't tell.",
+      unlikely: "This is what it means on an ECG that does show it. On yours it was called unlikely.",
+      uncalled: "This is what it means on an ECG that does show it. On yours, no call was made.",
+    },
     howToSpot: "How to spot it",
     criteria: "Criteria",
     sources: "Sources",

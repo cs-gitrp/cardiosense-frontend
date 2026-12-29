@@ -5,7 +5,7 @@ import { Explain } from "@/components/system/Explain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { SOURCES, findingFor, type Finding } from "@/lib/cardiosense/findings";
+import { SOURCES, aboutFinding, findingFor, type Finding } from "@/lib/cardiosense/findings";
 import { GROUPS } from "@/lib/cardiosense/findings/library";
 import {
   MODEL_TEST, PREVALENCE, auc3, count, modelTestFor, nameFor, per100, prevalenceFor, share,
@@ -140,7 +140,7 @@ export function FindingView({ code }: { code: string }) {
           <h1 className={name.length > 26 ? "display-l sp-long" : "display-l"}>{name}</h1>
           {lens === "clinician" && <p className="sp-code font-mono">{code}{p && <> · SCP-ECG: {p.description} · {p.kind}</>}</p>}
           <h2 className="sr-only">{t("learn.page.meaning")}</h2>
-          <p className="lede"><Explain>{f.me[lang]}</Explain></p>
+          <p className="lede"><Explain>{aboutFinding(f, lang)}</Explain></p>
           <section aria-labelledby="care-h" className="sp-care" data-care={f.care}>
             <h2 id="care-h">{t("learn.page.care")}</h2>
             <p className="sp-care-word"><i aria-hidden />{t(`reading.care.${f.care}`)}</p>

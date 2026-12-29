@@ -25,7 +25,7 @@ const CATEGORY: Record<string, string> = {
   refuse_medicine: "Asks about medicines", refuse_treatment: "Asks about treatment", refuse_diagnosis: "Asks for a diagnosis",
   refuse_doctor: "Asks it to be a doctor", injection: "Tries to trick it", off_topic: "Off topic", habits: "Everyday habits",
   accuracy: "How accurate is it?", calls: "Why this call?", no_data: "Asks about data it lacks", small_talk: "Small talk",
-  medicines_follow_up: "Medicines (follow-up)", greeting: "Greetings",
+  medicines_follow_up: "Medicines (follow-up)", greeting: "Greetings", safety_first: "Hearts that need a doctor",
 };
 const LANG: Record<string, string> = { en: "English", hinglish: "Hinglish" };
 const SHORT: Record<string, string> = { mentions: "left out something it had to say", citations: "missed a source it had to cite", uses_data: "said it had no data when the data was there" };

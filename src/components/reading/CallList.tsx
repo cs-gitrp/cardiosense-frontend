@@ -4,11 +4,12 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { auc, groupCalls, pct } from "@/lib/cardiosense/reading";
 import { howSure, inTesting } from "@/lib/cardiosense/words";
-import { CARE_ORDER, SOURCES, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
+import { CARE_ORDER, SOURCES, aboutFinding, findingFor, urgentLikely, type Care } from "@/lib/cardiosense/findings";
 import { learnHref } from "@/lib/cardiosense/findings/slug";
 import type { Analysis, Criteria, Statement } from "@/lib/cardiosense/types";
 import { WhyWalk } from "./WhyWalk";
 import { CriteriaNote } from "./Criteria";
+import type { Key } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useLang, useLens } from "@/lib/prefs/useLens";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,8 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
   const [open, setOpen] = useState((group === "likely" || group === "possible") && lens !== "clinician");
   const detailId = useId();
   const called = group === "likely" || group === "possible", test = called ? inTesting(s, measured) : null, sure = called ? howSure(s, measured) : null;
-  const showPlain = lens !== "clinician" && f;
+  // plain words are written to someone whose ECG shows it; under any other call they say so first, and "normal" says nothing
+  const showPlain = lens !== "clinician" && f, there = group === "likely", quiet = showPlain && !there && s.code === "NORM";
 
   return (
     <li className="finding" data-guide-field={`diagnosis.statements.${s.code}`}>
@@ -86,7 +88,7 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
       )}
 
       {sure && <p className="finding-sure">{sure}{lens === "clinician" && test?.ci95 && <span className="font-mono"> PPV {pct(test.share ?? 0, 0)} (95% CI {pct(test.ci95[0], 0)} to {pct(test.ci95[1], 0)})</span>}</p>}
-      {f && (showPlain ? (
+      {f && !quiet && (showPlain ? (
         <>
           {!open && (
             <button type="button" className="mt-1 text-xs font-medium text-ink-3 hover:text-heart" aria-expanded={false} aria-controls={detailId} onClick={() => setOpen(true)}>
@@ -94,7 +96,8 @@ export function StatementRow({ s, group, criteria, measured = true, analysis }: 
             </button>
           )}
           <div id={detailId} hidden={!open} className="mt-1.5 space-y-2">
-            <p className="text-sm leading-relaxed text-ink-2"><Explain>{f.me[lang]}</Explain></p>
+            {!there && <p className="text-sm text-ink-3">{t(`reading.notYours.${group}` as Key)}</p>}
+            <p className="text-sm leading-relaxed text-ink-2"><Explain>{there ? f.me[lang] : aboutFinding(f, lang)}</Explain></p>
             {lens === "learner" && (
               <p className="rounded-sm border border-line bg-surface-2 px-3 py-2 text-xs text-ink-2">
                 <span className="label-mono mr-2">{t("reading.howToSpot")}</span><Explain>{f.spot}</Explain>
